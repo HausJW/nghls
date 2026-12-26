@@ -1,0 +1,26 @@
+id: sigma_94771a71_ba41_4b6e_a757_b531372eaab6
+familie: extern
+title: File Download From Browser Process Via Inline URL
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: (((process:(*\brave.exe) OR process:(*\chrome.exe) OR process:(*\msedge.exe) OR process:(*\opera.exe) OR process:(*\vivaldi.exe))) AND (command_line:(*http*)) AND (((command_line:(*.7z) OR command_line:(*.dat) OR command_line:(*.dll) OR command_line:(*.exe) OR command_line:(*.hta) OR command_line:(*.ps1) OR command_line:(*.psm1) OR command_line:(*.txt) OR command_line:(*.vbe) OR command_line:(*.vbs) OR command_line:(*.zip)) OR (command_line:(*.7z"*) OR command_line:(*.dat"*) OR command_line:(*.dll"*) OR command_line:(*.hta"*) OR command_line:(*.ps1"*) OR command_line:(*.psm1"*) OR command_line:(*.txt"*) OR command_line:(*.vbe"*) OR command_line:(*.vbs"*) OR command_line:(*.zip"*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 94771a71-ba41-4b6e-a757-b531372eaab6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of a browser process with a URL argument pointing to a file with a potentially interesting extension. This can be abused to download arbitrary files or to hide from the user for example by launching the browser in a minimized state.
+references:
+- https://twitter.com/mrd0x/status/1478116126005641220
+- https://lolbas-project.github.io/lolbas/Binaries/Msedge/

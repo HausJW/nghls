@@ -1,0 +1,15 @@
+id: unusual_port
+familie: netz
+title: Ungewöhnlicher Zielport
+level: info
+weight: 8
+type: threshold
+mitre: [T1571]
+source: flow
+window: 15m
+count_min: 1
+group_by: [asset_id, dst_port]
+when:
+  not_in_profile: true
+  not_in_role_list: true
+text: "{asset} spricht Port {dst_port} an - weder im eigenen Profil noch bei anderen Geräten dieser Rolle"

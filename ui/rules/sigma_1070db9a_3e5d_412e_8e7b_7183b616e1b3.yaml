@@ -1,0 +1,27 @@
+id: sigma_1070db9a_3e5d_412e_8e7b_7183b616e1b3
+familie: extern
+title: Persistence Via Sticky Key Backdoor
+level: high
+weight: 25
+mitre:
+- T1546.008
+type: match
+source: host
+query: ((command_line:(*copy *) AND command_line:(*/y *) AND command_line:(*C:\windows\system32\cmd.exe C:\windows\system32\sethc.exe*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1070db9a-3e5d-412e-8e7b-7183b616e1b3
+sigma_commit: 97a340d
+author: Sreeman
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: By replacing the sticky keys executable with the local admins CMD executable, an attacker is able to access a privileged windows console session without authenticating to the system. When the sticky keys are "activated" the privilleged shell is launched.
+references:
+- https://www.fireeye.com/blog/threat-research/2017/03/apt29_domain_frontin.html
+- https://www.clearskysec.com/wp-content/uploads/2020/02/ClearSky-Fox-Kitten-Campaign-v1.pdf
+- https://learn.microsoft.com/en-us/archive/blogs/jonathantrull/detecting-sticky-key-backdoors

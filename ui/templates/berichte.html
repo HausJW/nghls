@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.reports') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<section class="card">
+  <h2>{{ t('berichte.heading') }}</h2>
+  <p class="hint">{{ t('berichte.hint') }}</p>
+
+  <p class="small">
+    {{ t('berichte.channel') }}
+    {% if versand.kanal == 'kein' %}
+      <strong>{{ t('berichte.channel.none') }}</strong>
+      {{ t('berichte.channel.setup') }}
+    {% elif versand.bereit %}
+      <strong>{{ versand.kanal }}</strong> - {{ t('berichte.channel.ready') }}
+    {% else %}
+      <strong>{{ versand.kanal }}</strong> - <span class="bad">{{ t('berichte.channel.incomplete') }}</span>
+      {{ t('berichte.channel.missing') }}
+    {% endif %}
+  </p>
+
+  {% if gesendet %}
+  <p class="msg msg-ok">{{ t('berichte.sent', kanal=gesendet_kanal) }}
+    <a href="/api/berichte/{{ gesendet }}/html">{{ gesendet }}</a></p>
+  {% endif %}
+  {% if neu %}
+  <p class="msg msg-ok">{{ t('berichte.created') }}
+    <a href="/api/berichte/{{ neu }}/html">{{ neu }}</a>
+    · <a href="/api/berichte/{{ neu }}">{{ t('berichte.as_file') }}</a>
+  </p>
+  {% endif %}
+  {% if testergebnis %}
+  <p class="msg msg-ok">{{ testergebnis }}</p>
+  {% endif %}
+  {% if versandfehler %}
+  <p class="msg msg-err"><strong>{{ t('berichte.not_sent') }}</strong> {{ versandfehler }}</p>
+  {% endif %}
+  {% if request.query_params.get('fehler') %}
+  <p class="msg msg-err">{{ request.query_params.get('fehler') }}</p>
+  {% endif %}
+
+  <form method="post" action="/berichte/erzeugen" class="filters">
+    <label class="hint">{{ t('berichte.language') }}
+      <select name="sprache">
+        <option value="de" selected>{{ t('berichte.lang.de') }}</option>
+        <option value="en">{{ t('berichte.lang.en') }}</option>
+      </select>
+    </label>
+    <button type="submit">{{ t('berichte.create') }}</button>
+    {% if versand.bereit %}
+    <button type="submit" name="senden" value="1">{{ t('berichte.create_send') }}</button>
+    {% endif %}
+    <span class="hint">{{ t('berichte.snapshot') }}</span>
+  </form>
+
+  {% if versand.kanal != 'kein' %}
+  <form method="post" action="/berichte/test" class="filters">
+    <select name="kanal">
+      <option value="smtp" {% if versand.kanal == 'smtp' %}selected{% endif %}>smtp</option>
+      <option value="telegram" {% if versand.kanal == 'telegram' %}selected{% endif %}>telegram</option>
+    </select>
+    <button type="submit" class="btn-sm">{{ t('berichte.test_message') }}</button>
+    <span class="hint">{{ t('berichte.test_hint') }}</span>
+  </form>
+  {% endif %}
+
+  {% if berichte and versand.kanal == 'kein' %}
+  <p class="hint">{{ t('berichte.old_attempts_hidden') }}</p>
+  {% endif %}
+  {% if berichte %}
+  <table class="assets">
+    <thead>
+      <tr>
+        <th>{{ t('berichte.col.created') }}</th><th>{{ t('berichte.col.type') }}</th><th>{{ t('berichte.col.period') }}</th><th>{{ t('berichte.col.data') }}</th>
+        <th class="num">{{ t('berichte.col.size') }}</th><th>{{ t('berichte.col.file') }}</th><th>{{ t('berichte.col.delivery') }}</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for b in berichte %}
+      <tr>
+        <td>{{ b.erzeugt_lokal }}</td>
+        <td class="small muted">{{ t('berichte.type.' ~ b.typ, default=b.typ) }}</td>
+        <td class="small muted">{{ b.von_lokal }} - {{ b.bis_lokal }}</td>
+        <td>{{ t('berichte.data.' ~ b.datenlage, default=b.datenlage) }}</td>
+        <td class="num">{{ "{:,}".format(b.groesse or 0).replace(",", ".") }} B</td>
+        <td class="small">
+          <a href="/api/berichte/{{ b.id }}/html">{{ t('berichte.view') }}</a> ·
+          <a href="/api/berichte/{{ b.id }}">{{ t('berichte.download') }}</a>
+        </td>
+        <td class="small">
+          {% if b.gesendet_fehler and versand.kanal != 'kein' %}
+            <span class="check-bad">✗ {{ t('berichte.last_try') }}{% if b.versucht_am %} {{ b.versucht_lokal }}{% endif %}</span>
+            <br><span class="check-bad">{{ b.gesendet_fehler }}</span>
+            {% if b.gesendet_am %}
+              <br><span class="muted">✓ {{ t('berichte.last_ok') }} {{ b.gesendet_lokal }}</span>
+            {% endif %}
+          {% elif b.gesendet_am and versand.kanal != 'kein' %}
+            ✓ {{ t('berichte.last_ok') }} {{ b.gesendet_lokal }}
+            {% if b.gesendet_verlauf and b.gesendet_verlauf|length > 1 %}
+              <span class="muted">({{ b.gesendet_verlauf|length }}×)</span>
+            {% endif %}
+            <br>
+            <span class="muted">{{ b.gesendet_kanal }} → {{ b.gesendet_an }}</span>
+          {% elif versand.kanal == 'kein' %}-{% else %}-{% endif %}
+        </td>
+        <td>
+          {% if versand.bereit %}
+          <form method="post" action="/berichte/{{ b.id }}/senden">
+            <input type="hidden" name="kanal" value="{{ versand.kanal }}">
+            <button type="submit" class="btn-sm">{{ t('berichte.send') }}</button>
+          </form>
+          {% else %}
+          <span class="hint">{{ t('berichte.no_channel') }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('berichte.empty') }}</p>
+  {% endif %}
+
+  <p class="hint">{{ t('berichte.footer_hint') }}</p>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

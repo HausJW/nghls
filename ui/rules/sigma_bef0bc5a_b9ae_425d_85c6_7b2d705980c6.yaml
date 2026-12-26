@@ -1,0 +1,26 @@
+id: sigma_bef0bc5a_b9ae_425d_85c6_7b2d705980c6
+familie: extern
+title: Python Initiated Connection
+level: medium
+weight: 12
+mitre:
+- T1046
+type: match
+source: host
+query: (initiated:(true) AND (process:(*\python*) AND process:(*.exe*))) AND NOT ((dst_ip:(127.0.0.1) AND src_ip:(127.0.0.1)) OR ((command_line:(*pip.exe*) AND command_line:(*install*)))) AND NOT ((parent_process:(C:\ProgramData\Anaconda3\Scripts\conda.exe) AND (command_line:(*:\ProgramData\Anaconda3\Scripts\conda-script.py*) AND command_line:(*update*))) OR (parent_process:(C:\ProgramData\Anaconda3\python.exe) AND command_line:(*C:\ProgramData\Anaconda3\Scripts\jupyter-notebook-script.py*)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bef0bc5a-b9ae-425d-85c6-7b2d705980c6
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a Python process initiating a network connection. While this often relates to package installation, it can also indicate a potential malicious script communicating with a C&C server.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1046/T1046.md#atomic-test-4---port-scan-using-python
+- https://pypi.org/project/scapy/

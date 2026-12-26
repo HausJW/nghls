@@ -1,0 +1,26 @@
+id: sigma_bed978f8_7f3a_432b_82c5_9286a9b3031a
+familie: extern
+title: Shell Invocation via Env Command - Linux
+level: high
+weight: 20
+mitre:
+- T1059.004
+type: match
+source: host
+query: (process:(*/env) AND (command_line:(*/bin/bash*) OR command_line:(*/bin/dash*) OR command_line:(*/bin/fish*) OR command_line:(*/bin/sh*) OR command_line:(*/bin/zsh*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bed978f8-7f3a-432b-82c5-9286a9b3031a
+sigma_commit: 97a340d
+author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the env command to invoke a shell. This may indicate an attempt to bypass restricted environments, escalate privileges, or execute arbitrary commands.
+references:
+- https://gtfobins.github.io/gtfobins/env/#shell
+- https://github.com/elastic/detection-rules/blob/0aacc5e19292f764a002ea2093b2a076db35b589/rules/_deprecated/execution_shell_evasion_linux_binary.toml

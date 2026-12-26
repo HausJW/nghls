@@ -1,0 +1,20 @@
+id: nxdomain_loop
+familie: netz
+title: Viele Anfragen ohne Antwort (NXDOMAIN)
+level: medium
+weight: 5
+# -Auflage 4: mit der Anzahl skalieren, nicht mit dem Einzelfall.
+
+# 480 Anfragen -> 5 + 5*4 = 25 Punkte, Deckel 30.
+weight_per: 5
+weight_per_each: 100
+weight_cap: 30
+type: threshold
+mitre: [T1008]
+source: dns
+window: 60m
+count_min: 50
+group_by: [asset_id, domain]
+when:
+  nxdomain: true
+text: "{n}-mal {domain} ohne Antwort in {window} - entweder Tippfehler oder ein Name, den jemand erst anlegt"

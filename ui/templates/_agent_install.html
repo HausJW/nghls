@@ -1,0 +1,221 @@
+{# Einmal-Code ist genau einmal gueltig. Fuer jede weitere
+
+   Installation braucht es einen neuen - hier, ohne Neuladen. #}
+<div class="agent-step" id="code-neu-block">
+  <h3>{{ t('agent.new_code') }}</h3>
+  <p class="small">{{ t('agent.new_code_hint') }}</p>
+  <p>
+    <button type="button" class="btn-primary" id="code-neu">{{ t('agent.new_code_btn') }}</button>
+  </p>
+  <p id="code-neu-fehler" class="hinweis hinweis-rot" hidden></p>
+  <pre class="befehl" id="code-neu-aus" hidden></pre>
+  <p id="code-neu-kopie" hidden>
+    <button class="btn-primary" data-ziel="code-neu-aus">{{ t('agent.copy') }}</button>
+  </p>
+</div>
+
+<script>
+(function () {
+  var b = document.getElementById('code-neu');
+  if (!b) { return; }
+  b.addEventListener('click', function () {
+    b.disabled = true;
+    var f = document.getElementById('code-neu-fehler');
+    var a = document.getElementById('code-neu-aus');
+    var k = document.getElementById('code-neu-kopie');
+    f.hidden = true;
+    fetch('/agent/einmalcode', {method: 'POST'})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) {
+          f.textContent = d.grund || 'Kein Code erhalten';
+          f.hidden = false;
+          return;
+        }
+        a.textContent = d.code;
+        a.hidden = false;
+        k.hidden = false;
+        var cmd = document.getElementById('linux-install');
+        if (cmd) {
+          cmd.textContent = cmd.textContent.replace(/--\s+\S+\s*$/, '-- ' + d.code);
+        }
+      })
+      .catch(function () {
+        f.textContent = 'Aufnahme nicht erreichbar';
+        f.hidden = false;
+      })
+      .then(function () { b.disabled = false; });
+  });
+})();
+</script>
+
+  <p class="hint">{{ t('agent.step1_hint') }}</p>
+
+  <h3 class="schritt">{{ t("agent.step1_heading") }}</h3>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab{% if system != 'linux' and system != 'macos' %} active{% endif %}" data-os="windows" role="tab"
+            aria-selected="{{ 'true' if system != 'linux' and system != 'macos' else 'false' }}">Windows</button>
+    <button type="button" class="tab{% if system == 'linux' %} active{% endif %}" data-os="linux" role="tab"
+            aria-selected="{{ 'true' if system == 'linux' else 'false' }}">Linux</button>
+    <button type="button" class="tab{% if system == 'macos' %} active{% endif %}" data-os="macos" role="tab"
+            aria-selected="{{ 'true' if system == 'macos' else 'false' }}">macOS</button>
+  </div>
+
+  <div class="pane{% if system == 'linux' or system == 'macos' %} hidden{% endif %}" id="pane-windows">
+    <div class="agent-step">
+      <h3>{{ t('agent.what_logged') }}</h3>
+      <p class="small">
+        {{ t('agent.win_logged')|safe }}
+      </p>
+
+      <h3>{{ t('agent.download') }}</h3>
+      <p>
+        <a class="btn-download" href="/agent/download?os=windows"><span class="pfeil">⤓</span> {{ t('agent.win_download') }}</a>
+        <span class="muted small">{{ t('agent.win_token_set') }}</span>
+      </p>
+      {% if not token.verfuegbar %}
+      <p class="hint">{{ t('agent.win_endpoint_missing')|safe }}</p>
+      {% endif %}
+
+      <h3>{{ t('agent.install') }}</h3>
+      {# Entpacken, Ordnerwechsel und Installer in EINEM Block -
+
+         „Befehl kopieren" liefert die ganze Kette. #}
+      <pre class="befehl" id="win-install">{{ t('agent.win_zip_steps') }}</pre>
+      <p>
+        <button class="btn-primary" data-ziel="win-install">{{ t('agent.copy') }}</button>
+      </p>
+      <p class="hint">
+        {{ t('agent.win_unsigned')|safe }}
+      </p>
+
+    </div>
+  </div>
+
+  <div class="pane{% if system != 'linux' %} hidden{% endif %}" id="pane-linux">
+    <div class="agent-step">
+      <h3>{{ t('agent.what_logged') }}</h3>
+      <p class="small">
+        {{ t('agent.linux_logged')|safe }}
+      </p>
+
+      <h3>{{ t('agent.install_one') }}</h3>
+      <p class="small">{{ t('agent.linux_install_hint')|safe }}</p>
+      {# der Code gehoert in den Befehl. Ohne ihn antwortet der
+
+         Download mit 401 - ein frischer Rechner hat keine Sitzung. #}
+      {% if einmal_code %}
+      <pre class="befehl" id="linux-install">curl -fsSL {{ oeffentlich }}/agent/install.sh | sudo bash -s -- {{ einmal_code }}</pre>
+      <p>
+        <button class="btn-primary" data-ziel="linux-install">{{ t('agent.copy') }}</button>
+        <a class="btn-download" href="/agent/download?os=linux"><span class="pfeil">⤓</span> {{ t('agent.download_zip') }}</a>
+      </p>
+      {% else %}
+      {# Ohne Code gibt es keinen Befehl - also auch keinen Kopier-Knopf,
+         der auf nichts zeigt. #}
+      <p><a class="btn-primary" href="/agent?code=1&system=linux">{{ t('agent.code_create') }}</a></p>
+      <p class="hint">{{ t('agent.code_hint') }}</p>
+      <p>
+        <a class="btn-download" href="/agent/download?os=linux"><span class="pfeil">⤓</span> {{ t('agent.download_zip') }}</a>
+      </p>
+      {% endif %}
+      <p class="hint">{{ t('agent.linux_upgrade_hint')|safe }}</p>
+
+      <h3>{{ t('agent.script_files') }}</h3>
+      <pre class="befehl">{{ t('agent.linux_filelist') }}</pre>
+
+    </div>
+  </div>
+
+  <div class="pane{% if system != 'macos' %} hidden{% endif %}" id="pane-macos">
+    <div class="agent-step">
+      <h3>{{ t('agent.what_logged') }}</h3>
+      <p class="small">
+        {{ t('agent.macos_logged')|safe }}
+      </p>
+
+      <h3>{{ t('agent.download') }}</h3>
+      <p>
+        <a class="btn-download" href="/agent/download?os=macos"><span class="pfeil">⤓</span> {{ t('agent.macos_download') }}</a>
+        <span class="muted small">{{ t('agent.macos_note') }}</span>
+      </p>
+
+      <h3>{{ t('agent.install') }}</h3>
+      <pre class="befehl" id="macos-install">{{ t('agent.macos_steps') }}</pre>
+      <p>
+        <button class="btn-primary" data-ziel="macos-install">{{ t('agent.copy') }}</button>
+      </p>
+      <p class="hint">{{ t('agent.macos_hint')|safe }}</p>
+
+    </div>
+  </div>
+
+<section class="card">
+  <h2>{{ t('agent.step2') }}</h2>
+  <p class="hint">{{ t('agent.step2_hint') }}</p>
+  {% if token.verfuegbar %}
+  <p>
+    <span class="dot ok">●</span> {{ t('agent.present') }}
+    <button type="button" class="btn-sm" onclick="tokenZeigen()">{{ t('agent.show') }}</button>
+    <span id="token-wert" class="token"></span>
+  </p>
+  <form method="post" action="/agent/token/neu"
+        onsubmit="return confirm('{{ t('agent.renew_confirm') }}');">
+    <button type="submit" class="btn-sm">{{ t('agent.renew') }}</button>
+    <span class="muted small">{{ t('agent.renew_hint') }}</span>
+  </form>
+  {% else %}
+  <p class="empty">{{ token.grund|system_en }}</p>
+  <p class="hint">{{ t('agent.token_endpoint_hint')|safe }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('agent.step3') }}</h2>
+  <p class="hint">{{ t('agent.step3_hint') }}</p>
+  <form method="post" action="/agent/test">
+    <button type="submit" class="btn-sm">{{ t('agent.send_test') }}</button>
+    <span class="muted small">{{ t('agent.send_test_hint') }}</span>
+  </form>
+</section>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-ziel]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.dataset.ziel);
+      if (!el) { return; }
+      var text = el.textContent.trim();
+      var fertig = function () {
+        var alt = b.textContent;
+        b.textContent = {{ t('agent.copied')|tojson }};
+        setTimeout(function () { b.textContent = alt; }, 1500);
+      };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(fertig);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); fertig();
+      }
+    });
+  });
+})();
+</script>
+
+<section class="card">
+  <h2>{{ t('agent.remove') }}</h2>
+  <p class="hint">{{ t('agent.remove_hint') }}</p>
+  <details class="klapp">
+    <summary>Windows</summary>
+    <pre class="befehl">{{ t('agent.remove_windows') }}</pre>
+  </details>
+  <details class="klapp">
+    <summary>Linux</summary>
+    <pre class="befehl">{{ t('agent.remove_linux') }}</pre>
+  </details>
+  <details class="klapp">
+    <summary>macOS</summary>
+    <pre class="befehl">{{ t('agent.remove_macos') }}</pre>
+  </details>
+</section>

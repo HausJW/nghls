@@ -1,0 +1,26 @@
+id: sigma_d7bcd677_645d_4691_a8d4_7a5602b780d1
+familie: extern
+title: Potential PowerShell Command Line Obfuscation
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:/\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+.*\+/ OR command_line:/\{.*\{.*\{.*\{.*\{.*\{.*\{.*\{.*\{.*\{/ OR command_line:/\^.*\^.*\^.*\^.*\^/ OR command_line:/`.*`.*`.*`.*`/))) AND NOT ((parent_process:(C:\Program Files\Amazon\SSM\ssm-document-worker.exe)) OR ((command_line:(*new EventSource("Microsoft.Windows.Sense.Client.Management"*) OR command_line:(*public static extern bool InstallELAMCertificateInfo(SafeFileHandle handle);*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d7bcd677-645d-4691-a8d4-7a5602b780d1
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov (idea), Vasiliy Burov (rule), oscd.community, Tim Shelton (fp)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the PowerShell command lines with special characters
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-powershell-abuse?slide=64

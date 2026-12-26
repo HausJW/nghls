@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwort ändern - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<script>
+/* Theme wie im Hauptfenster */
+(function () {
+  var ausUrl = new URLSearchParams(location.search).get('thema');
+  if (ausUrl) {
+    document.documentElement.dataset.theme = ausUrl;
+    return;
+  }
+  var w = localStorage.getItem('ndr-theme');
+  if (w === 'hell' || w === 'dunkel') {
+    document.documentElement.dataset.theme = w;
+  } else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.dataset.theme = 'dunkel';
+  }
+})();
+</script>
+<style>
+.im-fenster .sidebar{display:none}
+.im-fenster main{margin-left:0;padding:14px}
+</style>
+</head>
+<body class="im-fenster">
+<main>
+  <h1 style="margin:0 0 6px;font-size:20px">Passwort ändern</h1>
+  <p class="small muted" style="margin:0 0 14px">Das Passwort gilt für die Anmeldung an NGHLS.</p>
+
+  {% if fehler %}<p class="hinweis hinweis-rot" role="alert">{{ fehler }}</p>{% endif %}
+
+  <form method="post" action="/settings/passwort" class="formular">
+    <label>Aktuelles Passwort
+      <input type="password" name="alt" autocomplete="current-password" required>
+    </label>
+    <label>Neues Passwort (mindestens 6 Zeichen)
+      <input type="password" name="neu" autocomplete="new-password" minlength="6" required>
+    </label>
+    <label>Neues Passwort, noch einmal
+      <input type="password" name="neu2" autocomplete="new-password" minlength="6" required>
+    </label>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button type="submit">Passwort ändern</button>
+      <a class="btn-sm" href="/settings">Abbrechen</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

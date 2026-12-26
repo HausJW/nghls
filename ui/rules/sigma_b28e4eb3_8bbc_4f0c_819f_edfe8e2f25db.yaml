@@ -1,0 +1,26 @@
+id: sigma_b28e4eb3_8bbc_4f0c_819f_edfe8e2f25db
+familie: extern
+title: ESXi Account Creation Via ESXCLI
+level: medium
+weight: 12
+mitre:
+- T1059.012
+- T1136
+type: match
+source: host
+query: (process:(*/esxcli) AND (command_line:(*system *) AND command_line:(*account *) AND command_line:(*add *)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b28e4eb3-8bbc-4f0c-819f-edfe8e2f25db
+sigma_commit: 97a340d
+author: Cedric Maurugeon
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects user account creation on ESXi system via esxcli
+references:
+- https://developer.broadcom.com/xapis/esxcli-command-reference/7.0.0/namespace/esxcli_system.html

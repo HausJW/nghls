@@ -1,0 +1,27 @@
+id: sigma_e9f8f8cc_07cc_4e81_b724_f387db9175e4
+familie: extern
+title: Potentially Suspicious Execution Of Regasm/Regsvcs With Uncommon Extension
+level: medium
+weight: 12
+mitre:
+- T1218.009
+type: match
+source: host
+query: ((((process:(*\Regsvcs.exe) OR process:(*\Regasm.exe)) OR (file_name_original:(RegSvcs.exe) OR file_name_original:(RegAsm.exe)))) AND ((command_line:(*.dat*) OR command_line:(*.gif*) OR command_line:(*.jpeg*) OR command_line:(*.jpg*) OR command_line:(*.png*) OR command_line:(*.txt*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e9f8f8cc-07cc-4e81-b724-f387db9175e4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious execution of the Regasm/Regsvcs utilities with an uncommon extension.
+references:
+- https://www.fortiguard.com/threat-signal-report/4718?s=09
+- https://lolbas-project.github.io/lolbas/Binaries/Regasm/
+- https://lolbas-project.github.io/lolbas/Binaries/Regsvcs/

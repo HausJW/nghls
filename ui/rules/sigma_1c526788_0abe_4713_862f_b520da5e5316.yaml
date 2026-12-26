@@ -1,0 +1,23 @@
+id: sigma_1c526788_0abe_4713_862f_b520da5e5316
+familie: extern
+title: Chromium Browser Headless Execution To Mockbin Like Site
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\brave.exe) OR process:(*\chrome.exe) OR process:(*\msedge.exe) OR process:(*\opera.exe) OR process:(*\vivaldi.exe))) AND (command_line:(*--headless*)) AND ((command_line:(*://run.mocky*) OR command_line:(*://mockbin*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1c526788-0abe-4713-862f-b520da5e5316
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a Chromium based browser process with the "headless" flag and a URL pointing to the mockbin.org service (which can be used to exfiltrate data).
+references:
+- https://www.zscaler.com/blogs/security-research/steal-it-campaign

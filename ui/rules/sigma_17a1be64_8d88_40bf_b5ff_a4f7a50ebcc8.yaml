@@ -1,0 +1,26 @@
+id: sigma_17a1be64_8d88_40bf_b5ff_a4f7a50ebcc8
+familie: extern
+title: Suspicious New Service Creation
+level: high
+weight: 20
+mitre:
+- T1543.003
+type: match
+source: host
+query: ((process:(*\sc.exe) AND (command_line:(*create*) AND command_line:(*binPath=*))) OR ((command_line:(*New-Service*) AND command_line:(*-BinaryPathName*)))) AND ((command_line:(*powershell*) OR command_line:(*mshta*) OR command_line:(*wscript*) OR command_line:(*cscript*) OR command_line:(*svchost*) OR command_line:(*dllhost*) OR command_line:(*cmd *) OR command_line:(*cmd.exe /c*) OR command_line:(*cmd.exe /k*) OR command_line:(*cmd.exe /r*) OR command_line:(*rundll32*) OR command_line:(*C:\Users\Public*) OR command_line:(*\Downloads\*) OR command_line:(*\Desktop\*) OR command_line:(*\Microsoft\Windows\Start Menu\Programs\Startup\*) OR command_line:(*C:\Windows\TEMP\*) OR command_line:(*\AppData\Local\Temp*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 17a1be64-8d88-40bf-b5ff-a4f7a50ebcc8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a new service via "sc" command or the powershell "new-service" cmdlet with suspicious binary paths
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1543.003/T1543.003.md
+- https://web.archive.org/web/20180331144337/https://www.fireeye.com/blog/threat-research/2018/03/sanny-malware-delivery-method-updated-in-recently-observed-attacks.html

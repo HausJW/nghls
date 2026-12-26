@@ -1,0 +1,25 @@
+id: sigma_62b20d44_1546_4e61_afce_8e175eb9473c
+familie: extern
+title: Service StartupType Change Via PowerShell Set-Service
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: (((process:(*\powershell.exe) OR file_name_original:(PowerShell.EXE))) AND ((command_line:(*Set-Service*) AND command_line:(*-StartupType*)) AND (command_line:(*Disabled*) OR command_line:(*Manual*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 62b20d44-1546-4e61-afce-8e175eb9473c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the PowerShell "Set-Service" cmdlet to change the startup type of a service to "disabled" or "manual"
+references:
+- https://www.virustotal.com/gui/file/38283b775552da8981452941ea74191aa0d203edd3f61fb2dee7b0aea3514955

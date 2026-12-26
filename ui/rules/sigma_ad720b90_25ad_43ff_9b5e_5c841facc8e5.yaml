@@ -1,0 +1,25 @@
+id: sigma_ad720b90_25ad_43ff_9b5e_5c841facc8e5
+familie: extern
+title: User Added to Local Administrators Group
+level: medium
+weight: 12
+mitre:
+- T1098
+type: match
+source: host
+query: ((((command_line:(*localgroup *) AND command_line:(* /add*)) OR (command_line:(*Add-LocalGroupMember *) AND command_line:(* -Group *)))) AND ((command_line:(* administrators *) OR command_line:(* administrateur*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ad720b90-25ad-43ff-9b5e-5c841facc8e5
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects addition of users to the local administrator group via "Net" or "Add-LocalGroupMember".
+references:
+- https://blog.talosintelligence.com/recent-cyber-attack/

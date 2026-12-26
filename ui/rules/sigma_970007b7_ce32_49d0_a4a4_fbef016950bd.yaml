@@ -1,0 +1,26 @@
+id: sigma_970007b7_ce32_49d0_a4a4_fbef016950bd
+familie: extern
+title: Potential Configuration And Service Reconnaissance Via Reg.EXE
+level: medium
+weight: 12
+mitre:
+- T1007
+- T1012
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND (command_line:(* query *)) AND ((command_line:(*currentVersion\windows*) OR command_line:(*winlogon\*) OR command_line:(*currentVersion\shellServiceObjectDelayLoad*) OR command_line:(*currentVersion\run*) OR command_line:(*currentVersion\policies\explorer\run*) OR command_line:(*currentcontrolset\services*)))) AND NOT ((parent_process:(*\Yammer.exe) AND command_line:(C:\Windows\system32\reg.exe QUERY HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Yammer)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 970007b7-ce32-49d0-a4a4-fbef016950bd
+sigma_commit: 97a340d
+author: Timur Zinniatullin, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of "reg.exe" in order to query reconnaissance information from the registry. Adversaries may interact with the Windows registry to gather information about credentials, the system, configuration, and installed software.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1012/T1012.md

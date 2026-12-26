@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+{# GEMESSEN - Alarme ohne evidence (z.B. PBS-Hinweise)
+
+   liessen die Seite mit UndefinedError abstuerzen. #}
+{% set ev = alert.get('evidence') or {} %}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ alert.domain }} - {{ t('nav.alerts') }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<p><a href="/alerts" class="back">{{ t('alert_d.back') }}</a></p>
+
+<section class="card">
+  <h2>
+    <span class="sev sev-{{ alert.severity }}">{{ t('sev.' ~ alert.severity, default=alert.severity_de) }}</span>
+    {{ (alert.rule_name or alert.rule)|title_en }}
+    {% if alert.familie and alert.familie != 'unbekannt' %}
+    <span class="fam fam-{{ alert.familie }}">{{ alert.familie }}</span>
+    {% endif %}
+  </h2>
+  {% if alert.domain %}<p class="rule-line">{{ alert.domain }}</p>{% endif %}
+  <p class="hint">
+    Score <strong>{{ alert.score }}</strong> ·
+    {{ alert.time_display or '-' }}
+  </p>
+
+  {# Was war der Auslöser - in Klartext, für jeden Alarm. #}
+
+  <div class="why-box">
+    <strong>{{ t('alert_d.trigger') }}</strong>
+    {{ (alert.title or alert.text or (alert.rule_name or alert.rule))|text_en }}
+  </div>
+
+  {# Jeder Alarm laesst sich direkt an den Assistenten geben. #}
+
+  <form method="post" action="/assistant" class="assist-inline">
+    <input type="hidden" name="frage"
+      value="Alarm &bdquo;{{ (alert.rule_name or alert.rule)|text_en }}&ldquo; auf {{ alert.asset_ip or 'unbekannt' }} ({{ alert.asset_name or 'Ger&auml;t' }}), Stufe {{ alert.severity }}, Score {{ alert.score }}, {{ alert.time_display or '' }}. Warum kam der Alarm, was ist betroffen, ist er echt &mdash; und was soll ich konkret tun?">
+    <button type="submit" class="btn-sm">{{ t('alert_d.ask') }}</button>
+  </form>
+  {% if alert.hilfe and alert.hilfe.was %}
+  <div class="hint">
+    {% for w in alert.hilfe.was %}<p>{{ w }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  {% if ev and ev.contributors and alert.source != 'risk' %}
+  <details class="hint">
+    <summary>{{ t('alert_d.score_how', n=ev.contributors|length) }}</summary>
+    <ul class="small">
+      {% for k in ev.contributors %}
+      <li><strong>{{ k.points }}</strong> {{ t('alert_d.points_label') }} · <code>{{ k.rule_id }}</code> - {{ k.text|text_en }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if alert.regel_autor %}
+  <p class="small muted">{{ t('finding.rule_by', title=((alert.rule_name or alert.rule)|title_en),
+    author=alert.regel_autor, sigma=(alert.regel_sigma or '-'), license=(alert.regel_lizenz or 'DRL-1.1')) }}</p>
+  {% endif %}
+
+  <table class="kv">
+    <tr><th>{{ t('common.asset') }}</th><td>
+      {% if alert.source == 'syslog' and ev and not ev.asset_bekannt %}
+        <span class="muted">{{ alert.asset_ip }} - {{ t('alert_d.foreign_asset') }}</span>
+      {% else %}
+        <a href="/assets/{{ alert.asset_ip }}">{{ alert.asset_name }}</a>
+        <span class="muted">({{ alert.asset_ip }}, {{ alert.asset_role or '?' }})</span>
+      {% endif %}
+    </td></tr>
+    <tr><th>{{ t('alert_d.baseline') }}</th><td class="muted">{{ alert.baseline_conf }}</td></tr>
+    <tr><th>{{ t('common.state') }}</th><td>{{ alert.status }}</td></tr>
+    {% if window %}
+    <tr><th>{{ t('alert_d.timeline') }}</th><td class="small">±{{ window.minutes }} min
+        ({{ window.from }} - {{ window.to }}) ·
+        DNS {{ av_counts.DNS }} · Flow {{ av_counts.Flow }} · Syslog {{ av_counts.Syslog }}</td></tr>
+    {% endif %}
+  </table>
+
+  {% if request.query_params.get('note') %}
+  <div class="warn-box {{ 'ok-box' if request.query_params.get('action') == 'ok' else '' }}">
+    {{ request.query_params.get('note') }}
+  </div>
+  {% endif %}
+
+  {% if alert.hilfe and alert.hilfe.tun %}
+  <h3>{{ t('alert_d.recommendation') }}</h3>
+  <ol class="small">
+    {% for t in alert.hilfe.tun %}<li>{{ t }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+
+  <h3>{{ t('alert_d.actions') }}</h3>
+  <div class="actions">
+    <form method="post" action="/alerts/{{ alert_id }}/close">
+      <button type="submit" class="btn-sm">{{ t('alert_d.close') }}</button>
+      <span class="muted small">{{ t('alert_d.close_hint') }}</span>
+    </form>
+
+    <form method="post" action="/alerts/{{ alert_id }}/ack">
+      <button type="submit" class="btn-sm">{{ t('alert_d.ack') }}</button>
+      <span class="muted small">{{ t('alert_d.ack_hint') }}</span>
+    </form>
+
+    <form method="post" action="/alerts/{{ alert_id }}/false-positive">
+      <input type="text" name="reason" placeholder="{{ t('alert_d.reason') }}" required>
+      <button type="submit" class="btn-sm">{{ t('alert_d.false_positive') }}</button>
+      <span class="muted small">{{ t('alert_d.fp_hint') }}</span>
+    </form>
+
+    <form method="post" action="/alerts/{{ alert_id }}/suppress">
+      <input type="text" name="reason" placeholder="{{ t('alert_d.reason') }}" required>
+      <input type="number" name="tage" value="7" min="1" max="365">
+      <button type="submit" class="btn-sm">{{ t('alert_d.suppress') }}</button>
+      <span class="muted small">{{ t('alert_d.suppress_hint') }}</span>
+    </form>
+
+    {% if alert.pbs_gast %}
+    {# Sicherungsmahnung fuer einen Gast dauerhaft abstellen. #}
+
+    <form method="post" action="/pbs/ausnehmen">
+      <input type="hidden" name="vmid" value="{{ alert.pbs_gast }}">
+      <input type="hidden" name="name" value="{{ alert.asset_name or alert.domain or '' }}">
+      <input type="hidden" name="zurueck" value="{{ alert_id }}">
+      <button type="submit" class="btn-sm">Für dieses Gerät nicht mehr melden</button>
+      <span class="muted small">
+        Trägt das Gerät in die Ausnahmen der PBS-Quelle ein - der Sammler
+        erzeugt die Mahnung dann nicht wieder. Zurücknehmen: Feld
+        „Ausnahmen" in den Einstellungen der PBS-Quelle leeren.
+      </span>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card" id="alert_assign">
+  <h2>{{ t('alert_d.work') }}</h2>
+  <p class="hint">
+    {{ t('alert_d.assignee') }}:
+    <strong>{{ alert.assignee or t('alert_d.nobody') }}</strong>
+  </p>
+  <div class="actions">
+    <form method="post" action="/alerts/{{ alert_id }}/assign">
+      <input type="text" name="wer" value="{{ alert.assignee or '' }}"
+             placeholder="{{ t('alert_d.assignee_ph') }}">
+      <button type="submit" class="btn-sm">{{ t('alert_d.assign') }}</button>
+    </form>
+    <form method="post" action="/alerts/{{ alert_id }}/note">
+      <input type="text" name="text" placeholder="{{ t('alert_d.note_ph') }}" required>
+      <button type="submit" class="btn-sm">{{ t('alert_d.add_note') }}</button>
+    </form>
+  </div>
+  {% if alert.notes %}
+  <ul class="small">
+    {% for n in alert.notes %}
+    <li><span class="muted">{{ n.ts }} · {{ n.von }}</span> - {{ n.text }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{{ t('alert_d.no_notes') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('alert_d.timeline') }}</h2>
+  {% if timeline %}
+  <table class="compact timeline">
+    <thead><tr><th>{{ t('common.time') }}</th><th>{{ t('alert_d.track') }}</th><th>{{ t('alert_d.event') }}</th></tr></thead>
+    <tbody>
+    {% for e in timeline %}
+      <tr>
+        <td class="small muted">{{ e.t }}</td>
+        <td><span class="track track-{{ e.track }}">{{ e.track }}</span></td>
+        <td class="small">{{ e.text|text_en }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if av_truncated %}
+  <p class="hint">{{ t('alert_d.truncated') }}</p>
+  {% endif %}
+  {% else %}
+  <p class="empty">{{ (av_note|text_en) or t('alert_d.no_events') }}</p>
+  {% endif %}
+  {# Jede Spur wird benannt, auch wenn sie leer ist - sonst sieht es aus, als
+     gäbe es sie nicht (A-181). #}
+  {% for track in ['DNS', 'Flow', 'Syslog'] %}
+    {% if av_counts.get(track, 0) == 0 %}
+    <p class="hint">{{ t('alert_d.no_events_track', track=track) }}</p>
+    {% endif %}
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>{{ t('alert_d.dns_link') }}</h2>
+  {% if links %}
+  <table class="compact">
+    <thead>
+      <tr><th>{{ t('common.domain') }}</th><th>{{ t('alert_d.resolved_to') }}</th><th class="num">{{ t('alert_d.flows') }}</th>
+          <th class="num">{{ t('asset.bytes') }}</th><th>{{ t('alert_d.period') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for l in links %}
+      <tr>
+        <td>{{ l.domain }}</td>
+        <td><code>{{ l.ip }}</code></td>
+        <td class="num">{{ l.flows }}</td>
+        <td class="num">{{ l.bytes }}</td>
+        <td class="small muted">{{ l.first or '-' }}-{{ l.last or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('alert_d.no_flows') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('alert_d.normal') }}</h2>
+  {% if ctx_profile %}
+    <p class="hint">{{ t('alert_d.profile', flows=ctx_profile.flow_count,
+      days=((ctx_profile.history_days or 0)|round(1)),
+      window=(ctx_profile.window_days|round(0)|int)) }}</p>
+    {% if ctx_profile.peers %}
+    <table class="compact">
+      <thead><tr><th>{{ t('alert_d.usual_peer') }}</th><th>{{ t('alert_d.direction') }}</th>
+          <th class="num">{{ t('alert_d.connections') }}</th><th>{{ t('alert_d.ports') }}</th></tr></thead>
+      <tbody>
+      {% for p in ctx_profile.peers %}
+        <tr>
+          <td>{{ p.peer }}</td>
+          <td class="muted small">{{ t('alert_d.internal') if p.scope == 'internal' else t('alert_d.external') }}</td>
+          <td class="num">{{ p.hits }}</td>
+          <td class="small muted">{{ p.ports|join(', ') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  {% else %}
+    <p class="empty">{{ t('alert_d.no_profile') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('alert_d.assessment') }}</h2>
+  {% if ctx_risk %}
+  <table class="kv">
+    <tr><th>{{ t('alert_d.risk') }}</th><td>
+        {% if alert.risk_score is not none and alert.risk_score != ctx_risk.points %}
+          {{ t('alert_d.at_trigger') }} <strong>{{ alert.risk_score }}</strong> ·
+          {{ t('alert_d.current') }} <strong>{{ ctx_risk.points }}</strong>
+        {% else %}
+          <strong>{{ ctx_risk.points }}</strong>
+        {% endif %}
+        <span class="muted">({{ ctx_risk.level or '-' }})</span></td></tr>
+    {% if ctx_risk.top_contributors %}
+    <tr><th>{{ t('alert_d.contributors') }}</th><td class="small">
+      {% for c in ctx_risk.top_contributors %}
+        {{ (c.text or c.reason or c.rule_id or c.rule or c.name)|text_en }}
+        <span class="muted">({{ c.points }})</span>
+        {% if not loop.last %} · {% endif %}
+      {% endfor %}</td></tr>
+    {% endif %}
+  </table>
+  {% endif %}
+  {% if ctx_findings %}
+  <table class="compact">
+    <thead><tr>
+        <th>{{ t('common.rule') }}</th><th>{{ t('alert_d.finding_site') }}</th><th class="num">{{ t('alert_d.weight') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for f in ctx_findings %}
+      <tr>
+        <td class="small muted">{{ f.rule_id or f.reason or f.rule or '-' }}</td>
+        <td class="small">
+          {{ (f.text or f.description or f.indicator or '-')|text_en }}
+          {% if f.indicator and f.text and f.indicator not in f.text %}
+            <br><code class="small">{{ f.indicator }}</code>
+          {% endif %}
+          {% if f.mitre %}<span class="muted small"> · {{ f.mitre|join(', ') }}</span>{% endif %}
+        </td>
+        <td class="num">{{ f.weight if f.weight is not none else (f.points if f.points is not none else '-') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif not ctx_risk %}
+    <p class="empty">{{ t('alert_d.no_findings') }}</p>
+  {% endif %}
+</section>
+
+{% if raw_dns or raw_flows %}
+<details class="card raw">
+  <summary>{{ t('alert_d.raw') }}</summary>
+  {% for d in raw_dns %}
+  <h3>DNS</h3>
+  <pre>{{ d|tojson(indent=1) }}</pre>
+  {% endfor %}
+  {% for f in raw_flows %}
+  <h3>Flow</h3>
+  <pre>{{ f|tojson(indent=1) }}</pre>
+  {% endfor %}
+</details>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('alert_d.why') }}</h2>
+  {% if alert.source == 'syslog' %}
+  <p>
+    {{ t('alert_d.syslog_why', ip=ev.from_ip,
+         minutes=ev.window_minutes,
+         n=ev.occurrences_in_window,
+         user=(t('alert_d.syslog_user', user=ev.user) if ev.user else '')) }}
+    {% if ev.asset_bekannt %}
+      {{ t('alert_d.asset_belongs', asset=alert.asset_name) }}
+    {% else %}
+      {{ t('alert_d.foreign') }}
+    {% endif %}
+  </p>
+  {% elif ev.occurrences_in_window is defined and ev.occurrences_in_window is not none %}
+  <p>
+    {{ t('alert_d.domain_why', domain=alert.domain, asset=alert.asset_name,
+         minutes=ev.window_minutes,
+         n=ev.occurrences_in_window,
+         before=ev.occurrences_before_window) }}
+  </p>
+  {% else %}
+  <p>
+    {{ t('alert_d.risk_why', asset=alert.asset_name,
+         score=(t('alert_d.score_trigger', n=alert.risk_score) if alert.risk_score else '')) }}
+    {% if ctx_findings %}
+      {{ t('alert_d.risk_reason', n=ctx_findings|length,
+           rules=(t('alert_d.rules', rules=(alert.rule_ids|join(', '))) if alert.rule_ids else '')) }}
+    {% endif %}
+  </p>
+  {% endif %}
+
+  {% if ev.family_known %}
+  <div class="why-box" style="border-left-color:var(--warn)">
+    <strong>{{ t('alert_d.known_family') }}</strong> <code>{{ ev.domain_family }}</code><br>
+    <span class="muted">{{ t('alert_d.known_family_text',
+      examples=(ev.family_examples|join(', '))) }}</span><br>
+    <span class="muted">{{ t('alert_d.family_reason') }}</span>
+  </div>
+  {% endif %}
+
+  <h3>{{ t('alert_d.score_breakdown') }}</h3>
+  <table class="compact">
+    <tr><th>{{ t('alert_d.factor') }}</th><th>{{ t('alert_d.value') }}</th><th class="num">{{ t('alert_d.points_label') }}</th></tr>
+    {% for r in ev.score_reasons %}
+    <tr>
+      <td>{{ r.factor }}</td>
+      <td class="muted">{{ r.value }}</td>
+      <td class="num">+{{ r.points }}</td>
+    </tr>
+    {% endfor %}
+    <tr style="border-top:1px solid var(--border)">
+      <td><strong>{{ t('alert_d.sum') }}</strong></td><td></td>
+      <td class="num"><strong>{{ alert.score }}</strong></td>
+    </tr>
+  </table>
+  <p class="hint">{{ t('alert_d.thresholds') }}</p>
+</section>
+
+<section class="card">
+  <h2>{{ t('alert_d.requests') }}</h2>
+  {% if occurrences %}
+  <table class="compact">
+    <tr><th>{{ t('common.time') }}</th><th>{{ t('alert_d.type') }}</th><th>{{ t('common.state') }}</th><th>{{ t('alert_d.answer') }}</th></tr>
+    {% for o in occurrences %}
+    <tr>
+      <td class="muted">{{ o.t[:19] if o.t else '-' }}</td>
+      <td>{{ o.qtype or '-' }}</td>
+      <td>{{ o.status or '-' }}
+        {% if o.blocked %}<span class="dot down">●</span>{% endif %}</td>
+      <td class="muted">{{ (o.answer or '-')[:40] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">{{ t('alert_d.retention') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('alert_d.other_domains') }}</h2>
+  {% if other_domains %}
+  <table class="compact">
+    {% for d in other_domains %}
+    <tr>
+      <td {% if d.domain == alert.domain %}style="color:var(--warn)"{% endif %}>{{ d.domain }}</td>
+      <td class="num">{{ d.count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="hint">{{ t('alert_d.other_hint') }}</p>
+  {% else %}
+  <p class="empty">{{ t('alert_d.no_other') }}</p>
+  {% endif %}
+</section>
+
+{% if baseline %}
+<section class="card">
+  <h2>{{ t('alert_d.baseline_asset') }}</h2>
+  <table class="kv">
+    <tr><th>{{ t('alert_d.confidence') }}</th><td><span class="conf conf-{{ baseline.confidence }}">{{ baseline.confidence }}</span></td></tr>
+    <tr><th>{{ t('alert_d.window') }}</th><td>{{ t('alert_d.window_value', n=baseline.window_minutes|int, days=zahl(baseline.window_days, 1)) }}</td></tr>
+    <tr><th>{{ t('alert_d.coverage') }}</th><td>{{ t('alert_d.coverage_value', n=zahl(((baseline.data_coverage * 100) | round(1)), 1)) }}</td></tr>
+    <tr><th>{{ t('alert_d.observations') }}</th><td>{{ baseline.sample_count }}</td></tr>
+    <tr><th>{{ t('alert_d.known_domains') }}</th><td>{{ baseline.dns.unique_domains }}</td></tr>
+  </table>
+  {% if baseline.confidence in ['none', 'low'] %}
+  <p class="warn-box">{{ t('alert_d.baseline_weak') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

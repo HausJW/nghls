@@ -1,0 +1,26 @@
+id: sigma_1012f107_b8f1_4271_af30_5aed2de89b39
+familie: extern
+title: Terminal Service Process Spawn
+level: high
+weight: 20
+mitre:
+- T1190
+- T1210
+type: match
+source: host
+query: ((parent_command_line:(*\svchost.exe*) AND parent_command_line:(*termsvcs*))) AND NOT (((process:(*\rdpclip.exe) OR process:(*:\Windows\System32\csrss.exe) OR process:(*:\Windows\System32\wininit.exe) OR process:(*:\Windows\System32\winlogon.exe))) OR (process:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1012f107-b8f1-4271-af30-5aed2de89b39
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a process spawned by the terminal service server process (this could be an indicator for an exploitation of CVE-2019-0708)
+references:
+- https://securingtomorrow.mcafee.com/other-blogs/mcafee-labs/rdp-stands-for-really-do-patch-understanding-the-wormable-rdp-vulnerability-cve-2019-0708/

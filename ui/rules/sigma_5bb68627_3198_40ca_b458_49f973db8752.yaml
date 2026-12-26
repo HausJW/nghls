@@ -1,0 +1,29 @@
+id: sigma_5bb68627_3198_40ca_b458_49f973db8752
+familie: extern
+title: Rundll32 gestartet (Argumente pruefen)
+level: high
+weight: 10
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((command_line:(rundll32.exe) OR command_line:(rundll32))) AND (command_line:(*\\Temp\\*) OR command_line:(*\\AppData\\*) OR command_line:(*\\Users\\Public\\*) OR command_line:(*\\Downloads\\*) OR command_line:(*javascript:*) OR command_line:(*http://*) OR command_line:(*https://*) OR command_line:(*.dll,#*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5bb68627-3198-40ca-b458-49f973db8752
+sigma_commit: 97a340d
+author: Bartlomiej Czyz, Relativity
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: >-
+  Eingeengt: nicht mehr jeder rundll32-Start, sondern nur mit auffaelligem
+  Argument (Temp, AppData, Users\Public, Downloads, javascript:, http(s):,
+  .dll,#). Die Bordmittel (AppxDeploymentClient.dll, PcaSvc.dll, shell32)
+  fallen damit weg; das waren die Fehlalarme.
+references:
+- https://bczyz1.github.io/2021/01/30/psexec.html

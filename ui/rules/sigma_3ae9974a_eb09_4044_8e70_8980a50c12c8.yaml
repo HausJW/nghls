@@ -1,0 +1,27 @@
+id: sigma_3ae9974a_eb09_4044_8e70_8980a50c12c8
+familie: extern
+title: Suspicious Explorer Process with Whitespace Padding - ClickFix/FileFix
+level: high
+weight: 20
+mitre:
+- T1027.010
+- T1204.004
+type: match
+source: host
+query: ((parent_process:(*\explorer.exe) AND command_line:(*#*)) AND ((command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *) OR command_line:(*            *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3ae9974a-eb09-4044-8e70-8980a50c12c8
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects process creation with suspicious whitespace padding followed by a '#' character, which may indicate ClickFix or FileFix techniques used to conceal malicious commands from visual inspection. ClickFix and FileFix are social engineering attack techniques where adversaries distribute phishing documents or malicious links that deceive users into opening the Windows Run dialog box or File Explor
+references:
+- https://expel.com/blog/cache-smuggling-when-a-picture-isnt-a-thousand-words/
+- https://mrd0x.com/filefix-clickfix-alternative/

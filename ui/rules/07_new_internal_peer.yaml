@@ -1,0 +1,22 @@
+id: new_internal_peer
+familie: netz
+title: Erstmaliger Kontakt im internen Netz
+level: info
+# Beobachtung, kein Alarm. Der Treffer bleibt in ndr-findings und auf
+
+# der Geräteseite, zahlt aber nicht in den Score ein.
+alarmrelevant: false
+weight: 0
+begruendung: "Ein internes Ziel ist ein Ziel, kein Vorfall."
+# Die Ausnahme (Server, neuer Port, kein DNS/NTP/DHCP/mDNS) bleibt ein Befund:
+# dafür steht `unusual_port` mit weight 8 bereit - kein eigener Alarmtyp.
+type: threshold
+mitre: [T1021]
+source: flow
+window: 15m
+count_min: 1
+group_by: [asset_id, dst_ip]
+when:
+  internal: true
+  not_in_profile: true
+text: "{asset} spricht {dst_ip}:{dst_port} an - erstmals seit 7 Tagen"

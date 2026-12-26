@@ -1,0 +1,26 @@
+id: sigma_e312efd0_35a1_407f_8439_b8d434b438a6
+familie: extern
+title: Potential PowerShell Obfuscation Via WCHAR/CHAR
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*[char]0x*) OR command_line:(*(WCHAR)0x*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e312efd0-35a1-407f-8439-b8d434b438a6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious encoded character syntax often used for defense evasion
+references:
+- https://twitter.com/0gtweet/status/1281103918693482496

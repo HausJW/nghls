@@ -1,0 +1,24 @@
+id: sigma_ec88289a_7e1a_4cc3_8d18_bd1f60e4b9ba
+familie: extern
+title: Persistence Via TypedPaths - CommandLine
+level: medium
+weight: 12
+type: match
+source: host
+query: (command_line:(*\Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ec88289a-7e1a-4cc3-8d18-bd1f60e4b9ba
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects modification addition to the 'TypedPaths' key in the user or admin registry via the commandline. Which might indicate persistence attempt
+references:
+- https://twitter.com/dez_/status/1560101453150257154
+- https://forensafe.com/blogs/typedpaths.html

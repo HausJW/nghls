@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# der 2-Stunden-Feed (nvdcve-2.0-recent). Die Jahresfeeds laufen
+
+# einmalig bzw. von Hand; dieser Takt haelt den Bestand frisch.
+[Unit]
+Description=NGHLS CVE-Feed, 2-Stunden-Lauf
+
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Platzhalter, von `werkzeuge/einrichten.sh --system-vorlagen` ersetzt.
+
+User=@BENUTZER@
+Group=@BENUTZER@
+EnvironmentFile=@PFAD@/.env
+Environment=NGHLS_REPO=@PFAD@
+Environment=NVD_CACHE=@PFAD@/data/nvd
+Environment=OS_HOST=127.0.0.1
+WorkingDirectory=@PFAD@
+ExecStart=/usr/bin/python3 @PFAD@/scanner/feeds_laden.py --recent
+TimeoutStartSec=1800

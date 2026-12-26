@@ -1,0 +1,27 @@
+id: sigma_b1e5da3b_ca8e_4adf_915c_9921f3d85481
+familie: extern
+title: RDP to HTTP or HTTPS Target Ports
+level: high
+weight: 20
+mitre:
+- T1021.001
+- T1572
+type: match
+source: host
+query: (process:(*\svchost.exe) AND initiated:(true) AND src_port:(3389) AND (dst_port:(80) OR dst_port:(443)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b1e5da3b-ca8e-4adf-915c-9921f3d85481
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects svchost hosting RDP termsvcs communicating to target systems on TCP port 80 or 443
+references:
+- https://twitter.com/tekdefense/status/1519711183162556416?s=12&t=OTsHCBkQOTNs1k3USz65Zg
+- https://www.mandiant.com/resources/bypassing-network-restrictions-through-rdp-tunneling

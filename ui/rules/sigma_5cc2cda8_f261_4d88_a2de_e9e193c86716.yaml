@@ -1,0 +1,25 @@
+id: sigma_5cc2cda8_f261_4d88_a2de_e9e193c86716
+familie: extern
+title: Suspicious Processes Spawned by WinRM
+level: high
+weight: 20
+mitre:
+- T1190
+type: match
+source: host
+query: (parent_process:(*\wsmprovhost.exe) AND (process:(*\cmd.exe) OR process:(*\sh.exe) OR process:(*\bash.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wsl.exe) OR process:(*\schtasks.exe) OR process:(*\certutil.exe) OR process:(*\whoami.exe) OR process:(*\bitsadmin.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5cc2cda8-f261-4d88-a2de-e9e193c86716
+sigma_commit: 97a340d
+author: Andreas Hunkeler (@Karneades), Markus Neis
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious processes including shells spawnd from WinRM host process
+references:
+- Internal Research

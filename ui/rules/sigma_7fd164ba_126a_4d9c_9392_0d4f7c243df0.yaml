@@ -1,0 +1,24 @@
+id: sigma_7fd164ba_126a_4d9c_9392_0d4f7c243df0
+familie: extern
+title: OneNote Attachment File Dropped In Suspicious Location
+level: medium
+weight: 12
+type: match
+source: host
+query: ((target_filename:(*\AppData\Local\Temp\*) OR target_filename:(*\Users\Public\*) OR target_filename:(*\Windows\Temp\*) OR target_filename:(*:\Temp\*)) AND (target_filename:(*.one) OR target_filename:(*.onepkg))) AND NOT ((process:(*:\Program Files\Microsoft Office\*) AND process:(*\ONENOTE.EXE)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7fd164ba-126a-4d9c-9392-0d4f7c243df0
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of files with the ".one"/".onepkg" extension in suspicious or uncommon locations. This could be a sign of attackers abusing OneNote attachments
+references:
+- https://www.bleepingcomputer.com/news/security/hackers-now-use-microsoft-onenote-attachments-to-spread-malware/
+- https://blog.osarmor.com/319/onenote-attachment-delivers-asyncrat-malware/

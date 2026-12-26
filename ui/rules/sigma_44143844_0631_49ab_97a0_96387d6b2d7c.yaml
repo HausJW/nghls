@@ -1,0 +1,25 @@
+id: sigma_44143844_0631_49ab_97a0_96387d6b2d7c
+familie: extern
+title: File Download Using Notepad++ GUP Utility
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: (((process:(*\GUP.exe) OR file_name_original:(gup.exe))) AND ((command_line:(* -unzipTo *) AND command_line:(*http*)))) AND NOT (parent_process:(*\notepad++.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 44143844-0631-49ab-97a0-96387d6b2d7c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the Notepad++ updater (gup) from a process other than Notepad++ to download files.
+references:
+- https://twitter.com/nas_bench/status/1535322182863179776

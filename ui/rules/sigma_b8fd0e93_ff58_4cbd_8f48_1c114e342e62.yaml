@@ -1,0 +1,25 @@
+id: sigma_b8fd0e93_ff58_4cbd_8f48_1c114e342e62
+familie: extern
+title: Windows Binaries Write Suspicious Extensions
+level: high
+weight: 20
+mitre:
+- T1036
+type: match
+source: host
+query: (((process:(*\csrss.exe) OR process:(*\lsass.exe) OR process:(*\RuntimeBroker.exe) OR process:(*\sihost.exe) OR process:(*\smss.exe) OR process:(*\wininit.exe) OR process:(*\winlogon.exe)) AND (target_filename:(*.bat) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.iso) OR target_filename:(*.ps1) OR target_filename:(*.txt) OR target_filename:(*.vbe) OR target_filename:(*.vbs))) OR ((process:(*\dllhost.exe) OR process:(*\rundll32.exe) OR process:(*\svchost.exe)) AND (target_filename:(*.bat) OR target_filename:(*.hta) OR target_filename:(*.iso) OR target_filename:(*.ps1) OR target_filename:(*.vbe) OR target_filename:(*.vbs)))) AND NOT ((process:(C:\Windows\System32\dllhost.exe) AND (target_filename:(*:\Users\*) AND target_filename:(*\AppData\Local\Temp\__PSScriptPolicyTest_*)) AND target_filename:(*.ps1)) OR (process:(C:\Windows\system32\svchost.exe) AND (target_filename:(*C:\Windows\System32\GroupPolicy\DataStore\*) AND target_filename:(*\sysvol\*) AND target_filename:(*\Policies\*) AND target_filename:(*\Machine\Scripts\Startup\*)) AND (target_filename:(*.ps1) OR target_filename:(*.bat))) OR (process:(C:\Windows\system32\svchost.exe) AND (target_filename:(*C:\Program Files\WindowsApps\Clipchamp*) AND target_filename:(*.ps1*))) OR ((process:(C:\Windows\system32\svchost.exe) OR process:(C:\Windows\SysWOW64\svchost.exe)) AND (target_filename:(C:\Program Files\WindowsApps\Microsoft.PowerShellPreview*) OR target_filename:(C:\Program Files (x86)\WindowsApps\Microsoft.PowerShellPreview*)) AND target_filename:(*.ps1)) OR ((process:(C:\Windows\system32\svchost.exe) OR process:(C:\Windows\SysWOW64\svchost.exe)) AND (target_filename:(C:\Program Files\WindowsApps\*) OR target_filename:(C:\Program Files (x86)\WindowsApps\*) OR target_filename:(C:\Windows\SoftwareDistribution\Download\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b8fd0e93-ff58-4cbd-8f48-1c114e342e62
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Windows executables that write files with suspicious extensions
+references:
+- Internal Research

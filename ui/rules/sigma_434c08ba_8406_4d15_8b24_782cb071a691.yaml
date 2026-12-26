@@ -1,0 +1,23 @@
+id: sigma_434c08ba_8406_4d15_8b24_782cb071a691
+familie: extern
+title: PowerShell Execution With Potential Decryption Capabilities
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll))) AND ((command_line:(*Get-ChildItem *) OR command_line:(*dir *) OR command_line:(*gci *) OR command_line:(*ls *))) AND ((command_line:(*Get-Content *) OR command_line:(*gc *) OR command_line:(*cat *) OR command_line:(*type *) OR command_line:(*ReadAllBytes*))) AND (((command_line:(* ^| *) AND command_line:(\*.lnk) AND command_line:(*-Recurse*) AND command_line:(*-Skip *)) OR (command_line:(* -ExpandProperty *) AND command_line:(\*.lnk) AND command_line:(*WriteAllBytes*) AND command_line:(* .length *)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 434c08ba-8406-4d15-8b24-782cb071a691
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell commands that decrypt an ".LNK" "file to drop the next stage of the malware.
+references:
+- https://research.checkpoint.com/2023/chinese-threat-actors-targeting-europe-in-smugx-campaign/

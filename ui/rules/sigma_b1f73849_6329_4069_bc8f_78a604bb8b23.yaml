@@ -1,0 +1,25 @@
+id: sigma_b1f73849_6329_4069_bc8f_78a604bb8b23
+familie: extern
+title: Remote Access Tool - ScreenConnect Remote Command Execution
+level: low
+weight: 5
+mitre:
+- T1059.003
+type: match
+source: host
+query: ((parent_process:(*\ScreenConnect.ClientService.exe)) AND ((process:(*\cmd.exe) OR file_name_original:(Cmd.Exe))) AND (command_line:(*\TEMP\ScreenConnect\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b1f73849-6329-4069-bc8f-78a604bb8b23
+sigma_commit: 97a340d
+author: Ali Alwashali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a system command via the ScreenConnect RMM service.
+references:
+- https://github.com/SigmaHQ/sigma/pull/4467

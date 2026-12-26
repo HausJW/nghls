@@ -1,0 +1,26 @@
+id: sigma_318557a5_150c_4c8d_b70e_a9910e199857
+familie: extern
+title: File Creation In Suspicious Directory By Msdt.EXE
+level: high
+weight: 20
+mitre:
+- T1547.001
+type: match
+source: host
+query: (process:(*\msdt.exe) AND (target_filename:(*\Desktop\*) OR target_filename:(*\Start Menu\Programs\Startup\*) OR target_filename:(*C:\PerfLogs\*) OR target_filename:(*C:\ProgramData\*) OR target_filename:(*C:\Users\Public\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 318557a5-150c-4c8d-b70e-a9910e199857
+sigma_commit: 97a340d
+author: Vadim Varganov, Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects msdt.exe creating files in suspicious directories which could be a sign of exploitation of either Follina or Dogwalk vulnerabilities
+references:
+- https://irsl.medium.com/the-trouble-with-microsofts-troubleshooters-6e32fc80b8bd
+- https://msrc-blog.microsoft.com/2022/05/30/guidance-for-cve-2022-30190-microsoft-support-diagnostic-tool-vulnerability/

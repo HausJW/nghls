@@ -1,0 +1,25 @@
+id: sigma_1c8774a0_44d4_4db0_91f8_e792359c70bd
+familie: extern
+title: REGISTER_APP.VBS Proxy Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((command_line:(*\register_app.vbs*) AND command_line:(*-register*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1c8774a0-44d4-4db0-91f8-e792359c70bd
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of a Microsoft signed script 'REGISTER_APP.VBS' to register a VSS/VDS Provider as a COM+ application.
+references:
+- https://twitter.com/sblmsrsn/status/1456613494783160325?s=20

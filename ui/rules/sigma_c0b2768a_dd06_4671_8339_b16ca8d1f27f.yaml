@@ -1,0 +1,28 @@
+id: sigma_c0b2768a_dd06_4671_8339_b16ca8d1f27f
+familie: extern
+title: Potentially Suspicious NTFS Symlink Behavior Modification
+level: medium
+weight: 12
+mitre:
+- T1059
+- T1222.001
+type: match
+source: host
+query: ((((process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(Cmd.Exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*fsutil*) AND command_line:(*behavior*) AND command_line:(*set*) AND command_line:(*SymlinkEvaluation*))) AND ((command_line:(*R2L:1*) OR command_line:(*R2R:1*) OR command_line:(*L2L:1*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c0b2768a-dd06-4671-8339-b16ca8d1f27f
+sigma_commit: 97a340d
+author: frack113, The DFIR Report
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the modification of NTFS symbolic link behavior using fsutil, which could be used to enable remote to local or remote to remote symlinks for potential attacks.
+references:
+- https://www.cybereason.com/blog/cybereason-vs.-blackcat-ransomware
+- https://learn.microsoft.com/fr-fr/windows-server/administration/windows-commands/fsutil-behavior
+- https://thedfirreport.com/2025/06/30/hide-your-rdp-password-spray-leads-to-ransomhub-deployment/

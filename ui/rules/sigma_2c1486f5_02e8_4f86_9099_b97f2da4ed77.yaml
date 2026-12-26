@@ -1,0 +1,23 @@
+id: sigma_2c1486f5_02e8_4f86_9099_b97f2da4ed77
+familie: extern
+title: Insecure Proxy/DOH Transfer Via Curl.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND ((command_line:(*--doh-insecure*) OR command_line:(*--proxy-insecure*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2c1486f5-02e8-4f86-9099-b97f2da4ed77
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "curl.exe" with the "insecure" flag over proxy or DOH.
+references:
+- https://curl.se/docs/manpage.html

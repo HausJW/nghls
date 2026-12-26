@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nghls - Übersicht</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<style>
+/* : feste Übersicht. Die Zahlen kommen aus der Route, nichts ist
+
+   getippt. Farben ausschliesslich aus den Variablen der Anwendung. */
+.ue-main{margin-left:248px;padding:22px 26px 30px;min-width:0}
+.ue-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;
+  flex-wrap:wrap;margin-bottom:16px}
+.ue-head h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.01em}
+.ue-head .sub{color:var(--muted);font-size:12.5px}
+.ue-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;
+  margin-bottom:18px;border-radius:10px;border:1px solid var(--warn);
+  background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.ue-banner.ok{border-color:var(--border);background:var(--card)}
+.ue-banner p{margin:0;flex:1 1 320px}
+.ue-banner .btn{background:var(--fg);color:var(--bg);border-radius:8px;padding:7px 14px;
+  font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap}
+.ue-content{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.ue-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.ue-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ue-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0}
+.ue-card h2{margin:0;font-size:11.5px;font-weight:650;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted)}
+.ue-chead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;margin-bottom:12px}
+.ue-chead .meta{font-size:12.5px;color:var(--muted)}
+.ue-kpis{display:grid;gap:14px}
+.ue-kpis.primary{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.ue-kpis.secondary{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.ue-kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.ue-kpi .lbl{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ue-kpi .val{font-size:30px;font-weight:650;line-height:1.15;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums}
+.ue-kpi .note{font-size:12.5px;color:var(--muted)}
+.ue-kpis.primary .val{font-size:40px}
+.ue-kpi.t-down{border-color:var(--down);background:color-mix(in srgb,var(--down) 9%,var(--card))}
+.ue-kpi.t-warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+.ue-kpi .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ue-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+  padding:2px 9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);
+  white-space:nowrap}
+.ue-pill i{width:8px;height:8px;border-radius:50%}
+.ue-dots{display:flex;gap:3px;margin-top:6px}
+.ue-dots span{flex:1;height:6px;border-radius:2px;background:var(--down)}
+.ue-dots span.ok{background:var(--ok)}
+.ue-sev-bar{display:flex;gap:2px;height:14px;margin-bottom:14px}
+.ue-sev-bar span{border-radius:4px}
+.ue-sev{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.ue-sev .name{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:500}
+.ue-sev .name i{width:10px;height:10px;border-radius:3px}
+.ue-sev .n{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.ue-sev.zero .n{color:var(--muted)}
+.ue-plot{position:relative;height:180px;margin-left:34px}
+.ue-grid{position:absolute;left:0;right:0;border-top:1px solid var(--border)}
+.ue-grid span{position:absolute;left:-34px;top:-9px;width:28px;text-align:right;
+  font-size:11px;color:var(--muted)}
+.ue-grid.base{border-top-color:var(--muted);opacity:.5}
+.ue-bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:4px}
+.ue-bar{width:100%;background:var(--down);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.ue-bars > div{flex:1;height:100%;display:flex;align-items:flex-end}
+.ue-x{position:relative;height:18px;margin:6px 0 0 34px}
+.ue-x span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}
+.ue-targets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.ue-targets li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.ue-targets .host{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;overflow-wrap:anywhere}
+.ue-targets .cnt{font-weight:650;font-variant-numeric:tabular-nums;font-size:13px}
+.ue-targets .track{grid-column:1/-1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.ue-targets .fill{height:100%;border-radius:3px;background:var(--accent)}
+.ue-empty{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--surface-2);
+  border:1px dashed var(--border);border-radius:10px}
+.ue-empty b{display:block;font-weight:650}
+.ue-empty p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.ue-list{list-style:none;margin:0;padding:0}
+.ue-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);min-width:0}
+.ue-list li:first-child{border-top:0;padding-top:0}
+.ue-list .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.ue-list .name{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.ue-list time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.ue-chip{font-size:11.5px;padding:1px 8px;border-radius:6px;background:var(--surface-2);
+  border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.ue-net{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.ue-net .light{width:14px;height:14px;border-radius:50%;background:var(--down);
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--down) 20%,transparent)}
+.ue-net .light.ok{background:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 20%,transparent)}
+.ue-net b{font-size:22px;font-weight:650}
+.ue-src{list-style:none;margin:0;padding:0}
+.ue-src li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;
+  padding:8px 0;border-top:1px solid var(--border)}
+.ue-src li:first-child{border-top:0;padding-top:0}
+.ue-src i{width:9px;height:9px;border-radius:50%}
+.ue-src .state{grid-column:2/-1;font-size:12px;color:var(--muted);margin-top:-6px}
+.ue-foot{margin-top:22px;font-size:12.5px;color:var(--muted)}
+@media(max-width:1180px){
+  .ue-content{grid-template-columns:minmax(0,1fr)}
+  .ue-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+}
+@media(max-width:860px){
+  .ue-main{margin-left:0;padding:16px}
+  .ue-pair{grid-template-columns:minmax(0,1fr)}
+  .ue-kpis.primary .val{font-size:34px}
+}
+</style>
+</head>
+<body>
+{% include "_nav.html" %}
+
+<main class="ue-main">
+  <div class="ue-head">
+    <div>
+      <h1>{{ t('nav.overview') if t else 'Übersicht' }}</h1>
+      <div class="sub">{{ s.generated_at[:16].replace('T', ', ') }} · letzte 24 Stunden</div>
+    </div>
+  </div>
+
+  {% set _gestoert = (s.total - s.healthy) if s else 0 %}
+  <div class="ue-content">
+    <div class="ue-col">
+      <section class="ue-col" style="gap:14px">
+        <div class="ue-kpis primary">
+          <div class="ue-kpi {{ 't-warn' if (schwere.high or 0) else '' }}">
+            <a class="kpi-link" href="/alerts" aria-label="Alarme"></a>
+            <div class="row"><span class="lbl">Alarme</span>
+              <span class="ue-pill"><i style="background:var(--warn)"></i>{{ schwere.high or 0 }} hoch</span></div>
+            <div class="val">{{ kpi.alerts if kpi.alerts is not none else '-' }}</div>
+            <div class="note">offen</div>
+          </div>
+          <div class="ue-kpi {{ 't-down' if _gestoert else '' }}">
+            <a class="kpi-link" href="/sources" aria-label="Quellen gestört"></a>
+            <div class="row"><span class="lbl">Quellen gestört</span>
+              <span class="ue-pill"><i style="background:{{ 'var(--down)' if _gestoert else 'var(--ok)' }}"></i>{{ 'Störung' if _gestoert else 'ok' }}</span></div>
+            <div class="val">{{ _gestoert }}</div>
+            <div class="note">{{ s.healthy }} von {{ s.total }} liefern</div>
+            <div class="ue-dots">{% for i in range(s.total) %}<span class="{{ 'ok' if i < s.healthy else '' }}"></span>{% endfor %}</div>
+          </div>
+        </div>
+
+        <div class="ue-kpis secondary">
+          <div class="ue-kpi">
+            <a class="kpi-link" href="/assets" aria-label="Assets"></a><span class="lbl">Assets</span>
+            <div class="val">{{ ueberblick.assets_text or '-' }}</div>
+            <div class="note">davon {{ ueberblick.assets_schlaeft_text or '-' }} schlafend · {{ ueberblick.assets_archiv_text or '-' }} im Archiv · {{ ueberblick.assets_gesamt_text or '-' }} gesamt</div></div>
+          <div class="ue-kpi">
+            <a class="kpi-link" href="/system" aria-label="Ereignisse 24 h"></a><span class="lbl">Ereignisse 24 h</span>
+            <div class="val">{{ ueberblick.events_text or '-' }}</div>
+            <div class="note">Syslog · Flow · DNS · Host</div></div>
+          <div class="ue-kpi">
+            <a class="kpi-link" href="/rules" aria-label="Regel-Ereignisse offen"></a><span class="lbl">Regel-Ereignisse offen</span>
+            <div class="val">{{ ueberblick.findings_offen_text or '-' }}</div>
+            <div class="note">ndr-findings</div></div>
+          <div class="ue-kpi">
+            <a class="kpi-link" href="/system" aria-label="Rechner mit Agent"></a><span class="lbl">Rechner mit Agent</span>
+            <div class="val">{{ ueberblick.agenten.mit if ueberblick.agenten else '-' }}</div>
+            <div class="note">{{ ueberblick.agenten.ohne if ueberblick.agenten else '-' }} ohne Agent</div></div>
+        </div>
+      </section>
+
+      <section class="ue-card">
+        <div class="ue-chead"><h2><a class="h2link" href="/alerts">Alarme nach Schwere</a></h2>
+          <span class="meta">{{ schwere.offen if schwere.offen is not none else '-' }} offen</span></div>
+        {% set _sum = (schwere.critical or 0) + (schwere.high or 0) + (schwere.medium or 0) + (schwere.low or 0) %}
+        {% set _rest = (schwere.offen or 0) - _sum %}
+        <div class="ue-sev-bar">
+          <span style="flex:{{ schwere.critical or 0 }};background:var(--down)"></span>
+          <span style="flex:{{ schwere.high or 0 }};background:var(--warn)"></span>
+          <span style="flex:{{ schwere.medium or 0 }};background:color-mix(in srgb,var(--warn) 65%,var(--border))"></span>
+          <span style="flex:{{ schwere.low or 0 }};background:var(--muted)"></span>
+          {% if _rest > 0 %}<span style="flex:{{ _rest }};background:var(--border)"></span>{% endif %}
+        </div>
+        <div class="ue-sev">
+          <a class="ue-sev {{ '' if schwere.critical else 'zero' }}" href="/alerts?severity=critical"><span class="name"><i style="background:var(--down)"></i>Kritisch</span><span class="n">{{ schwere.critical or 0 }}</span></a>
+          <a class="ue-sev {{ '' if schwere.high else 'zero' }}" href="/alerts?severity=high"><span class="name"><i style="background:var(--warn)"></i>Hoch</span><span class="n">{{ schwere.high or 0 }}</span></a>
+          <a class="ue-sev {{ '' if schwere.medium else 'zero' }}" href="/alerts?severity=medium"><span class="name"><i style="background:color-mix(in srgb,var(--warn) 65%,var(--border))"></i>Mittel</span><span class="n">{{ schwere.medium or 0 }}</span></a>
+          <a class="ue-sev {{ '' if schwere.low else 'zero' }}" href="/alerts?severity=low"><span class="name"><i style="background:var(--muted)"></i>Niedrig</span><span class="n">{{ schwere.low or 0 }}</span></a>
+          {% if _rest > 0 %}<div class="ue-sev zero"><span class="name"><i style="background:var(--border)"></i>Ohne Stufe</span><span class="n">{{ _rest }}</span></div>{% endif %}
+        </div>
+      </section>
+
+      <section class="ue-card">
+        <div class="ue-chead"><h2><a class="h2link" href="/system">Ereignisse · letzte 24 Stunden</a></h2>
+          <span class="meta">{{ timeline | sum(attribute='count') }} Ereignisse (Syslog)</span></div>
+        {% if timeline %}
+        <div class="ue-plot" id="ue-plot">
+          {% set _max = (timeline | map(attribute='count') | max) or 1 %}
+          <div class="ue-grid base" style="bottom:0"><span>0</span></div>
+          <div class="ue-grid" style="bottom:50%"><span>{{ (_max / 2) | round | int }}</span></div>
+          <div class="ue-grid" style="bottom:100%"><span>{{ _max }}</span></div>
+          <div class="ue-bars">
+            {% for b in timeline %}
+            <div title="{{ b.t }}: {{ b.count }}"><span class="ue-bar" style="height:{{ (b.count / _max * 100) | round(1) }}%"></span></div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="ue-x">
+          {% for b in timeline %}{% if loop.index0 % 4 == 0 %}
+          <span style="left:{{ ((loop.index0 + 0.5) / timeline|length * 100) | round(1) }}%">{{ b.t[11:16] }}</span>
+          {% endif %}{% endfor %}
+        </div>
+        {% else %}
+        <div class="ue-empty"><div><b>Keine Daten</b><p>ndr-syslog ist leer oder nicht lesbar.</p></div></div>
+        {% endif %}
+      </section>
+
+      <section class="ue-card">
+        <div class="ue-chead"><h2><a class="h2link" href="/system">Top-Ziele (DNS, 24 h)</a></h2><span class="meta">Anfragen</span></div>
+        {% if ziele %}
+        <ul class="ue-targets">
+          {% for z in ziele[:8] %}
+          <li><span class="host">{{ z.domain }}</span><span class="cnt">{{ z.count_text }}</span>
+            <span class="track"><span class="fill" style="display:block;width:{{ z.anteil }}%"></span></span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="ue-empty"><div><b>Keine Daten</b><p>ndr-dns ist leer oder nicht lesbar.</p></div></div>
+        {% endif %}
+      </section>
+
+      <div class="ue-pair">
+        <section class="ue-card">
+          <div class="ue-chead"><h2><a class="h2link" href="/assets">Assets nach Risiko</a></h2></div>
+          {% if risiko %}
+          <ul class="ue-list">
+            {% for r in risiko[:5] %}
+            <li><a class="zeile" href="/assets/{{ r.asset }}">
+              <span class="dot" style="background:var(--{{ r.klasse or 'muted' }})"></span>
+              <span class="name">{{ r.hostname or r.asset }}</span>
+              <span class="ue-chip">{{ r.level_text }}</span>
+              <time>{{ r.punkte_text }}</time></a></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="ue-empty"><div><b>Keine Risikodaten</b><p>ndr-risk ist leer oder nicht lesbar. Punkte kommen aus Regel-Treffern.</p></div></div>
+          {% endif %}
+        </section>
+        <section class="ue-card">
+          <div class="ue-chead"><h2>Syslog-Events · 24 h</h2>
+            <span class="meta">{{ timeline | sum(attribute='count') }} Events</span></div>
+          {% if timeline and (timeline | sum(attribute='count')) %}
+          <div class="ue-kpi"><div class="val">{{ (timeline | sum(attribute='count')) }}</div></div>
+          {% else %}
+          <div class="ue-empty"><div><b>Syslog liefert nicht</b><p>Keine Events über 24 Stunden. <a href="/system">Quelle prüfen</a></p></div></div>
+          {% endif %}
+        </section>
+      </div>
+
+      <div class="ue-pair">
+        <section class="ue-card">
+          <div class="ue-chead"><h2><a class="h2link" href="/alerts">Letzte Ereignisse</a></h2></div>
+          <ul class="ue-list">
+            {% for c in latest_cases[:5] %}
+            <li><a class="zeile" href="/alerts?alarm={{ c.key|urlencode }}"><span class="dot" style="background:var(--{{ 'down' if c.severity in ('critical','high') else 'warn' if c.severity == 'medium' else 'muted' }})"></span>
+              <span class="name">{{ c.rule_name or c.rule_id }}</span>
+              <span class="ue-chip">{{ c.count }}× · {{ c.severity_de or c.severity }}</span>
+              <time>{{ (c.last_seen or '')[:16].replace('T', ' ') }}</time></a></li>
+            {% else %}
+            <li><a class="zeile" href="/alerts">Keine Ereignisse</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+        <section class="ue-card">
+          <div class="ue-chead"><h2><a class="h2link" href="/alerts">Letzte Alarme</a></h2></div>
+          <ul class="ue-list">
+            {% for a in latest_alerts[:5] %}
+            <li><a class="zeile" href="/alerts"><span class="ue-chip">{{ a.asset_count or 1 }}×</span>
+              <span class="name">{{ a.rule_name or a.rule }}<span class="ue-chip" style="margin-left:8px">{{ a.asset_name or a.asset_ip or '-' }}</span></span>
+              <time>{{ (a.last_seen or '')[:16].replace('T', ' ') }}</time></a></li>
+            {% else %}
+            <li><a class="zeile" href="/alerts">Keine Alarme</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      </div>
+
+      <div class="ue-foot">Neue Geräte (24 h): {{ ueberblick.neue_geraete_text or '-' }}</div>
+    </div>
+
+    <aside class="ue-col ue-rail" aria-label="Status">
+      <section class="ue-card">
+        <div class="ue-chead"><h2>Internet</h2></div>
+        {% if wan %}
+        <div class="ue-net"><span class="light {{ 'ok' if wan.status == 'ok' else '' }}"></span>
+          <b>{{ wan.label or 'unbekannt' }}</b></div>
+        <div class="note" style="font-size:12.5px;color:var(--muted)">{{ wan.cause or '' }}</div>
+        {% else %}
+        <div class="ue-empty"><div><b>Keine Aussage</b><p>WAN-Messung nicht verfügbar.</p></div></div>
+        {% endif %}
+      </section>
+
+      <section class="ue-card">
+        <div class="ue-chead"><h2>Quellen · je 1 h</h2><a href="/system" style="font-size:12.5px">Details</a></div>
+        <ul class="ue-src">
+          {% for src in s.sources[:6] %}
+          <li><i style="background:{{ 'var(--ok)' if src.status != 'down' else 'var(--down)' }}"></i>
+            <span>{{ src.label }}</span><span class="v">{{ src.count_1h if src.count_1h is not none else '-' }}</span>
+            <span class="state">{{ 'liefert' if src.status != 'down' else 'liefert nicht' }}</span></li>
+          {% endfor %}
+        </ul>
+        <a class="more" href="/system" style="font-size:12.5px">Alle Quellen ansehen →</a>
+      </section>
+
+      <section class="ue-card">
+        <div class="ue-chead"><h2>Sicherungen</h2></div>
+        {% if sicherungen %}
+        <div class="ue-kpi"><div class="val">{{ sicherungen.gaeste_mit_sicherung or '-' }}</div>
+          <div class="note">Gäste · {{ sicherungen.fehlgeschlagen_24h or 0 }} fehlgeschlagen (24 h)</div></div>
+        {% else %}
+        <div class="ue-empty"><div><b>Nicht eingerichtet</b><p>Proxmox Backup Server ist nicht eingerichtet oder es gab noch keinen Lauf.</p></div></div>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

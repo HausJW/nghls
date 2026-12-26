@@ -1,0 +1,27 @@
+id: sigma_9e4b7d3a_6f2c_4e9a_8d1b_3c5e7a9f2b4d
+familie: extern
+title: Potentially Suspicious File Creation by OpenEDR's ITSMService
+level: medium
+weight: 12
+mitre:
+- T1105
+- T1219
+- T1570
+type: match
+source: host
+query: ((process:(*\COMODO\Endpoint Manager\ITSMService.exe)) AND ((target_filename:(*.7z) OR target_filename:(*.bat) OR target_filename:(*.cmd) OR target_filename:(*.com) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.js) OR target_filename:(*.pif) OR target_filename:(*.ps1) OR target_filename:(*.rar) OR target_filename:(*.scr) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.zip))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9e4b7d3a-6f2c-4e9a-8d1b-3c5e7a9f2b4d
+sigma_commit: 97a340d
+author: '@kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of potentially suspicious files by OpenEDR's ITSMService process. The ITSMService is responsible for remote management operations and can create files on the system through the Process Explorer or file management features. While legitimate for IT operations, creation of executable or script files could indicate unauthorized file uploads, data staging, or malicious file deploym
+references:
+- https://kostas-ts.medium.com/detecting-abuse-of-openedrs-permissive-edr-trial-a-security-researcher-s-perspective-fc55bf53972c

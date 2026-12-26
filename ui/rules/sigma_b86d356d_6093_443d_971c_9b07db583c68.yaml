@@ -1,0 +1,25 @@
+id: sigma_b86d356d_6093_443d_971c_9b07db583c68
+familie: extern
+title: Suspicious Curl Change User Agents - Linux
+level: medium
+weight: 12
+mitre:
+- T1071.001
+type: match
+source: host
+query: (process:(*/curl) AND (command_line:(* -A *) OR command_line:(* --user-agent *)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b86d356d-6093-443d-971c-9b07db583c68
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious curl process start on linux with set useragent options
+references:
+- https://curl.se/docs/manpage.html

@@ -1,0 +1,25 @@
+id: sigma_e0b0c2ab_3d52_46d9_8cb7_049dc775fbd1
+familie: extern
+title: Enumeration for Credentials in Registry
+level: medium
+weight: 12
+mitre:
+- T1552.002
+type: match
+source: host
+query: (process:(*\reg.exe) AND (command_line:(* query *) AND command_line:(*/t *) AND command_line:(*REG_SZ*) AND command_line:(*/s*))) AND (((command_line:(*/f *) AND command_line:(*HKLM*)) OR (command_line:(*/f *) AND command_line:(*HKCU*)) OR command_line:(*HKCU\Software\SimonTatham\PuTTY\Sessions*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e0b0c2ab-3d52-46d9-8cb7-049dc775fbd1
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may search the Registry on compromised systems for insecurely stored credentials. The Windows Registry stores configuration information that can be used by the system or other programs. Adversaries may query the Registry looking for credentials and passwords that have been stored for use by other programs or services
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1552.002/T1552.002.md

@@ -1,0 +1,26 @@
+id: sigma_ddeff553_5233_4ae9_bbab_d64d2bd634be
+familie: extern
+title: Data Copied To Clipboard Via Clip.EXE
+level: low
+weight: 5
+mitre:
+- T1115
+type: match
+source: host
+query: ((process:(*\clip.exe) OR file_name_original:(clip.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ddeff553-5233-4ae9-bbab-d64d2bd634be
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of clip.exe in order to copy data to the clipboard. Adversaries may collect data stored in the clipboard from users copying information within or between applications.
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/clip
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1115/T1115.md

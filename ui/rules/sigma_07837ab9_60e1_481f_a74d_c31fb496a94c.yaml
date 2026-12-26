@@ -1,0 +1,28 @@
+id: sigma_07837ab9_60e1_481f_a74d_c31fb496a94c
+familie: extern
+title: Network Communication Initiated To Portmap.IO Domain
+level: medium
+weight: 12
+mitre:
+- T1041
+- T1090.002
+type: match
+source: host
+query: (initiated:(true) AND dst_hostname:(*.portmap.io))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 07837ab9-60e1-481f-a74d-c31fb496a94c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an executable accessing the portmap.io domain, which could be a sign of forbidden C2 traffic or data exfiltration by malicious actors
+references:
+- https://portmap.io/
+- https://github.com/rapid7/metasploit-framework/issues/11337
+- https://pro.twitter.com/JaromirHorejsi/status/1795001037746761892/photo/2

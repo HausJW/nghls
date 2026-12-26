@@ -1,0 +1,28 @@
+id: sigma_98b53e78_ebaf_46f8_be06_421aafd176d9
+familie: extern
+title: HackTool - winPEAS Execution
+level: high
+weight: 20
+mitre:
+- T1046
+- T1082
+- T1087
+type: match
+source: host
+query: (((file_name_original:(winPEAS.exe) OR (process:(*\winPEASany_ofs.exe) OR process:(*\winPEASany.exe) OR process:(*\winPEASx64_ofs.exe) OR process:(*\winPEASx64.exe) OR process:(*\winPEASx86_ofs.exe) OR process:(*\winPEASx86.exe)))) OR ((command_line:(* applicationsinfo*) OR command_line:(* browserinfo*) OR command_line:(* eventsinfo*) OR command_line:(* fileanalysis*) OR command_line:(* filesinfo*) OR command_line:(* processinfo*) OR command_line:(* servicesinfo*) OR command_line:(* windowscreds*))) OR (command_line:(*https://github.com/carlospolop/PEASS-ng/releases/latest/download/*)) OR ((parent_command_line:(* -linpeas) OR command_line:(* -linpeas))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 98b53e78-ebaf-46f8-be06-421aafd176d9
+sigma_commit: 97a340d
+author: Georg Lauenstein (sure[secure])
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: WinPEAS is a script that search for possible paths to escalate privileges on Windows hosts. The checks are explained on book.hacktricks.xyz
+references:
+- https://github.com/carlospolop/PEASS-ng
+- https://book.hacktricks.xyz/windows-hardening/windows-local-privilege-escalation

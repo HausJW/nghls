@@ -1,0 +1,26 @@
+id: sigma_3bad990e_4848_4a78_9530_b427d854aac0
+familie: extern
+title: Domain Trust Discovery Via Dsquery
+level: medium
+weight: 12
+mitre:
+- T1482
+type: match
+source: host
+query: (((process:(*\dsquery.exe) OR file_name_original:(dsquery.exe))) AND (command_line:(*trustedDomain*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3bad990e-4848-4a78-9530-b427d854aac0
+sigma_commit: 97a340d
+author: E.M. Anhaus, Tony Lambert, oscd.community, omkar72
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "dsquery.exe" for domain trust discovery
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1482/T1482.md
+- https://posts.specterops.io/an-introduction-to-manual-active-directory-querying-with-dsquery-and-ldapsearch-84943c13d7eb?gi=41b97a644843

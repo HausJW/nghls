@@ -1,0 +1,25 @@
+id: sigma_cd951fdc_4b2f_47f5_ba99_a33bf61e3770
+familie: extern
+title: Always Install Elevated Windows Installer
+level: medium
+weight: 12
+mitre:
+- T1548.002
+type: match
+source: host
+query: (((process:(*\Windows\Installer\*) AND process:(*msi*)) AND process:(*tmp)) OR (process:(*\msiexec.exe) AND (integrity:(System) OR integrity:(S-1-16-16384)))) AND ((user:(*AUTHORI*) OR user:(*AUTORI*))) AND NOT ((parent_process:(C:\Windows\System32\services.exe)) OR ((command_line:(*\system32\msiexec.exe /V) OR parent_command_line:(*\system32\msiexec.exe /V))) OR (parent_process:(C:\ProgramData\Sophos\*)) OR (parent_process:(C:\ProgramData\Avira\*)) OR ((parent_process:(C:\Program Files\Avast Software\*) OR parent_process:(C:\Program Files (x86)\Avast Software\*))) OR ((parent_process:(C:\Program Files\Google\Update\*) OR parent_process:(C:\Program Files (x86)\Google\Update\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cd951fdc-4b2f-47f5-ba99-a33bf61e3770
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov (idea), Mangatas Tondang (rule), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Windows Installer service (msiexec.exe) trying to install MSI packages with SYSTEM privilege
+references:
+- https://image.slidesharecdn.com/kheirkhabarovoffzonefinal-181117201458/95/hunting-for-privilege-escalation-in-windows-environment-48-638.jpg

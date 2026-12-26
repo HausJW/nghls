@@ -1,0 +1,27 @@
+id: sigma_378a05d8_963c_46c9_bcce_13c7657eac99
+familie: extern
+title: Potentially Suspicious Electron Application CommandLine
+level: medium
+weight: 12
+type: match
+source: host
+query: ((((process:(*\chrome.exe) OR process:(*\code.exe) OR process:(*\discord.exe) OR process:(*\GitHubDesktop.exe) OR process:(*\keybase.exe) OR process:(*\msedge_proxy.exe) OR process:(*\msedge.exe) OR process:(*\msedgewebview2.exe) OR process:(*\msteams.exe) OR process:(*\slack.exe) OR process:(*\Teams.exe)) OR (file_name_original:(chrome.exe) OR file_name_original:(code.exe) OR file_name_original:(discord.exe) OR file_name_original:(GitHubDesktop.exe) OR file_name_original:(keybase.exe) OR file_name_original:(msedge_proxy.exe) OR file_name_original:(msedge.exe) OR file_name_original:(msedgewebview2.exe) OR file_name_original:(msteams.exe) OR file_name_original:(slack.exe) OR file_name_original:(Teams.exe)))) AND ((command_line:(*--browser-subprocess-path*) OR command_line:(*--gpu-launcher*) OR command_line:(*--renderer-cmd-prefix*) OR command_line:(*--utility-cmd-prefix*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 378a05d8-963c-46c9-bcce-13c7657eac99
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious CommandLine of electron apps (teams, discord, slack, etc.). This could be a sign of abuse to proxy execution through a signed binary.
+references:
+- https://positive.security/blog/ms-officecmd-rce
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Teams/
+- https://lolbas-project.github.io/lolbas/Binaries/Msedge/
+- https://lolbas-project.github.io/lolbas/Binaries/msedgewebview2/
+- https://medium.com/@MalFuzzer/one-electron-to-rule-them-all-dc2e9b263daf

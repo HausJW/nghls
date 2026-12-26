@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nghls - Quellen</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<style>
+/* : Quellen als Kacheln, je System eine Kachel. Zahlen aus dem
+
+   Katalog, nichts getippt. Konfiguration bleibt je Lieferweg. */
+.q-main{margin-left:248px;padding:22px 26px 32px;min-width:0}
+.q-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.q-kopf h1{margin:0 0 4px;font-size:26px;font-weight:650;letter-spacing:-.01em}
+.q-kopf .sub{color:var(--muted);font-size:13px}
+.q-aktion{background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;
+  font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.q-aktion:hover{filter:brightness(1.08)}
+.q-summen{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.q-karte{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.q-karte .lbl{font-size:10.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.q-karte .zeile{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.q-karte .val{font-size:28px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.q-karte .txt{font-size:12px;color:var(--muted)}
+.q-karte.warn .val{color:var(--warn)} .q-karte.down .val{color:var(--down)}
+.q-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.q-pill{border:1px solid var(--border);background:var(--card);color:var(--muted);
+  border-radius:99px;padding:6px 13px;font-size:13px;font-weight:500}
+.q-pill[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.q-suche{margin-left:auto;position:relative}
+.q-suche input{background:var(--card);border:1px solid var(--border);border-radius:99px;
+  padding:8px 14px 8px 34px;font:inherit;font-size:13px;color:var(--fg);min-width:230px}
+.q-suche svg{position:absolute;left:12px;top:9px;width:15px;height:15px;color:var(--muted)}
+.q-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;grid-auto-rows:1fr}
+.q-zeile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;height:100%}
+.q-haupt{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start}
+.q-logo{width:38px;height:38px;border-radius:9px;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;padding:6px;flex:none}
+.q-logo img{width:100%;height:100%;object-fit:contain}
+.q-logo b{font-size:15px}
+.q-name{font-weight:600;font-size:14.5px;line-height:1.25}
+.q-desc{font-size:12px;color:var(--muted);margin-top:1px}
+.q-meta{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.q-status{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.q-status i{width:8px;height:8px;border-radius:50%}
+.q-status.aktiv{color:var(--ok)} .q-status.aktiv i{background:var(--ok)}
+.q-status.warten,.q-status.teilweise{color:var(--warn)}
+.q-status.warten i,.q-status.teilweise i{background:var(--warn)}
+.q-status.problem{color:var(--down)} .q-status.problem i{background:var(--down)}
+.q-status.einrichten{color:var(--muted)} .q-status.einrichten i{background:var(--muted)}
+.q-werk{display:flex;gap:6px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.q-btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:7px;
+  padding:5px 10px;font-size:12px;text-decoration:none;font-weight:500}
+.q-btn:hover{border-color:var(--muted)}
+.q-btn.q-gefahr{color:var(--down);border-color:color-mix(in srgb,var(--down) 40%,var(--border))}
+.q-entfernen{display:inline;margin:0}
+.q-wege{margin-top:8px;border-top:1px solid var(--border)}
+.q-wege summary{cursor:pointer;font-size:12px;color:var(--muted);padding:8px 0 2px;
+  list-style:none;display:flex;align-items:center;gap:6px}
+.q-wege summary::-webkit-details-marker{display:none}
+.q-wege summary::before{content:"▸";display:inline-block;transition:transform .15s}
+.q-wege[open] summary::before{transform:rotate(90deg)}
+.q-weg{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;
+  align-items:center;padding:7px 0;border-top:1px solid var(--border)}
+.q-weg i{width:7px;height:7px;border-radius:50%}
+.q-weg .n{font-size:12.5px}
+.q-weg .u{font-size:11px;color:var(--muted);margin-top:1px}
+.q-st{font-size:11.5px;font-weight:600;white-space:nowrap}
+.q-st.aktiv{color:var(--ok)} .q-st.warten{color:var(--warn)}
+.q-st.problem{color:var(--down)} .q-st.teilweise{color:var(--warn)}
+.q-st.einrichten{color:var(--muted)}
+/* : Menge und letzter Eingang - Farbe wie der Zustandspunkt. */
+
+.q-liefer{margin-top:8px;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.q-liefer b{font-weight:650}
+.q-liefer.aktiv{color:var(--ok)}
+.q-liefer.warten,.q-liefer.teilweise{color:var(--warn)}
+.q-liefer.problem{color:var(--down)}
+.q-fehler{margin-top:9px;background:color-mix(in srgb,var(--down) 12%,var(--card));
+  border:1px solid color-mix(in srgb,var(--down) 35%,var(--border));color:var(--down);
+  border-radius:8px;padding:8px 10px;font-size:11.5px}
+.q-fehler p{margin:0}
+.q-fehler p + p{margin-top:4px}
+.q-info{display:flex;gap:12px;margin-top:18px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:12px;padding:13px 15px}
+.q-info b{display:block;margin-bottom:2px}
+.q-info p{margin:0;font-size:12.5px;color:var(--muted);max-width:80ch}
+.q-leer{grid-column:1/-1;padding:18px;color:var(--muted);font-size:13px}
+@media(max-width:860px){.q-main{margin-left:0;padding:16px}.q-suche{margin-left:0;width:100%}
+  .q-suche input{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+{% include "_nav.html" %}
+{% set LOGOS = {'udm':'unifi.svg','unifi':'unifi.svg','ha':'ha.svg','homeassistant':'ha.svg',
+  'proxmox':'proxmox.svg','pbs':'proxmox.svg','adguard':'adguard.svg','pihole':'pihole.svg',
+  'fritzbox':'fritzbox.svg','synology':'synology.svg','cloudflare':'cloudflare.svg'} %}
+
+<main class="q-main">
+  <div class="q-kopf">
+    <div>
+      <h1>Quellen</h1>
+      <div class="sub">Datenquellen anbinden, konfigurieren und überwachen.</div>
+    </div>
+    <a class="btn-primary" href="/sources/neu/fenster" data-fenster>Quelle hinzufügen</a>
+  </div>
+
+  {% include "_settings_tabs.html" %}
+
+  {# Wer sendet, aber keiner Quelle gehoert, wird wieder sichtbar. #}
+
+  {% if s.neu_gesehen %}
+  <section class="card" id="neu-gesehen">
+    <h2>{{ t('source.seen_heading') }}</h2>
+    <p class="hint">{{ t('source.seen_hint') }}</p>
+    {% for n in s.neu_gesehen %}
+    <div class="neu-zeile small">
+      <code>{{ n.ip }}</code>
+      <span class="muted">IPFIX 2055</span>
+      {% if n.flows %}<span>{{ zahl(n.flows) }} {{ t('source.seen_flows') }}</span>{% endif %}
+      {% if n.unifi %}<span>{{ t('source.seen_unifi') }}</span>
+      {% elif n.syslog %}<span>{{ t('source.seen_syslog', n=zahl(n.syslog)) }}</span>{% endif %}
+      {% if n.letzter %}<span class="muted">{{ n.letzter }}</span>{% endif %}
+      {% if n.vorschlag %}
+      <span>{{ t('source.seen_suggestion', art=t('source.seen_art.' ~ n.vorschlag, default=n.vorschlag), beleg=n.beleg) }}</span>
+      {% else %}
+      <span class="muted">{{ t('source.seen_no_suggestion') }}</span>
+      {% endif %}
+      <form method="post" action="/sources/uebernehmen_art" class="src-add">
+        <input type="hidden" name="ip" value="{{ n.ip }}">
+        <select name="kind">
+          {% for a in s.sende_arten %}
+          <option value="{{ a.kind }}"{% if a.kind == n.vorschlag %} selected{% endif %}>{{ t('source.seen_art.' ~ a.kind, default=a.label) }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-sm">{{ t('source.seen_adopt_choose') }}</button>
+      </form>
+      <form method="post" action="/sources/ignorieren" class="src-add">
+        <input type="hidden" name="ip" value="{{ n.ip }}">
+        <button type="submit" class="btn-sm">{{ t('source.seen_ignore') }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% set ns = namespace(aktiv=0, eingeschraenkt=0, problem=0, einrichten=0) %}
+  {% for g in gruppen %}
+    {% if g.zustand == 'aktiv' %}{% set ns.aktiv = ns.aktiv + 1 %}
+    {% elif g.zustand in ('teilweise', 'warten') %}{% set ns.eingeschraenkt = ns.eingeschraenkt + 1 %}
+    {% elif g.zustand == 'problem' %}{% set ns.problem = ns.problem + 1 %}
+    {% else %}{% set ns.einrichten = ns.einrichten + 1 %}{% endif %}
+  {% endfor %}
+
+  <div class="q-summen">
+    <div class="q-karte"><div class="lbl">Quellen</div>
+      <div class="zeile"><span class="val">{{ gruppen|length }}</span><span class="txt">eingerichtet</span></div></div>
+    <div class="q-karte"><div class="lbl">Aktiv</div>
+      <div class="zeile"><span class="val">{{ ns.aktiv }}</span>
+        <span class="txt">{% if ns.aktiv == 1 %}liefert Daten{% else %}liefern Daten{% endif %}</span></div></div>
+    <div class="q-karte warn"><div class="lbl">Eingeschränkt</div>
+      <div class="zeile"><span class="val">{{ ns.eingeschraenkt }}</span><span class="txt">nicht alle Wege</span></div></div>
+    <div class="q-karte down"><div class="lbl">Problem</div>
+      <div class="zeile"><span class="val">{{ ns.problem }}</span><span class="txt">prüfen</span></div></div>
+  </div>
+
+  <div class="q-filter">
+    <button class="q-pill" type="button" data-filter="alle" aria-pressed="true">Alle {{ gruppen|length }}</button>
+    <button class="q-pill" type="button" data-filter="aktiv" aria-pressed="false">Aktiv {{ ns.aktiv }}</button>
+    <button class="q-pill" type="button" data-filter="eingeschraenkt" aria-pressed="false">Eingeschränkt {{ ns.eingeschraenkt }}</button>
+    <button class="q-pill" type="button" data-filter="problem" aria-pressed="false">Problem {{ ns.problem }}</button>
+    {% if ns.einrichten %}<button class="q-pill" type="button" data-filter="einrichten" aria-pressed="false">Einrichten {{ ns.einrichten }}</button>{% endif %}
+    <label class="q-suche">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q-suche" type="search" placeholder="Quellen durchsuchen…" aria-label="Quellen durchsuchen">
+    </label>
+  </div>
+
+  <div class="q-gitter" id="q-liste">
+    {% for g in gruppen %}
+    {% set filtergruppe = 'eingeschraenkt' if g.zustand in ('teilweise', 'warten') else g.zustand %}
+    <article class="q-zeile" data-zustand="{{ filtergruppe }}"
+             data-suche="{{ (g.label ~ ' ' ~ g.kanaele|map(attribute='label')|join(' ') ~ ' ' ~ g.kanaele|map(attribute='kind')|join(' '))|lower }}">
+      <div class="q-haupt">
+        <span class="q-logo">
+          {% set _k = g.kanaele[0].kind %}
+          {% if _k in LOGOS %}<img src="/static/logos/{{ LOGOS[_k] }}" alt="">
+          {% else %}<b>{{ g.label[0]|upper }}</b>{% endif %}
+        </span>
+        <div>
+          <div class="q-name"><a href="{{ g.ziel }}" style="color:inherit;text-decoration:none">{{ g.label }}</a></div>
+          <div class="q-desc">{{ g.kurz }}</div>
+          <div class="q-meta">
+            <span>{{ g.note }}</span>
+            {% set _alter = g.kanaele|selectattr('alter')|map(attribute='alter')|list %}
+            {% if _alter %}<span>· {% set _a = _alter|min %}{% if _a < 90 %}{{ _a }} Sek.{% elif _a < 5400 %}{{ (_a // 60) }} Min.{% elif _a < 172800 %}{{ (_a // 3600) }} Std.{% else %}{{ (_a // 86400) }} {% if (_a // 86400) == 1 %}Tag{% else %}Tagen{% endif %}{% endif %}</span>
+            {% elif g.kanaele|length == 1 and g.kanaele[0].feed %}<span>· Stand {{ g.kanaele[0].feed.stand_text }}</span>
+            {% else %}<span>· noch keine Daten</span>{% endif %}
+            {% set _g = namespace(n=0) %}
+            {% for k in g.kanaele %}{% if k.geraete %}{% set _g.n = _g.n + (k.geraete|length) %}{% elif k.unifi %}{% set _g.n = _g.n + (k.unifi.geraete or 0) %}{% endif %}{% endfor %}
+            {% if _g.n %}<span>· {{ _g.n }} Geräte</span>{% endif %}
+          </div>
+        </div>
+        <div class="q-status {{ g.zustand }}">
+          <i aria-hidden="true"></i><span class="txt">
+          {%- if g.zustand == 'aktiv' %}{% if g.kanaele|length == 1 and g.kanaele[0].kind in ('cve-feed', 'vault', 'virustotal') %}Bereit{% else %}Liefert{% endif %}
+          {%- elif g.zustand == 'teilweise' %}Teilweise
+          {%- elif g.zustand == 'warten' %}Keine Daten
+          {%- elif g.zustand == 'problem' %}Problem
+          {%- else %}Einrichten{% endif -%}</span>
+        </div>
+      </div>
+
+      {# dieselben Zahlen wie im Detail - Menge im Fenster und
+
+         letzter Eingang. Farbe wie der Zustandspunkt. #}
+      {% set zs = namespace(menge=0, hat=false, letzte=none) %}
+      {% for k in g.kanaele %}
+        {% if k.events %}
+          {% set zs.menge = zs.menge + k.events %}{% set zs.hat = true %}
+        {% endif %}
+        {% if k.alter is not none and (zs.letzte is none or k.alter < zs.letzte) %}
+          {% set zs.letzte = k.alter %}
+        {% endif %}
+      {% endfor %}
+      {% set _einer = g.kanaele|length == 1 %}
+      {% set _p = g.kanaele[0].pruefung if _einer else none %}
+      {% if _einer and g.kanaele[0].kind in ('cve-feed', 'vault', 'virustotal') %}
+      <div class="q-liefer {{ g.zustand }}">
+        {%- if g.kanaele[0].kind == 'cve-feed' and g.kanaele[0].feed %}<b>{{ zahl(g.kanaele[0].feed.cves) }}</b> CVEs · neu {{ g.kanaele[0].feed.neu }}
+        {%- elif not g.kanaele[0].gesetzt %}Nicht eingerichtet - Adresse oder Schlüssel fehlt
+        {%- elif _p and not _p.ok %}{{ _p.satz }}
+        {%- elif _p and _p.ok %}{{ _p.satz }}
+        {%- else %}Noch nicht geprüft{% endif -%}
+      </div>
+      {% elif zs.hat %}
+      <div class="q-liefer {{ g.zustand }}">
+        <b>{{ zahl(zs.menge) }}</b> angekommen
+        {%- if zs.letzte is not none %} · zuletzt vor
+        {%- if zs.letzte < 90 %} {{ zs.letzte }} Sek.
+        {%- elif zs.letzte < 5400 %} {{ (zs.letzte // 60) }} Min.
+        {%- elif zs.letzte < 172800 %} {{ (zs.letzte // 3600) }} Std.
+        {%- else %} {{ (zs.letzte // 86400) }} Tag{{ 'en' if (zs.letzte // 86400) != 1 else '' }}
+        {%- endif %}
+        {%- endif %}
+      </div>
+      {% elif _einer and g.kanaele[0].api %}
+      <div class="q-liefer {{ g.zustand }}">
+        {%- if _p and not _p.ok %}{{ _p.satz }}
+        {%- else %}{{ t('source.polled') }}{% endif -%}
+      </div>
+      {% elif g.zustand == 'einrichten' %}
+      <div class="q-liefer einrichten">Nicht eingerichtet</div>
+      {% else %}
+      <div class="q-liefer {{ g.zustand }}">Noch keine Daten</div>
+      {% endif %}
+
+      <div class="q-werk">
+        <a class="q-btn" href="/sources/quelle/{{ g.kanaele[0].kind }}/fenster" data-fenster>Bearbeiten</a>
+        {% if g.eingerichtet %}
+        <form method="post" action="/sources/quelle/{{ g.kanaele[0].kind }}/entfernen"
+              class="q-entfernen" data-frage="{{ t('source.remove_confirm', label=g.label) }}"
+              onsubmit="return confirm(this.dataset.frage)">
+          <input type="hidden" name="kinds" value="{{ g.kanaele|map(attribute='kind')|join(',') }}">
+          <button type="submit" class="q-btn q-gefahr">{{ t('source.remove_source') }}</button>
+        </form>
+        {% endif %}
+        {% if g.kanaele|length > 1 %}
+        <button class="q-btn" type="button" onclick="var d=document.getElementById('wege-{{ g.key }}');d.open=!d.open">Wege</button>
+        {% endif %}
+      </div>
+
+      {% if g.kanaele|length > 1 %}
+      <details class="q-wege" id="wege-{{ g.key }}">
+        <summary>{{ g.aktiv }} von {{ g.kanaele|length }} {% if g.aktiv == 1 %}liefert{% else %}liefern{% endif %}</summary>
+        {% for k in g.kanaele %}
+        <div class="q-weg">
+          <i style="background:{{ 'var(--ok)' if k.zustand == 'aktiv' else 'var(--down)' if k.zustand == 'problem' else 'var(--muted)' if k.zustand == 'einrichten' else 'var(--warn)' }}"></i>
+          <div>
+            <div class="n"><a href="/sources/quelle/{{ k.kind }}" style="color:inherit">{{ k.kurz or t('source.art.' ~ k.art_key, default=k.label) }}</a></div>
+            <div class="u">{{ t('source.art.' ~ k.art_key, default=k.art_key) }}
+              {% if k.alter %}· {% if k.alter < 5400 %}{{ (k.alter // 60) }} Min.{% elif k.alter < 172800 %}{{ (k.alter // 3600) }} Std.{% else %}{{ (k.alter // 86400) }} Tagen{% endif %}{% endif %}
+              {% if k.events %}· {{ k.events }} Ereignisse{% endif %}</div>
+          </div>
+          <div class="q-st {{ k.zustand }}">
+            {% if k.zustand == 'aktiv' %}Liefert{% elif k.zustand == 'warten' %}Keine Daten{% elif k.zustand == 'problem' %}Problem{% else %}Einrichten{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </details>
+      {% endif %}
+
+      {% if g.zustand == 'problem' %}
+      <div class="q-fehler">
+        {% for k in g.kanaele if k.zustand == 'problem' %}
+        <p><b>{{ k.kurz or k.label }}:</b> {{ k.grund or 'Seit langer Zeit keine Daten empfangen. Verbindung und Zugangsdaten prüfen.' }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="q-leer">Keine Quelle passt zum Filter.</div>
+    {% endfor %}
+  </div>
+
+  <div class="q-info">
+    <div>
+      <b>Was ist eine Quelle?</b>
+      <p>Eine Quelle verbindet die Anwendung mit einem System oder Gerät. Über sie werden
+         Geräte-, Netzwerk- oder Ereignisdaten eingelesen. Ein System kann mehrere Wege
+         haben - etwa API und Syslog; jeder Weg wird einzeln gemessen.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var pills = document.querySelectorAll('.q-pill');
+  var kacheln = Array.prototype.slice.call(document.querySelectorAll('.q-zeile'));
+  var suche = document.getElementById('q-suche');
+  var filter = 'alle';
+  function anwenden() {
+    var q = (suche.value || '').trim().toLowerCase();
+    kacheln.forEach(function (z) {
+      var passtFilter = filter === 'alle' || z.dataset.zustand === filter;
+      var passtSuche = !q || (z.dataset.suche || '').indexOf(q) >= 0;
+      z.hidden = !(passtFilter && passtSuche);
+    });
+  }
+  pills.forEach(function (p) {
+    p.addEventListener('click', function () {
+      filter = p.dataset.filter;
+      pills.forEach(function (x) { x.setAttribute('aria-pressed', x === p ? 'true' : 'false'); });
+      anwenden();
+    });
+  });
+  suche.addEventListener('input', anwenden);
+})();
+</script>
+
+<div class="dwr" id="dwr" hidden>
+  <div class="dwr-bg" data-zu></div>
+  <aside class="dwr-panel" role="dialog" aria-modal="true" aria-label="Quelle bearbeiten">
+    <div class="dwr-kopf">
+      <span class="dwr-titel"><img id="dwr-logo" alt="" hidden><span id="dwr-name">Quelle bearbeiten</span><span id="dwr-status" class="dwr-status" hidden></span></span>
+      <button type="button" class="dwr-x" data-zu aria-label="Schliessen">&times;</button>
+    </div>
+    <iframe class="dwr-frame" id="dwr-frame" title="Quelle bearbeiten"></iframe>
+  </aside>
+</div>
+
+<style>
+.dwr{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end}
+.dwr[hidden]{display:none}
+.dwr-bg{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.dwr-panel{position:relative;width:min(580px,100%);height:100%;background:var(--bg);
+  border-left:1px solid var(--border);box-shadow:-18px 0 40px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;animation:dwr-in .18s ease-out}
+@keyframes dwr-in{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
+.dwr-titel{display:flex;align-items:center;gap:9px}
+.dwr-titel img{width:20px;height:20px;object-fit:contain}
+.dwr-status{display:inline-flex;align-items:center;gap:6px;margin-left:4px;
+  padding:2px 9px;border-radius:99px;border:1px solid var(--border);
+  font-size:11.5px;font-weight:600;color:var(--muted)}
+.dwr-status::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--muted)}
+.dwr-status.aktiv{color:var(--ok)}
+.dwr-status.aktiv::before{background:var(--ok)}
+.dwr-status.teilweise,.dwr-status.warten{color:var(--warn)}
+.dwr-status.teilweise::before,.dwr-status.warten::before{background:var(--warn)}
+.dwr-status.problem{color:var(--down)}
+.dwr-status.problem::before{background:var(--down)}
+.dwr-kopf{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600}
+.dwr-x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+.dwr-frame{flex:1;width:100%;border:0;background:var(--bg)}
+</style>
+
+<script>
+(function () {
+  var dwr = document.getElementById('dwr');
+  var frame = document.getElementById('dwr-frame');
+  function auf(href) {
+    frame.src = href + (href.indexOf('?') >= 0 ? '&' : '?') + 'fenster=1';
+    dwr.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function zu() {
+    dwr.hidden = true;
+    frame.src = 'about:blank';
+    document.documentElement.style.overflow = '';
+  }
+  // : Nach dem Speichern landet das Fenster auf der Liste - dann zu
+
+  // und die Liste neu laden, damit die Quelle sofort erscheint.
+  frame.addEventListener('load', function () {
+    try {
+      if (frame.contentWindow.location.pathname === '/sources') {
+        zu();
+        location.reload();
+      }
+    } catch (e) {}
+  });
+  document.querySelectorAll('a[data-fenster]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var karte = a.closest('.q-zeile');
+      var name = karte && karte.querySelector('.q-name a');
+      var bild = karte && karte.querySelector('.q-logo img');
+      document.getElementById('dwr-name').textContent = a.dataset.titel
+        || (name ? name.textContent.trim() : 'Quelle bearbeiten');
+      var logo = document.getElementById('dwr-logo');
+      if (bild) { logo.src = bild.src; logo.hidden = false; } else { logo.hidden = true; }
+      var zustand = karte && karte.querySelector('.q-status');
+      var pille = document.getElementById('dwr-status');
+      if (zustand) {
+        pille.textContent = zustand.textContent.trim();
+        pille.className = 'dwr-status ' + (zustand.className.split(' ')[1] || '');
+        pille.hidden = false;
+      } else { pille.hidden = true; }
+      auf(a.getAttribute('href'));
+    });
+  });
+  dwr.querySelectorAll('[data-zu]').forEach(function (x) {
+    x.addEventListener('click', zu);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !dwr.hidden) zu();
+  });
+})();
+</script>
+</body>
+</html>

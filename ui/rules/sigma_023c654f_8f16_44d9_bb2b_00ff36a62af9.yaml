@@ -1,0 +1,25 @@
+id: sigma_023c654f_8f16_44d9_bb2b_00ff36a62af9
+familie: extern
+title: Python Function Execution Security Warning Disabled In Excel
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((command_line:(*\Microsoft\Office\*) AND command_line:(*\Excel\Security*) AND command_line:(*PythonFunctionWarnings*)) AND command_line:(* 0*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 023c654f-8f16-44d9-bb2b-00ff36a62af9
+sigma_commit: 97a340d
+author: '@Kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changes to the registry value "PythonFunctionWarnings" that would prevent any warnings or alerts from showing when Python functions are about to be executed. Threat actors could run malicious code through the new Microsoft Excel feature that allows Python to run within the spreadsheet.
+references:
+- https://support.microsoft.com/en-us/office/data-security-and-python-in-excel-33cc88a4-4a87-485e-9ff9-f35958278327

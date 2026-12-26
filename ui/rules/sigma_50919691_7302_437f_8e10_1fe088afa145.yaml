@@ -1,0 +1,25 @@
+id: sigma_50919691_7302_437f_8e10_1fe088afa145
+familie: extern
+title: Regsvr32 DLL Execution With Uncommon Extension
+level: medium
+weight: 12
+mitre:
+- T1574
+type: match
+source: host
+query: ((process:(*\regsvr32.exe) OR file_name_original:(REGSVR32.EXE))) AND NOT (((command_line:(*.ax*) OR command_line:(*.cpl*) OR command_line:(*.dll*) OR command_line:(*.ocx*))) OR (command_line:(None)) OR (command_line:())) AND NOT ((command_line:(*.ppl*)) OR (command_line:(*.bav*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 50919691-7302-437f-8e10-1fe088afa145
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a "regsvr32" execution where the DLL doesn't contain a common file extension.
+references:
+- https://app.any.run/tasks/34221348-072d-4b70-93f3-aa71f6ebecad/

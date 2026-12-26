@@ -1,0 +1,28 @@
+id: sigma_84972c80_251c_4c3a_9079_4f00aad93938
+familie: extern
+title: Sensitive File Recovery From Backup Via Wbadmin.EXE
+level: high
+weight: 20
+mitre:
+- T1003.003
+type: match
+source: host
+query: (((process:(*\wbadmin.exe) OR file_name_original:(WBADMIN.EXE))) AND ((command_line:(* recovery*) AND command_line:(*recoveryTarget*) AND command_line:(*itemtype:File*)) AND (command_line:(*\config\SAM*) OR command_line:(*\config\SECURITY*) OR command_line:(*\config\SYSTEM*) OR command_line:(*\Windows\NTDS\NTDS.dit*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 84972c80-251c-4c3a-9079-4f00aad93938
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the dump of highly sensitive files such as "NTDS.DIT" and "SECURITY" hive. Attackers can leverage the "wbadmin" utility in order to dump sensitive files that might contain credential or sensitive information.
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/blob/2cc01b01132b5c304027a658c698ae09dd6a92bf/yml/OSBinaries/Wbadmin.yml
+- https://lolbas-project.github.io/lolbas/Binaries/Wbadmin/
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-recovery
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-backup

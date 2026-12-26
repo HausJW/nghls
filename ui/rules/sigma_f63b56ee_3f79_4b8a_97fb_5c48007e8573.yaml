@@ -1,0 +1,27 @@
+id: sigma_f63b56ee_3f79_4b8a_97fb_5c48007e8573
+familie: extern
+title: New DNS ServerLevelPluginDll Installed Via Dnscmd.EXE
+level: high
+weight: 20
+mitre:
+- T1112
+- T1574.001
+type: match
+source: host
+query: (process:(*\dnscmd.exe) AND (command_line:(*/config*) AND command_line:(*/serverlevelplugindll*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f63b56ee-3f79-4b8a-97fb-5c48007e8573
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the installation of a DNS plugin DLL via ServerLevelPluginDll parameter in registry, which can be used to execute code in context of the DNS server (restart required)
+references:
+- https://medium.com/@esnesenon/feature-not-bug-dnsadmin-to-dc-compromise-in-one-line-a0f779b8dc83
+- https://blog.3or.de/hunting-dns-server-level-plugin-dll-injection.html

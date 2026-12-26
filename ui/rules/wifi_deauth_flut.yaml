@@ -1,0 +1,38 @@
+id: wifi_deauth_flut
+familie: netz
+title: WiFi Deauth-Flut gegen einen Client
+level: medium
+weight: 10
+type: threshold
+mitre: [T1557]
+source: syslog
+window: 5m
+count_min: 8
+group_by: [client_ip]
+# GEMESSEN 02.12., ndr-syslog, 24 h:
+#   Disassoc/Deauth je Client, hoechster Wert in EINEM 5-Minuten-Fenster: 2
+#   (48:e1:ca:d0:e7:74 und 0c:db:ea:c2:49:1b, je 29 in 24 h)
+#   Median ueber alle 10-min-Buckets: 0, p90: 2, Max: 2
+# Schwelle 8 in 5 min = das Vierfache des gemessenen Maximums.
+#
+# gruppiert wird nach client_ip, nicht nach client_mac. Eine MAC
+
+# ist kein Asset - der Befund landete mit asset_id='?' im Index und war
+# keinem Geraet zuzuordnen. Die IP ist der Schluessel, den der Rest des
+# Systems kennt (asset_id).
+when:
+  message_not_contains:
+    - "roamed"
+    - "roaming"
+patterns:
+  - "deauthenticated due to"
+  - "immediate disassoc"
+  - "disassociated due to"
+# Dedupe. Ohne Sperre feuert die Regel bei jedem Lauf neu,
+
+# solange die Lage anhaelt - ein Alarm wird zur Dauermeldung.
+# Der Schluessel bindet an das Subjekt: dieselbe Flanke einmal je Stunde.
+suppress:
+  key: "wifi_deauth:{client_ip}"
+  minutes: 60
+text: "{n} Deauth/Disassoc für {client_ip} in {window} - Roaming oder Störung?"

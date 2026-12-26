@@ -1,0 +1,26 @@
+id: sigma_1775e15e_b61b_4d14_a1a3_80981298085a
+familie: extern
+title: Rundll32 Execution Without CommandLine Parameters
+level: high
+weight: 20
+mitre:
+- T1202
+type: match
+source: host
+query: ((command_line:(*\rundll32.exe) OR command_line:(*\rundll32.exe") OR command_line:(*\rundll32))) AND NOT ((parent_process:(*\AppData\Local\*) OR parent_process:(*\Microsoft\Edge\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1775e15e-b61b-4d14-a1a3-80981298085a
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious start of rundll32.exe without any parameters as found in CobaltStrike beacon activity
+references:
+- https://www.cobaltstrike.com/help-opsec
+- https://twitter.com/ber_m1ng/status/1397948048135778309

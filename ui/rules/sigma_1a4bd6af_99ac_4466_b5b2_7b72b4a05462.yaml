@@ -1,0 +1,26 @@
+id: sigma_1a4bd6af_99ac_4466_b5b2_7b72b4a05462
+familie: extern
+title: Security Event Logging Disabled via MiniNt Registry Key - Process
+level: high
+weight: 20
+mitre:
+- T1112
+- T1685.001
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(* add *) AND command_line:(*\SYSTEM\CurrentControlSet\Control\MiniNt*)))) OR ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\powershell_ise.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*New-Item *) OR command_line:(*ni *))) AND (command_line:(*\SYSTEM\CurrentControlSet\Control\MiniNt*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1a4bd6af-99ac-4466-b5b2-7b72b4a05462
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to disable security event logging by adding the `MiniNt` registry key. This key is used to disable the Windows Event Log service, which collects and stores event logs from the operating system and applications. Adversaries may want to disable this service to prevent logging of security events that could be used to detect their activities.
+references:
+- https://www.hackingarticles.in/defense-evasion-windows-event-logging-t1562-002/

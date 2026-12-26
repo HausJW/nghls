@@ -1,0 +1,28 @@
+id: sigma_e5d36acd_acb4_4c6f_a13f_9eb203d50099
+familie: extern
+title: Active Directory Structure Export Via Csvde.EXE
+level: medium
+weight: 12
+mitre:
+- T1087.002
+type: match
+source: host
+query: (((process:(*\csvde.exe) OR file_name_original:(csvde.exe))) AND (command_line:(* -f*))) AND NOT ((command_line:(* -i*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e5d36acd-acb4-4c6f-a13f-9eb203d50099
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "csvde.exe" in order to export organizational Active Directory structure.
+references:
+- https://www.cybereason.com/blog/research/operation-ghostshell-novel-rat-targets-global-aerospace-and-telecoms-firms
+- https://web.archive.org/web/20180725233601/https://www.pwc.co.uk/cyber-security/pdf/cloud-hopper-annex-b-final.pdf
+- https://businessinsights.bitdefender.com/deep-dive-into-a-backdoordiplomacy-attack-a-study-of-an-attackers-toolkit
+- https://redcanary.com/blog/msix-installers/

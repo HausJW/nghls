@@ -1,0 +1,25 @@
+id: sigma_63e4f530_65dc_49cc_8f80_ccfa95c69d43
+familie: extern
+title: UAC Bypass Using EventVwr
+level: high
+weight: 20
+type: match
+source: host
+query: ((target_filename:(*\Microsoft\Event Viewer\RecentViews) OR target_filename:(*\Microsoft\EventV~1\RecentViews))) AND NOT ((process:(C:\Windows\System32\*) OR process:(C:\Windows\SysWOW64\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 63e4f530-65dc-49cc-8f80-ccfa95c69d43
+sigma_commit: 97a340d
+author: Antonio Cocomazzi (idea), Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of a UAC bypass using Windows Event Viewer
+references:
+- https://twitter.com/orange_8361/status/1518970259868626944?s=20&t=RFXqZjtA7tWM3HxqEH78Aw
+- https://twitter.com/splinter_code/status/1519075134296006662?s=12&t=DLUXH86WtcmG_AZ5gY3C6g
+- https://lolbas-project.github.io/lolbas/Binaries/Eventvwr/#execute

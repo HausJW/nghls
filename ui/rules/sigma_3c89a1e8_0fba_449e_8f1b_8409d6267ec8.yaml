@@ -1,0 +1,26 @@
+id: sigma_3c89a1e8_0fba_449e_8f1b_8409d6267ec8
+familie: extern
+title: Suspicious Process Created Via Wmic.EXE
+level: high
+weight: 20
+mitre:
+- T1047
+type: match
+source: host
+query: ((command_line:(*process *) AND command_line:(*call *) AND command_line:(*create *)) AND (command_line:(*rundll32*) OR command_line:(*bitsadmin*) OR command_line:(*regsvr32*) OR command_line:(*cmd.exe /c *) OR command_line:(*cmd.exe /k *) OR command_line:(*cmd.exe /r *) OR command_line:(*cmd /c *) OR command_line:(*cmd /k *) OR command_line:(*cmd /r *) OR command_line:(*powershell*) OR command_line:(*pwsh*) OR command_line:(*certutil*) OR command_line:(*cscript*) OR command_line:(*wscript*) OR command_line:(*mshta*) OR command_line:(*\Users\Public\*) OR command_line:(*\Windows\Temp\*) OR command_line:(*\AppData\Local\*) OR command_line:(*%temp%*) OR command_line:(*%tmp%*) OR command_line:(*%ProgramData%*) OR command_line:(*%appdata%*) OR command_line:(*%comspec%*) OR command_line:(*%localappdata%*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3c89a1e8-0fba-449e-8f1b-8409d6267ec8
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects WMIC executing "process call create" with suspicious calls to processes such as "rundll32", "regsrv32", etc.
+references:
+- https://thedfirreport.com/2020/10/08/ryuks-return/
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/ransomware-hive-conti-avoslocker

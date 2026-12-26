@@ -1,0 +1,38 @@
+id: sigma_e8a95b5e_c891_46e2_b33a_93937d3abc31
+familie: extern
+title: Suspicious HH.EXE Execution
+level: high
+weight: 20
+mitre:
+- T1047
+- T1059.001
+- T1059.003
+- T1059.005
+- T1059.007
+- T1218
+- T1218.001
+- T1218.010
+- T1218.011
+- T1566
+- T1566.001
+type: match
+source: host
+query: (((file_name_original:(HH.exe) OR process:(*\hh.exe))) AND ((command_line:(*.application*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*\Content.Outlook\*) OR command_line:(*\Downloads\*) OR command_line:(*\Users\Public\*) OR command_line:(*\Windows\Temp\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e8a95b5e-c891-46e2-b33a-93937d3abc31
+sigma_commit: 97a340d
+author: Maxim Pavlunin
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious execution of a Microsoft HTML Help (HH.exe)
+references:
+- https://www.levelblue.com/blogs/spiderlabs-blog/chm-badness-delivers-a-banking-trojan
+- https://github.com/elastic/protections-artifacts/commit/746086721fd385d9f5c6647cada1788db4aea95f#diff-27939090904026cc396b0b629c8e4314acd6f5dac40a676edbc87f4567b47eb7
+- https://www.ptsecurity.com/ww-en/analytics/pt-esc-threat-intelligence/higaisa-or-winnti-apt-41-backdoors-old-and-new/
+- https://www.zscaler.com/blogs/security-research/unintentional-leak-glimpse-attack-vectors-apt37

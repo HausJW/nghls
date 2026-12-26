@@ -1,0 +1,26 @@
+id: sigma_49be8799_7b4d_4fda_ad23_cafbefdebbc5
+familie: extern
+title: Use of Wfc.exe
+level: medium
+weight: 12
+mitre:
+- T1127
+type: match
+source: host
+query: ((process:(*\wfc.exe) OR file_name_original:(wfc.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 49be8799-7b4d-4fda-ad23-cafbefdebbc5
+sigma_commit: 97a340d
+author: Christopher Peacock @SecurePeacock, SCYTHE @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: The Workflow Command-line Compiler can be used for AWL bypass and is listed in Microsoft's recommended block rules.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Wfc/
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/design/applications-that-can-bypass-wdac

@@ -1,0 +1,26 @@
+id: sigma_a2ea3ae7_d3d0_40a0_a55c_25a45c87cac1
+familie: extern
+title: Suspicious Driver Install by pnputil.exe
+level: medium
+weight: 12
+mitre:
+- T1547
+type: match
+source: host
+query: ((command_line:(*-i*) OR command_line:(*/install*) OR command_line:(*-a*) OR command_line:(*/add-driver*) OR command_line:(*.inf*)) AND process:(*\pnputil.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a2ea3ae7-d3d0-40a0-a55c-25a45c87cac1
+sigma_commit: 97a340d
+author: Hai Vaknin @LuxNoBulIshit, Avihay eldad  @aloneliassaf, Austin Songer @austinsonger
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a possible suspicious driver is being installed via pnputil.exe lolbin
+references:
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax
+- https://strontic.github.io/xcyclopedia/library/pnputil.exe-60EDC5E6BDBAEE441F2E3AEACD0340D2.html

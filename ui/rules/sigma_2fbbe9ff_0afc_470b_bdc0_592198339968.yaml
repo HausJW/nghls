@@ -1,0 +1,28 @@
+id: sigma_2fbbe9ff_0afc_470b_bdc0_592198339968
+familie: extern
+title: Remote Access Tool - Potential MeshAgent Execution - Windows
+level: medium
+weight: 12
+mitre:
+- T1219.002
+type: match
+source: host
+query: (command_line:(*--meshServiceName*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2fbbe9ff-0afc-470b-bdc0-592198339968
+sigma_commit: 97a340d
+author: Norbert Jaśniewicz (AlphaSOC)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential execution of MeshAgent which is a tool used for remote access. Historical data shows that threat actors rename MeshAgent binary to evade detection. Matching command lines with the '--meshServiceName' argument can indicate that the MeshAgent is being used for remote access.
+references:
+- https://www.huntress.com/blog/know-thy-enemy-a-novel-november-case-on-persistent-remote-access
+- https://thecyberexpress.com/ukraine-hit-by-meshagent-malware-campaign/
+- https://wazuh.com/blog/how-to-detect-meshagent-with-wazuh/
+- https://www.security.com/threat-intelligence/medusa-ransomware-attacks

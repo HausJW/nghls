@@ -1,0 +1,25 @@
+id: sigma_f4bbd493_b796_416e_bbf2_121235348529
+familie: extern
+title: Non Interactive PowerShell Process Spawned
+level: low
+weight: 5
+mitre:
+- T1059.001
+type: match
+source: host
+query: (((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND NOT (((parent_process:(*:\Windows\explorer.exe) OR parent_process:(*:\Windows\System32\CompatTelRunner.exe) OR parent_process:(*:\Windows\SysWOW64\explorer.exe))) OR (parent_process:(*:\$WINDOWS.~BT\Sources\SetupHost.exe))) AND NOT ((parent_process:(*\AppData\Local\Programs\Microsoft VS Code\Code.exe) AND parent_command_line:(* --ms-enable-electron-run-as-node *)) OR (parent_process:(*:\Program Files\WindowsApps\Microsoft.WindowsTerminal_*) AND parent_process:(*\WindowsTerminal.exe)) OR (parent_process:(*:\Program Files\Windows Defender Advanced Threat Protection\SenseIR.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f4bbd493-b796-416e-bbf2-121235348529
+sigma_commit: 97a340d
+author: Roberto Rodriguez @Cyb3rWard0g (rule), oscd.community (improvements)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects non-interactive PowerShell activity by looking at the "powershell" process with a non-user GUI process such as "explorer.exe" as a parent.
+references:
+- https://web.archive.org/web/20200925032237/https://threathunterplaybook.com/notebooks/windows/02_execution/WIN-190410151110.html

@@ -1,0 +1,27 @@
+id: sigma_c27515df_97a9_4162_8a60_dc0eeb51b775
+familie: extern
+title: Suspicious Microsoft OneNote Child Process
+level: high
+weight: 20
+mitre:
+- T1566
+- T1566.001
+type: match
+source: host
+query: (parent_process:(*\onenote.exe)) AND ((((file_name_original:(bitsadmin.exe) OR file_name_original:(CertOC.exe) OR file_name_original:(CertUtil.exe) OR file_name_original:(Cmd.Exe) OR file_name_original:(CMSTP.EXE) OR file_name_original:(cscript.exe) OR file_name_original:(curl.exe) OR file_name_original:(HH.exe) OR file_name_original:(IEExec.exe) OR file_name_original:(InstallUtil.exe) OR file_name_original:(javaw.exe) OR file_name_original:(Microsoft.Workflow.Compiler.exe) OR file_name_original:(msdt.exe) OR file_name_original:(MSHTA.EXE) OR file_name_original:(msiexec.exe) OR file_name_original:(Msxsl.exe) OR file_name_original:(odbcconf.exe) OR file_name_original:(pcalua.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(RegAsm.exe) OR file_name_original:(RegSvcs.exe) OR file_name_original:(REGSVR32.exe) OR file_name_original:(RUNDLL32.exe) OR file_name_original:(schtasks.exe) OR file_name_original:(ScriptRunner.exe) OR file_name_original:(wmic.exe) OR file_name_original:(WorkFolders.exe) OR file_name_original:(wscript.exe)) OR (process:(*\AppVLP.exe) OR process:(*\bash.exe) OR process:(*\bitsadmin.exe) OR process:(*\certoc.exe) OR process:(*\certutil.exe) OR process:(*\cmd.exe) OR process:(*\cmstp.exe) OR process:(*\control.exe) OR process:(*\cscript.exe) OR process:(*\curl.exe) OR process:(*\forfiles.exe) OR process:(*\hh.exe) OR process:(*\ieexec.exe) OR process:(*\installutil.exe) OR process:(*\javaw.exe) OR process:(*\mftrace.exe) OR process:(*\Microsoft.Workflow.Compiler.exe) OR process:(*\msbuild.exe) OR process:(*\msdt.exe) OR process:(*\mshta.exe) OR process:(*\msidb.exe) OR process:(*\msiexec.exe) OR process:(*\msxsl.exe) OR process:(*\odbcconf.exe) OR process:(*\pcalua.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regasm.exe) OR process:(*\regsvcs.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\schtasks.exe) OR process:(*\scrcons.exe) OR process:(*\scriptrunner.exe) OR process:(*\sh.exe) OR process:(*\svchost.exe) OR process:(*\verclsid.exe) OR process:(*\wmic.exe) OR process:(*\workfolders.exe) OR process:(*\wscript.exe)))) OR (process:(*\explorer.exe) AND (command_line:(*.hta*) OR command_line:(*.vb*) OR command_line:(*.wsh*) OR command_line:(*.js*) OR command_line:(*.ps*) OR command_line:(*.scr*) OR command_line:(*.pif*) OR command_line:(*.bat*) OR command_line:(*.cmd*))) OR ((process:(*\AppData\*) OR process:(*\Users\Public\*) OR process:(*\ProgramData\*) OR process:(*\Windows\Tasks\*) OR process:(*\Windows\Temp\*) OR process:(*\Windows\System32\Tasks\*)))) AND NOT ((process:(*\AppData\Local\Microsoft\Teams\current\Teams.exe) AND command_line:(*-Embedding)) OR (process:(*\AppData\Local\Microsoft\OneDrive\*) AND process:(*\FileCoAuth.exe) AND command_line:(*-Embedding)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c27515df-97a9-4162-8a60-dc0eeb51b775
+sigma_commit: 97a340d
+author: Tim Rauch (Nextron Systems), Nasreddine Bencherchali (Nextron Systems), Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of the Microsoft OneNote application. This may indicate an attempt to execute malicious embedded objects from a .one file.
+references:
+- https://github.com/elastic/protections-artifacts/commit/746086721fd385d9f5c6647cada1788db4aea95f#diff-e34e43eb5666427602ddf488b2bf3b545bd9aae81af3e6f6c7949f9652abdf18
+- https://micahbabinski.medium.com/detecting-onenote-one-malware-delivery-407e9321ecf0

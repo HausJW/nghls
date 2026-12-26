@@ -1,0 +1,25 @@
+id: sigma_c31364f7_8be6_4b77_8483_dd2b5a7b69a3
+familie: extern
+title: Import PowerShell Modules From Suspicious Directories - ProcCreation
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*Import-Module "$Env:Temp\*) OR command_line:(*Import-Module '$Env:Temp\*) OR command_line:(*Import-Module $Env:Temp\*) OR command_line:(*Import-Module "$Env:Appdata\*) OR command_line:(*Import-Module '$Env:Appdata\*) OR command_line:(*Import-Module $Env:Appdata\*) OR command_line:(*Import-Module C:\Users\Public\*) OR command_line:(*ipmo "$Env:Temp\*) OR command_line:(*ipmo '$Env:Temp\*) OR command_line:(*ipmo $Env:Temp\*) OR command_line:(*ipmo "$Env:Appdata\*) OR command_line:(*ipmo '$Env:Appdata\*) OR command_line:(*ipmo $Env:Appdata\*) OR command_line:(*ipmo C:\Users\Public\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c31364f7-8be6-4b77-8483-dd2b5a7b69a3
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects powershell scripts that import modules from suspicious directories
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1003.002/T1003.002.md

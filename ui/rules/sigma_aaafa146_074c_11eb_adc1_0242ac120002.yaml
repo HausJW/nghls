@@ -1,0 +1,26 @@
+id: sigma_aaafa146_074c_11eb_adc1_0242ac120002
+familie: extern
+title: HackTool - Hydra Password Bruteforce Execution
+level: high
+weight: 20
+mitre:
+- T1110
+- T1110.001
+type: match
+source: host
+query: ((command_line:(*-u *) AND command_line:(*-p *)) AND (command_line:(*^USER^*) OR command_line:(*^PASS^*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aaafa146-074c-11eb-adc1-0242ac120002
+sigma_commit: 97a340d
+author: Vasiliy Burov
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects command line parameters used by Hydra password guessing hack tool
+references:
+- https://github.com/vanhauser-thc/thc-hydra

@@ -1,0 +1,26 @@
+id: sigma_259e5a6a_b8d2_4c38_86e2_26c5e651361d
+familie: extern
+title: PsExec Service File Creation
+level: low
+weight: 5
+mitre:
+- T1569.002
+type: match
+source: host
+query: (target_filename:(*\PSEXESVC.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 259e5a6a-b8d2-4c38-86e2-26c5e651361d
+sigma_commit: 97a340d
+author: Thomas Patzke
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects default PsExec service filename which indicates PsExec service installation and execution
+references:
+- https://www.jpcert.or.jp/english/pub/sr/ir_research.html
+- https://jpcertcc.github.io/ToolAnalysisResultSheet

@@ -1,0 +1,26 @@
+id: sigma_0f9c21f1_6a73_4b0e_9809_cb562cb8d981
+familie: extern
+title: Potential Privilege Escalation via Service Permissions Weakness
+level: high
+weight: 20
+mitre:
+- T1574.011
+type: match
+source: host
+query: ((integrity:(Medium) OR integrity:(S-1-16-8192)) AND (command_line:(*ControlSet*) AND command_line:(*services*)) AND (command_line:(*\ImagePath*) OR command_line:(*\FailureCommand*) OR command_line:(*\ServiceDll*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0f9c21f1-6a73-4b0e-9809-cb562cb8d981
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect modification of services configuration (ImagePath, FailureCommand and ServiceDLL) in registry by processes with Medium integrity level
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-privilege-escalation-in-windows-environment
+- https://pentestlab.blog/2017/03/31/insecure-registry-permissions/

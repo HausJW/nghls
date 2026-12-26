@@ -1,0 +1,29 @@
+id: sigma_e0f8ab85_0ac9_423b_a73a_81b3c7b1aa97
+familie: extern
+title: Network Communication Initiated To File Sharing Domains From Process Located In Suspicious Folder
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: (((process:(*:\$Recycle.bin*) OR process:(*:\Perflogs\*) OR process:(*:\Temp\*) OR process:(*:\Users\Default\*) OR process:(*:\Users\Public\*) OR process:(*:\Windows\Fonts\*) OR process:(*:\Windows\IME\*) OR process:(*:\Windows\System32\Tasks\*) OR process:(*:\Windows\Tasks\*) OR process:(*:\Windows\Temp\*) OR process:(*\AppData\Temp\*) OR process:(*\config\systemprofile\*) OR process:(*\Windows\addins\*))) AND (initiated:(true) AND (dst_hostname:(*.githubusercontent.com) OR dst_hostname:(*0x0.st) OR dst_hostname:(*anonfiles.com) OR dst_hostname:(*bashupload.com) OR dst_hostname:(*cdn.discordapp.com) OR dst_hostname:(*chunk.io) OR dst_hostname:(*ddns.net) OR dst_hostname:(*dl.dropboxusercontent.com) OR dst_hostname:(*ghostbin.co) OR dst_hostname:(*github.com) OR dst_hostname:(*glitch.me) OR dst_hostname:(*gofile.io) OR dst_hostname:(*hastebin.com) OR dst_hostname:(*mediafire.com) OR dst_hostname:(*mega.co.nz) OR dst_hostname:(*mega.nz) OR dst_hostname:(*onrender.com) OR dst_hostname:(*pages.dev) OR dst_hostname:(*paste.ee) OR dst_hostname:(*pastebin.com) OR dst_hostname:(*pastebin.pl) OR dst_hostname:(*pastetext.net) OR dst_hostname:(*pixeldrain.com) OR dst_hostname:(*privatlab.com) OR dst_hostname:(*privatlab.net) OR dst_hostname:(*send.exploit.in) OR dst_hostname:(*sendspace.com) OR dst_hostname:(*storage.googleapis.com) OR dst_hostname:(*storjshare.io) OR dst_hostname:(*supabase.co) OR dst_hostname:(*temp.sh) OR dst_hostname:(*transfer.sh) OR dst_hostname:(*trycloudflare.com) OR dst_hostname:(*ufile.io) OR dst_hostname:(*w3spaces.com) OR dst_hostname:(*workers.dev) OR dst_hostname:(*x0.at))))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e0f8ab85-0ac9-423b-a73a-81b3c7b1aa97
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects executables located in potentially suspicious directories initiating network connections towards file sharing domains.
+references:
+- https://twitter.com/M_haggis/status/900741347035889665
+- https://twitter.com/M_haggis/status/1032799638213066752
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/ransomware-hive-conti-avoslocker
+- https://www.cisa.gov/uscert/ncas/alerts/aa22-321a
+- https://github.com/EmpireProject/Empire/blob/e37fb2eef8ff8f5a0a689f1589f424906fe13055/data/module_source/exfil/Invoke-ExfilDataToGitHub.ps1

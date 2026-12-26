@@ -1,0 +1,28 @@
+<section class="card">
+  <h2>{{ t('index.risk.title') }}</h2>
+  <p class="hint">{{ t('index.risk.hint') }}</p>
+  {% if risiko %}
+  <ol class="risk-list">
+    {% for r in risiko %}
+    <li>
+      <span class="risk-rank">{{ loop.index }}</span>
+      <div class="risk-main">
+        {% if r.bekannt and (r.ip or r.asset) %}
+          <a href="/assets/{{ r.ip or r.asset }}">{{ r.anzeige }}</a>
+        {% else %}
+          <span>{{ r.anzeige }}</span>
+        {% endif %}
+        {% if r.ip and r.ip != r.anzeige %}<span class="muted small">{{ r.ip }}</span>{% endif %}
+        {% if r.weitere %}<span class="muted small">{{ t('index.risk.more_many', n=r.weitere) if r.weitere > 1 else t('index.risk.more', n=r.weitere) }}</span>{% endif %}
+        <span class="sev {{ r.klasse }}">{{ t('level.' ~ r.level, default=r.level_text or '-') }}</span>
+        <span class="risk-points">{{ r.punkte_text }}</span>
+        {% if r.grund %}<p class="hint">{{ r.grund|text_en }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="hint"><a href="/assets?sort=risiko">{{ t('index.risk.all') }}</a></p>
+  {% else %}
+  <p class="empty">{{ t('index.risk.empty') }}</p>
+  {% endif %}
+</section>

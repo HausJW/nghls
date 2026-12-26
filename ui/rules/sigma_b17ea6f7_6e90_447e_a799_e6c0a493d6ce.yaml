@@ -1,0 +1,28 @@
+id: sigma_b17ea6f7_6e90_447e_a799_e6c0a493d6ce
+familie: extern
+title: Shadow Copies Creation Using Operating Systems Utilities
+level: medium
+weight: 12
+mitre:
+- T1003
+- T1003.002
+- T1003.003
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wmic.exe) OR process:(*\vssadmin.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(wmic.exe) OR file_name_original:(VSSADMIN.EXE)))) AND ((command_line:(*shadow*) AND command_line:(*create*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b17ea6f7-6e90-447e-a799-e6c0a493d6ce
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov, Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Shadow Copies creation using operating systems utilities, possible credential access
+references:
+- https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment
+- https://www.levelblue.com/blogs/spiderlabs-blog/tutorial-for-ntds-goodness-vssadmin-wmis-ntds.dit-system/

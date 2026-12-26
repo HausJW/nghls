@@ -1,0 +1,26 @@
+id: sigma_8a4519e8_e64a_40b6_ae85_ba8ad2177559
+familie: extern
+title: Renamed BrowserCore.EXE Execution
+level: high
+weight: 20
+mitre:
+- T1036.003
+- T1528
+type: match
+source: host
+query: (file_name_original:(BrowserCore.exe)) AND NOT ((process:(*\BrowserCore.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8a4519e8-e64a-40b6-ae85-ba8ad2177559
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects process creation with a renamed BrowserCore.exe (used to extract Azure tokens)
+references:
+- https://twitter.com/mariuszbit/status/1531631015139102720

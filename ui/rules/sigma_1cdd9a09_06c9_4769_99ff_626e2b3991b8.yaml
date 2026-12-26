@@ -1,0 +1,27 @@
+id: sigma_1cdd9a09_06c9_4769_99ff_626e2b3991b8
+familie: extern
+title: Suspicious Double Extension File Execution
+level: high
+weight: 20
+mitre:
+- T1566.001
+type: match
+source: host
+query: ((process:(*      .exe) OR process:(*______.exe) OR process:(*.doc.exe) OR process:(*.doc.js) OR process:(*.docx.exe) OR process:(*.docx.js) OR process:(*.gif.exe) OR process:(*.jpeg.exe) OR process:(*.jpg.exe) OR process:(*.mkv.exe) OR process:(*.mov.exe) OR process:(*.mp3.exe) OR process:(*.mp4.exe) OR process:(*.pdf.exe) OR process:(*.pdf.js) OR process:(*.png.exe) OR process:(*.ppt.exe) OR process:(*.ppt.js) OR process:(*.pptx.exe) OR process:(*.pptx.js) OR process:(*.rtf.exe) OR process:(*.rtf.js) OR process:(*.svg.exe) OR process:(*.txt.exe) OR process:(*.txt.js) OR process:(*.xls.exe) OR process:(*.xls.js) OR process:(*.xlsx.exe) OR process:(*.xlsx.js) OR process:(*⠀⠀⠀⠀⠀⠀.exe)) AND (command_line:(*      .exe*) OR command_line:(*______.exe*) OR command_line:(*.doc.exe*) OR command_line:(*.doc.js*) OR command_line:(*.docx.exe*) OR command_line:(*.docx.js*) OR command_line:(*.gif.exe*) OR command_line:(*.jpeg.exe*) OR command_line:(*.jpg.exe*) OR command_line:(*.mkv.exe*) OR command_line:(*.mov.exe*) OR command_line:(*.mp3.exe*) OR command_line:(*.mp4.exe*) OR command_line:(*.pdf.exe*) OR command_line:(*.pdf.js*) OR command_line:(*.png.exe*) OR command_line:(*.ppt.exe*) OR command_line:(*.ppt.js*) OR command_line:(*.pptx.exe*) OR command_line:(*.pptx.js*) OR command_line:(*.rtf.exe*) OR command_line:(*.rtf.js*) OR command_line:(*.svg.exe*) OR command_line:(*.txt.exe*) OR command_line:(*.txt.js*) OR command_line:(*.xls.exe*) OR command_line:(*.xls.js*) OR command_line:(*.xlsx.exe*) OR command_line:(*.xlsx.js*) OR command_line:(*⠀⠀⠀⠀⠀⠀.exe*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1cdd9a09-06c9-4769-99ff-626e2b3991b8
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), @blu3_team (idea), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious use of an .exe extension after a non-executable file extension like .pdf.exe, a set of spaces or underlines to cloak the executable file in spear phishing campaigns
+references:
+- https://blu3-team.blogspot.com/2019/06/misleading-extensions-xlsexe-docexe.html
+- https://twitter.com/blackorbird/status/1140519090961825792
+- https://cloud.google.com/blog/topics/threat-intelligence/cybercriminals-weaponize-fake-ai-websites

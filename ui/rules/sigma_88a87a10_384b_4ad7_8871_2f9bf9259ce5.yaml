@@ -1,0 +1,25 @@
+id: sigma_88a87a10_384b_4ad7_8871_2f9bf9259ce5
+familie: extern
+title: Suspicious Regsvr32 Execution From Remote Share
+level: high
+weight: 20
+mitre:
+- T1218.010
+type: match
+source: host
+query: (((process:(*\regsvr32.exe) OR file_name_original:(REGSVR32.EXE))) AND (command_line:(* \\\\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 88a87a10-384b-4ad7-8871-2f9bf9259ce5
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects REGSVR32.exe to execute DLL hosted on remote shares
+references:
+- https://thedfirreport.com/2022/10/31/follina-exploit-leads-to-domain-compromise/

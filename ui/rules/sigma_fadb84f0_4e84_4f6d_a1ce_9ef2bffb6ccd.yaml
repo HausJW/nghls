@@ -1,0 +1,29 @@
+id: sigma_fadb84f0_4e84_4f6d_a1ce_9ef2bffb6ccd
+familie: extern
+title: Cloudflared Portable Execution
+level: medium
+weight: 12
+mitre:
+- T1090.001
+type: match
+source: host
+query: (process:(*\cloudflared.exe)) AND NOT (((process:(*:\Program Files (x86)\cloudflared\*) OR process:(*:\Program Files\cloudflared\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fadb84f0-4e84-4f6d-a1ce-9ef2bffb6ccd
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the "cloudflared" binary from a non standard location.
+references:
+- https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/
+- https://github.com/cloudflare/cloudflared
+- https://www.intrinsec.com/akira_ransomware/
+- https://www.guidepointsecurity.com/blog/tunnel-vision-cloudflared-abused-in-the-wild/
+- https://github.com/cloudflare/cloudflared/releases

@@ -1,0 +1,25 @@
+id: sigma_ba3f5c1b_6272_4119_9dbd_0bc8d21c2702
+familie: extern
+title: Potential WinAPI Calls Via CommandLine
+level: high
+weight: 20
+mitre:
+- T1106
+type: match
+source: host
+query: ((command_line:(*AddSecurityPackage*) OR command_line:(*AdjustTokenPrivileges*) OR command_line:(*Advapi32*) OR command_line:(*CloseHandle*) OR command_line:(*CreateProcessWithToken*) OR command_line:(*CreatePseudoConsole*) OR command_line:(*CreateRemoteThread*) OR command_line:(*CreateThread*) OR command_line:(*CreateUserThread*) OR command_line:(*DangerousGetHandle*) OR command_line:(*DuplicateTokenEx*) OR command_line:(*EnumerateSecurityPackages*) OR command_line:(*FreeHGlobal*) OR command_line:(*FreeLibrary*) OR command_line:(*GetDelegateForFunctionPointer*) OR command_line:(*GetLogonSessionData*) OR command_line:(*GetModuleHandle*) OR command_line:(*GetProcAddress*) OR command_line:(*GetProcessHandle*) OR command_line:(*GetTokenInformation*) OR command_line:(*ImpersonateLoggedOnUser*) OR command_line:(*kernel32*) OR command_line:(*LoadLibrary*) OR command_line:(*memcpy*) OR command_line:(*MiniDumpWriteDump*) OR command_line:(*ntdll*) OR command_line:(*OpenDesktop*) OR command_line:(*OpenProcess*) OR command_line:(*OpenProcessToken*) OR command_line:(*OpenThreadToken*) OR command_line:(*OpenWindowStation*) OR command_line:(*PtrToString*) OR command_line:(*QueueUserApc*) OR command_line:(*ReadProcessMemory*) OR command_line:(*RevertToSelf*) OR command_line:(*RtlCreateUserThread*) OR command_line:(*secur32*) OR command_line:(*SetThreadToken*) OR command_line:(*VirtualAlloc*) OR command_line:(*VirtualFree*) OR command_line:(*VirtualProtect*) OR command_line:(*WaitForSingleObject*) OR command_line:(*WriteInt32*) OR command_line:(*WriteProcessMemory*) OR command_line:(*ZeroFreeGlobalAllocUnicode*))) AND NOT ((process:(*\MpCmdRun.exe) AND command_line:(*GetLoadLibraryWAddress32*)) OR (parent_process:(*\CompatTelRunner.exe) AND (command_line:(*FreeHGlobal*) OR command_line:(*PtrToString*) OR command_line:(*kernel32*) OR command_line:(*CloseHandle*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ba3f5c1b-6272-4119-9dbd-0bc8d21c2702
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of WinAPI Functions via the commandline. As seen used by threat actors via the tool winapiexec
+references:
+- https://twitter.com/m417z/status/1566674631788007425

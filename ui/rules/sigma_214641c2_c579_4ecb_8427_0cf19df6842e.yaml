@@ -1,0 +1,25 @@
+id: sigma_214641c2_c579_4ecb_8427_0cf19df6842e
+familie: extern
+title: Remote File Download Via Desktopimgdownldr Utility
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: (process:(*\desktopimgdownldr.exe) AND parent_process:(*\desktopimgdownldr.exe) AND command_line:(*/lockscreenurl:http*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 214641c2-c579-4ecb-8427-0cf19df6842e
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the desktopimgdownldr utility being used to download a remote file. An adversary may use desktopimgdownldr to download arbitrary files as an alternative to certutil.
+references:
+- https://www.elastic.co/guide/en/security/current/remote-file-download-via-desktopimgdownldr-utility.html

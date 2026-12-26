@@ -1,0 +1,23 @@
+id: sigma_ba42babc_0666_4393_a4f7_ceaf5a69191e
+familie: extern
+title: Uncommon Child Processes Of SndVol.exe
+level: medium
+weight: 12
+type: match
+source: host
+query: (parent_process:(*\SndVol.exe)) AND NOT ((process:(*\rundll32.exe) AND command_line:(* shell32.dll,Control_RunDLL *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ba42babc-0666-4393-a4f7-ceaf5a69191e
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially uncommon child processes of SndVol.exe (the Windows volume mixer)
+references:
+- https://twitter.com/Max_Mal_/status/1661322732456353792

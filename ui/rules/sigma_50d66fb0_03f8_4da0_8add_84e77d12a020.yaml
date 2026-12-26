@@ -1,0 +1,23 @@
+id: sigma_50d66fb0_03f8_4da0_8add_84e77d12a020
+familie: extern
+title: Suspicious RunAs-Like Flag Combination
+level: medium
+weight: 12
+type: match
+source: host
+query: (((command_line:(* -u system *) OR command_line:(* --user system *) OR command_line:(* -u NT*) OR command_line:(* -u "NT*) OR command_line:(* -u 'NT*) OR command_line:(* --system *) OR command_line:(* -u administrator *))) AND ((command_line:(* -c cmd*) OR command_line:(* -c "cmd*) OR command_line:(* -c powershell*) OR command_line:(* -c "powershell*) OR command_line:(* --command cmd*) OR command_line:(* --command powershell*) OR command_line:(* -c whoami*) OR command_line:(* -c wscript*) OR command_line:(* -c cscript*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 50d66fb0-03f8-4da0-8add-84e77d12a020
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious command line flags that let the user set a target user and command as e.g. seen in PsExec-like tools
+references:
+- https://www.trendmicro.com/en_us/research/22/k/hack-the-real-box-apt41-new-subgroup-earth-longzhi.html

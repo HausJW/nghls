@@ -1,0 +1,26 @@
+id: sigma_eca8ae39_5c3c_4321_b538_9e64fe25822e
+familie: extern
+title: Installation of WSL Kali-Linux
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\wsl.exe) OR file_name_original:(wsl.exe))) AND ((command_line:(* --install *) OR command_line:(* -i *))) AND (command_line:(*kali*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: eca8ae39-5c3c-4321-b538-9e64fe25822e
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects installation of Kali Linux distribution through Windows Subsystem for Linux (WSL). Attackers may use Kali Linux WSL to leverage its penetration testing tools and capabilities for malicious purposes.
+references:
+- https://medium.com/@redfanatic7/running-kali-linux-on-windows-51ad95166e6e
+- https://learn.microsoft.com/en-us/windows/wsl/install

@@ -1,0 +1,27 @@
+id: sigma_15434e33_5027_4914_88d5_3d4145ec25a9
+familie: extern
+title: Potential Product Reconnaissance Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND (command_line:(*Product*))) AND NOT (((command_line:(* uninstall*) OR command_line:(* install*))) OR (command_line:(*csproduct*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 15434e33-5027-4914-88d5-3d4145ec25a9
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of WMIC in order to get a list of firewall and antivirus products
+references:
+- https://thedfirreport.com/2023/03/06/2022-year-in-review/
+- https://www.yeahhub.com/list-installed-programs-version-path-windows/
+- https://learn.microsoft.com/en-us/answers/questions/253555/software-list-inventory-wmic-product

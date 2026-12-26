@@ -1,0 +1,21 @@
+# Welche Journal-Tags liest der Agent?
+
+#
+# Eine Zeile je Tag, # ist Kommentar. Fehlt die Datei, gilt die alte Liste
+# (sshd, sshd-session, sudo, systemd-logind) — der Rueckwaertsgang.
+#
+# Neue Tags hier eintragen, kein Code-Aenderung noetig.
+sshd
+sshd-session
+sudo
+systemd-logind
+kernel
+CRON
+useradd
+userdel
+groupadd
+groupdel
+audit
+systemd
+docker
+nginx

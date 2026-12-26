@@ -1,0 +1,21 @@
+id: sigma_7d1aaf3d_4304_425c_b7c3_162055e0b3ab
+familie: extern
+title: Potential Data Exfiltration Activity Via CommandLine Tools
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\cmd.exe)) AND (command_line:(*curl *) OR command_line:(*Invoke-RestMethod*) OR command_line:(*Invoke-WebRequest*) OR command_line:(*irm *) OR command_line:(*iwr *) OR command_line:(*wget *)) AND (command_line:(* -ur*) OR command_line:(* -me*) OR command_line:(* -b*) OR command_line:(* POST *))) OR ((process:(*\curl.exe) AND command_line:(*--ur*)) AND ((command_line:(* -d *) OR command_line:(* --data *)))) OR (process:(*\wget.exe) AND (command_line:(*--post-data*) OR command_line:(*--post-file*)))) AND (((command_line:/net\s+view/ OR command_line:/sc\s+query/) OR (command_line:(*Get-Content*) OR command_line:(*GetBytes*) OR command_line:(*hostname*) OR command_line:(*ifconfig*) OR command_line:(*ipconfig*) OR command_line:(*netstat*) OR command_line:(*nltest*) OR command_line:(*qprocess*) OR command_line:(*systeminfo*) OR command_line:(*tasklist*) OR command_line:(*ToBase64String*) OR command_line:(*whoami*)) OR (command_line:(*type *) OR command_line:(* > *) OR command_line:(* C:\*))))
+when:
+  action: process_start
+group_by: [asset_id]
+max_per_day: 1
+sigma_id: 7d1aaf3d-4304-425c-b7c3-162055e0b3ab
+sigma_commit: abc
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of various CLI utilities exfiltrating data via web requests
+references:
+  - https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/

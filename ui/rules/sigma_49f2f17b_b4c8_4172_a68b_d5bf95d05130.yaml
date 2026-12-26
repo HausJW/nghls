@@ -1,0 +1,25 @@
+id: sigma_49f2f17b_b4c8_4172_a68b_d5bf95d05130
+familie: extern
+title: UAC Bypass via ICMLuaUtil
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\dllhost.exe) AND (parent_command_line:(*/Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7}*) OR parent_command_line:(*/Processid:{D2E7041B-2927-42FB-8E9F-7CE93B6DC937}*))) AND NOT ((process:(*\WerFault.exe) OR file_name_original:(WerFault.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 49f2f17b-b4c8-4172-a68b-d5bf95d05130
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using ICMLuaUtil Elevated COM interface
+references:
+- https://www.elastic.co/guide/en/security/current/uac-bypass-via-icmluautil-elevated-com-interface.html

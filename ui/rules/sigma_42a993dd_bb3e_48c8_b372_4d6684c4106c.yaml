@@ -1,0 +1,33 @@
+id: sigma_42a993dd_bb3e_48c8_b372_4d6684c4106c
+familie: extern
+title: HackTool - CrackMapExec Execution
+level: high
+weight: 20
+mitre:
+- T1047
+- T1053
+- T1059.001
+- T1059.003
+- T1110
+- T1201
+type: match
+source: host
+query: ((process:(*\crackmapexec.exe)) OR (command_line:(* -M pe_inject *)) OR ((command_line:(* --local-auth*) AND command_line:(* -u *) AND command_line:(* -x *))) OR ((command_line:(* --local-auth*) AND command_line:(* -u *) AND command_line:(* -p *) AND command_line:(* -H 'NTHASH'*))) OR ((command_line:(* mssql *) AND command_line:(* -u *) AND command_line:(* -p *) AND command_line:(* -M *) AND command_line:(* -d *))) OR ((command_line:(* smb *) AND command_line:(* -u *) AND command_line:(* -H *) AND command_line:(* -M *) AND command_line:(* -o *))) OR ((command_line:(* smb *) AND command_line:(* -u *) AND command_line:(* -p *) AND command_line:(* --local-auth*)))) OR (((command_line:(* --local-auth*) AND command_line:(* -u *) AND command_line:(* -p *))) AND ((command_line:(* 10.*) AND command_line:(* 192.0.2.*) AND command_line:(*/24 *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 42a993dd-bb3e-48c8-b372-4d6684c4106c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: This rule detect common flag combinations used by CrackMapExec in order to detect its use even if the binary has been replaced.
+references:
+- https://web.archive.org/web/20220625234519/https://mpgn.gitbook.io/crackmapexec/smb-protocol/authentication/checking-credentials-local
+- https://www.mandiant.com/resources/telegram-malware-iranian-espionage
+- https://www.infosecmatter.com/crackmapexec-module-library/?cmem=mssql-mimikatz
+- https://www.infosecmatter.com/crackmapexec-module-library/?cmem=smb-pe_inject

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.settings.sources') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_settings_tabs.html" %}
+
+<div class="seitenkopf">
+  <div class="seitenkopf-text">
+    <h1>{{ t('nav.settings.sources') }}</h1>
+    <p class="hint">{{ t('source.page_hint') }}</p>
+  </div>
+  <a class="btn-primary" href="/einrichtung/assistent">{{ t('source.assistant_link') }}</a>
+</div>
+
+{% if s.meldung %}
+<div class="warn-box ok-box">{% if not s.meldung_hinweis %}{{ t('source.saved') }}: {% endif %}{{ s.meldung }}</div>
+{% endif %}
+{% if s.fehler_meldung %}
+<div class="warn-box"><strong>{{ t('settings.not_saved') }}</strong> {{ s.fehler_meldung }}</div>
+{% endif %}
+
+<div class="kpis">
+  <div class="kpi">
+    <span class="label">{{ t('source.kpi.sources') }}</span>
+    <span class="value">{% if s.total %}{{ s.healthy }}/{{ s.total }}{% else %}-{% endif %}</span>
+    <span class="sub">{{ t('source.kpi.healthy') }}</span>
+  </div>
+  <div class="kpi">
+    <span class="label">{{ t('source.kpi.events') }}</span>
+    <span class="value">{{ zahl(s.summe_events) }}</span>
+    <span class="sub">{{ t('source.kpi.syslog') }}</span>
+  </div>
+  <div class="kpi">
+    <span class="label">{{ t('source.kpi.quiet') }}</span>
+    <span class="value">{{ s.still }}</span>
+    <span class="sub">{{ t('source.kpi.quiet_sub') }}</span>
+  </div>
+  <div class="kpi">
+    <span class="label">{{ t('source.kpi.unassigned') }}</span>
+    <span class="value">{{ s.unbekannt_events if s.unbekannt_events is not none else '-' }}</span>
+    <span class="sub">{{ t('source.kpi.unassigned_sub') }}</span>
+  </div>
+</div>
+
+{% if s.total %}
+  {% if s.fehlend %}
+  <p class="hint">{% for f in s.fehlend %}{{ f.label }}: {{ t('source.reason.' ~ f.reason) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+{% else %}
+  <p class="hint">{{ t('source.none_present') }}</p>
+{% endif %}
+
+<p class="hint">{{ t('source.assistant_hint') }}</p>
+
+{% if s.fehler %}
+<section class="card">
+  <h2>{{ t('source.errors', n=s.fehler|length) }}</h2>
+  <p class="hint">{{ t('source.errors_hint') }}</p>
+  <table class="assets">
+    <thead><tr><th>{{ t('common.source') }}</th><th>{{ t('source.problem') }}</th><th class="num">{{ t('source.events_24h') }}</th>
+        <th>{{ t('source.last_in') }}</th></tr></thead>
+    <tbody>
+    {% for f in s.fehler %}
+      <tr>
+        <td><span class="rule-tag">{{ f.source_kind }}</span></td>
+        <td class="small">{{ f.gruende|map('system_en')|join('; ') }}</td>
+        <td class="num">{{ f.events_24h }}</td>
+        <td class="small muted">
+          {% if f.alter_s is none %}-{% elif f.alter_s < 3600 %}{{ ('vor ' ~ f.alter_s ~ ' s')|system_en }}
+          {% else %}{{ ('vor ' ~ ((f.alter_s/3600)|round(1)) ~ ' h')|system_en }}{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if s.historisch %}
+<div class="warn-box ok-box">
+  <strong>{{ t('source.historic_title') }}</strong>
+  {{ t('source.historic_text', n=zahl(s.historisch.events), last=s.historisch.letzter, file_time=s.historisch.datei_zeit) }}
+  {% if s.historisch.herkunft %}
+  {{ t('source.historic_sender') }} {% for h in s.historisch.herkunft %}<code>{{ h.ip }}</code>
+  ({{ zahl(h.events) }}){{ ", " if not loop.last }}{% endfor %}.
+  {% endif %}
+  {{ t('source.historic_tail') }}
+</div>
+{% endif %}
+
+{% if s.neu_gesehen %}
+<section class="card" id="neu-gesehen">
+  <h2>{{ t('source.seen_heading') }}</h2>
+  <p class="hint">{{ t('source.seen_hint') }}</p>
+  {% for n in s.neu_gesehen %}
+  <div class="neu-zeile small">
+    <code>{{ n.ip }}</code>
+    <span class="muted">IPFIX 2055</span>
+    {% if n.flows %}<span>{{ zahl(n.flows) }} {{ t('source.seen_flows') }}</span>{% endif %}
+    {% if n.unifi %}<span>{{ t('source.seen_unifi') }}</span>
+    {% elif n.syslog %}<span>{{ t('source.seen_syslog', n=zahl(n.syslog)) }}</span>{% endif %}
+    {% if n.letzter %}<span class="muted">{{ n.letzter }}</span>{% endif %}
+    {% if n.vorschlag %}
+    <span>{{ t('source.seen_suggestion', art=t('source.seen_art.' ~ n.vorschlag, default=n.vorschlag), beleg=n.beleg) }}</span>
+    {% else %}
+    <span class="muted">{{ t('source.seen_no_suggestion') }}</span>
+    {% endif %}
+    <form method="post" action="/sources/uebernehmen_art" class="src-add">
+      <input type="hidden" name="ip" value="{{ n.ip }}">
+      <select name="kind">
+        {% for a in s.sende_arten %}
+        <option value="{{ a.kind }}"{% if a.kind == n.vorschlag %} selected{% endif %}>{{ t('source.seen_art.' ~ a.kind, default=a.label) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-sm">{{ t('source.seen_adopt_choose') }}</button>
+    </form>
+    <form method="post" action="/sources/ignorieren" class="src-add">
+      <input type="hidden" name="ip" value="{{ n.ip }}">
+      <button type="submit" class="btn-sm">{{ t('source.seen_ignore') }}</button>
+    </form>
+  </div>
+  {% endfor %}
+  {% if s.unbekannt_sender and s.unbekannt_sender.rest_summe %}
+  <p class="small muted">{{ t('source.unknown_rest') }}: {{ zahl(s.unbekannt_sender.rest_summe) }} {{ t('source.events_24h') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card src-liste" id="status-liste">
+  <div class="src-toolbar">
+    <h2>{{ t('source.status_heading') }}</h2>
+    <div class="chips" id="quellen-chips">
+      <button type="button" class="chip aktiv" data-filter="alle">{{ t('source.filter.all') }}</button>
+      <button type="button" class="chip" data-filter="liefert">{{ t('source.detail_liefert') }}</button>
+      <button type="button" class="chip" data-filter="wartet">{{ t('source.detail_wartet_daten') }}</button>
+      <button type="button" class="chip" data-filter="gespeichert">{{ t('source.detail_gespeichert') }}</button>
+      <button type="button" class="chip" data-filter="aus">{{ t('source.not_configured') }}</button>
+    </div>
+  </div>
+  <div class="src-scroll">
+  <table class="assets src-table">
+    <thead>
+      <tr><th>{{ t('common.source') }}</th><th class="num">{{ t('source.devices') }}</th><th class="num">{{ t('source.events_24h') }}</th>
+          <th class="num">{{ t('source.unassigned') }}</th><th>{{ t('source.evaluation') }}</th>
+          <th>{{ t('source.last_in') }}</th>
+          <th>{{ t('source.mode') }}</th><th class="num">{{ t('source.expected') }}</th><th>{{ t('common.state') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for q in s.status %}
+      {% set _z = q.zustand_quelle if q.zustand_quelle is defined and q.zustand_quelle else 'leer' %}
+      <tr data-gruppe="{% if _z in ('liefert', 'namen') %}liefert{% elif _z in ('wartet', 'namen_alt', 'token') %}wartet{% elif _z == 'gespeichert' %}gespeichert{% else %}aus{% endif %}">
+        <td><span class="rule-tag">{{ q.source_kind }}</span></td>
+        <td class="num">{{ q.geraete|length if q.geraete is defined else '-' }}</td>
+        <td class="num">{% if q.anreicherung is defined and q.anreicherung %}-{% else %}{{ zahl(q.events_24h) }}{% endif %}</td>
+        <td class="num">{% if q.unbekannt_prozent %}{{ q.unbekannt_prozent }} %{% else %}-{% endif %}</td>
+        <td class="small">
+          {% if q.auswertung is defined and q.auswertung %}
+            {% if q.auswertung == 'ausgewertet' %}<span class="dot ok">●</span> {{ t('source.evaluated') }}
+            {% else %}<span class="muted">{{ q.auswertung }}</span>{% endif %}
+          {% else %}-{% endif %}
+        </td>
+        <td class="small muted">
+          {% if q.alter_s is none %}-{% elif q.alter_s < 60 %}{{ t('time.ago_s', n=q.alter_s) }}
+          {% elif q.alter_s < 3600 %}{{ t('time.ago_min', n=(q.alter_s/60)|int) }}
+          {% else %}{{ t('time.ago_h', n=zahl(q.alter_s/3600, 1)) }}{% endif %}
+        </td>
+        <td class="small muted">{{ t('source.' ~ ('periodic' if q.meta.modus == 'periodisch' else 'event_driven'), default=q.meta.modus) if q.meta else '-' }}</td>
+        <td class="num">{% if q.anreicherung is defined and q.anreicherung %}-{% else %}{{ (q.meta.erwartet_s|string + ' s') if q.meta else '-' }}{% endif %}</td>
+        <td>
+          {% if q.zustand_quelle is defined and q.zustand_quelle %}
+            {% if q.zustand_quelle == 'liefert' %}<span class="dot ok">●</span> {{ t('source.detail_liefert') }}
+            {% elif q.zustand_quelle == 'token' %}<span class="dot warn">●</span> {{ t('source.detail_token') }}
+            {% elif q.zustand_quelle == 'namen' %}<span class="dot ok">●</span> {{ t('source.detail_namen') }}
+            {% elif q.zustand_quelle == 'namen_alt' %}<span class="dot warn">●</span> {{ t('source.detail_namen_alt') }}
+            {% elif q.zustand_quelle == 'gespeichert' %}<span class="dot muted">●</span> {{ t('source.detail_gespeichert') }}
+            {% elif q.zustand_quelle == 'wartet' %}<span class="dot warn">●</span> {{ t('source.detail_wartet_daten') }}
+            {% else %}<span class="dot muted">●</span> {{ t('source.not_configured') }}{% endif %}
+          {% else %}
+            {# Rueckfall, EINMAL abgebildet - nicht zwei Zustaende
+
+               nebeneinander wie vorher. #}
+            {% set z = q.zustand if q.zustand is defined else q.status %}
+            {% if z is none %}<span class="small muted">{{ t('source.no_kind') }}</span>
+            {% elif z == 'ok' %}<span class="dot ok">●</span> {{ t('source.detail_liefert') }}
+            {% elif z == 'grau' %}<span class="dot muted">●</span> {{ t('source.detail_gespeichert') }}
+            {% else %}<span class="dot warn">●</span> {{ t('source.detail_wartet_daten') }}{% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="empty" id="chips-leer" hidden>{{ t('source.filter.empty') }}</p>
+</section>
+
+<script>
+(function () {
+  var kasten = document.getElementById('quellen-chips');
+  if (!kasten) return;
+  var knoepfe = kasten.querySelectorAll('.chip');
+  var zeilen = document.querySelectorAll('#status-liste tr[data-gruppe]');
+  var leer = document.getElementById('chips-leer');
+  function setzen(f) {
+    knoepfe.forEach(function (k) {
+      k.classList.toggle('aktiv', k.getAttribute('data-filter') === f);
+    });
+    var sichtbar = 0;
+    zeilen.forEach(function (z) {
+      var passt = (f === 'alle' || z.getAttribute('data-gruppe') === f);
+      z.hidden = !passt;
+      if (passt) sichtbar++;
+    });
+    if (leer) leer.hidden = sichtbar !== 0;
+  }
+  knoepfe.forEach(function (k) {
+    k.addEventListener('click', function () {
+      setzen(k.getAttribute('data-filter'));
+    });
+  });
+  // Zahlen an den Chips aus der Tabelle
+  if (knoepfe.length && zeilen.length) {
+    var zahl = {};
+    zeilen.forEach(function (z) {
+      var g = z.getAttribute('data-gruppe');
+      zahl[g] = (zahl[g] || 0) + 1;
+    });
+    var gesamt = zeilen.length;
+    knoepfe.forEach(function (k) {
+      var f = k.getAttribute('data-filter');
+      var n = f === 'alle' ? gesamt : (zahl[f] || 0);
+      var s = document.createElement('span');
+      s.className = 'chip-zahl';
+      s.textContent = n;
+      k.appendChild(s);
+    });
+  }
+})();
+</script>
+
+<section class="card">
+  <h2>{{ t('source.catalog') }}</h2>
+  <div class="catalog">
+    {% for k in s.katalog %}
+    <div class="src-card" id="quelle-{{ k.kind }}">
+      <div class="src-head">
+        <strong><a href="/sources/quelle/{{ k.kind }}">{{ k.label }}</a></strong>
+        <span class="src-art">{{ t('source.art.' ~ k.art_key, default=k.art_key) }}</span>
+        {% if k.zustand_quelle == 'liefert' %}<span class="wizard-badge">{{ t('source.detail_liefert') }}</span>
+        {% elif k.zustand_quelle == 'token' %}<span class="wizard-badge">{{ t('source.detail_token') }}</span>
+        {% elif k.zustand_quelle == 'gespeichert' %}<span class="wizard-badge">{{ t('source.detail_gespeichert') }}</span>
+        {% elif k.zustand_quelle == 'wartet' %}<span class="wizard-badge schlecht">{{ t('source.detail_wartet_daten') }}</span>
+        {% elif k.zustand_quelle == 'namen' %}<span class="wizard-badge">{{ t('source.detail_namen') }}</span>
+        {% elif k.zustand_quelle == 'namen_alt' %}<span class="wizard-badge schlecht">{{ t('source.detail_namen_alt') }}</span>
+        {% elif k.zustand_quelle == 'leer' %}<span class="wizard-badge">{{ t('source.not_configured') }}</span>
+        {% endif %}
+        <a class="btn-sm qopen" href="/sources/quelle/{{ k.kind }}" title="{{ t('source.detail_open') }}">›</a>
+        {% if k.ueberschrieben %}<span class="wizard-badge" title="{{ t('source.overridden_tip') }}">{{ t('source.overridden') }}</span>{% endif %}
+      </div>
+      {% if k.anreicherung_text %}<p class="small muted">{{ k.anreicherung_text }}</p>{% endif %}
+      <p class="small muted">{{ t('source.help.' ~ k.kind, default=k.help) }}</p>
+      {% if k.unifi and (k.unifi.geraete or k.unifi.aps) %}
+      <p class="small muted">{{ k.unifi.geraete }} {{ t('source.unifi.device' if k.unifi.geraete == 1 else 'source.unifi.devices') }}{% if k.unifi.aps %} · {{ k.unifi.aps }} {{ t('source.unifi.ap' if k.unifi.aps == 1 else 'source.unifi.aps') }}{% endif %}</p>
+      {% endif %}
+      <p class="hint small">{% if k.syslog %}{{ t('source.mode_hint.syslog') }}{% elif k.kind == 'ipfix' %}{{ t('source.mode_hint.flow') }}{% elif k.modus == 'env' %}{{ t('source.mode_hint.poller') }}{% endif %}</p>
+
+      {% if k.syslog and not k.werte.adresse %}
+        {% if k.erkannt %}
+        <p class="hint">{{ t('source.detected', ip=k.erkannt, label=k.label) }}</p>
+        {% if k.vorlaeufig %}
+        <p class="hint small">{{ k.vorlaeufig[0].flows }} Flows · {{ k.vorlaeufig[0].syslog }} Syslog-Zeilen in 24 h - Parser wird beim Übernehmen gesetzt</p>
+        {% endif %}
+        <form method="post" action="/sources/uebernehmen/{{ k.kind }}" class="src-add">
+          <input type="hidden" name="ip" value="{{ k.erkannt }}">
+          <button type="submit" class="btn-sm">{{ t('source.take_over', label=k.label) }}</button>
+        </form>
+        {% else %}
+        <p class="hint">{{ t('source.waiting_messages') }}</p>
+        {% endif %}
+      {% endif %}
+
+      {% if k.modus == 'agent' %}
+      <p class="small muted">{{ s.agent_herz.text }}</p>
+      <p><a class="btn-sm" href="/agent">{{ t('source.agent_link') }}</a></p>
+
+      {% elif k.modus == 'cloudflare' %}
+      <form method="post" action="/sources/karte/cloudflare" class="cf-form">
+        <input type="password" name="token" autocomplete="off" spellcheck="false"
+               placeholder="{{ t('cf.replace_placeholder') if k.gesetzt else t('cf.token_placeholder') }}">
+        <input type="text" name="account" value="{{ k.werte.account or '' }}"
+               placeholder="{{ t('cf.account_placeholder') }}">
+        <input type="text" name="zone" value="{{ k.werte.zone or '' }}"
+               placeholder="{{ t('cf.zone_placeholder') }}">
+        <div class="cf-aktionen">
+          {# "Pruefen" prueft nur den Zugang, speichert nicht. Der
+
+             zweitrangige Knopf hat einen sichtbaren Rahmen, damit er nicht
+             wie gesperrt aussieht; ohne Token ist er wirklich gesperrt und
+             sagt warum. #}
+          {% if k.gesetzt %}
+          <button type="submit" name="aktion" value="pruefen" class="btn-sm btn-rand">{{ t('source.test') }}</button>
+          {% else %}
+          <button type="button" class="btn-sm btn-rand" disabled
+                  title="{{ t('source.test_needs_token') }}">{{ t('source.test') }}</button>
+          <span class="small muted">{{ t('source.test_needs_token') }}</span>
+          {% endif %}
+          <button type="submit" name="aktion" value="speichern" class="btn-primary">{{ t('common.save') }}</button>
+        </div>
+      </form>
+
+      {% else %}
+      <form method="post" action="/sources/karte/{{ k.kind }}" class="quelle-form">
+        {% for f in k.felder %}
+        <label>{{ t(f.label) }}
+          {% if f.name == 'adresse' %}
+          <textarea name="adresse" rows="2"
+                    placeholder="{{ f.placeholder }}">{{ k.werte.adresse or '' }}</textarea>
+          {% elif f.secret %}
+          <input type="password" name="{{ f.name }}" autocomplete="off"
+                 placeholder="{{ t('source.secret_saved') if k.geheim and k.geheim.get(f.name) else '' }}">
+          {% else %}
+          <input type="text" name="{{ f.name }}" value="{{ k.werte.get(f.name, '') }}"
+                 placeholder="{{ f.placeholder or '' }}">
+          {% endif %}
+        </label>
+        {% endfor %}
+        <div class="knopfreihe">
+          {# ein Knopf - erst speichern, dann prüfen. #}
+
+          <button type="submit" class="btn-primary">{{ t('source.save_and_test') }}</button>
+        </div>
+      </form>
+      {% if k.tote %}
+      <div class="warn-box small">
+        {% for tot in k.tote %}
+        <p>{{ tot.ip }} - {{ t('source.dead_reason') }}
+          <form method="post" action="/sources/remove" class="src-add">
+            <input type="hidden" name="kind" value="{{ k.kind }}">
+            <input type="hidden" name="adresse" value="{{ tot.ip }}">
+            <button type="submit" class="btn-sm">{{ t('source.remove_entry') }}</button>
+          </form>
+        </p>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if k.kind == 'udm' and k.block %}
+      <pre class="small muted" title="sources.yaml">{{ k.block }}</pre>
+      {% endif %}
+      {% if k.pruefung %}
+      <p class="small {{ 'ok-box' if k.pruefung.ok else 'warn-box' }}">
+        {% if k.pruefung.ok %}{{ t('source.check_ok') }}
+        {% else %}{{ t('source.check_bad', reason=k.pruefung.satz) }}{% endif %}
+      </p>
+      {% endif %}
+      {% endif %}
+
+      <details class="src-devices" {{ 'open' if not k.gesetzt else '' }}>
+        <summary>{{ t('source.steps') }}</summary>
+        <div class="small">{{ t('source.steps.' ~ k.kind, server=server, ingest=ingest)|safe }}</div>
+      </details>
+
+      {% if k.geraete %}
+      <details class="src-devices">
+        <summary>{{ t('source.devices_n_one', n=k.geraete|length) if k.geraete|length == 1 else t('source.devices_n_many', n=k.geraete|length) }}</summary>
+        <table class="compact">
+          <tbody>
+          {% for g in k.geraete %}
+            <tr>
+              <td class="small"><code>{{ g.ip }}</code></td>
+              <td class="num small">{{ zahl(g.events) }}</td>
+              <td class="small muted">
+                {% if g.alter_s is none %}-{% elif g.alter_s < 3600 %}{{ t('time.ago_s', n=g.alter_s) }}
+                {% else %}{{ t('time.ago_h', n=zahl(g.alter_s/3600, 1)) }}{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      {% endif %}
+
+      <details class="src-devices">
+        <summary>{{ t('source.settings') }}</summary>
+        <form method="post" action="/sources/meta" class="meta-form">
+          <input type="hidden" name="kind" value="{{ k.kind }}">
+          <label>{{ t('source.name') }} <input type="text" name="name" value="{{ k.meta.name or '' }}"
+                 placeholder="{{ t('source.name_placeholder') }}"></label>
+          <label>{{ t('source.mode') }}
+            <select name="modus">
+              <option value="periodisch" {{ 'selected' if k.meta.modus == 'periodisch' else '' }}>{{ t('source.periodic') }}</option>
+              <option value="ereignisgetrieben" {{ 'selected' if k.meta.modus == 'ereignisgetrieben' else '' }}>{{ t('source.event_driven') }}</option>
+            </select>
+          </label>
+          <label>{{ t('source.expected_every') }}
+            <input type="number" name="erwartet_s" value="{{ k.meta.erwartet_s }}"
+                   min="10" max="604800"> s</label>
+          <label>{{ t('source.tz') }}
+            <select name="tz">
+              {% for z in ['Europe/Berlin','Europe/London','UTC','Europe/Zurich','Europe/Vienna','America/New_York'] %}
+              <option value="{{ z }}" {{ 'selected' if k.meta.tz == z else '' }}>{{ z }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <p class="hint small">{{ t('source.tz_hint', path=s.yaml_pfad) }}</p>
+          <label>{{ t('source.format') }}
+            <select name="format">
+              {% for f in ['unbekannt','RFC 3164 (BSD)','RFC 5424','JSON'] %}
+              <option value="{{ f }}" {{ 'selected' if k.meta.format == f else '' }}>{{ f }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button type="submit" class="btn-sm">{{ t('common.save') }}</button>
+        </form>
+      </details>
+
+      <div class="src-foot">
+        {% if k.kind == 'ipfix' %}
+          <span class="lvl lvl-ok">{{ t('source.flow') }}</span>
+        {% elif k.zustand == 'ok' %}
+          <span class="lvl lvl-ok">{{ t('source.quiet') if k.meta.modus == 'ereignisgetrieben' else t('source.delivers') }}</span>
+          <span class="small muted">{{ zahl(k.events if k.events is not none else 0) }} in 24 h</span>
+        {% elif k.zustand == 'grau' %}
+          {% if k.nicht_abgefragt %}
+          <span class="lvl lvl-muted">{{ t('source.not_queried') }}</span>
+          {% elif k.adressen or k.events %}
+          <span class="lvl lvl-warn">{{ t('source.waiting') }}</span>
+          {% else %}
+          <span class="lvl lvl-muted">{{ t('source.not_configured') }}</span>
+          {% endif %}
+        {% elif k.zustand == 'warn' %}
+          <span class="lvl lvl-warn">{{ t('source.late') }}</span>
+        {% else %}
+          <span class="lvl lvl-bad">{{ t('source.still') }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if s.zusatz %}
+  <h3>{{ t('source.more_types') }}</h3>
+  <ul class="feed">
+    {% for z in s.zusatz %}
+    <li><span class="rule-tag">{{ z.kind }}</span>
+        <span class="muted small">{{ z.adressen|join(', ') }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

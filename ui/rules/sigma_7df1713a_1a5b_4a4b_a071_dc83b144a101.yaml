@@ -1,0 +1,27 @@
+id: sigma_7df1713a_1a5b_4a4b_a071_dc83b144a101
+familie: extern
+title: Esentutl Gather Credentials
+level: medium
+weight: 12
+mitre:
+- T1003
+- T1003.003
+type: match
+source: host
+query: ((command_line:(*esentutl*) AND command_line:(* /p*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7df1713a-1a5b-4a4b-a071-dc83b144a101
+sigma_commit: 97a340d
+author: sam0x90
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Conti recommendation to its affiliates to use esentutl to access NTDS dumped file. Trickbot also uses this utilities to get MSEdge info via its module pwgrab.
+references:
+- https://twitter.com/vxunderground/status/1423336151860002816
+- https://thedfirreport.com/2021/08/01/bazarcall-to-conti-ransomware-via-trickbot-and-cobalt-strike/

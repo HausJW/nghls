@@ -1,0 +1,23 @@
+id: sigma_67bc0e75_c0a9_4cfc_8754_84a505b63c04
+familie: extern
+title: Potentially Suspicious Child Process Of ClickOnce Application
+level: medium
+weight: 12
+type: match
+source: host
+query: (parent_process:(*\AppData\Local\Apps\2.0\*) AND (process:(*\calc.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\explorer.exe) OR process:(*\mshta.exe) OR process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\nltest.exe) OR process:(*\notepad.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\schtasks.exe) OR process:(*\werfault.exe) OR process:(*\wscript.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 67bc0e75-c0a9-4cfc-8754-84a505b63c04
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of a ClickOnce deployment application
+references:
+- https://posts.specterops.io/less-smartscreen-more-caffeine-ab-using-clickonce-for-trusted-code-execution-1446ea8051c5

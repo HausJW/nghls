@@ -1,0 +1,26 @@
+id: sigma_6e2a900a_ced9_4e4a_a9c2_13e706f9518a
+familie: extern
+title: HackTool - Potential Remote Credential Dumping Activity Via CrackMapExec Or Impacket-Secretsdump
+level: high
+weight: 20
+mitre:
+- T1003
+type: match
+source: host
+query: (process:(*\svchost.exe) AND target_filename:/\\Windows\\System32\\[a-zA-Z0-9]{8}\.tmp$/)
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6e2a900a-ced9-4e4a-a9c2-13e706f9518a
+sigma_commit: 97a340d
+author: SecurityAura
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects default filenames output from the execution of CrackMapExec and Impacket-secretsdump against an endpoint.
+references:
+- https://github.com/Porchetta-Industries/CrackMapExec
+- https://github.com/fortra/impacket/blob/ff8c200fd040b04d3b5ff05449646737f836235d/examples/secretsdump.py

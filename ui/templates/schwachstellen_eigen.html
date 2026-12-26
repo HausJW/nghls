@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('eigen.title', kid=kid) }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+</head>
+<body>
+{% include "_nav.html" %}
+<main>
+  {% if geraet.ip %}<a class="back" href="/assets/{{ geraet.ip }}?tab=schwachstellen">← {{ t('eigen.back') }}</a>{% endif %}
+  <section class="card">
+    <h2>{{ t('eigen.title', kid=kid) }}
+      {% if d.status == 'behoben' %}<span class="rule-tag">{{ t('fund.status.resolved') }}</span>
+      {% else %}<span class="rule-tag">{{ t('fund.status.open') }}</span>{% endif %}
+    </h2>
+    {% if geraet.ip %}
+    <p class="hint"><a href="/assets/{{ geraet.ip }}"><strong>{{ geraet.name }}</strong></a>
+      · <code>{{ geraet.ip }}</code>{% if geraet.os %} · {{ geraet.os }}{% endif %}</p>
+    {% endif %}
+    <p class="small muted">{{ t('eigen.intro') }}</p>
+    <table class="assets">
+      <tbody>
+        <tr><th>{{ t('eigen.package') }}</th><td>{{ d.paket or d.produkt or '-' }}</td></tr>
+        <tr><th>{{ t('eigen.version') }}</th><td>{{ d.version or '-' }}</td></tr>
+        <tr><th>{{ t('eigen.product') }}</th><td>{{ d.produkt or '-' }}</td></tr>
+        <tr><th>{{ t('eigen.port') }}</th><td>{{ d.port or '-' }}</td></tr>
+        <tr><th>{{ t('eigen.source') }}</th><td>{{ d.quelle or '-' }}</td></tr>
+        <tr><th>{{ t('eigen.status') }}</th><td>{{ d.status or '-' }}</td></tr>
+        <tr><th>{{ t('eigen.evidence') }}</th><td>
+          {% if d.belegt_durch and d.belegt_durch.startswith('http') %}
+            <a href="{{ d.belegt_durch }}" target="_blank" rel="noopener">{{ d.belegt_durch }}</a>
+          {% else %}{{ d.belegt_durch or '-' }}{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

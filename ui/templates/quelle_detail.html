@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ q.label }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+{% if fenster|default(false) or request.query_params.get('fenster') == '1' %}
+<script>
+/* : Im Fenster fehlt die Navigation - und mit ihr das Theme-Skript.
+
+   Ohne das hier waere das Fenster immer dunkel. */
+(function () {
+  var g = null;
+  try { g = localStorage.getItem("ndr-theme"); } catch (e) {}
+  var t = g || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+{% endif %}
+</head>
+{% set _fenster = fenster|default(false) or request.query_params.get('fenster') == '1' %}
+{% set _basis = '/sources/quelle/' ~ q.kind ~ '/fenster' if _fenster else '' %}
+<body class="{{ 'im-fenster' if _fenster else '' }}">
+
+{% if not _fenster %}{% include "_nav.html" %}{% endif %}
+{% if _fenster %}<style>
+  .im-fenster .sidebar{display:none}
+  .im-fenster main{margin-left:0;padding:14px}
+  .im-fenster .breadcrumb{display:none}
+  /* : Der Zustand steht jetzt in der Fensterleiste - der Seitenkopf
+
+     wiederholte nur Name, Logo und Beschreibung. */
+  .im-fenster .qkopf{display:none}
+</style>{% endif %}
+
+<main class="qdetail">
+
+<nav class="breadcrumb small muted">
+  <a href="/sources">{{ t('source.detail_sources') }}</a> › <strong>{{ q.label }}</strong>
+</nav>
+
+{% if meldung %}<div class="ok-box">{{ meldung }}</div>{% endif %}
+{% if meldung and q.kind in ('unifi', 'fritzbox', 'proxmox', 'pbs') %}
+<div class="hint" id="asset-warte" style="margin:-6px 0 14px">
+  Erster Lauf: Assets erscheinen in ein bis drei Minuten.
+  <strong id="asset-zahl"></strong>
+</div>
+<script>
+(function () {
+  var zahl = document.getElementById('asset-zahl');
+  var box = document.getElementById('asset-warte');
+  if (!zahl) return;
+  var ende = Date.now() + 210000;
+  function frage() {
+    fetch('/api/assets?limit=1', {credentials: 'same-origin'})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var n = j.total || 0;
+        if (n > 0) {
+          zahl.textContent = 'Im Bestand: ' + n + ' Assets.';
+          box.className = 'ok-box';
+          return;
+        }
+        zahl.textContent = 'Bisher 0 - der Lauf läuft.';
+        if (Date.now() < ende) setTimeout(frage, 5000);
+      })
+      .catch(function () {
+        if (Date.now() < ende) setTimeout(frage, 8000);
+      });
+  }
+  frage();
+})();
+</script>
+{% endif %}
+{% if fehler %}<div class="warn-box">{{ fehler }}</div>{% endif %}
+
+<section class="card qkopf">
+  <div class="qicon">{{ q.label[:1] }}</div>
+  <div class="qkopf-text">
+    <h1>{{ q.label }}</h1>
+    <p class="small muted">{{ q.transport|join(' + ') if q.transport else t('source.detail_none') }}</p>
+    <p class="small muted">{{ q.help }}</p>
+  </div>
+  {% if q.kind in ('adguard','pihole','proxmox','ha','fritzbox','unifi','pbs',
+                   'cve-feed','otx','virustotal','ssh') %}
+  <p style="flex-basis:100%;margin:10px 0 0"><a class="btn-sm"
+     href="{{ _basis }}?tab=einrichtung#zugang">Zugangsdaten</a></p>
+  {% endif %}
+  <div class="qstatus">
+    {% if q.zustand == 'namen' %}
+      <span class="qpill ok">● {{ t('source.detail_namen') }}</span>
+      <span class="small muted">{{ q.anreicherung_text }}</span>
+    {% elif q.zustand == 'namen_alt' %}
+      <span class="qpill warn">● {{ t('source.detail_namen_alt') }}</span>
+      <span class="small muted">{{ q.anreicherung_text }}</span>
+    {% elif q.zustand == 'ok' %}
+      <span class="qpill ok">● {{ t('source.detail_active') }}</span>
+      <span class="small muted">{{ t('source.detail_receiving') }}</span>
+    {% elif q.zustand == 'token' %}
+      <span class="qpill warn">● {{ t('source.detail_token') }}</span>
+      <span class="small muted">{{ t('source.detail_no_data') }}</span>
+    {% elif q.zustand == 'gespeichert' %}
+      <span class="qpill">● {{ t('source.detail_gespeichert') }}</span>
+      <span class="small muted">{{ t('source.detail_no_data') }}</span>
+    {% elif q.zustand == 'wartet' %}
+      <span class="qpill warn">● {{ t('source.detail_wartet_daten') }}</span>
+      <span class="small muted">{{ t('source.detail_no_data') }}</span>
+    {% elif q.zustand == 'problem' %}
+      <span class="qpill warn">● {{ t('source.detail_problem') }}</span>
+      <span class="small muted">{{ q.grund }}</span>
+    {% else %}
+      {% if zugang.gesetzt %}
+      <span class="qpill">● {{ t('source.detail_gespeichert') }}</span>
+      <span class="small muted">{{ t('source.detail_no_data') }}</span>
+      {% else %}
+      <span class="qpill muted">● {{ t('source.detail_empty') }}</span>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<nav class="qtabs">
+  <a href="{{ _basis }}?tab=uebersicht" class="{{ 'active' if tab == 'uebersicht' else '' }}">{{ t('source.detail_tab_overview') }}</a>
+  <a href="{{ _basis }}?tab=einrichtung" class="{{ 'active' if tab == 'einrichtung' else '' }}">{{ t('source.detail_tab_setup') }}</a>
+  <a href="{{ _basis }}?tab=status" class="{{ 'active' if tab == 'status' else '' }}">{{ t('source.detail_tab_status') }}</a>
+</nav>
+
+
+{% if tab in ('geraete', 'einrichtung') and not abfrage %}
+<section class="card" id="geraete">
+  <div class="qkopf-zeile">
+    <div>
+      <h2>{% if q.syslog or q.ipfix %}{{ t('source.detail_devices_heading') }}{% else %}Geräte über diese Quelle{% endif %}</h2>
+      <p class="small muted">{% if q.syslog or q.ipfix %}{{ t('source.detail_devices_hint') }}{% else %}Was diese Quelle selbst gesehen hat - nicht Geräte, die an uns senden.{% endif %}</p>
+    </div>
+    <form method="post" action="/sources/quelle/{{ q.kind }}/geraet" class="qadd">
+      <input type="hidden" name="zurueck" value="{{ request.url.path }}">
+      <input name="adresse" placeholder="192.0.2.10" required>
+      {% if q.kind == 'udm' %}
+      <select name="typ">
+        <option value="">{{ t('source.detail_type_gateway') }}</option>
+        <option value="ap">{{ t('source.detail_type_ap') }}</option>
+      </select>
+      {% endif %}
+      <button type="submit" class="btn-sm">+ {{ t('source.detail_add_device') }}</button>
+    </form>
+  </div>
+  <table class="qtable">
+    <thead><tr>
+      <th>{{ t('source.detail_name') }}</th>
+      <th>{{ t('source.detail_ip') }}</th>
+      <th>{{ t('source.detail_type') }}</th>
+      <th>{{ t('source.detail_status') }}</th>
+      <th>{{ t('source.detail_last') }}</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for g in q.geraete %}
+      <tr>
+        <td>{{ g.name or g.typ }}</td>
+        <td><code>{{ g.ip }}</code></td>
+        <td class="muted">{{ g.typ }}</td>
+        <td>
+          {% if g.wartet %}<span class="dot warn">●</span> {{ t('source.detail_waiting') }}
+          {% else %}<span class="dot ok">●</span> {{ t('source.detail_active') }}{% endif %}
+        </td>
+        <td class="muted">{{ g.alter_text }}</td>
+        <td>
+          {% if g.wartet or g.ip in (q.adressen or []) %}
+          <form method="post" action="/sources/quelle/{{ q.kind }}/geraet/entfernen">
+            <input type="hidden" name="zurueck" value="{{ request.url.path }}">
+            <input type="hidden" name="adresse" value="{{ g.ip }}">
+            <button type="submit" class="btn-sm">{{ t('source.detail_remove') }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if tab in ('uebersicht', 'status') %}
+<section class="card" id="status">
+  <h2>{{ t('source.detail_status24') }}</h2>
+  {% if abfrage and not q.gesamt %}
+  {# Abfrage-Quellen empfangen nichts - „Empfangene Nachrichten" waere
+
+     hier eine falsche Ueberschrift. Was zaehlt, ist die letzte Pruefung. #}
+  {% if q.kind in ('otx', 'virustotal') %}
+  <p class="small">
+    {% if q.pruefung %}Letzte Prüfung: {{ q.pruefung.satz }}
+    {% elif q.grund %}{{ q.grund }}
+    {% else %}Noch nicht geprüft - Speichern prüft den Zugang.{% endif %}
+  </p>
+  {% endif %}
+  {% else %}
+  <table class="qstatus-table">
+    <tr><td>{{ t('source.detail_messages') }}</td><td class="num">{{ zahl(q.gesamt) }}</td></tr>
+    <tr><td>{{ t('source.detail_7d') }}</td><td class="num">{% if q.gesamt_7d is none %}-{% else %}{{ zahl(q.gesamt_7d) }}{% endif %}</td></tr>
+    {% if not abfrage %}<tr><td>{{ t('source.detail_devices') }}</td><td class="num">{{ q.geraete|length }}</td></tr>{% endif %}
+    <tr><td>{{ t('source.detail_last') }}</td><td class="num">{{ q.letzte }}</td></tr>
+    <tr><td>{{ t('source.detail_conn') }}</td>
+      <td class="num">{% if q.verbunden %}<span class="dot ok">●</span> {{ t('source.detail_ok') }}
+        {% else %}<span class="dot warn">●</span> {{ t('source.detail_no_data') }}{% endif %}</td></tr>
+  </table>
+  {% endif %}
+  {% if q.grund and not (abfrage and not q.gesamt) %}<p class="small muted"><b>{{ t('source.detail_reason') }}:</b> {{ q.grund }}</p>{% endif %}
+  {% if q.pruefung %}<p class="small {{ 'ok' if q.pruefung.ok else 'warn' }}">{{ t('source.detail_check') }}: {{ q.pruefung.satz }}</p>{% endif %}
+  <p class="small muted">{{ t('source.detail_conn_hint') }}</p>
+  {% if q.anreicherung_text %}<p class="small muted">{{ q.anreicherung_text }}</p>{% endif %}
+</section>
+
+{% if q.kind == 'cloudflare' and q.cf and q.cf.da %}
+<section class="card" id="cf-gesehen">
+  <h2>Was Cloudflare geliefert hat</h2>
+  {% set L = q.cf.lauf or {} %}
+  <p class="small">
+    Letzter Lauf: {{ ((L.gesehen or '-')[:16])|replace('T',' ') }} ·
+    {% if L.ok %}<span class="dot ok">●</span> in Ordnung
+    {% else %}<span class="dot warn">●</span> {{ L.text or L.hinweis or L.fehler or 'Fehler' }}{% endif %}
+    {% if L.n_zonen is defined %}· {{ L.n_zonen }} Zone(n){% endif %}
+    {% if L.n_dns is defined %}· {{ L.n_dns }} DNS-Einträge{% endif %}
+    {% if L.n_tunnel is defined %}· {{ L.n_tunnel }} Tunnel{% endif %}
+    {% if L.n_ingress is defined %}· {{ L.n_ingress }} Dienste{% endif %}
+  </p>
+  {% if q.cf.tunnel %}
+  <table class="qtable">
+    <thead><tr><th>Tunnel</th><th>Status</th><th>Name</th><th>Ziel</th></tr></thead>
+    <tbody>
+    {% for t in q.cf.tunnel %}
+      {% for i in t.ingress or [] %}
+      <tr><td>{{ t.tunnel }}</td><td class="muted">{{ t.status }}</td>
+          <td><code>{{ i.hostname }}</code></td><td class="muted">{{ i.dienst }}</td></tr>
+      {% else %}
+      <tr><td>{{ t.tunnel }}</td><td class="muted">{{ t.status }}</td>
+          <td colspan="2" class="muted">{% if t.ingress_nicht_ermittelbar %}nicht lesbar: {{ t.ingress_nicht_ermittelbar }}{% else %}keine Dienste{% endif %}</td></tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if q.cf.dns %}
+  <h3 style="margin-top:16px">DNS-Einträge ({{ q.cf.dns|length }})</h3>
+  <table class="qtable">
+    <thead><tr><th>Name</th><th>Typ</th><th>Inhalt</th><th>Proxy</th></tr></thead>
+    <tbody>
+    {% for d in q.cf.dns %}
+    <tr><td><code>{{ d.name }}</code></td><td class="muted">{{ d.typ }}</td>
+        <td class="muted">{{ d.inhalt }}</td><td class="muted">{{ 'ja' if d.proxied else 'nein' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+
+{# Der Feed-Stand gehoert zur Quelle, nicht in die Systemseite. #}
+
+{% if q.kind == 'cve-feed' and q.feed %}
+<section class="card" id="feed">
+  <h2>CVE-Feed</h2>
+  <table class="kv">
+    <tr><th>Stand</th><td>{{ q.feed.stand_text }}
+      <span class="muted small">· vor {{ q.feed.alter_text }}</span></td></tr>
+    <tr><th>CVEs im Feed</th><td>{{ zahl(q.feed.cves) }}</td></tr>
+    <tr><th>Neu im letzten Lauf</th><td>{{ q.feed.neu }}</td></tr>
+    {% if q.feed.jahre %}<tr><th>Jahre</th><td>{{ q.feed.jahre|join(', ') }}</td></tr>{% endif %}
+    <tr><th>Fehler</th><td>{{ q.feed.fehler|length }}</td></tr>
+  </table>
+</section>
+{% endif %}
+{% endif %}
+
+{% if tab == 'uebersicht' %}
+<div class="qgrid">
+
+  {% if q.kind not in ('cve-feed', 'otx', 'virustotal') %}
+  <section class="card" id="einrichtung">
+    <h2>{{ t('source.detail_setup_device') }}</h2>
+    <p class="small muted">{{ t('source.detail_receive_hint') }}</p>
+    <details>
+      <summary class="btn-sm">{{ t('source.detail_show_guide') }}</summary>
+      <div class="small">{{ t('source.steps.' ~ q.kind, server=server, ingest=ingest)|safe }}</div>
+    </details>
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if tab == 'einrichtung' %}
+{% set _felder = {
+  'adguard': [('url', 'Adresse', 'https://adguard.local'), ('user', 'Benutzer', '')],
+  'pihole': [('url', 'Adresse', 'http://192.0.2.10')],
+  'proxmox': [('url', 'Adresse', 'https://pve.local:8006')],
+  'ha': [('url', 'Adresse', 'http://homeassistant:8123')],
+  'fritzbox': [('url', 'Adresse', 'http://fritz.box'), ('user', 'Benutzer', '')],
+  'unifi': [('url', 'Adresse', 'https://192.0.2.1'), ('user', 'Benutzer (Standard: admin)', 'admin'), ('site', 'Site', 'default')],
+  'pbs': [('url', 'Adresse', 'https://pbs.local:8007')],
+  'synology': [('url', 'Adresse', 'https://192.0.2.10:5001'), ('user', 'Benutzer', 'nghls')],
+  'cloudflare': [('account', 'Account-ID (optional)', ''), ('zone', 'Zone-ID (optional - nur zur Eingrenzung)', '')]
+} %}
+{% set _zk = 'unifi' if q.kind in ('udm', 'unifi')
+             else ('synology' if q.kind == 'synology-dsm' else q.kind) %}
+
+
+{% if _zk in _felder %}
+<section class="card" id="zugang">
+  <h2>Zugangsdaten
+    {% if zugang.gesetzt %}<span class="wizard-badge">Zugangsdaten gesetzt</span>{% endif %}</h2>
+  <p class="hint">Was kein Geheimnis ist, steht hier im Klartext; Token und
+    Passwörter werden nie angezeigt. Leer lassen heisst: unverändert.</p>
+  <form method="post" action="/einrichtung/quelle/{{ _zk }}" class="quelle-form">
+    <input type="hidden" name="formular" value="1">
+    <input type="hidden" name="weiter"
+           value="{{ _basis or ('/sources/quelle/' ~ q.kind) }}?tab=einrichtung">
+    {% for feld, label, platzhalter in _felder[_zk] %}
+    <label>{{ label }}
+      <input name="{{ feld }}" value="{{ zugang.werte.get(feld, '') }}"
+             placeholder="{{ platzhalter }}">
+    </label>
+    {% endfor %}
+    <label>{{ 'API-Token' if zugang.geheim == 'token' else 'Passwort' }}
+      <input type="password" name="{{ zugang.geheim }}" autocomplete="off"
+             placeholder="{{ 'gesetzt - leer lassen zum Behalten' if zugang.gesetzt else 'wird gespeichert' }}">
+    </label>
+    <div class="knopfreihe">
+      <button type="submit" name="aktion" value="speichern" class="btn-primary">Speichern</button>
+    </div>
+  </form>
+  {% if _zk == 'unifi' %}
+  <p class="hint">UDM und Cloud Key: Adresse <strong>ohne Port</strong>, also
+    <code>https://192.0.2.1</code>. Nur der alte, selbst installierte
+    Controller läuft auf <code>:8443</code>. Der Benutzer muss lokal sein
+    und darf keine Zwei-Faktor-Anmeldung haben.</p>
+  {% endif %}
+</section>
+{% elif _zk == 'ssh' %}
+{# SSH-Zugang für Geräte ohne Agent. Kennwort maskiert, nie zurück. #}
+
+<section class="card" id="zugang">
+  <h2>Zugangsdaten
+    {% if zugang.gesetzt %}<span class="wizard-badge">Zugangsdaten gesetzt</span>{% endif %}</h2>
+  <p class="hint">Host, Port, Benutzer und entweder Schlüsseldatei (bevorzugt)
+    oder Kennwort. Das Kennwort wird nie im Klartext angezeigt; leer lassen
+    heißt: unverändert. Root-Freigabe gilt nur für <code>mitigations</code>
+    und <code>sshd_config</code>.</p>
+  <form method="post" action="/einrichtung/quelle/ssh" class="quelle-form">
+    <input type="hidden" name="formular" value="1">
+    <input type="hidden" name="weiter"
+           value="{{ _basis or ('/sources/quelle/' ~ q.kind) }}?tab=einrichtung">
+    <label>Host
+      <input name="url" value="{{ zugang.werte.get('url', '') }}"
+             placeholder="192.0.2.10" autocomplete="off" spellcheck="false">
+    </label>
+    <label>Port
+      <input name="port" value="{{ zugang.werte.get('port') or '22' }}"
+             placeholder="22" inputmode="numeric">
+    </label>
+    <label>Benutzer
+      <input name="user" value="{{ zugang.werte.get('user', '') }}"
+             placeholder="z. B. pihole" autocomplete="off" spellcheck="false">
+    </label>
+    <label>Schlüsseldatei (bevorzugt)
+      <input name="key" value="{{ zugang.werte.get('key', '') }}"
+             placeholder="/pfad/zum/schluessel" autocomplete="off" spellcheck="false">
+    </label>
+    <label>Kennwort
+      <input type="password" name="pass" value="" autocomplete="new-password"
+             placeholder="{{ 'gesetzt - leer lassen zum Behalten' if zugang.pass_gesetzt else 'nur wenn kein Schlüssel' }}">
+    </label>
+    <label>Root-Freigabe
+      <select name="root">
+        <option value="nein" {% if (zugang.werte.get('root') or 'nein') != 'ja' %}selected{% endif %}>nein - nur lesbare Befehle</option>
+        <option value="ja" {% if zugang.werte.get('root') == 'ja' %}selected{% endif %}>ja - auch mitigations/sshd_config</option>
+      </select>
+    </label>
+    <div class="knopfreihe">
+      <button type="submit" name="aktion" value="speichern" class="btn-primary">Speichern</button>
+    </div>
+  </form>
+</section>
+{% elif q.kind in ('cve-feed', 'otx', 'virustotal') %}
+{# Diese drei werden hier eingerichtet - nicht mehr unter Allgemein. #}
+
+<section class="card" id="zugang">
+  <h2>Zugangsdaten
+    {% if q.gesetzt %}<span class="wizard-badge">Zugangsdaten gesetzt</span>{% endif %}</h2>
+  <p class="hint">Adresse und Schlüssel stehen hier; Geheimnisse werden nie
+    angezeigt. Leer lassen heisst: unverändert.</p>
+  <form method="post" action="/sources/karte/{{ q.kind }}" class="quelle-form">
+    <input type="hidden" name="weiter"
+           value="{{ _basis or ('/sources/quelle/' ~ q.kind) }}?tab=einrichtung">
+    {% for f in q.felder %}
+    <label>{{ t(f.label, default=f.label) }}
+      <input name="{{ f.name }}"
+             {%- if f.secret %} type="password" autocomplete="off"{% endif %}
+             {%- if not f.secret %} value="{{ q.werte.get(f.name, '') }}"{% endif %}
+             placeholder="{{ f.placeholder or ('gesetzt - leer lassen zum Behalten' if q.geheim.get(f.name) else '') }}">
+    </label>
+    {% endfor %}
+    <div class="knopfreihe">
+      <button type="submit" name="aktion" value="speichern" class="btn-primary">Speichern</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% if konfig %}
+<section class="card" id="konfig">
+  <h2>Abfrage</h2>
+  <p class="hint">Gilt nur für diese Quelle.</p>
+  <form method="post" action="/sources/quelle/{{ q.kind }}/konfig" class="quelle-form">
+    {% for f in konfig %}
+    <label>{{ f.label }}
+      <input name="{{ f.name }}" value="{{ f.wert }}"
+             placeholder="{{ f.placeholder or '' }}">
+    </label>
+    {% endfor %}
+    <div class="knopfreihe">
+      <button type="submit" class="btn-primary">Speichern</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% if q.kind not in ('cve-feed', 'otx', 'virustotal') %}
+<section class="card">
+  <h2>{{ t('source.detail_setup_device') }}</h2>
+  <div class="small">{{ t('source.steps.' ~ q.kind, server=server, ingest=ingest)|safe }}</div>
+</section>
+{% endif %}
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

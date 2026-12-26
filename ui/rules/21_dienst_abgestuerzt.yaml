@@ -1,0 +1,18 @@
+id: dienst_abgestuerzt
+familie: agent
+title: Dienst abgestürzt
+level: medium
+weight: 10
+type: threshold
+source: host
+window: 60m
+count_min: 3
+group_by: [asset_id, message]
+indicator: "{message}|{day}"
+when:
+  action: service_stop
+  message_contains: [Failed with result, Main process exited]
+# Drei Abstürze derselben Meldung in 60 Minuten. Ein einzelner Neustart bei
+# einem Update darf nicht melden. Abgrenzung zu system_ausfall: dort schweigt
+# das Gerät, hier stirbt ein Dienst, während das Gerät weiter sendet.
+text: "{asset}: {n}-mal in {window} abgestürzt - {message}"

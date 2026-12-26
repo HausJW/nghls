@@ -1,0 +1,25 @@
+id: sigma_4b13db67_0c45_40f1_aba8_66a1a7198a1e
+familie: extern
+title: Suspicious Extrac32 Alternate Data Stream Execution
+level: medium
+weight: 12
+mitre:
+- T1564.004
+type: match
+source: host
+query: ((command_line:(*extrac32.exe*) AND command_line:(*.cab*)) AND command_line:/:[^\\]/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4b13db67-0c45-40f1-aba8-66a1a7198a1e
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Extract data from cab file and hide it in an alternate data stream
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Extrac32/

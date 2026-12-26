@@ -1,0 +1,26 @@
+id: sigma_c7942406_33dd_4377_a564_0f62db0593a3
+familie: extern
+title: Suspicious CodePage Switch Via CHCP
+level: medium
+weight: 12
+mitre:
+- T1036
+type: match
+source: host
+query: (process:(*\chcp.com) AND (command_line:(* 936) OR command_line:(* 1258)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c7942406-33dd-4377-a564-0f62db0593a3
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a code page switch in command line or batch scripts to a rare language
+references:
+- https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers
+- https://twitter.com/cglyer/status/1183756892952248325

@@ -1,0 +1,26 @@
+id: sigma_277a4393_446c_449a_b0ed_7fdc7795244c
+familie: extern
+title: Renamed FTP.EXE Execution
+level: medium
+weight: 12
+mitre:
+- T1059
+- T1202
+type: match
+source: host
+query: (file_name_original:(ftp.exe)) AND NOT (process:(*\ftp.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 277a4393-446c-449a-b0ed-7fdc7795244c
+sigma_commit: 97a340d
+author: Victor Sergeev, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed "ftp.exe" binary based on the PE metadata fields
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Ftp/

@@ -1,0 +1,27 @@
+id: sigma_c9fbe8e9_119d_40a6_9b59_dd58a5d84429
+familie: extern
+title: Potential Ransomware or Unauthorized MBR Tampering Via Bcdedit.EXE
+level: medium
+weight: 12
+mitre:
+- T1070
+- T1542.003
+type: match
+source: host
+query: (((process:(*\bcdedit.exe) OR file_name_original:(bcdedit.exe))) AND ((command_line:(*delete*) OR command_line:(*deletevalue*) OR command_line:(*import*) OR command_line:(*safeboot*) OR command_line:(*network*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c9fbe8e9-119d-40a6-9b59-dd58a5d84429
+sigma_commit: 97a340d
+author: '@neu5ron'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential malicious and unauthorized usage of bcdedit.exe
+references:
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set
+- https://twitter.com/malwrhunterteam/status/1372536434125512712/photo/2

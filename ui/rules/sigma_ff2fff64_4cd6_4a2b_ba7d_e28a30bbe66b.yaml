@@ -1,0 +1,26 @@
+id: sigma_ff2fff64_4cd6_4a2b_ba7d_e28a30bbe66b
+familie: extern
+title: Suspicious Scheduled Task Name As GUID
+level: medium
+weight: 12
+mitre:
+- T1053.005
+type: match
+source: host
+query: ((process:(*\schtasks.exe) AND command_line:(*/Create *)) AND ((command_line:(*/TN "{*) OR command_line:(*/TN '{*) OR command_line:(*/TN {*))) AND ((command_line:(*}"*) OR command_line:(*}'*) OR command_line:(*} *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ff2fff64-4cd6-4a2b-ba7d-e28a30bbe66b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a scheduled task with a GUID like name
+references:
+- https://thedfirreport.com/2022/10/31/follina-exploit-leads-to-domain-compromise/
+- https://thedfirreport.com/2022/02/21/qbot-and-zerologon-lead-to-full-domain-compromise/

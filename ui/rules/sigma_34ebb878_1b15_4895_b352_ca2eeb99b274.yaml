@@ -1,0 +1,26 @@
+id: sigma_34ebb878_1b15_4895_b352_ca2eeb99b274
+familie: extern
+title: Suspicious Execution of Shutdown
+level: medium
+weight: 12
+mitre:
+- T1529
+type: match
+source: host
+query: (process:(*\shutdown.exe) AND (command_line:(*/r *) OR command_line:(*/s *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 34ebb878-1b15-4895-b352-ca2eeb99b274
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Use of the commandline to shutdown or reboot windows
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1529/T1529.md
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown

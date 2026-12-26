@@ -1,0 +1,25 @@
+id: sigma_129966c9_de17_4334_a123_8b58172e664d
+familie: extern
+title: Potential Windows Defender AV Bypass Via Dump64.EXE Rename
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (process:(C:\Program Files*) AND process:(*\Microsoft Visual Studio\*) AND process:(*\dump64.exe)) AND (((file_name_original:(procdump) OR (command_line:(* -ma *) OR command_line:(* -mp *)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 129966c9-de17-4334-a123-8b58172e664d
+sigma_commit: 97a340d
+author: Austin Songer @austinsonger, Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a user is potentially trying to bypass the Windows Defender AV by renaming a tool to dump64.exe and placing it in the Visual Studio folder. Currently the rule is covering only usage of procdump but other utilities can be added in order to increase coverage.
+references:
+- https://twitter.com/mrd0x/status/1460597833917251595

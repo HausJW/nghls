@@ -1,0 +1,25 @@
+id: sigma_3c1b5fb0_c72f_45ba_abd1_4d4c353144ab
+familie: extern
+title: Process Creation Using Sysnative Folder
+level: medium
+weight: 12
+mitre:
+- T1055
+type: match
+source: host
+query: ((command_line:(*:\Windows\Sysnative\*) OR process:(*:\Windows\Sysnative\*))) AND NOT (((process:(*C:\Windows\Microsoft.NET\Framework64\v*) OR process:(*C:\Windows\Microsoft.NET\Framework\v*) OR process:(*C:\Windows\Microsoft.NET\FrameworkArm\v*) OR process:(*C:\Windows\Microsoft.NET\FrameworkArm64\v*)) AND process:(*\ngen.exe) AND command_line:(*install*))) AND NOT (((command_line:(*"C:\Windows\sysnative\cmd.exe"*) AND command_line:(*\xampp\*) AND command_line:(*\catalina_start.bat*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3c1b5fb0-c72f-45ba-abd1-4d4c353144ab
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects process creation events that use the Sysnative folder (common for CobaltStrike spawns)
+references:
+- https://thedfirreport.com/2021/08/29/cobalt-strike-a-defenders-guide/

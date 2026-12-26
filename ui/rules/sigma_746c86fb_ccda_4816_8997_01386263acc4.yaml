@@ -1,0 +1,26 @@
+id: sigma_746c86fb_ccda_4816_8997_01386263acc4
+familie: extern
+title: Container Residence Discovery Via Proc Virtual FS
+level: low
+weight: 5
+mitre:
+- T1082
+type: match
+source: host
+query: ((process:(*awk) OR process:(*/cat) OR process:(*grep) OR process:(*/head) OR process:(*/less) OR process:(*/more) OR process:(*/nl) OR process:(*/tail))) AND ((command_line:(*/proc/2/*)) OR (command_line:(*/proc/*) AND (command_line:(*/cgroup) OR command_line:(*/sched))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 746c86fb-ccda-4816-8997-01386263acc4
+sigma_commit: 97a340d
+author: Seth Hanford
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential container discovery via listing of certain kernel features in the "/proc" virtual filesystem
+references:
+- https://blog.skyplabs.net/posts/container-detection/
+- https://stackoverflow.com/questions/20010199/how-to-determine-if-a-process-runs-inside-lxc-docker

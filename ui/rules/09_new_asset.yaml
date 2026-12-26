@@ -1,0 +1,13 @@
+id: new_asset
+familie: system
+title: Neues Gerät im Netz
+level: info
+weight: 2
+type: threshold
+source: assets
+window: 60m
+count_min: 1
+group_by: [asset_id]
+when:
+  max_age_days: 1
+text: "{asset} ({ip}) ist neu - zum ersten Mal vor weniger als einem Tag gesehen"

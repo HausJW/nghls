@@ -1,0 +1,26 @@
+id: sigma_9525dc73_0327_438c_8c04_13c0e037e9da
+familie: extern
+title: Regsvr32 Execution From Potential Suspicious Location
+level: medium
+weight: 12
+mitre:
+- T1218.010
+type: match
+source: host
+query: (((process:(*\regsvr32.exe) OR file_name_original:(REGSVR32.EXE))) AND ((command_line:(*:\ProgramData\*) OR command_line:(*:\Temp\*) OR command_line:(*:\Users\Public\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*\AppData\Roaming\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9525dc73-0327-438c-8c04-13c0e037e9da
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of regsvr32 where the DLL is located in a potentially suspicious location.
+references:
+- https://web.archive.org/web/20171001085340/https://subt0x10.blogspot.com/2017/04/bypass-application-whitelisting-script.html
+- https://app.any.run/tasks/34221348-072d-4b70-93f3-aa71f6ebecad/

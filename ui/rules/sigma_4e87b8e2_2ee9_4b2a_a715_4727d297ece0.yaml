@@ -1,0 +1,29 @@
+id: sigma_4e87b8e2_2ee9_4b2a_a715_4727d297ece0
+familie: extern
+title: Potential SAM Database Dump
+level: high
+weight: 20
+mitre:
+- T1003.002
+type: match
+source: host
+query: (((target_filename:(*\Temp\sam) OR target_filename:(*\sam.sav) OR target_filename:(*\Intel\sam) OR target_filename:(*\sam.hive) OR target_filename:(*\Perflogs\sam) OR target_filename:(*\ProgramData\sam) OR target_filename:(*\Users\Public\sam) OR target_filename:(*\AppData\Local\sam) OR target_filename:(*\AppData\Roaming\sam) OR target_filename:(*_ShadowSteal.zip) OR target_filename:(*\Documents\SAM.export) OR target_filename:(*:\sam)) OR (target_filename:(*\hive_sam_*) OR target_filename:(*\sam.save*) OR target_filename:(*\sam.export*) OR target_filename:(*\~reg_sam.save*) OR target_filename:(*\sam_backup*) OR target_filename:(*\sam.bck*) OR target_filename:(*\sam.backup*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4e87b8e2-2ee9-4b2a-a715-4727d297ece0
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files that look like exports of the local SAM (Security Account Manager)
+references:
+- https://github.com/search?q=CVE-2021-36934
+- https://web.archive.org/web/20210725081645/https://github.com/cube0x0/CVE-2021-36934
+- https://www.google.com/search?q=%22reg.exe+save%22+sam
+- https://github.com/HuskyHacks/ShadowSteal
+- https://github.com/FireFart/hivenightmare

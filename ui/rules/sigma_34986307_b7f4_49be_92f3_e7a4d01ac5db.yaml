@@ -1,0 +1,25 @@
+id: sigma_34986307_b7f4_49be_92f3_e7a4d01ac5db
+familie: extern
+title: Rclone Config File Creation
+level: medium
+weight: 12
+mitre:
+- T1567.002
+type: match
+source: host
+query: ((target_filename:(*:\Users\*) AND target_filename:(*\.config\rclone\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 34986307-b7f4-49be-92f3-e7a4d01ac5db
+sigma_commit: 97a340d
+author: Aaron Greetham (@beardofbinary) - NCC Group
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Rclone config files being created
+references:
+- https://www.nccgroup.com/research/detecting-rclone-an-effective-tool-for-exfiltration/

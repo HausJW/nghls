@@ -1,0 +1,26 @@
+id: sigma_8202070f_edeb_4d31_a010_a26c72ac5600
+familie: extern
+title: Suspicious Process By Web Server Process
+level: high
+weight: 20
+mitre:
+- T1190
+- T1505.003
+type: match
+source: host
+query: (((parent_process:(*\caddy.exe) OR parent_process:(*\httpd.exe) OR parent_process:(*\nginx.exe) OR parent_process:(*\php-cgi.exe) OR parent_process:(*\php.exe) OR parent_process:(*\tomcat.exe) OR parent_process:(*\UMWorkerProcess.exe) OR parent_process:(*\w3wp.exe) OR parent_process:(*\ws_TomcatService.exe))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (parent_process:(*-tomcat-*) OR parent_process:(*\tomcat*))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (parent_command_line:(*CATALINA_HOME*) OR parent_command_line:(*catalina.home*) OR parent_command_line:(*catalina.jar*)))) AND ((process:(*\arp.exe) OR process:(*\at.exe) OR process:(*\bash.exe) OR process:(*\bitsadmin.exe) OR process:(*\certutil.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\dsget.exe) OR process:(*\hostname.exe) OR process:(*\nbtstat.exe) OR process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\netdom.exe) OR process:(*\netsh.exe) OR process:(*\nltest.exe) OR process:(*\ntdsutil.exe) OR process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\qprocess.exe) OR process:(*\query.exe) OR process:(*\qwinsta.exe) OR process:(*\reg.exe) OR process:(*\rundll32.exe) OR process:(*\sc.exe) OR process:(*\sh.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe) OR process:(*\wusa.exe))) AND NOT ((parent_process:(*\java.exe) AND command_line:(*Windows\system32\cmd.exe /c C:\ManageEngine\ADManager "Plus\ES\bin\elasticsearch.bat -Enode.name=RMP-NODE1 -pelasticsearch-pid.txt)) OR (parent_process:(*\java.exe) AND (command_line:(*sc query*) AND command_line:(*ADManager Plus*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8202070f-edeb-4d31-a010-a26c72ac5600
+sigma_commit: 97a340d
+author: Thomas Patzke, Florian Roth (Nextron Systems), Zach Stanford @svch0st, Tim Shelton, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious processes being spawned by a web server process which could be the result of a successfully placed web shell or exploitation
+references:
+- https://media.defense.gov/2020/Jun/09/2002313081/-1/-1/0/CSI-DETECT-AND-PREVENT-WEB-SHELL-MALWARE-20200422.PDF

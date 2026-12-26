@@ -1,0 +1,25 @@
+id: sigma_164eda96_11b2_430b_85ff_6a265c15bf32
+familie: extern
+title: Local Groups Reconnaissance Via Wmic.EXE
+level: low
+weight: 5
+mitre:
+- T1069.001
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND (command_line:(* group*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 164eda96-11b2-430b-85ff-6a265c15bf32
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: 'Detects the execution of "wmic" with the "group" flag. Adversaries may attempt to find local system groups and permission settings. The knowledge of local system permission groups can help adversaries determine which groups exist and which users belong to a particular group. Adversaries may use this information to determine which users have elevated permissions, such as the users found within the '
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1069.001/T1069.001.md

@@ -1,0 +1,23 @@
+id: sigma_12b8e9f5_96b2_41e1_9a42_8c6779a5c184
+familie: extern
+title: Potentially Suspicious Execution Of PDQDeployRunner
+level: medium
+weight: 12
+type: match
+source: host
+query: ((parent_process:(*\PDQDeployRunner-*)) AND (((process:(*\bash.exe) OR process:(*\certutil.exe) OR process:(*\cmd.exe) OR process:(*\csc.exe) OR process:(*\cscript.exe) OR process:(*\dllhost.exe) OR process:(*\mshta.exe) OR process:(*\msiexec.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\scriptrunner.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe) OR process:(*\wsl.exe)) OR (process:(*:\ProgramData\*) OR process:(*:\Users\Public\*) OR process:(*:\Windows\TEMP\*) OR process:(*\AppData\Local\Temp*)) OR (command_line:(* -decode *) OR command_line:(* -enc *) OR command_line:(* -encodedcommand *) OR command_line:(* -w hidden*) OR command_line:(*DownloadString*) OR command_line:(*FromBase64String*) OR command_line:(*http*) OR command_line:(*iex *) OR command_line:(*Invoke-*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 12b8e9f5-96b2-41e1-9a42-8c6779a5c184
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious execution of "PDQDeployRunner" which is part of the PDQDeploy service stack that is responsible for executing commands and packages on a remote machines
+references:
+- https://twitter.com/malmoeb/status/1550483085472432128

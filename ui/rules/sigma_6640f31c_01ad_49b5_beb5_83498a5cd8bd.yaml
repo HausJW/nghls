@@ -1,0 +1,28 @@
+id: sigma_6640f31c_01ad_49b5_beb5_83498a5cd8bd
+familie: extern
+title: Potential Arbitrary Code Execution Via Node.EXE
+level: high
+weight: 20
+mitre:
+- T1127
+type: match
+source: host
+query: (process:(*\node.exe) AND (command_line:(* -e *) OR command_line:(* --eval *))) AND (((command_line:(*.exec(*) AND command_line:(*net.socket*) AND command_line:(*.connect*) AND command_line:(*child_process*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6640f31c-01ad-49b5-beb5-83498a5cd8bd
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution node.exe which is shipped with multiple software such as VMware, Adobe...etc. In order to execute arbitrary code. For example to establish reverse shell as seen in Log4j attacks...etc
+references:
+- http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html
+- https://www.sprocketsecurity.com/resources/crossing-the-log4j-horizon-a-vulnerability-with-no-return
+- https://www.rapid7.com/blog/post/2022/01/18/active-exploitation-of-vmware-horizon-servers/
+- https://nodejs.org/api/cli.html

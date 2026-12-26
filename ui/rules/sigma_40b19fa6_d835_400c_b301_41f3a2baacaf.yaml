@@ -1,0 +1,26 @@
+id: sigma_40b19fa6_d835_400c_b301_41f3a2baacaf
+familie: extern
+title: VolumeShadowCopy Symlink Creation Via Mklink
+level: high
+weight: 20
+mitre:
+- T1003.002
+- T1003.003
+type: match
+source: host
+query: ((command_line:(*mklink*) AND command_line:(*HarddiskVolumeShadowCopy*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 40b19fa6-d835-400c-b301-41f3a2baacaf
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Shadow Copies storage symbolic link creation using operating systems utilities
+references:
+- https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment

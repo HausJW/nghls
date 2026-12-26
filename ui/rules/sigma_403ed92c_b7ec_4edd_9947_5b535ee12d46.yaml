@@ -1,0 +1,28 @@
+id: sigma_403ed92c_b7ec_4edd_9947_5b535ee12d46
+familie: extern
+title: Crontab Enumeration
+level: low
+weight: 5
+mitre:
+- T1007
+type: match
+source: host
+query: (process:(*/crontab) AND command_line:(* -l*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 403ed92c-b7ec-4edd-9947-5b535ee12d46
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of crontab to list the tasks of the user
+references:
+- https://blogs.jpcert.or.jp/en/2023/05/gobrat.html
+- https://jstnk9.github.io/jstnk9/research/GobRAT-Malware/
+- https://www.virustotal.com/gui/file/60bcd645450e4c846238cf0e7226dc40c84c96eba99f6b2cffcd0ab4a391c8b3/detection
+- https://www.virustotal.com/gui/file/3e44c807a25a56f4068b5b8186eee5002eed6f26d665a8b791c472ad154585d1/detection

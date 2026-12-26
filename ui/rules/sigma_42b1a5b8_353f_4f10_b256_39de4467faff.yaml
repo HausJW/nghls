@@ -1,0 +1,25 @@
+id: sigma_42b1a5b8_353f_4f10_b256_39de4467faff
+familie: extern
+title: Harvesting Of Wifi Credentials Via Netsh.EXE
+level: medium
+weight: 12
+mitre:
+- T1040
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND ((command_line:(*wlan*) AND command_line:(* s*) AND command_line:(* p*) AND command_line:(* k*) AND command_line:(*=clear*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 42b1a5b8-353f-4f10-b256-39de4467faff
+sigma_commit: 97a340d
+author: Andreas Hunkeler (@Karneades), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect the harvesting of wifi credentials using netsh.exe
+references:
+- https://blog.malwarebytes.com/threat-analysis/2020/04/new-agenttesla-variant-steals-wifi-credentials/

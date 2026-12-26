@@ -1,0 +1,26 @@
+id: sigma_e54979bd_c5f9_4d6c_967b_a04b19ac4c74
+familie: extern
+title: Uncommon Outbound Kerberos Connection
+level: medium
+weight: 12
+mitre:
+- T1550.003
+- T1558
+type: match
+source: host
+query: (dst_port:(88) AND initiated:(true)) AND NOT ((process:(C:\Windows\System32\lsass.exe))) AND NOT (((process:(C:\Program Files (x86)\Google\Chrome\Application\chrome.exe) OR process:(C:\Program Files\Google\Chrome\Application\chrome.exe))) OR ((process:(C:\Program Files (x86)\Mozilla Firefox\firefox.exe) OR process:(C:\Program Files\Mozilla Firefox\firefox.exe))) OR (process:(*\tomcat\bin\tomcat8.exe)) OR ((process:(C:\Program Files\Zscaler\ZSATunnel\ZSATunnel.exe) OR process:(C:\Program Files (x86)\Zscaler\ZSATunnel\ZSATunnel.exe))))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e54979bd-c5f9-4d6c-967b-a04b19ac4c74
+sigma_commit: 97a340d
+author: Ilyas Ochkov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon outbound network activity via Kerberos default port indicating possible lateral movement or first stage PrivEsc via delegation.
+references:
+- https://github.com/GhostPack/Rubeus

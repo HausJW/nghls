@@ -1,0 +1,25 @@
+id: sigma_0a13e132_651d_11eb_ae93_0242ac130002
+familie: extern
+title: Audit Policy Tampering Via Auditpol
+level: high
+weight: 20
+mitre:
+- T1685.001
+type: match
+source: host
+query: (((process:(*\auditpol.exe) OR file_name_original:(AUDITPOL.EXE))) AND ((command_line:(*disable*) OR command_line:(*clear*) OR command_line:(*remove*) OR command_line:(*restore*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0a13e132-651d-11eb-ae93-0242ac130002
+sigma_commit: 97a340d
+author: Janantha Marasinghe (https://github.com/blueteam0ps)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Threat actors can use auditpol binary to change audit policy configuration to impair detection capability. This can be carried out by selectively disabling/removing certain audit policies as well as restoring a custom policy owned by the threat actor.
+references:
+- https://www.microsoft.com/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/

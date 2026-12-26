@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.settings.system') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+<style>
+/* : Systemseite in der Gestaltung der Quellen - Kopf, Kennzahlen,
+
+   Karten mit gleichem Rand. Die Tabellen darunter bleiben unveraendert. */
+.sys-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;margin:4px 0 16px}
+.sys-kopf h1{margin:0 0 4px;font-size:26px;font-weight:650;letter-spacing:-.01em}
+.sys-kopf .sub{color:var(--muted);font-size:13px}
+.sys-krumen{font-size:12px;color:var(--muted);margin-bottom:6px}
+.sys-status{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.sys-status .chip{display:inline-flex;align-items:center;gap:7px;
+  background:var(--card);border:1px solid var(--border);border-radius:99px;
+  padding:6px 12px;font-size:12.5px;color:var(--muted)}
+.sys-status .chip b{color:var(--fg);font-weight:650}
+.sys-status .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sys-status .chip.down{color:var(--down);border-color:color-mix(in srgb,var(--down) 40%,var(--border))}
+.sys-status .chip.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--border))}
+.sys-karte{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:13px 15px}
+.sys-karte .lbl{font-size:10.5px;font-weight:650;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted)}
+.sys-karte .zeile{display:flex;align-items:baseline;gap:8px;margin-top:3px}
+.sys-karte .val{font-size:24px;font-weight:650;line-height:1.15;
+  font-variant-numeric:tabular-nums}
+.sys-karte .txt{font-size:12px;color:var(--muted)}
+.sys-karte.warn .val{color:var(--warn)} .sys-karte.down .val{color:var(--down)}
+.sys-karte .pkt{display:inline-block;width:9px;height:9px;border-radius:50%;
+  margin-right:6px;vertical-align:middle}
+.sys main > section.card{border-radius:12px}
+.sys-quellen{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:10px;margin:8px 0 4px}
+.sys-q{border:1px solid var(--border);border-radius:10px;padding:11px 12px;
+  background:var(--surface-2)}
+.sys-q-kopf{display:flex;align-items:center;gap:7px}
+.sys-q-kopf b{font-size:13.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.sys-q-kopf .pkt{width:8px;height:8px;border-radius:50%;flex:none}
+.sys-q-kopf .zust{margin-left:auto;font-size:11.5px;font-weight:600;white-space:nowrap}
+.sys-q .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sys-q .meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;
+  font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_settings_tabs.html" %}
+
+<div class="sys-kopf">
+  <div>
+    <h1>System</h1>
+    <div class="sub">Betrieb, Speicher und Wartung. Der Zustand der Quellen steht bei den Quellen.</div>
+  </div>
+</div>
+
+<div class="sys-status">
+  {% if s.wan %}
+  <span class="chip {{ 'down' if s.wan.status == 'down' else 'warn' }}">
+    <i style="background:{{ 'var(--ok)' if s.wan.status == 'ok' else 'var(--down)' if s.wan.status == 'down' else 'var(--warn)' }}"></i>
+    Internet {{ s.wan.label|wan_en }}</span>
+  {% endif %}
+  <span class="chip {{ 'warn' if not (s.host is defined and s.host.vorhanden) }}">
+    <i style="background:{{ 'var(--ok)' if s.host is defined and s.host.vorhanden else 'var(--warn)' }}"></i>
+    Host-Erfassung {{ 'aktiv' if s.host is defined and s.host.vorhanden else 'aus' }}</span>
+  {% if s.konsistenz is defined and s.konsistenz.verfuegbar %}
+  <span class="chip {{ 'warn' if s.konsistenz.summe }}">
+    <i style="background:{{ 'var(--warn)' if s.konsistenz.summe else 'var(--ok)' }}"></i>
+    {{ s.konsistenz.summe }} Konsistenz-Verstöße</span>
+  {% endif %}
+</div>
+
+{% if ist_admin %}
+<section class="card" id="version">
+  <h2>Version &amp; Update</h2>
+  <p class="kv-line">
+    <span class="muted">{{ t('system.version_running') }}:</span>
+    <strong>{{ nghls_version }}</strong>
+    {% if staende.repo_bekannt %}
+    <span class="muted">· {{ t('system.version_repo') }}:</span>
+    <strong>{{ staende.repo }}</strong>
+    {% endif %}
+    <span class="muted">· Neueste Fassung:</span>
+    <strong id="update-neueste">{{ update_neueste or '-' }}</strong>
+    <button type="button" class="btn-primary" id="update-pruefen">{{ t('system.update_check') }}</button>
+  </p>
+  {% if not staende.repo_bekannt %}
+  <p class="small muted">
+    Kein Code-Verzeichnis in dieser Installation - der „Repo-Stand" ist hier
+    nicht ermittelbar; „Neueste Fassung" kommt aus der Tag-Liste des Wirts.
+  </p>
+  {% endif %}
+  {% if update_hinweis %}
+  <p class="hint" id="update-hinweis-statisch">{{ update_hinweis }}</p>
+  {% endif %}
+  <details id="update-quelle" {% if not update_quelle.token %}open{% endif %}>
+    <summary class="small muted">Fassung anzeigen - Repo und Lesetoken</summary>
+    <form method="post" action="/system/update-quelle" class="form-zeile">
+      <label>Repo
+        <input name="repo" value="{{ update_quelle.repo }}"
+               placeholder="HausJW/nghls">
+      </label>
+      <label>Token (nur lesen)
+        <input name="token" type="password" autocomplete="new-password"
+               placeholder="{{ 'hinterlegt - leer lassen zum Behalten' if update_quelle.token else 'nur bei privatem Repo nötig' }}">
+      </label>
+      <button type="submit" class="btn-sm">Speichern</button>
+    </form>
+    <p class="small muted">
+      Der Token wird nur benutzt, um die Tag-Liste des Wirts zu lesen - damit
+      hier steht, welche Fassung es gibt. Eingespielt wird nichts von selbst:
+      das Update startet der Nutzer.
+    </p>
+  </details>
+  {% if staende.abweichung %}
+  <p class="warn-box">{{ staende.text }}. {{ t('system.stale_build') }}
+    <code>docker compose up -d --build ndr-ui</code></p>
+  {% endif %}
+  {% if anmeldung_letzte %}
+  <p class="small muted">{{ t('system.last_reset') }}:
+    {{ anmeldung_letzte.ts[:16]|replace('T', ' ') }} ·
+    {{ anmeldung_letzte.weg }} · {{ anmeldung_letzte.ergebnis }}</p>
+  {% endif %}
+  <p class="hint" id="update-ergebnis" hidden></p>
+  <p class="warn-box" id="update-fehler" hidden></p>
+  <p class="hint" id="update-hinweis" hidden></p>
+  <p id="update-apply-wrap" hidden>
+    <button type="button" class="btn-primary" id="update-einspielen">{{ t('system.update_apply') }}</button>
+  </p>
+  <pre class="update-log" id="update-log" hidden></pre>
+  <dialog class="update-dialog" id="update-dialog" aria-labelledby="update-dialog-titel">
+    <h3 id="update-dialog-titel">{{ t('system.update_confirm_title') }}</h3>
+    <p>{{ t('system.update_confirm_text') }}</p>
+    <label class="checkbox">
+      <input type="checkbox" id="update-backup"> {{ t('system.update_confirm_backup') }}
+    </label>
+    <p class="update-dialog-buttons">
+      <button type="button" id="update-abbrechen">{{ t('common.cancel') }}</button>
+      <button type="button" class="btn-primary" id="update-los" disabled>{{ t('system.update_apply') }}</button>
+    </p>
+  </dialog>
+</section>
+{% endif %}
+
+<section class="card" id="sicherung">
+  <h2>Sicherung</h2>
+  <p class="hint">
+    Sichert Zugangsdaten und Quellen-Konfiguration (<code>config/</code>)
+    sowie die kleinen Zustandsdateien aus <code>data/</code>. Nicht dabei:
+    der OpenSearch-Bestand (aus den Quellen reproduzierbar) und der
+    Geräte-Token in <code>.env</code> auf dem Host.
+  </p>
+  <p><a class="knopf" href="/api/sicherung/erstellen">Sicherung herunterladen</a></p>
+  <p class="hint">
+    Wiederherstellen ersetzt Zugangsdaten und Quellen-Konfiguration. Der
+    bisherige Stand wird vorher unter <code>data/sicherung-vorher-…</code>
+    abgelegt.
+  </p>
+  <p>
+    <input type="file" id="sicherung-datei" accept=".gz,.tgz,application/gzip">
+    <button type="button" class="knopf" id="sicherung-knopf">Sicherung einspielen</button>
+  </p>
+  <p class="small" id="sicherung-ergebnis"></p>
+  <script>
+  (function () {
+    var knopf = document.getElementById('sicherung-knopf');
+    var feld = document.getElementById('sicherung-datei');
+    var aus = document.getElementById('sicherung-ergebnis');
+    if (!knopf) return;
+    knopf.addEventListener('click', function () {
+      if (!feld.files.length) { aus.textContent = 'Bitte eine Datei wählen.'; return; }
+      var daten = new FormData();
+      daten.append('datei', feld.files[0]);
+      knopf.disabled = true;
+      aus.textContent = 'Wird eingespielt …';
+      fetch('/api/sicherung/einspielen', {method: 'POST', body: daten})
+        .then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); })
+        .then(function (paar) {
+          var status = paar[0], j = paar[1] || {};
+          if (status !== 200) { aus.textContent = 'Fehler: ' + (j.fehler || status); }
+          else { aus.textContent = j.dateien + ' Datei(en) eingespielt. ' + (j.hinweis || ''); }
+        })
+        .catch(function (e) { aus.textContent = 'Fehler: ' + e; })
+        .then(function () { knopf.disabled = false; });
+    });
+  })();
+  </script>
+</section>
+
+{% if s.wan %}
+{% set w = s.wan %}
+{% set wcls = 'ok' if w.status == 'ok' else ('down' if w.status == 'down' else 'warn') %}
+<section class="card">
+  <h2>{{ t('index.internet') }}</h2>
+  <p class="wan-line">
+    <span class="dot {{ wcls }}">●</span>
+    <strong>{{ w.label|wan_en }}</strong>
+    <span class="muted">- {{ w.cause|wan_cause_en }}</span>
+  </p>
+  <p class="hint">
+    {{ t('system.window_min', n=w.window_min) }} · DNS
+    {{ t('system.dns_queries', n=w.signals.dns.queries) }},
+    {{ w.signals.dns.servfail }} SERVFAIL
+    ({% if w.signals.dns.share is none %}-{% else %}{{ zahl(w.signals.dns.share * 100, 1) }} %{% endif %})
+    · {{ t('system.external_flows', n=w.signals.flow.external) }}
+    ({{ t('system.median', n=(w.signals.flow.baseline_median if w.signals.flow.baseline_median is not none else '-')) }})
+    · {{ t('system.source', source=w.source) }}
+  </p>
+
+  {% if w.events.hourly %}
+  <h3>{{ t('system.wan_outages', hours=w.events.hours, n=w.events.total) }}</h3>
+  <p class="small">
+    {% for e in w.events.hourly %}{{ e.hour }}: {{ e.count }}{% if not loop.last %} · {% endif %}{% endfor %}
+    <span class="muted">(UDM-Syslog, <code>is down</code>)</span>
+  </p>
+  {% endif %}
+
+  {% if w.incidents %}
+  <h3>{{ t('system.resolver_incidents') }}</h3>
+  <table class="compact">
+    <thead>
+      <tr><th>{{ t('common.time') }}</th><th class="num">SERVFAIL</th><th class="num">{{ t('system.share') }}</th>
+          <th class="num">{{ t('system.flows') }}</th><th>{{ t('system.verdict') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for i in w.incidents %}
+      <tr>
+        <td class="small">{{ i.t[8:10] }}.{{ i.t[5:7] }}. {{ i.t[11:16] }}</td>
+        <td class="num">{{ i.servfail }} / {{ i.queries }}</td>
+        <td class="num">{{ i.share_pct }} %</td>
+        <td class="num">{{ i.flows }}</td>
+        <td class="small">{{ i.verdict }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('system.host_capture') }}</h2>
+  <p class="hint">{{ t('system.host_capture_hint') }}</p>
+  <p class="small">
+    {% if s.host is defined and s.host.vorhanden %}
+      <span class="dot {{ 'warn' if s.host.zukunft else 'ok' }}">●</span> {{ s.host.text|system_en }}
+    {% else %}
+      <span class="dot warn">●</span>
+      {{ (s.host.hinweis|system_en) if s.host is defined and s.host.hinweis
+         else t('asset.host_not_built') }}
+    {% endif %}
+  </p>
+</section>
+
+{% if s.konsistenz is defined and s.konsistenz.verfuegbar %}
+<section class="card">
+  <h2>{{ t('system.consistency') }}</h2>
+  <p class="hint">{{ t('system.consistency_hint') }}</p>
+    <p class="small">
+      <strong>{{ t('system.checked_n', n=s.konsistenz.geprueft) }}</strong> ·
+      {% if s.konsistenz.summe == 0 %}
+        <span class="dot ok">●</span> {{ t('system.no_violations') }}
+      {% else %}
+        <span class="dot warn">●</span> {{ t('system.violations_n', n=s.konsistenz.summe) }}
+      {% endif %}
+    </p>
+    {% if s.konsistenz.summe %}
+    <table class="assets">
+      <thead><tr><th>{{ t('system.violation') }}</th><th class="num">{{ t('system.count') }}</th><th>{{ t('system.examples') }}</th></tr></thead>
+      <tbody>
+      {% for key, n in s.konsistenz.verstoesse.items() if n %}
+        <tr>
+          <td>{{ s.konsistenz.labels.get(key, key)|system_en }}
+            <span class="muted small"><code>{{ key }}</code></span></td>
+          <td class="num">{{ n }}</td>
+          <td class="small">
+            {% for b in s.konsistenz.beispiele.get(key, [])[:5] %}
+              <a href="/assets/{{ b }}">{{ b }}</a>{{ ', ' if not loop.last }}
+            {% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+</section>
+{% endif %}
+
+{# Die Lieferwege sind keine eigene Betriebsseite mehr. Ankunft,
+
+   letzter Eingang und Zustand stehen an der Quelle. #}
+<p class="hint">Ankunft, letzte Meldung und Zustand jeder Quelle stehen bei
+  der Quelle selbst - <a href="/sources">zu den Quellen</a>.</p>
+{% if s.unbekannt and s.unbekannt.count %}
+<p class="hint">{{ t('system.unassigned_7d', n=zahl(s.unbekannt.count)) }}
+  <a href="/sources">{{ t('nav.settings.sources') }}</a></p>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('system.coverage') }}</h2>
+  <p class="hint">
+    {{ t('system.coverage_hint', assets=s.coverage.assets,
+         total=(t('system.coverage_total', total=s.bestand.gesamt,
+                  without=(s.bestand.gesamt - s.coverage.assets)) if s.bestand.gesamt else ''),
+         dns=s.coverage.with_dns, flow=s.coverage.with_flow, both=s.coverage.with_both) }}
+  </p>
+
+  <table class="kv">
+    <tr>
+      <th>{{ t('system.dns_no_flow') }}</th>
+      <td>
+        <strong>{{ s.coverage.dns_only.count }}</strong>
+        {% if s.coverage.dns_only.count %}
+          {{ t('system.dns_no_flow_hint') }}
+          {% for a in s.coverage.dns_only.examples %}
+            <a href="/assets/{{ a.ip }}">{{ a.name }}</a>{% if not loop.last %}, {% endif %}
+          {% endfor %}
+          {% if s.coverage.dns_only.count > s.coverage.dns_only.examples|length %}
+            <span class="muted">…</span>
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>{{ t('system.flow_no_dns') }}</th>
+      <td>
+        <strong>{{ s.coverage.flow_only.count }}</strong>
+        {% if s.coverage.flow_only.count %}
+          - {% for a in s.coverage.flow_only.examples %}
+            <a href="/assets/{{ a.ip }}">{{ a.name }}</a>{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>{{ t('system.no_data') }}</th>
+      <td>
+        <strong>{{ s.coverage.no_data.count }}</strong>
+        {% if s.coverage.no_data.count %}
+          {{ t('system.no_data_hint') }}
+          {% for a in s.coverage.no_data.examples %}
+            <a href="/assets/{{ a.ip }}">{{ a.name }}</a>{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <th>{{ t('system.internal_no_asset') }}</th>
+      <td><strong>{{ s.coverage.unknown_ips.count }}</strong>
+        <span class="muted">{{ t('system.internal_no_asset_hint') }}</span>
+        {% if s.coverage.unknown_ips.count %}
+          {% for ip in s.coverage.unknown_ips.examples %}
+            <a href="/assets/{{ ip }}">{{ ip }}</a>{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {% endif %}</td>
+    </tr>
+  </table>
+
+  {% if s.coverage.truncated %}
+  <div class="warn-box">
+    {{ t('system.coverage_truncated') }}
+  </div>
+  {% endif %}
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+
+{# die zwei Aktionen. Kein Ton, kein Modal ausser der Rückfrage
+
+   vor dem Update; Fehler im Klartext, nie „Unbekannter Fehler". #}
+<script>
+(function () {
+  var texte = {
+    aktuell: {{ t('system.update_current', v='{v}')|tojson }},
+    verfuegbar: {{ t('system.update_available', v='{v}', n='{n}')|tojson }},
+    fehler: {{ t('system.update_failed', grund='{grund}')|tojson }},
+    laeuft: {{ t('system.update_locked')|tojson }},
+    fertig: {{ t('system.update_done')|tojson }},
+    neustart: {{ t('system.update_restarting')|tojson }},
+    feedFertig: {{ t('system.feed_done')|tojson }},
+    feedFehler: {{ t('system.feed_failed', grund='{grund}')|tojson }},
+    netz: {{ t('system.update_network')|tojson }}
+  };
+  function setz(el, text, klasse) {
+    if (!el) return;
+    el.textContent = text;
+    el.className = klasse || 'hint';
+    el.hidden = false;
+  }
+  function weg(el) { if (el) { el.hidden = true; el.textContent = ''; } }
+  function grund(e, vorlage) {
+    var g = (e && (e.fehler || e.message)) || texte.netz;
+    return vorlage.replace('{grund}', g);
+  }
+  function post(url) {
+    return fetch(url, {method: 'POST', headers: {'Accept': 'application/json'}})
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) {
+            var err = new Error('HTTP ' + r.status);
+            err.status = r.status;
+            err.fehler = d.fehler;
+            err.moeglich = d.moeglich;
+            throw err;
+          }
+          return d;
+        });
+      });
+  }
+  // Ein Lauf: Logzeilen holen, bis fertig. Waehrend des Neubaus ist der
+  // Server kurz weg - das ist kein Fehler, sondern der erwartete Zustand.
+  function verfolgen(lid, logEl, hinweisEl, fertigText, neuLaden) {
+    var fehlschlaege = 0;
+    logEl.hidden = false;
+    var takt = setInterval(function () {
+      fetch('/api/update/lage/' + encodeURIComponent(lid))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          fehlschlaege = 0;
+          logEl.textContent = ((d && d.log) || []).join('\n');
+          logEl.scrollTop = logEl.scrollHeight;
+          if (d && d.fertig) {
+            clearInterval(takt);
+            if (d.fehler) setz(hinweisEl, d.fehler, 'warn-box');
+            else setz(hinweisEl, fertigText, 'hint');
+            if (neuLaden && !d.fehler) setTimeout(function () { location.reload(); }, 1500);
+          }
+        })
+        .catch(function () {
+          fehlschlaege += 1;
+          if (fehlschlaege === 2) setz(hinweisEl, texte.neustart, 'hint');
+          if (fehlschlaege > 45) clearInterval(takt);
+        });
+    }, 2000);
+  }
+
+  var bPruefen = document.getElementById('update-pruefen');
+  if (bPruefen) {
+    var erg = document.getElementById('update-ergebnis');
+    var fehlerEl = document.getElementById('update-fehler');
+    var hinweis = document.getElementById('update-hinweis');
+    var log = document.getElementById('update-log');
+    var wrap = document.getElementById('update-apply-wrap');
+    var bEin = document.getElementById('update-einspielen');
+    var dlg = document.getElementById('update-dialog');
+    var haken = document.getElementById('update-backup');
+    var bLos = document.getElementById('update-los');
+    var bAb = document.getElementById('update-abbrechen');
+
+    function sperren2(an) { bPruefen.disabled = an; bEin.disabled = an; }
+
+    function pruefRunde(rest) {
+      bPruefen.disabled = true;
+      weg(erg); weg(fehlerEl); weg(hinweis); weg(log);
+      wrap.hidden = true;
+      post('/api/update/pruefen').then(function (d) {
+        // Der Host holt die Tag-Liste: kurz warten und nochmal fragen.
+        if (d && d.laeuft && rest > 0) {
+          setz(erg, d.hinweis || '', 'hint');
+          setTimeout(function () { pruefRunde(rest - 1); }, 3000);
+          return;
+        }
+        // : die Kopfzeile mitziehen, damit die Zahl nicht nur im
+
+        // Ergebnistext steht.
+        var neu = document.getElementById('update-neueste');
+        if (neu && d.verfuegbar) { neu.textContent = d.verfuegbar; }
+        if (d.aktuell) {
+          setz(erg, texte.aktuell.replace('{v}', d.laufend), 'hint');
+        } else {
+          setz(erg, texte.verfuegbar.replace('{v}', d.verfuegbar)
+                                     .replace('{n}', d.commits), 'hint');
+          wrap.hidden = false;
+        }
+      }).catch(function (e) {
+        // : In dieser Installation kann die Oberfläche nicht prüfen
+
+        // (kein Repo im Container). Das ist kein Fehler, sondern der Weg
+        // über einen Auftrag an den Host - also als Hinweis zeigen und
+        // den Einspielen-Knopf trotzdem anbieten.
+        if (e.moeglich === false) {
+          setz(erg, e.fehler, 'hint');
+          wrap.hidden = false;
+        } else {
+          setz(fehlerEl, grund(e, texte.fehler), 'warn-box');
+        }
+      }).then(function () { bPruefen.disabled = false; });
+    }
+    bPruefen.addEventListener('click', function () { pruefRunde(4); });
+
+    bEin.addEventListener('click', function () {
+      haken.checked = false;
+      bLos.disabled = true;
+      dlg.showModal();
+    });
+    haken.addEventListener('change', function () {
+      bLos.disabled = !haken.checked;
+    });
+    bAb.addEventListener('click', function () { dlg.close(); });
+    bLos.addEventListener('click', function () {
+      bLos.disabled = true;
+      post('/api/update/einspielen').then(function (d) {
+        dlg.close();
+        sperren2(true);
+        // : nach dem Lauf automatisch neu laden - die Kopfzeile soll
+
+        // die neue Fassung ohne Handgriff zeigen.
+        verfolgen(d.lauf, log, hinweis, texte.fertig, true);
+      }).catch(function (e) {
+        dlg.close();
+        setz(fehlerEl, e.status === 409 ? texte.laeuft : grund(e, texte.fehler),
+             'warn-box');
+        bLos.disabled = false;
+      });
+    });
+  }
+
+  var bFeed = document.getElementById('feed-laden');
+  if (bFeed) {
+    var fLog = document.getElementById('feed-log');
+    var fHin = document.getElementById('feed-hinweis');
+    bFeed.addEventListener('click', function () {
+      bFeed.disabled = true;
+      weg(fHin);
+      fLog.hidden = false;
+      fLog.textContent = '';
+      post('/api/feed/laden').then(function (d) {
+        verfolgen(d.lauf, fLog, fHin, texte.feedFertig, true);
+      }).catch(function (e) {
+        setz(fHin, e.status === 409 ? texte.laeuft
+                                    : grund(e, texte.feedFehler), 'warn-box');
+        bFeed.disabled = false;
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

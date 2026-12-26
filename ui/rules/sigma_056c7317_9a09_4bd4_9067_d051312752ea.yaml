@@ -1,0 +1,27 @@
+id: sigma_056c7317_9a09_4bd4_9067_d051312752ea
+familie: extern
+title: Powershell Executed From Headless ConHost Process
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1059.003
+- T1564.003
+type: match
+source: host
+query: (((process:(*\conhost.exe) OR file_name_original:(CONHOST.EXE))) AND ((command_line:(*--headless*) AND command_line:(*powershell*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 056c7317-9a09-4bd4-9067-d051312752ea
+sigma_commit: 97a340d
+author: Matt Anderson (Huntress)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of powershell commands from headless ConHost window. The "--headless" flag hides the windows from the user upon execution.
+references:
+- https://www.huntress.com/blog/fake-browser-updates-lead-to-boinc-volunteer-computing-software

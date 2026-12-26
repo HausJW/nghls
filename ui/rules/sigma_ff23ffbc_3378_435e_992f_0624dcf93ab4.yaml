@@ -1,0 +1,25 @@
+id: sigma_ff23ffbc_3378_435e_992f_0624dcf93ab4
+familie: extern
+title: HackTool - PurpleSharp Execution
+level: high
+weight: 25
+mitre:
+- T1587
+type: match
+source: host
+query: (((process:(*\purplesharp*) OR file_name_original:(PurpleSharp.exe))) OR ((command_line:(*xyz123456.exe*) OR command_line:(*PurpleSharp*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ff23ffbc-3378-435e-992f-0624dcf93ab4
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the PurpleSharp adversary simulation tool
+references:
+- https://github.com/mvelazc0/PurpleSharp

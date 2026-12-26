@@ -1,0 +1,26 @@
+id: sigma_a0459f02_ac51_4c09_b511_b8c9203fc429
+familie: extern
+title: Potential Process Execution Proxy Via CL_Invocation.ps1
+level: medium
+weight: 12
+mitre:
+- T1216
+type: match
+source: host
+query: (command_line:(*SyncInvoke *))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a0459f02-ac51-4c09-b511-b8c9203fc429
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), oscd.community, Natalia Shornikova
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects calls to "SyncInvoke" that is part of the "CL_Invocation.ps1" script to proxy execution using "System.Diagnostics.Process"
+references:
+- https://lolbas-project.github.io/lolbas/Scripts/Cl_invocation/
+- https://twitter.com/bohops/status/948061991012327424

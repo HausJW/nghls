@@ -1,0 +1,28 @@
+id: sigma_95d61234_7f56_465c_6f2d_b562c6fedbc4
+familie: extern
+title: Linux Package Uninstall
+level: low
+weight: 5
+mitre:
+- T1070
+type: match
+source: host
+query: ((process:(*/yum) AND (command_line:(*erase*) OR command_line:(*remove*))) OR ((process:(*/apt) OR process:(*/apt-get)) AND (command_line:(*remove*) OR command_line:(*purge*))) OR (process:(*/dpkg) AND (command_line:(*--remove *) OR command_line:(* -r *))) OR (process:(*/rpm) AND command_line:(* -e *)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 95d61234-7f56-465c-6f2d-b562c6fedbc4
+sigma_commit: 97a340d
+author: Tuan Le (NCSGroup), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects linux package removal using builtin tools such as "yum", "apt", "apt-get" or "dpkg".
+references:
+- https://sysdig.com/blog/mitre-defense-evasion-falco
+- https://www.tutorialspoint.com/how-to-install-a-software-on-linux-using-yum-command
+- https://linuxhint.com/uninstall_yum_package/
+- https://linuxhint.com/uninstall-debian-packages/

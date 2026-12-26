@@ -1,0 +1,28 @@
+id: sigma_cea72823_df4d_4567_950c_0b579eaf0846
+familie: extern
+title: Potential Dropper Script Execution Via WScript/CScript/MSHTA
+level: medium
+weight: 12
+mitre:
+- T1059.005
+- T1059.007
+type: match
+source: host
+query: (((process:(*\wscript.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe))) AND ((command_line:(*:\Perflogs\*) OR command_line:(*:\Temp\*) OR command_line:(*:\Tmp\*) OR command_line:(*:\Users\Public\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*\AppData\Roaming\Temp\*) OR command_line:(*\Start Menu\Programs\Startup\*) OR command_line:(*\Temporary Internet*) OR command_line:(*\Windows\Temp*) OR command_line:(*%LocalAppData%\Temp\*) OR command_line:(*%TEMP%*) OR command_line:(*%TMP%*))) AND ((command_line:(*.hta*) OR command_line:(*.js*) OR command_line:(*.jse*) OR command_line:(*.vba*) OR command_line:(*.vbe*) OR command_line:(*.vbs*) OR command_line:(*.wsf*) OR command_line:(*.wsh*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cea72823-df4d-4567-950c-0b579eaf0846
+sigma_commit: 97a340d
+author: Margaritis Dimitrios (idea), Florian Roth (Nextron Systems), oscd.community, Nasreddine Bencherchali (Nextron Systems), Dave Johnson
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects wscript/cscript/mshta executions of scripts located in user directories
+references:
+- https://thedfirreport.com/2023/10/30/netsupport-intrusion-results-in-domain-compromise/
+- https://redcanary.com/blog/gootloader/
+- https://www.microsoft.com/en-us/security/blog/2025/03/06/malvertising-campaign-leads-to-info-stealers-hosted-on-github/

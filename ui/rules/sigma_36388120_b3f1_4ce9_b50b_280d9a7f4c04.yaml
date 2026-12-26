@@ -1,0 +1,25 @@
+id: sigma_36388120_b3f1_4ce9_b50b_280d9a7f4c04
+familie: extern
+title: Kaspersky Endpoint Security Stopped Via CommandLine - Linux
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((process:(*/systemctl) OR process:(*/bash) OR process:(*/sh)) AND (command_line:(*stop*) AND command_line:(*kesl*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 36388120-b3f1-4ce9-b50b-280d9a7f4c04
+sigma_commit: 97a340d
+author: Milad Cheraghi
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the Kaspersky init.d stop script on Linux systems either directly or via systemctl. This activity may indicate a manual interruption of the antivirus service by an administrator, or it could be a sign of potential tampering or evasion attempts by malicious actors.
+references:
+- https://support.kaspersky.com/KES4Linux/12.0.0/en-US/197929.htm

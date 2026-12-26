@@ -1,0 +1,26 @@
+id: sigma_4281cb20_2994_4580_aa63_c8b86d019934
+familie: extern
+title: Hiding Files with Attrib.exe
+level: medium
+weight: 12
+mitre:
+- T1564.001
+type: match
+source: host
+query: (((process:(*\attrib.exe) OR file_name_original:(ATTRIB.EXE))) AND (command_line:(* +h *))) AND NOT ((command_line:(*\desktop.ini *))) AND NOT ((parent_process:(*\cmd.exe) AND command_line:(+R +H +S +A \\\*.cui) AND parent_command_line:(C:\\WINDOWS\\system32\\\*.bat)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4281cb20-2994-4580-aa63-c8b86d019934
+sigma_commit: 97a340d
+author: Sami Ruohonen
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of attrib.exe to hide files from users.
+references:
+- https://unit42.paloaltonetworks.com/unit42-sure-ill-take-new-combojack-malware-alters-clipboards-steal-cryptocurrency/
+- https://www.uptycs.com/blog/lolbins-are-no-laughing-matter

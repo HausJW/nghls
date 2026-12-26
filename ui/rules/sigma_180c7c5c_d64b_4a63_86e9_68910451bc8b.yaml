@@ -1,0 +1,25 @@
+id: sigma_180c7c5c_d64b_4a63_86e9_68910451bc8b
+familie: extern
+title: Potential File Download Via MS-AppInstaller Protocol Handler
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((command_line:(*ms-appinstaller://?source=*) AND command_line:(*http*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 180c7c5c-d64b-4a63-86e9-68910451bc8b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "ms-appinstaller" protocol handler via command line to potentially download arbitrary files via AppInstaller.EXE The downloaded files are temporarily stored in ":\Users\%username%\AppData\Local\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\AC\INetCache\<RANDOM-8-CHAR-DIRECTORY>"
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/AppInstaller/

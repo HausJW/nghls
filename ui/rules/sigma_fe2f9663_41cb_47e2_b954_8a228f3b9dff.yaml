@@ -1,0 +1,26 @@
+id: sigma_fe2f9663_41cb_47e2_b954_8a228f3b9dff
+familie: extern
+title: Linux Base64 Encoded Shebang In CLI
+level: medium
+weight: 12
+mitre:
+- T1140
+type: match
+source: host
+query: ((command_line:(*IyEvYmluL2Jhc2*) OR command_line:(*IyEvYmluL2Rhc2*) OR command_line:(*IyEvYmluL3pza*) OR command_line:(*IyEvYmluL2Zpc2*) OR command_line:(*IyEvYmluL3No*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fe2f9663-41cb-47e2-b954-8a228f3b9dff
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of a base64 version of the shebang in the commandline, which could indicate a malicious payload about to be decoded
+references:
+- https://www.trendmicro.com/pl_pl/research/20/i/the-evolution-of-malicious-shell-scripts.html
+- https://github.com/carlospolop/PEASS-ng/tree/master/linPEAS

@@ -1,0 +1,25 @@
+id: sigma_ec0722a3_eb5c_4a56_8ab2_bf6f20708592
+familie: extern
+title: Renamed Gpg.EXE Execution
+level: high
+weight: 20
+mitre:
+- T1486
+type: match
+source: host
+query: (file_name_original:(gpg.exe)) AND NOT (((process:(*\gpg.exe) OR process:(*\gpg2.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ec0722a3-eb5c-4a56-8ab2-bf6f20708592
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed "gpg.exe". Often used by ransomware and loaders to decrypt/encrypt data.
+references:
+- https://securelist.com/locked-out/68960/

@@ -1,0 +1,25 @@
+id: sigma_fc0e89b5_adb0_43c1_b749_c12a10ec37de
+familie: extern
+title: SafeBoot Registry Key Deleted Via Reg.EXE
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((process:(*reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(* delete *) AND command_line:(*\SYSTEM\CurrentControlSet\Control\SafeBoot*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fc0e89b5-adb0-43c1-b749-c12a10ec37de
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "reg.exe" commands with the "delete" flag on safe boot registry keys. Often used by attacker to prevent safeboot execution of security products
+references:
+- https://www.trendmicro.com/en_us/research/22/e/avoslocker-ransomware-variant-abuses-driver-file-to-disable-anti-Virus-scans-log4shell.html

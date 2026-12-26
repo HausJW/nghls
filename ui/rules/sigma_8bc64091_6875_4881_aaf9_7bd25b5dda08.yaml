@@ -1,0 +1,29 @@
+id: sigma_8bc64091_6875_4881_aaf9_7bd25b5dda08
+familie: extern
+title: Suspicious Process Patterns NTDS.DIT Exfil
+level: high
+weight: 20
+mitre:
+- T1003.003
+type: match
+source: host
+query: ((((process:(*\NTDSDump.exe) OR process:(*\NTDSDumpEx.exe)) OR (command_line:(*ntds.dit*) AND command_line:(*system.hiv*)) OR command_line:(*NTDSgrab.ps1*))) OR ((command_line:(*ac i ntds*) AND command_line:(*create full*))) OR ((command_line:(*/c copy *) AND command_line:(*\windows\ntds\ntds.dit*))) OR ((command_line:(*activate instance ntds*) AND command_line:(*create full*))) OR ((command_line:(*powershell*) AND command_line:(*ntds.dit*)))) OR ((command_line:(*ntds.dit*)) AND (((parent_process:(*\apache*) OR parent_process:(*\tomcat*) OR parent_process:(*\AppData\*) OR parent_process:(*\Temp\*) OR parent_process:(*\Public\*) OR parent_process:(*\PerfLogs\*)) OR (process:(*\apache*) OR process:(*\tomcat*) OR process:(*\AppData\*) OR process:(*\Temp\*) OR process:(*\Public\*) OR process:(*\PerfLogs\*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8bc64091-6875-4881-aaf9-7bd25b5dda08
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious process patterns used in NTDS.DIT exfiltration
+references:
+- https://www.ired.team/offensive-security/credential-access-and-credential-dumping/ntds.dit-enumeration
+- https://www.n00py.io/2022/03/manipulating-user-passwords-without-mimikatz/
+- https://pentestlab.blog/tag/ntds-dit/
+- https://github.com/samratashok/nishang/blob/414ee1104526d7057f9adaeee196d91ae447283e/Gather/Copy-VSS.ps1
+- https://github.com/zcgonvh/NTDSDumpEx

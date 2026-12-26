@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('setup.title') }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+</head>
+<body class="auth">
+{% include "_sprache.html" %}
+<main class="auth-wrap">
+  <img class="auth-logo" src="/static/frei-240.png" alt="NGHLS">
+  <section class="card auth-card">
+    <h2>{{ t('setup.heading') }}</h2>
+    {% if fehler %}<p class="auth-fehler">{{ fehler }}</p>{% endif %}
+    <form method="post" action="/setup" class="auth-form">
+      {# 6 Zeichen - dieselbe Grenze, die `anmeldung.py` prueft.
+
+         Vorher stand hier 10: der Browser hat abgebrochen, bevor der
+         Server seine eigene Regel (6) anwenden konnte. #}
+      <label>{{ t('setup.password') }}
+        <input type="password" name="passwort" autocomplete="new-password"
+               minlength="6" required autofocus>
+      </label>
+      <label>{{ t('setup.repeat') }}
+        <input type="password" name="wiederholen" autocomplete="new-password"
+               minlength="6" required>
+      </label>
+      <button type="submit">{{ t('setup.submit') }}</button>
+    </form>
+  </section>
+  <p class="auth-version">v{{ nghls_version }}</p>
+</main>
+<script>
+(function () {
+  var gespeichert = null;
+  try { gespeichert = localStorage.getItem("ndr-theme"); } catch (e) {}
+  document.documentElement.setAttribute("data-theme", gespeichert ||
+    (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+})();
+</script>
+</body>
+</html>

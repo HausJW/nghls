@@ -1,0 +1,27 @@
+id: sigma_53d4bb30_3f36_4e8a_b078_69d36c4a79ff
+familie: extern
+title: COM Object Execution via Xwizard.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\xwizard.exe) OR file_name_original:(xwizard.exe))) AND (command_line:(*RunWizard*) AND command_line:/\{[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\}/))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 53d4bb30-3f36-4e8a-b078-69d36c4a79ff
+sigma_commit: 97a340d
+author: Ensar Şamil, @sblmsrsn, @oscd_initiative, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of Xwizard tool with the "RunWizard" flag and a GUID like argument. This utility can be abused in order to run custom COM object created in the registry.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Xwizard/
+- https://www.elastic.co/guide/en/security/current/execution-of-com-object-via-xwizard.html
+- https://www.hexacorn.com/blog/2017/07/31/the-wizard-of-x-oppa-plugx-style/

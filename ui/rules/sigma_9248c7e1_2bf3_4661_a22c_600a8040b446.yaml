@@ -1,0 +1,25 @@
+id: sigma_9248c7e1_2bf3_4661_a22c_600a8040b446
+familie: extern
+title: Potential Rundll32 Execution With DLL Stored In ADS
+level: high
+weight: 20
+mitre:
+- T1564.004
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND (command_line:/[Rr][Uu][Nn][Dd][Ll][Ll]32(?:\.[Ee][Xx][Ee])? \S+?\w:\S+?:/))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9248c7e1-2bf3-4661-a22c-600a8040b446
+sigma_commit: 97a340d
+author: Harjot Singh, '@cyb3rjy0t'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of rundll32 where the DLL being called is stored in an Alternate Data Stream (ADS).
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Rundll32

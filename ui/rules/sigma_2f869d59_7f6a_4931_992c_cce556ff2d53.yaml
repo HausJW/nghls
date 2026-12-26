@@ -1,0 +1,27 @@
+id: sigma_2f869d59_7f6a_4931_992c_cce556ff2d53
+familie: extern
+title: Potential Adplus.EXE Abuse
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (((process:(*\adplus.exe) OR file_name_original:(Adplus.exe))) AND ((command_line:(* -hang *) OR command_line:(* -pn *) OR command_line:(* -pmn *) OR command_line:(* -p *) OR command_line:(* -po *) OR command_line:(* -c *) OR command_line:(* -sc *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2f869d59-7f6a-4931-992c-cce556ff2d53
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "AdPlus.exe", a binary that is part of the Windows SDK that can be used as a LOLBIN in order to dump process memory and execute arbitrary commands.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Adplus/
+- https://twitter.com/nas_bench/status/1534916659676422152
+- https://twitter.com/nas_bench/status/1534915321856917506

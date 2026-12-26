@@ -1,0 +1,28 @@
+id: sigma_de46c52b_0bf8_4936_a327_aace94f94ac6
+familie: extern
+title: Process Explorer Driver Creation By Non-Sysinternals Binary
+level: high
+weight: 20
+mitre:
+- T1068
+type: match
+source: host
+query: (target_filename:(*\PROCEXP*) AND target_filename:(*.sys)) AND NOT (((process:(*\procexp.exe) OR process:(*\procexp64.exe) OR process:(*\procexp64a.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: de46c52b-0bf8-4936-a327-aace94f94ac6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of the Process Explorer drivers by processes other than Process Explorer (procexp) itself. Hack tools or malware may use the Process Explorer driver to elevate privileges, drops it to disk for a few moments, runs a service using that driver and removes it afterwards.
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer
+- https://github.com/Yaxser/Backstab
+- https://www.elastic.co/security-labs/stopping-vulnerable-driver-attacks
+- https://news.sophos.com/en-us/2023/04/19/aukill-edr-killer-malware-abuses-process-explorer-driver/

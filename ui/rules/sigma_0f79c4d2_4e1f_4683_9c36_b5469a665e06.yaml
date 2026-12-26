@@ -1,0 +1,25 @@
+id: sigma_0f79c4d2_4e1f_4683_9c36_b5469a665e06
+familie: extern
+title: Access of Sudoers File Content
+level: medium
+weight: 12
+mitre:
+- T1592.004
+type: match
+source: host
+query: ((process:(*/cat) OR process:(*/ed) OR process:(*/egrep) OR process:(*/emacs) OR process:(*/fgrep) OR process:(*/grep) OR process:(*/head) OR process:(*/less) OR process:(*/more) OR process:(*/nano) OR process:(*/tail)) AND command_line:(* /etc/sudoers*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0f79c4d2-4e1f-4683-9c36-b5469a665e06
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a text-based file access or inspection utilities to read the content of /etc/sudoers in order to potentially list all users that have sudo rights.
+references:
+- https://github.com/sleventyeleven/linuxprivchecker/

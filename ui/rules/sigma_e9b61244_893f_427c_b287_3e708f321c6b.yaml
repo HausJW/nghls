@@ -1,0 +1,26 @@
+id: sigma_e9b61244_893f_427c_b287_3e708f321c6b
+familie: extern
+title: Potential Privilege Escalation Using Symlink Between Osk and Cmd
+level: high
+weight: 20
+mitre:
+- T1546.008
+type: match
+source: host
+query: (((process:(*\cmd.exe) OR file_name_original:(Cmd.Exe))) AND ((command_line:(*mklink*) AND command_line:(*\osk.exe*) AND command_line:(*\cmd.exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e9b61244-893f-427c-b287-3e708f321c6b
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a symbolic link between "cmd.exe" and the accessibility on-screen keyboard binary (osk.exe) using "mklink". This technique provides an elevated command prompt to the user from the login screen without the need to log in.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/5c1e6f1b4fafd01c8d1ece85f510160fc1275fbf/atomics/T1546.008/T1546.008.md
+- https://ss64.com/nt/mklink.html

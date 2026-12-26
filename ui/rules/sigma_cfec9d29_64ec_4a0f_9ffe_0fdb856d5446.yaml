@@ -1,0 +1,25 @@
+id: sigma_cfec9d29_64ec_4a0f_9ffe_0fdb856d5446
+familie: extern
+title: Suspicious Git Clone - Linux
+level: medium
+weight: 12
+mitre:
+- T1593.003
+type: match
+source: host
+query: ((process:(*/git) AND command_line:(* clone *)) AND ((command_line:(*exploit*) OR command_line:(*Vulns*) OR command_line:(*vulnerability*) OR command_line:(*RCE*) OR command_line:(*RemoteCodeExecution*) OR command_line:(*Invoke-*) OR command_line:(*CVE-*) OR command_line:(*poc-*) OR command_line:(*ProofOfConcept*) OR command_line:(*proxyshell*) OR command_line:(*log4shell*) OR command_line:(*eternalblue*) OR command_line:(*eternal-blue*) OR command_line:(*MS17-*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cfec9d29-64ec-4a0f-9ffe-0fdb856d5446
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "git" in order to clone a remote repository that contain suspicious keywords which might be suspicious
+references:
+- https://gist.githubusercontent.com/MichaelKoczwara/12faba9c061c12b5814b711166de8c2f/raw/e2068486692897b620c25fde1ea258c8218fe3d3/history.txt

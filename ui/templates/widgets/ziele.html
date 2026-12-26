@@ -1,0 +1,23 @@
+<section class="card">
+  <h2>{{ t('index.goals.title') }}</h2>
+  <p class="hint">{{ t('index.goals.hint') }}</p>
+  {% if ziele %}
+  <ul class="ziel-list">
+    {% for z in ziele %}
+    <li>
+      <div class="ziel-head">
+        <span class="ziel-name">{{ z.domain }}</span>
+        {# Steht die Zahl schon rechts, nicht links noch einmal. Nur der Anteil,
+           der wirklich blockiert wurde, wird beziffert. #}
+        {% if z.blockiert and z.blockiert < z.count %}<span class="sev sev-medium">{{ t('index.goals.blocked_n', n=z.blockiert) }}</span>
+        {% elif z.blockiert %}<span class="sev sev-medium">{{ t('index.goals.blocked') }}</span>{% endif %}
+        <span class="ziel-num">{{ z.count_text }}</span>
+      </div>
+      <div class="ziel-bar"><span style="width:{{ z.anteil }}%"></span></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{{ t('index.goals.empty') }}</p>
+  {% endif %}
+</section>

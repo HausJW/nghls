@@ -1,0 +1,25 @@
+id: sigma_c3e76af5_4ce0_4a14_9c9a_25ceb8fda182
+familie: extern
+title: WerFault LSASS Process Memory Dump
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (process:(C:\WINDOWS\system32\WerFault.exe) AND (target_filename:(*\lsass*) OR target_filename:(*lsass.exe*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c3e76af5-4ce0-4a14-9c9a-25ceb8fda182
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects WerFault creating a dump file with a name that indicates that the dump file could be an LSASS process memory, which contains user credentials
+references:
+- https://github.com/helpsystems/nanodump

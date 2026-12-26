@@ -1,0 +1,36 @@
+      <tr id="{{ e.anker }}">
+        <td>
+          {% if e.label %}<strong>{{ e.label }}</strong><br>{% endif %}
+          <code>{{ e.name }}</code>
+          {% if e.needs_restart %}<span class="obs-badge">{{ t('settings.restart_badge') }}</span>{% endif %}
+        </td>
+        <td class="val">
+          <div class="cur">{{ e.display }}</div>
+          {% if e.env_only %}
+            <span class="small muted">{{ t('settings.from_env') }}</span>
+          {% else %}
+          <form method="post" action="/settings/save" class="setform">
+            <input type="hidden" name="name" value="{{ e.name }}">
+            <input type="{{ 'password' if e.secret else 'text' }}" name="value"
+                   value="{{ '' if e.secret else e.display }}"
+                   placeholder="{{ t('settings.unchanged') if e.secret else '' }}">
+            <button type="submit">{{ t('common.save') }}</button>
+          </form>
+          {% if e.source == 'file' %}
+          <form method="post" action="/settings/reset" class="setform">
+            <input type="hidden" name="name" value="{{ e.name }}">
+            <button type="submit" class="btn-sm">{{ t('settings.reset') }}</button>
+          </form>
+          {% endif %}
+          {% endif %}
+        </td>
+        <td><span class="origin origin-{{ e.origin }}">{{ t('source.' ~ e.origin, default=e.origin) }}</span></td>
+        <td class="muted small">{{ e.help }}
+          {% if e.link %}<br><a href="{{ e.link }}" target="_blank"
+             rel="noopener">{{ (e.link_text|title_en) or t('settings.fetch_key') }} ↗</a>{% endif %}
+        </td>
+        <td>
+          <span class="lvl lvl-{{ e.level }}">●</span>
+          <span class="small check-{{ e.level }}">{{ e.check or '-' }}</span>
+        </td>
+      </tr>

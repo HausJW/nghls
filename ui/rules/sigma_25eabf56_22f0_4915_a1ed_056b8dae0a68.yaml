@@ -1,0 +1,27 @@
+id: sigma_25eabf56_22f0_4915_a1ed_056b8dae0a68
+familie: extern
+title: Suspicious Dropbox API Usage
+level: high
+weight: 20
+mitre:
+- T1105
+- T1567.002
+type: match
+source: host
+query: (initiated:(true) AND (dst_hostname:(*api.dropboxapi.com) OR dst_hostname:(*content.dropboxapi.com))) AND NOT ((process:(*\Dropbox*)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 25eabf56-22f0-4915-a1ed-056b8dae0a68
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an executable that isn't dropbox but communicates with the Dropbox API
+references:
+- https://app.any.run/tasks/7e906adc-9d11-447f-8641-5f40375ecebb
+- https://www.zscaler.com/blogs/security-research/new-espionage-attack-molerats-apt-targeting-users-middle-east

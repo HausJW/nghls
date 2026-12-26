@@ -1,0 +1,28 @@
+id: sigma_97de11cd_4b67_4abf_9a8b_1020e670aa9e
+familie: extern
+title: Pnscan Binary Data Transmission Activity
+level: medium
+weight: 12
+mitre:
+- T1046
+type: match
+source: host
+query: (command_line:/-(W|R)\s?(\s|"|')([0-9a-fA-F]{2}\s?){2,20}(\s|"|')/)
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 97de11cd-4b67-4abf-9a8b-1020e670aa9e
+sigma_commit: 97a340d
+author: David Burkett (@signalblur)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects command line patterns associated with the use of Pnscan for sending and receiving binary data across the network. This behavior has been identified in a Linux malware campaign targeting Docker, Apache Hadoop, Redis, and Confluence and was previously used by the threat actor known as TeamTNT
+references:
+- https://www.cadosecurity.com/blog/spinning-yarn-a-new-linux-malware-campaign-targets-docker-apache-hadoop-redis-and-confluence
+- https://web.archive.org/web/20250319000946/https://intezer.com/wp-content/uploads/2021/09/TeamTNT-Cryptomining-Explosion.pdf
+- https://regex101.com/r/RugQYK/1
+- https://www.virustotal.com/gui/file/beddf70a7bab805f0c0b69ac0989db6755949f9f68525c08cb874988353f78a9/content

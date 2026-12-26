@@ -1,0 +1,25 @@
+id: sigma_814c95cc_8192_4378_a70a_f1aafd877af1
+familie: extern
+title: Use of OpenConsole
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: ((file_name_original:(OpenConsole.exe) OR process:(*\OpenConsole.exe))) AND NOT (process:(C:\Program Files\WindowsApps\Microsoft.WindowsTerminal*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 814c95cc-8192-4378-a70a-f1aafd877af1
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of OpenConsole binary as a LOLBIN to launch other binaries to bypass application Whitelisting
+references:
+- https://twitter.com/nas_bench/status/1537563834478645252

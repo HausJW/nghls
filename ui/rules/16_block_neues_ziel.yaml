@@ -1,0 +1,17 @@
+id: block_neues_ziel
+familie: netz
+title: Firewall blockt ein neues Ziel
+level: low
+weight: 5
+type: threshold
+source: syslog
+window: 1h
+count_min: 1
+group_by: [dst_ip, dst_port]
+when:
+  source_kind: udm-firewall
+  signatur_name: Blocked by Firewall
+  novelty_days: 30
+# Nur wenn dieses Ziel für das Gerät in 30 Tagen nicht vorkam. Sonst wäre
+# derselbe Werbe-Server hundertmal am Tag ein Befund.
+text: "{asset}: {target} wird zum ersten Mal geblockt"

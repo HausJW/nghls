@@ -1,0 +1,25 @@
+id: sigma_58f4ea09_0fc2_4520_ba18_b85c540b0eaf
+familie: extern
+title: Suspicious Serv-U Process Pattern
+level: high
+weight: 20
+mitre:
+- T1555
+type: match
+source: host
+query: (parent_process:(*\Serv-U.exe) AND (process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe) OR process:(*\cscript.exe) OR process:(*\sh.exe) OR process:(*\bash.exe) OR process:(*\schtasks.exe) OR process:(*\regsvr32.exe) OR process:(*\wmic.exe) OR process:(*\mshta.exe) OR process:(*\rundll32.exe) OR process:(*\msiexec.exe) OR process:(*\forfiles.exe) OR process:(*\scriptrunner.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 58f4ea09-0fc2-4520-ba18-b85c540b0eaf
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious process pattern which could be a sign of an exploited Serv-U service
+references:
+- https://www.microsoft.com/security/blog/2021/07/13/microsoft-discovers-threat-actor-targeting-solarwinds-serv-u-software-with-0-day-exploit/

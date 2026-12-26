@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('common.event') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% include "_nav.html" %}
+<main>
+<a class="back" href="/findings">← {{ t('nav.events') }}</a>
+<section class="card">
+  <h2>{{ info.title|rule_en(f.rule_id) }}
+    {% if f.familie != 'unbekannt' %}<span class="fam fam-{{ f.familie }}">{{ f.familie }}</span>{% endif %}
+  </h2>
+  {% if info.author %}
+  <p class="small muted">{{ t('finding.rule_by', title=(info.title|rule_en(f.rule_id)), author=info.author,
+    sigma=(info.sigma_id or '-'), license=(info.license or 'DRL-1.1')) }}</p>
+  {% endif %}
+  <table class="kv">
+    <tr><th>{{ t('common.time') }}</th><td>{{ f.zeit }}</td></tr>
+    <tr><th>{{ t('common.rule') }}</th><td><code>{{ f.rule_id }}</code></td></tr>
+    <tr><th>{{ t('common.asset') }}</th><td><a href="/assets/{{ f.asset_id }}">{{ f.asset_id }}</a></td></tr>
+    <tr><th>{{ t('findings.weight') }}</th><td>{{ f.weight }}</td></tr>
+    <tr><th>{{ t('finding.indicator') }}</th><td>{{ f.indicator or '-' }}</td></tr>
+    <tr><th>MITRE</th><td>{{ f.mitre|join(', ') if f.mitre else '-' }}</td></tr>
+  </table>
+  <p>{{ f.text|text_en }}</p>
+  {% if f.evidence %}
+  <pre class="small">{{ f.evidence|tojson(indent=2) }}</pre>
+  {% endif %}
+</section>
+</main>
+{% include "_footer.html" %}
+</body>
+</html>

@@ -1,0 +1,26 @@
+id: sigma_6ba5a05f_b095_4f0a_8654_b825f4f16334
+familie: extern
+title: Potential MSTSC Shadowing Activity
+level: high
+weight: 20
+mitre:
+- T1563.002
+type: match
+source: host
+query: ((command_line:(*noconsentprompt*) AND command_line:(*shadow:*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6ba5a05f-b095-4f0a-8654-b825f4f16334
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects RDP session hijacking by using MSTSC shadowing
+references:
+- https://twitter.com/kmkz_security/status/1220694202301976576
+- https://github.com/kmkz/Pentesting/blob/47592e5e160d3b86c2024f09ef04ceb87d204995/Post-Exploitation-Cheat-Sheet

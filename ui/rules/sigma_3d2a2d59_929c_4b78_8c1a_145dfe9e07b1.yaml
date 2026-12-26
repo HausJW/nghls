@@ -1,0 +1,23 @@
+id: sigma_3d2a2d59_929c_4b78_8c1a_145dfe9e07b1
+familie: extern
+title: Publisher Attachment File Dropped In Suspicious Location
+level: medium
+weight: 12
+type: match
+source: host
+query: ((target_filename:(*\AppData\Local\Temp\*) OR target_filename:(*\Users\Public\*) OR target_filename:(*\Windows\Temp\*) OR target_filename:(*C:\Temp\*)) AND target_filename:(*.pub))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3d2a2d59-929c-4b78-8c1a-145dfe9e07b1
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of files with the ".pub" extension in suspicious or uncommon locations. This could be a sign of attackers abusing Publisher documents
+references:
+- https://twitter.com/EmericNasi/status/1623224526220804098

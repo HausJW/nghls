@@ -1,0 +1,25 @@
+id: sigma_883835a7_df45_43e4_bf1d_4268768afda4
+familie: extern
+title: Regedit as Trusted Installer
+level: high
+weight: 20
+mitre:
+- T1548
+type: match
+source: host
+query: (process:(*\regedit.exe) AND (parent_process:(*\TrustedInstaller.exe) OR parent_process:(*\ProcessHacker.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 883835a7-df45-43e4-bf1d-4268768afda4
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a regedit started with TrustedInstaller privileges or by ProcessHacker.exe
+references:
+- https://twitter.com/1kwpeter/status/1397816101455765504

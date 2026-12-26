@@ -1,0 +1,27 @@
+id: sigma_b6b49cd1_34d6_4ead_b1bf_176e9edba9a4
+familie: extern
+title: Potential PowerShell Obfuscation Via Reversed Commands
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*hctac*) OR command_line:(*kaerb*) OR command_line:(*dnammoc*) OR command_line:(*ekovn*) OR command_line:(*eliFd*) OR command_line:(*rahc*) OR command_line:(*etirw*) OR command_line:(*golon*) OR command_line:(*tninon*) OR command_line:(*eddih*) OR command_line:(*tpircS*) OR command_line:(*ssecorp*) OR command_line:(*llehsrewop*) OR command_line:(*esnopser*) OR command_line:(*daolnwod*) OR command_line:(*tneilCbeW*) OR command_line:(*tneilc*) OR command_line:(*ptth*) OR command_line:(*elifotevas*) OR command_line:(*46esab*) OR command_line:(*htaPpmeTteG*) OR command_line:(*tcejbO*) OR command_line:(*maerts*) OR command_line:(*hcaerof*) OR command_line:(*retupmoc*)))) AND NOT (((command_line:(* -EncodedCommand *) OR command_line:(* -enc *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b6b49cd1-34d6-4ead-b1bf-176e9edba9a4
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov (idea), Vasiliy Burov (rule), oscd.community, Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of reversed PowerShell commands in the CommandLine. This is often used as a method of obfuscation by attackers
+references:
+- https://2019.offzone.moscow/ru/report/hunting-for-powershell-abuses/
+- https://speakerdeck.com/heirhabarov/hunting-for-powershell-abuse?slide=66

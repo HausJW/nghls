@@ -1,0 +1,30 @@
+id: sigma_5cc90652_4cbd_4241_aa3b_4b462fa5a248
+familie: extern
+title: Potential Recon Activity Via Nltest.EXE
+level: medium
+weight: 12
+mitre:
+- T1016
+- T1482
+type: match
+source: host
+query: (((process:(*\nltest.exe) OR file_name_original:(nltestrk.exe))) AND (((command_line:(*server*) AND command_line:(*query*)) OR (command_line:(*/user*) OR command_line:(*all_trusts*) OR command_line:(*dclist:*) OR command_line:(*dnsgetdc:*) OR command_line:(*domain_trusts*) OR command_line:(*dsgetdc:*) OR command_line:(*parentdomain*) OR command_line:(*trusted_domains*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5cc90652-4cbd-4241-aa3b-4b462fa5a248
+sigma_commit: 97a340d
+author: Craig Young, oscd.community, Georg Lauenstein
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects nltest commands that can be used for information discovery
+references:
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731935(v=ws.11)
+- https://thedfirreport.com/2021/08/16/trickbot-leads-up-to-fake-1password-installation/
+- https://thedfirreport.com/2020/10/18/ryuk-in-5-hours/
+- https://book.hacktricks.xyz/windows/basic-cmd-for-pentesters
+- https://www.nccgroup.com/research/back-in-black-unlocking-a-lockbit-30-ransomware-attack/

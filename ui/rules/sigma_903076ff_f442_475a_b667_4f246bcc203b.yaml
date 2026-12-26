@@ -1,0 +1,27 @@
+id: sigma_903076ff_f442_475a_b667_4f246bcc203b
+familie: extern
+title: Nltest.EXE Execution
+level: low
+weight: 5
+mitre:
+- T1016
+- T1018
+- T1482
+type: match
+source: host
+query: ((process:(*\nltest.exe) OR file_name_original:(nltestrk.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 903076ff-f442-475a-b667-4f246bcc203b
+sigma_commit: 97a340d
+author: Arun Chauhan
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects nltest commands that can be used for information discovery
+references:
+- https://jpcertcc.github.io/ToolAnalysisResultSheet/details/nltest.htm

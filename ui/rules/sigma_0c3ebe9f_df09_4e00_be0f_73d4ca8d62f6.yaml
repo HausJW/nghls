@@ -1,0 +1,26 @@
+id: sigma_0c3ebe9f_df09_4e00_be0f_73d4ca8d62f6
+familie: extern
+title: PowerShell Dynamic Module Invocation Via ExportedCommands Array Index
+level: high
+weight: 20
+mitre:
+- T1027.010
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*Get-Module *) OR command_line:(*gmo *)) AND (command_line:(*ListAvailable*) AND command_line:(*Microsoft.PowerShell.Utility*) AND command_line:(*ExportedCommands*) AND command_line:(*Values*))) AND (command_line:([*])))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0c3ebe9f-df09-4e00-be0f-73d4ca8d62f6
+sigma_commit: 97a340d
+author: Norbert Jaśniewicz (AlphaSOC), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell processes invoked with obfuscated command lines that enumerate Microsoft.PowerShell.Utility exported commands and invoke cmdlets indirectly by array index. This technique is used to evade detections that look for explicit strings such as Invoke-RestMethod or Invoke-Expression.
+references:
+- https://www.linkedin.com/posts/mark-o-halloran1_clickfix-defense-evasion-tactic-today-i-ugcPost-7453463467736408064-snrp/

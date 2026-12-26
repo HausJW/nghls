@@ -1,0 +1,23 @@
+id: sigma_d7b50671_d1ad_4871_aa60_5aa5b331fe04
+familie: extern
+title: Suspicious File Creation In Uncommon AppData Folder
+level: high
+weight: 20
+type: match
+source: host
+query: (target_filename:(C:\Users\*) AND target_filename:(*\AppData\*) AND (target_filename:(*.bat) OR target_filename:(*.cmd) OR target_filename:(*.cpl) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.iso) OR target_filename:(*.lnk) OR target_filename:(*.msi) OR target_filename:(*.ps1) OR target_filename:(*.psm1) OR target_filename:(*.scr) OR target_filename:(*.vbe) OR target_filename:(*.vbs))) AND NOT (target_filename:(C:\Users\*) AND (target_filename:(*\AppData\Local\*) OR target_filename:(*\AppData\LocalLow\*) OR target_filename:(*\AppData\Roaming\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d7b50671-d1ad-4871-aa60-5aa5b331fe04
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of suspicious files and folders inside the user's AppData folder but not inside any of the common and well known directories (Local, Romaing, LocalLow). This method could be used as a method to bypass detection who exclude the AppData folder in fear of FPs
+references:
+- Internal Research

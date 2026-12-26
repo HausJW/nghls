@@ -1,0 +1,26 @@
+id: sigma_9976fa64_2804_423c_8a5b_646ade840773
+familie: extern
+title: Suspicious Outbound SMTP Connections
+level: medium
+weight: 12
+mitre:
+- T1048.003
+type: match
+source: host
+query: ((dst_port:(25) OR dst_port:(587) OR dst_port:(465) OR dst_port:(2525)) AND initiated:(true)) AND NOT (((process:(*\thunderbird.exe) OR process:(*\outlook.exe))) OR (process:(C:\Program Files\Microsoft\Exchange Server\*)) OR (process:(C:\Program Files\WindowsApps\microsoft.windowscommunicationsapps_*) AND process:(*\HxTsr.exe)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9976fa64-2804-423c-8a5b-646ade840773
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may steal data by exfiltrating it over an un-encrypted network protocol other than that of the existing command and control channel. The data may also be sent to an alternate network location from the main command and control server.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1048.003/T1048.003.md#atomic-test-5---exfiltration-over-alternative-protocol---smtp
+- https://www.ietf.org/rfc/rfc2821.txt

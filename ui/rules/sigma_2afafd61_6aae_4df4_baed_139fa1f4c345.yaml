@@ -1,0 +1,25 @@
+id: sigma_2afafd61_6aae_4df4_baed_139fa1f4c345
+familie: extern
+title: Invocation of Active Directory Diagnostic Tool (ntdsutil.exe)
+level: medium
+weight: 12
+mitre:
+- T1003.003
+type: match
+source: host
+query: (process:(*\ntdsutil.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2afafd61-6aae-4df4-baed-139fa1f4c345
+sigma_commit: 97a340d
+author: Thomas Patzke
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of ntdsutil.exe, which can be used for various attacks against the NTDS database (NTDS.DIT)
+references:
+- https://jpcertcc.github.io/ToolAnalysisResultSheet/details/ntdsutil.htm

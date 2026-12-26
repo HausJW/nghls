@@ -1,0 +1,25 @@
+id: sigma_395907ee_96e5_4666_af2e_2ca91688e151
+familie: extern
+title: Wab Execution From Non Default Location
+level: high
+weight: 20
+type: match
+source: host
+query: ((process:(*\wab.exe) OR process:(*\wabmig.exe))) AND NOT ((process:(C:\Windows\WinSxS\*) OR process:(C:\Program Files\Windows Mail\*) OR process:(C:\Program Files (x86)\Windows Mail\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 395907ee-96e5-4666-af2e-2ca91688e151
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of wab.exe (Windows Contacts) and Wabmig.exe (Microsoft Address Book Import Tool) from non default locations as seen with bumblebee activity
+references:
+- https://thedfirreport.com/2022/08/08/bumblebee-roasts-its-way-to-domain-admin/
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/bumblebee-loader-cybercrime
+- https://thedfirreport.com/2022/09/26/bumblebee-round-two/

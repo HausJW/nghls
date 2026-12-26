@@ -1,0 +1,27 @@
+id: sigma_a2d9e2f3_0f43_4c7a_bcd9_9acfc0d723aa
+familie: extern
+title: Suspicious Download and Execute Pattern via Curl/Wget
+level: high
+weight: 20
+mitre:
+- T1059.004
+- T1203
+type: match
+source: host
+query: (((command_line:(*/curl*) OR command_line:(*/wget*))) AND ((command_line:(*/tmp/*) OR command_line:(*/dev/shm/*))) AND (command_line:(*sh -c*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa
+sigma_commit: 97a340d
+author: Aayush Gupta
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious use of command-line tools such as curl or wget to download remote content - particularly scripts - into temporary directories (e.g., /dev/shm, /tmp), followed by immediate execution, indicating potential malicious activity. This pattern is commonly used by malicious scripts, stagers, or downloaders in fileless or multi-stage Linux attacks.
+references:
+- https://gtfobins.github.io/gtfobins/wget/
+- https://gtfobins.github.io/gtfobins/curl/

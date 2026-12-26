@@ -1,0 +1,26 @@
+id: sigma_48bbc537_b652_4b4e_bd1d_281172df448f
+familie: extern
+title: Sysinternals PsSuspend Execution
+level: medium
+weight: 12
+mitre:
+- T1543.003
+type: match
+source: host
+query: ((file_name_original:(pssuspend.exe) OR (process:(*\pssuspend.exe) OR process:(*\pssuspend64.exe) OR process:(*\pssuspend64a.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 48bbc537-b652-4b4e-bd1d-281172df448f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of Sysinternals PsSuspend which can be abused to suspend critical processes
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/pssuspend
+- https://twitter.com/0gtweet/status/1638069413717975046

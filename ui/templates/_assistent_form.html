@@ -1,0 +1,125 @@
+<section class="card" id="assistent">
+  <h2>{{ t('settings.assistant.heading') }}
+    {% if a.status.nutzbar %}<span class="wizard-badge">{{ t('settings.assistant.ready', modell=a.status.modell) }}</span>{% endif %}
+  </h2>
+  {% if not a.modell %}
+    {% if a.modelle %}
+    <p class="hint">{{ t('settings.assistant.pick_model') }}</p>
+    {% else %}
+    <div class="warn-box">{{ t('settings.assistant.no_model') }}</div>
+    {% endif %}
+  {% elif not a.status.nutzbar %}
+  <p class="hint">{{ a.status.grund }}</p>
+  {% endif %}
+  <div class="warn-box" id="cloud-hinweis" {% if not a.cloud %}hidden{% endif %}>
+    {{ t('settings.assistant.cloud') }}</div>
+  {% if a.fehler %}<div class="warn-box">{{ a.fehler }}</div>{% endif %}
+  {% if a.modelle %}
+  <div class="ok-box">{{ t('settings.assistant.reachable', n=a.modelle|length) if a.aktion == 'pruefen' else t('settings.assistant.loaded', n=a.modelle|length) }}</div>
+  {% endif %}
+  <form method="post" action="/settings/assistent" class="assistent-form">
+    <label>{{ t('settings.assistant.provider') }}
+      <select name="anbieter" id="anbieter">
+        <option value="">{{ t('settings.assistant.choose') }}</option>
+        {% for x in a.anbieter %}
+        <option value="{{ x.key }}" {% if a.provider == x.key %}selected{% endif %}>{{ t('provider.' ~ x.key, default=x.label) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>{{ t('settings.assistant.base_url') }}
+      <input name="basis" id="basis" value="{{ a.basis }}" placeholder="http://…/v1">
+      {% if a.anbieter_link %}
+      <a href="{{ a.anbieter_link }}" target="_blank" rel="noopener">{{ a.anbieter_link_text or t('settings.assistant.provider_page') }} ↗</a>
+      {% endif %}
+    </label>
+    <label>{{ t('settings.assistant.api_key') }}
+      <input type="password" name="api_key" autocomplete="off"
+             placeholder="{{ t('settings.assistant.key_set') if a.key_set else t('settings.assistant.key_only') }}">
+    </label>
+    <label>
+      <span class="feld-kopf">
+        <span>{{ t('settings.assistant.model') }}</span>
+        <button type="button" id="modell-laden" class="btn-rand btn-klein">{{ t('settings.assistant.load_models') }}</button>
+      </span>
+      <select name="modell_auswahl" id="modell_auswahl" data-leer="{{ t('settings.assistant.from_list') }}">
+        <option value="">{{ t('settings.assistant.from_list') }}</option>
+        {% for m in a.modelle or [] %}
+        <option value="{{ m }}" {% if m == a.modell %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <input name="modell_frei" id="modell_frei" value="{{ a.modell }}"
+             placeholder="{{ t('settings.assistant.model_free') }}">
+    </label>
+    <p class="hint" id="modell-hinweis" style="margin-top:-6px"></p>
+
+    <script>
+    (function () {
+      var knopf = document.getElementById('modell-laden');
+      if (!knopf || !window.fetch) return;
+      var form = knopf.closest('form');
+      var auswahl = document.getElementById('modell_auswahl');
+      var frei = document.getElementById('modell_frei');
+      var hinweis = document.getElementById('modell-hinweis');
+      knopf.addEventListener('click', function () {
+        var alt = knopf.textContent;
+        knopf.disabled = true;
+        knopf.textContent = '…';
+        if (hinweis) { hinweis.textContent = ''; }
+        fetch('/settings/assistent/modelle', {method: 'POST', body: new FormData(form)})
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j.fehler) {
+              if (hinweis) { hinweis.textContent = j.fehler; }
+            } else {
+              auswahl.innerHTML = '';
+              var leer = document.createElement('option');
+              leer.value = '';
+              leer.textContent = auswahl.dataset.leer || '';
+              auswahl.appendChild(leer);
+              (j.modelle || []).forEach(function (m) {
+                var o = document.createElement('option');
+                o.value = m; o.textContent = m;
+                if (m === (frei.value || '').trim()) o.selected = true;
+                auswahl.appendChild(o);
+              });
+              if (hinweis) { hinweis.textContent = (j.modelle || []).length + ' Modelle geladen'; }
+            }
+            knopf.disabled = false;
+            knopf.textContent = alt;
+          })
+          .catch(function () {
+            if (hinweis) { hinweis.textContent = 'Laden fehlgeschlagen'; }
+            knopf.disabled = false;
+            knopf.textContent = alt;
+          });
+      });
+    })();
+    // : Auswahl und Freitext dürfen sich nicht widersprechen. Wer aus
+
+    // der Liste wählt, schreibt den Namen ins Feld; wer tippt, hebt die
+    // Auswahl auf. Sonst steht im Feld der alte Name und gewinnt beim Senden.
+    (function () {
+      var auswahl = document.getElementById('modell_auswahl');
+      var frei = document.getElementById('modell_frei');
+      if (!auswahl || !frei) return;
+      auswahl.addEventListener('change', function () {
+        if (auswahl.value) { frei.value = auswahl.value; }
+      });
+      frei.addEventListener('input', function () { auswahl.value = ''; });
+    })();
+    </script>
+    <label class="assistent-check">
+      <input type="checkbox" name="key_loeschen" value="1"> {{ t('settings.assistant.key_delete') }}
+    </label>
+    <label>{{ t('settings.assistant.cloud_allow') }}
+      <select name="erlauben">
+        <option value="false" {% if not a.erlaubt %}selected{% endif %}>{{ t('settings.assistant.not_allowed') }}</option>
+        <option value="true" {% if a.erlaubt %}selected{% endif %}>{{ t('settings.assistant.allowed') }}</option>
+      </select>
+    </label>
+    <div class="knopfreihe">
+      <button type="submit" name="aktion" value="speichern" class="btn-primary">{{ t('common.save') }}</button>
+    </div>
+  </form>
+  <p class="hint">{{ t('settings.assistant.footer_hint') }}</p>
+</section>

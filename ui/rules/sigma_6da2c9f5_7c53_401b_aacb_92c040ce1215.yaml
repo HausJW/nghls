@@ -1,0 +1,26 @@
+id: sigma_6da2c9f5_7c53_401b_aacb_92c040ce1215
+familie: extern
+title: Use of W32tm as Timer
+level: high
+weight: 20
+mitre:
+- T1124
+type: match
+source: host
+query: (((process:(*\w32tm.exe) OR file_name_original:(w32time.dll))) AND ((command_line:(*/stripchart*) AND command_line:(*/computer:*) AND command_line:(*/period:*) AND command_line:(*/dataonly*) AND command_line:(*/samples:*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6da2c9f5-7c53-401b-aacb-92c040ce1215
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: When configured with suitable command line arguments, w32tm can act as a delay mechanism
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/d0dad62dbcae9c60c519368e82c196a3db577055/atomics/T1124/T1124.md
+- https://blogs.blackberry.com/en/2022/05/dirty-deeds-done-dirt-cheap-russian-rat-offers-backdoor-bargains

@@ -1,0 +1,26 @@
+id: sigma_20a5ffa1_3848_4584_b6f8_c7c7fd9f69c8
+familie: extern
+title: Ruby Inline Command Execution
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\ruby.exe) OR file_name_original:(ruby.exe))) AND (command_line:(* -e*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 20a5ffa1-3848-4584-b6f8-c7c7fd9f69c8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of ruby using the "-e" flag. This is could be used as a way to launch a reverse shell or execute live ruby code.
+references:
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+- https://www.revshells.com/

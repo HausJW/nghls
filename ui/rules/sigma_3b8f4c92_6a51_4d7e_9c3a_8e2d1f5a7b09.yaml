@@ -1,0 +1,30 @@
+id: sigma_3b8f4c92_6a51_4d7e_9c3a_8e2d1f5a7b09
+familie: extern
+title: Uncommon File Created by Notepad++ Updater Gup.EXE
+level: high
+weight: 20
+mitre:
+- T1195.002
+- T1557
+type: match
+source: host
+query: (process:(*\gup.exe)) AND NOT (((target_filename:(C:\Program Files\Notepad++\*) OR target_filename:(C:\Program Files (x86)\Notepad++\*))) OR (target_filename:(C:\Users\*) AND (target_filename:(*\AppData\Local\Temp\*) AND target_filename:(*npp.*) AND target_filename:(*.Installer.*) AND target_filename:(*.exe*))) OR (target_filename:(C:\Users\*) AND (target_filename:(*\AppData\Local\Temp\*) AND target_filename:(*.zip*))) OR (target_filename:(C:\$Recycle.Bin\S-1-5-21*)) OR (((target_filename:(*\plugins\JsonTools\testfiles\*) OR target_filename:(*\Notepad++\plugins\ComparePlugin\*)) OR (target_filename:(*npp.*) AND target_filename:(*.portable.*) AND target_filename:(*\plugins\*)))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3b8f4c92-6a51-4d7e-9c3a-8e2d1f5a7b09
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when the Notepad++ updater (gup.exe) creates files in suspicious or uncommon locations. This could indicate potential exploitation of the updater component to deliver unwanted malware or unwarranted files.
+references:
+- https://notepad-plus-plus.org/news/v889-released/
+- https://www.heise.de/en/news/Notepad-updater-installed-malware-11109726.html
+- https://www.rapid7.com/blog/post/tr-chrysalis-backdoor-dive-into-lotus-blossoms-toolkit/
+- https://www.validin.com/blog/exploring_notepad_plus_plus_network_indicators/
+- https://securelist.com/notepad-supply-chain-attack/118708/

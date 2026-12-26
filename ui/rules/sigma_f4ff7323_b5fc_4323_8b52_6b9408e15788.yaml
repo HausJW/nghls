@@ -1,0 +1,25 @@
+id: sigma_f4ff7323_b5fc_4323_8b52_6b9408e15788
+familie: extern
+title: Potential PowerShell Console History Access Attempt via History File
+level: medium
+weight: 12
+mitre:
+- T1552.001
+type: match
+source: host
+query: ((command_line:(*ConsoleHost_history.txt*) OR command_line:(*(Get-PSReadLineOption).HistorySavePath*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f4ff7323-b5fc-4323-8b52-6b9408e15788
+sigma_commit: 97a340d
+author: Luc Génaux
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential access attempts to the PowerShell console history directly via history file (ConsoleHost_history.txt). This can give access to plaintext passwords used in PowerShell commands or used for general reconnaissance.
+references:
+- https://0xdf.gitlab.io/2018/11/08/powershell-history-file.html

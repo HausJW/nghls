@@ -1,0 +1,25 @@
+id: sigma_45d3a03d_f441_458c_8883_df101a3bb146
+familie: extern
+title: Launch-VsDevShell.PS1 Proxy Execution
+level: medium
+weight: 12
+mitre:
+- T1216.001
+type: match
+source: host
+query: ((command_line:(*Launch-VsDevShell.ps1*)) AND ((command_line:(*VsWherePath *) OR command_line:(*VsInstallationPath *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 45d3a03d-f441-458c-8883-df101a3bb146
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the 'Launch-VsDevShell.ps1' Microsoft signed script to execute commands.
+references:
+- https://twitter.com/nas_bench/status/1535981653239255040

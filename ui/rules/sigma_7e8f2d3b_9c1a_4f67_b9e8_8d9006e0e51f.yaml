@@ -1,0 +1,27 @@
+id: sigma_7e8f2d3b_9c1a_4f67_b9e8_8d9006e0e51f
+familie: extern
+title: PowerShell Web Access Feature Enabled Via DISM
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (((process:(*\dism.exe) OR file_name_original:(DISM.EXE))) AND ((command_line:(*WindowsPowerShellWebAccess*) AND command_line:(*/online*) AND command_line:(*/enable-feature*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7e8f2d3b-9c1a-4f67-b9e8-8d9006e0e51f
+sigma_commit: 97a340d
+author: Michael Haag
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of DISM to enable the PowerShell Web Access feature, which could be used for remote access and potential abuse
+references:
+- https://docs.microsoft.com/en-us/powershell/module/dism/enable-windowsoptionalfeature
+- https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-241a
+- https://gist.github.com/MHaggis/7e67b659af9148fa593cf2402edebb41

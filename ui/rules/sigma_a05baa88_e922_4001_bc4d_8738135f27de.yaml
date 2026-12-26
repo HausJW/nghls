@@ -1,0 +1,25 @@
+id: sigma_a05baa88_e922_4001_bc4d_8738135f27de
+familie: extern
+title: Process Monitor Driver Creation By Non-Sysinternals Binary
+level: medium
+weight: 12
+mitre:
+- T1068
+type: match
+source: host
+query: (target_filename:(*\procmon*) AND target_filename:(*.sys)) AND NOT (((process:(*\procmon.exe) OR process:(*\procmon64.exe) OR process:(*\procmon64a.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a05baa88-e922-4001-bc4d-8738135f27de
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of the Process Monitor driver by processes other than Process Monitor (procmon) itself.
+references:
+- Internal Research

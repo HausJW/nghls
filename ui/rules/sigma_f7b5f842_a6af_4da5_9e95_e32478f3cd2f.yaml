@@ -1,0 +1,26 @@
+id: sigma_f7b5f842_a6af_4da5_9e95_e32478f3cd2f
+familie: extern
+title: MsiExec Web Install
+level: medium
+weight: 12
+mitre:
+- T1105
+- T1218.007
+type: match
+source: host
+query: ((command_line:(* msiexec*) AND command_line:(*://*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f7b5f842-a6af-4da5-9e95-e32478f3cd2f
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious msiexec process starts with web addresses as parameter
+references:
+- https://blog.trendmicro.com/trendlabs-security-intelligence/attack-using-windows-installer-msiexec-exe-leads-lokibot/

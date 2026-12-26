@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ info.name }} - {{ t('nav.vulnerabilities') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+{% from "_beheben.html" import block as beheben_block, inhalt as beheben_inhalt %}
+
+<main>
+
+{% include "_tabs_schwach.html" %}
+
+{# Kopf mit Kennzahlen und den zwei Aktionen. #}
+
+<section class="card" id="geraet-kopf">
+  <div class="kopf-zeile">
+    <div>
+      <h2>{{ info.name }}</h2>
+      <p class="geraet-meta">
+        <code>{{ info.anzeige_ip or ip }}</code>
+        {% if info.os %}<span>{{ info.os }}</span>{% endif %}
+      </p>
+    </div>
+    <a class="btn-rand btn-sm" href="/assets/{{ ip|urlencode }}">{{ t('geraet.asset_page') }}</a>
+  </div>
+  <div class="kpis">
+    <div class="kpi{{ ' kpi-alarm' if kennzahlen.ausnutzbar }}"><div class="label">{{ t('vuln.kpi.exploitable') }}</div>
+      <div class="value">{{ kennzahlen.ausnutzbar_text }}</div>
+      <div class="sub">{{ t('geraet.exploitable_kev_sub') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('geraet.kpi.packages') }}</div>
+      <div class="value">{{ kennzahlen.pakete_text }}</div>
+      <div class="sub">{{ t('geraet.packages_sub') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('geraet.kpi.hardening') }}</div>
+      <div class="value">{{ kennzahlen.haertung_text }}</div>
+      <div class="sub">{{ t('geraet.hardening_sub') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('geraet.resolved') }}</div>
+      <div class="value">{{ kennzahlen.behoben_text }}</div>
+      <div class="sub">{{ t('geraet.resolved_sub') }}</div></div>
+  </div>
+
+  <p class="hint">
+    {% if zwangs_alle %}
+      {{ t('geraet.no_exploitable', n=kennzahlen.offen_text) }}
+    {% elif alle_funde %}
+      <a href="/schwachstellen/geraet/{{ ip|urlencode }}">{{ t('geraet.only_exploitable') }}</a>
+    {% else %}
+      <a href="/schwachstellen/geraet/{{ ip|urlencode }}?alle=1">{{ t('geraet.show_all', n=kennzahlen.offen_text) }}</a>
+    {% endif %}
+  </p>
+
+  <div class="geraet-aktionen">
+    <button type="button" class="btn-primary" data-plan-auf>{{ t('fix.plan_button') }}</button>
+    {% if pruefbar %}
+    <button type="button" class="btn-rand" id="pruef-knopf" data-ip="{{ ip }}">{{ t('geraet.pruefen') }}</button>
+    {% else %}
+    <button type="button" class="btn-rand" disabled
+            title="{{ t('geraet.pruefen_wartet_hint') }}">{{ t('geraet.pruefen') }}</button>
+    <span class="small muted">{{ t('geraet.pruefen_wartet') }}</span>
+    {% endif %}
+    <span class="small muted" id="pruef-status" role="status"></span>
+  </div>
+</section>
+
+{# Schwachstellen nach Quellpaket - eine Zeile je Paket, Details auf Klick. #}
+
+<section class="card" id="pakete">
+  <div class="kopf-zeile">
+    <h2>{{ t('geraet.packages_heading') }}
+      <span class="muted">({{ paket_gruppen.zeilen|length }})</span></h2>
+  </div>
+  <p class="hint">{{ t('geraet.packages_hint') }}</p>
+  {% if paket_gruppen.zeilen %}
+  <div class="tab-scroll">
+  <table class="assets paket-tabelle">
+    <thead><tr>
+      <th>{{ t('fix.col.paket') }}</th>
+      <th>{{ t('geraet.col.installiert_fix') }}</th>
+      <th class="num">{{ t('geraet.col.cves') }}</th>
+      <th class="num">{{ t('geraet.col.kev') }}</th>
+      <th class="num">{{ t('geraet.col.epss') }}</th>
+      <th>{{ t('geraet.col.schwere') }}</th>
+      <th>{{ t('geraet.col.handlung') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for z in paket_gruppen.zeilen %}
+      <tr>
+        <td>
+          <code>{{ z.paket }}</code>
+          {% if z.paket_namen %}
+          <div class="small muted">{{ z.paket_namen[:3]|join(', ') }}{% if z.paket_namen|length > 3 %} …{% endif %}</div>
+          {% endif %}
+          <details class="paket-cves">
+            <summary>{{ t('geraet.cve_list') }} ({{ z.cve_gesamt }})</summary>
+            <ul class="cve-kurzliste">
+            {% for c in z.cve_liste %}
+              <li>
+                {% if c.ist_cve %}<a href="/schwachstellen/{{ c.cve|urlencode }}"><code>{{ c.cve }}</code></a>{% else %}<span class="muted">{{ c.cve }}</span>{% endif %}
+                {% if c.kev %}<span class="sev sev-high">KEV</span>{% endif %}
+                {% if c.epss is not none %}<span class="small muted">EPSS {{ c.epss_text }}</span>{% endif %}
+              </li>
+            {% endfor %}
+            </ul>
+            {% if z.weitere %}<p class="small muted">{{ t('geraet.cve_more', n=z.weitere) }}</p>{% endif %}
+          </details>
+        </td>
+        <td class="small">
+          {% if z.installiert %}<code>{{ z.installiert }}</code>{% else %}-{% endif %}
+          → {% if z.fix %}<code>{{ z.fix }}</code>{% else %}<span class="muted">{{ t('geraet.no_fix') }}</span>{% endif %}
+        </td>
+        <td class="num">{{ z.cves }}</td>
+        <td class="num">{% if z.kev %}<strong class="warn">{{ z.kev }}</strong>{% else %}0{% endif %}</td>
+        <td class="num">{{ z.epss_text }}</td>
+        <td class="small">{% if z.schwere and z.schwere != '-' %}{% set ssev = {'kritisch': 'critical', 'hoch': 'high', 'mittel': 'medium', 'niedrig': 'low'}.get(z.schwere, 'info') %}<span class="sev sev-{{ ssev }}">{{ t('fund.level.' ~ z.schwere, default=z.schwere) }}</span>{% if z.cvss is not none %} <span class="muted">{{ z.cvss_text }}</span>{% endif %}{% else %}-{% endif %}</td>
+        <td class="small">
+          {% if z.handlung %}
+          <div class="befehl-zeile">
+            <code class="befehl-kurz" title="{{ z.handlung }}">{{ z.handlung }}</code>
+            <button type="button" class="btn-sm kopieren"
+                    data-kopieren="{{ z.handlung }}" data-kopiert="{{ t('fix.copied') }}">{{ t('fix.copy') }}</button>
+          </div>
+          {% if z.hinweis %}<div class="small muted">{{ z.hinweis }}</div>{% endif %}
+          {% elif z.hinweis %}
+          <span class="muted">{{ z.hinweis }}</span>
+          {% else %}
+          <span class="muted">{{ t('geraet.no_action') }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ t('geraet.packages_none') }}</p>
+  {% endif %}
+</section>
+
+{# Härtung getrennt von Paketlücken. #}
+
+<section class="card" id="haertung">
+  <div class="kopf-zeile">
+    <h2>{{ t('geraet.hardening_heading') }}
+      <span class="muted">({{ haertung|length }})</span></h2>
+  </div>
+  <p class="hint">{{ t('geraet.hardening_hint') }}</p>
+  {% if haertung %}
+  <div class="tab-scroll">
+  <table class="assets haertung-tabelle">
+    <thead><tr>
+      <th>{{ t('geraet.col.art') }}</th>
+      <th>{{ t('geraet.col.befund') }}</th>
+      <th>{{ t('geraet.col.schwere') }}</th>
+      <th>{{ t('geraet.col.sicherheit') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for h in haertung %}
+      <tr>
+        <td><span class="rule-tag">{{ t('hardening.art.' ~ h.art, default=h.art) }}</span></td>
+        <td>
+          <strong>{{ h.titel }}</strong>
+          {% if h.beschreibung %}<div class="small muted">{{ h.beschreibung }}</div>{% endif %}
+          {% if h.cve != '-' %}<div class="small muted"><code>{{ h.cve }}</code></div>{% endif %}
+        </td>
+        <td class="small">{% if h.stufe and h.stufe != '-' %}{% set hsev = {'kritisch': 'critical', 'hoch': 'high', 'mittel': 'medium', 'niedrig': 'low'}.get(h.stufe, 'info') %}<span class="sev sev-{{ hsev }}">{{ t('fund.level.' ~ h.stufe, default=h.stufe) }}</span> <span class="muted">{{ h.cvss_text }}</span>{% else %}-{% endif %}</td>
+        <td class="small"><span class="rule-tag">{{ t('hardening.fakt.' ~ h.sicherheit, default=h.sicherheit) }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ t('geraet.hardening_none') }}</p>
+  {% endif %}
+</section>
+
+{# Exploits aus ndr-cve - nur bei Treffern. #}
+
+{% if exploits %}
+<section class="card" id="exploits">
+  <div class="kopf-zeile">
+    <h2>{{ t('exploit.heading') }}
+      <span class="muted">({{ exploits|length }})</span></h2>
+  </div>
+  <div class="tab-scroll">
+  <table class="assets exploit-tabelle">
+    <thead><tr>
+      <th>CVE</th>
+      <th>{{ t('exploit.col.name') }}</th>
+      <th>{{ t('exploit.col.source') }}</th>
+      <th>{{ t('exploit.col.description') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for e in exploits %}
+      <tr>
+        <td><a href="/schwachstellen/{{ e.cve|urlencode }}"><code>{{ e.cve }}</code></a></td>
+        <td class="small">
+          {% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.name }}</a>{% else %}{{ e.name }}{% endif %}
+          {% if e.typ or e.plattform %}<div class="small muted">{{ e.typ }}{% if e.plattform %} · {{ e.plattform }}{% endif %}</div>{% endif %}
+        </td>
+        <td class="small"><span class="rule-tag">{{ t('exploit.quelle.' ~ e.quelle, default=e.quelle or '-') }}</span></td>
+        <td class="small">{{ e.beschreibung or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if quellenstand %}
+  <p class="small muted">{{ t('exploit.source_state') }}: {{ quellenstand }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{# der Verlauf steht oben - Bestand und Bewegung zuerst. #}
+
+<section class="card" id="verlauf">
+  <div class="kopf-zeile">
+    <h2>{{ t('geraet.history') }}</h2>
+    <span class="muted small">{{ chart.start }} - {{ chart.ende }} · {{ t('chart.days', n=chart.tage) }}{% if chart.daten_seit %} · {{ t('chart.since', d=chart.daten_seit) }}{% endif %}</span>
+  </div>
+  <p class="hint">{{ t('chart.hint') }}</p>
+
+  <nav class="chart-zeitraum" aria-label="{{ t('chart.period') }}">
+    {% for n in (30, 90, 365) %}
+    <a href="?tage={{ n }}{% if chart_qs %}&{{ chart_qs }}{% endif %}#verlauf"
+       class="{{ 'aktiv' if chart.tage == n }}">{{ n }} {{ t('chart.days_short') }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if chart.leer %}
+  <p class="empty">{{ t('chart.empty') }}</p>
+  {% else %}
+    {% set ea = chart.erstaufnahme %}
+    {% set neu_seit = chart.neu_summe - (ea.anzahl if ea else 0) %}
+    {# die Grafik steht immer. Der Satz ist Bildunterschrift, kein
+
+       Ersatz - auch bei einem einzigen Tag (dann eine Stufe). #}
+    <div class="verlauf-chart">
+      <svg viewBox="0 0 {{ chart.breite }} {{ chart.hoehe }}" class="verlauf-svg" role="img"
+           aria-label="{{ t('chart.aria', n=chart.offen_letzter) }}">
+        {# vor dem ersten Datentag keine Nulllinie, sondern eine
+
+           sichtbare Lücke. #}
+        {% if chart.luecke %}
+        <defs>
+          <pattern id="chart-luecke" width="6" height="6"
+                   patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--border)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect class="chart-luecke" x="{{ chart.luecke.x }}" y="{{ chart.luecke.y }}"
+              width="{{ chart.luecke.breite }}" height="{{ chart.luecke.hoehe }}"
+              fill="url(#chart-luecke)"/>
+        {% if chart.luecke.beschriftung %}
+        <text class="chart-text" x="{{ chart.luecke.text_x }}" y="{{ chart.luecke.text_y }}"
+              text-anchor="middle">{{ t('chart.no_data') }}</text>
+        {% endif %}
+        {% endif %}
+        {% for y in chart.y_ticks %}
+        <line class="chart-grid" x1="46" y1="{{ y.y }}" x2="786" y2="{{ y.y }}"/>
+        <text class="chart-text" x="40" y="{{ y.y + 4 }}" text-anchor="end">{{ y.text }}</text>
+        {% endfor %}
+        <path class="chart-flaeche" d="{{ chart.flaeche }}"/>
+        <path class="chart-offen" d="{{ chart.pfad }}"/>
+        <circle class="chart-punkt" cx="{{ chart.punkt_letzter[0] }}" cy="{{ chart.punkt_letzter[1] }}" r="3"/>
+        <text class="chart-wert" x="{{ chart.punkt_letzter[0] }}" y="{{ chart.punkt_letzter[1] - 7 }}" text-anchor="end">{{ chart.offen_letzter }}</text>
+        {% if ea %}
+        <line class="chart-erstaufnahme" x1="{{ ea.x }}" y1="12" x2="{{ ea.x }}" y2="{{ chart.hoehe - 20 }}"/>
+        <text class="chart-text" x="{{ ea.x + (6 if ea.links else -6) }}" y="22"
+              text-anchor="{{ 'start' if ea.links else 'end' }}">{{ t('chart.erstaufnahme') }} {{ ea.anzahl }}</text>
+        {% endif %}
+        {% if chart.sprung %}
+        {% set sp = chart.sprung %}
+        <line class="chart-sprung" x1="{{ sp.x }}" y1="12" x2="{{ sp.x }}" y2="{{ chart.hoehe - 20 }}"/>
+        <text class="chart-text" x="{{ sp.x + (6 if sp.links else -6) }}" y="34"
+              text-anchor="{{ 'start' if sp.links else 'end' }}">{{ t('chart.sprung') }} +{{ sp.anzahl }}</text>
+        {% endif %}
+        {% for x in chart.x_ticks %}
+        <text class="chart-text" x="{{ x.x }}" y="{{ chart.hoehe - 5 }}" text-anchor="middle">{{ x.text }}</text>
+        {% endfor %}
+      </svg>
+    </div>
+    <p class="verlauf-satz">{{ t('chart.erstaufnahme_satz',
+        d=(ea.datum if ea else '-'), n=(ea.anzahl if ea else 0),
+        neu=neu_seit,
+        behoben=chart.behoben_summe) }}{% if chart.sprung %} {{ t('chart.sprung_satz',
+        d=chart.sprung.datum, n=chart.sprung.anzahl) }}{% endif %}</p>
+
+    <div class="kpis chart-kpis">
+      <div class="kpi"><div class="label">{{ t('chart.erstaufnahme') }}</div>
+        <div class="value">{{ ea.anzahl if ea else 0 }}</div>
+        <div class="sub">{{ ea.datum if ea else '-' }}</div></div>
+      <div class="kpi"><div class="label">{{ t('chart.new') }}</div>
+        <div class="value">{{ neu_seit }}</div>
+        <div class="sub">{{ t('chart.since_import') }}</div></div>
+      <div class="kpi"><div class="label">{{ t('chart.closed') }}</div>
+        <div class="value">{{ chart.behoben_summe }}</div>
+        <div class="sub">{{ t('chart.in_period') }}</div></div>
+    </div>
+    {% if chart.undatiert %}
+    <p class="hint">{{ t('chart.undated', n=chart.undatiert) }}</p>
+    {% endif %}
+  {% endif %}
+</section>
+
+<section class="card" id="cve">
+  <div class="kopf-zeile">
+    <h2>{{ t('vuln.topics', n=liste.cves) }}</h2>
+  </div>
+  <p class="hint">{{ t('geraet.grouped_hint') }}</p>
+  {% if inventar and inventar.erfasst_text %}
+  <p class="hint">{{ t('geraet.live_from_inventory', date=inventar.erfasst_text) }}</p>
+  {% endif %}
+  {% if kennzahlen.funde > liste.funde %}
+  <p class="hint">{{ t('geraet.without_cve_hint', n=kennzahlen.weitere_text) }}</p>
+  {% endif %}
+  <p class="hint">{{ t('vuln.close_auto_hint') }}</p>
+
+  <form method="get" class="filters">
+    <select name="quelle">
+      <option value="">{{ t('asset.all_sources') }}</option>
+      <option value="paket" {% if filter.quelle == 'paket' %}selected{% endif %}>{{ t('vuln.source.paket') }}</option>
+      <option value="scan" {% if filter.quelle == 'scan' %}selected{% endif %}>{{ t('vuln.source.scan') }}</option>
+    </select>
+    <label class="checkbox">
+      <input type="checkbox" name="nur_kev" value="1" {% if filter.nur_kev %}checked{% endif %}>
+      {{ t('vuln.only_kev_active') }}
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="nur_epss" value="1" {% if filter.nur_epss %}checked{% endif %}>
+      {{ t('vuln.only_epss') }}
+    </label>
+    {% if liste.behoben_live %}
+    <label class="checkbox">
+      <input type="checkbox" name="mit_behoben" value="1" {% if filter.mit_behoben %}checked{% endif %}>
+      {{ t('geraet.show_live_fixed', n=liste.behoben_live) }}
+    </label>
+    {% endif %}
+    <button type="submit">{{ t('common.apply') }}</button>
+  </form>
+
+  {% if liste.zeilen %}
+  {% set mit_fix = liste.zeilen|selectattr('fix')|list %}
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead>
+      <tr><th>CVE</th><th>{{ t('vuln.product') }}</th><th>{{ t('vuln.col.exploitation') }}</th>
+        <th>{{ t('exploit.metasploit') }}</th>
+        <th class="num">CVSS</th><th class="num">EPSS</th>{% if mit_fix %}<th>{{ t('vuln.col.fix') }}</th>{% endif %}
+        <th>{{ t('vuln.col.remediation') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for g in liste.zeilen %}
+      <tr>
+        <td>{% if g.cve.startswith('CVE-') %}
+          <a href="/schwachstellen/{{ g.cve|urlencode }}"><code>{{ g.cve }}</code></a>
+          {% if 'msrc' in (g.quellen or []) %}<div class="small muted">{{ t('vuln.cve_example') }}</div>{% endif %}
+          <div class="small muted">{{ t('vuln.finding_one', n=g.funde) if g.funde == 1 else t('vuln.finding_many', n=g.funde) }}</div>
+          {% else %}<span class="muted">{{ g.cve }}</span>{% endif %}
+        </td>
+        <td class="produkt-zelle">{% if g.live_status %}<code>{{ g.produkt }}</code>{% else %}{{ g.produkt }}{% endif %}
+          {% if g.version %}<div class="muted small">{{ t('vuln.version', v=g.version) }}</div>{% endif %}
+          {% if g.live_status %}
+          <div class="small"><span class="rule-tag">{{ t('vuln.live.' ~ g.live_status) }}</span>{% if g.fremd %} <span class="rule-tag">{{ t('vuln.foreign_package') }}</span>{% endif %}</div>
+          {% endif %}
+          {% if g.quelle_paket %}<div class="muted small">{{ t('vuln.source_package', p=g.quelle_paket) }}</div>{% endif %}
+        </td>
+        <td>
+          {% if g.ausnutzung == 'kev' %}
+          <span class="sev sev-high">{{ t('vuln.exploited') }}</span>
+          {% elif g.ausnutzung == 'active' %}
+          <span class="sev sev-high">{{ t('vuln.active_exploited') }}</span>
+          {% elif g.ausnutzung == 'poc' %}
+          <span class="rule-tag">{{ t('vuln.poc_known') }}</span>
+          {% elif g.ausnutzung == 'epss' %}
+          <span class="rule-tag">{{ t('vuln.exploitable') }}</span>
+          {% else %}<span class="muted">-</span>{% endif %}
+        </td>
+        <td class="small">{% if g.metasploit %}<span class="rule-tag">{{ t('common.yes') }}</span>{% else %}<span class="muted">{{ t('common.no') }}</span>{% endif %}</td>
+        <td class="num">{{ g.cvss_text }}
+          {% if g.cvss_quelle %}<span class="quelle {{ 'cisa' if g.cvss_quelle == 'CISA' else '' }}">{{ g.cvss_quelle }}</span>{% endif %}
+        </td>
+        <td class="num">{{ g.epss_text }}</td>
+        {% if mit_fix %}<td class="small">{% if g.fix %}{{ g.fix }}{% else %}<span class="muted">{{ t('vuln.no_fix') }}</span>{% endif %}</td>{% endif %}
+        <td class="small">
+          {# Die Behebung liegt in der Schublade. Der Link oeffnet
+
+             sie per JS; ohne JS laedt die Seite mit offener Schublade. #}
+          {% if plan and plan.gruppen %}
+          <a href="?plan=offen#plan" data-plan-auf>→ {{ t('fix.plan_link') }}</a>
+          {% elif g.loesung %}
+          {{ g.loesung }}
+          {% else %}
+          <a href="/whitelist">{{ t('vuln.close.exception') }}</a>
+          <div class="muted small">{{ t('vuln.close.exception_hint') }}</div>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if liste.seiten > 1 %}
+  <p class="pager">
+    <span class="muted">{{ t('alerts.pager_range', from=liste.von, to=liste.bis, total=liste.gesamt) }}</span>
+    {% if liste.seite > 1 %}
+    <a href="?seite={{ liste.seite - 1 }}{% if liste.qs %}&{{ liste.qs }}{% endif %}#cve">← {{ t('common.back') }}</a>
+    {% endif %}
+    <span>{{ t('alerts.pager_page', page=liste.seite, pages=liste.seiten) }}</span>
+    {% if liste.seite < liste.seiten %}
+    <a href="?seite={{ liste.seite + 1 }}{% if liste.qs %}&{{ liste.qs }}{% endif %}#cve">{{ t('alerts.next') }} →</a>
+    {% endif %}
+  </p>
+  {% endif %}
+  {% else %}
+  <p class="empty">{{ liste.hinweis or t('vuln.empty') }}</p>
+  {% endif %}
+</section>
+
+{# Ereignisse als eigene, eingeklappte Karte unter der CVE-Tabelle. #}
+
+<section class="card" id="verlauf-tabelle">
+  <div class="kopf-zeile">
+    <h2>{{ t('geraet.history_table') }}</h2>
+  </div>
+  {% if verlauf %}
+  <details class="verlauf-tabelle"{% if verlauf_alle %} open{% endif %}>
+    <summary>{{ t('chart.table_summary', n=(verlauf if verlauf_alle else verlauf[:20])|length, total=verlauf_total) }}</summary>
+    <div class="tab-scroll">
+    <table class="assets">
+      <thead>
+        <tr><th>CVE</th><th>{{ t('common.state') }}</th><th>{{ t('fund.detected_label') }}</th>
+          <th>{{ t('geraet.resolved') }}</th><th>{{ t('geraet.reopened') }}</th>
+          <th>{{ t('geraet.source') }}</th></tr>
+      </thead>
+      <tbody>
+      {% for z in (verlauf if verlauf_alle else verlauf[:20]) %}
+        <tr {% if z.behoben %}style="opacity:.6"{% endif %}>
+          <td>{% if z.cve %}<a href="/schwachstellen/{{ z.cve|urlencode }}"><code>{{ z.cve }}</code></a>
+            {% else %}<span class="muted">{{ t('vuln.without_cve_label') }}</span>{% endif %}
+            {% if z.version %}<div class="small muted">{{ z.version }}</div>{% endif %}
+          </td>
+          <td class="small">{{ z.status_text }}{% if z.behoben_grund %} <span class="muted">({{ z.behoben_grund }})</span>{% endif %}</td>
+          <td class="small">{{ z.erkannt }}{% if z.lauf %} <span class="muted">· {{ t('fund.run', run=z.lauf.kurz) }}</span>{% endif %}</td>
+          <td class="small">{% if z.behoben_am %}{{ z.behoben_am }}{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td class="small">{% if z.wieder_offen and z.wieder_offen != '-' %}{{ z.wieder_offen }}{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td class="small">{{ z.quelle or '-' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if not verlauf_alle and verlauf_total > 20 %}
+    <p class="small"><a href="?verlauf=alle{% if chart_qs %}&{{ chart_qs }}{% endif %}#verlauf-tabelle">{{ t('chart.show_all', n=verlauf_total) }}</a></p>
+    {% endif %}
+    {% if verlauf_alle and verlauf|length < verlauf_total %}
+    <p class="hint">{{ t('chart.capped', n=verlauf|length, total=verlauf_total) }}</p>
+    {% endif %}
+  </details>
+  {% else %}
+  <p class="empty">{{ t('geraet.no_history') }}</p>
+  {% endif %}
+</section>
+
+{# Behebung in der Schublade von rechts - gleiche Bauart wie
+
+   „Agent installieren" auf /agent. #}
+<div class="drawer-schleier{{ ' offen' if drawer_offen }}" id="plan-schleier"></div>
+<aside class="drawer{{ ' offen' if drawer_offen }}" id="plan-drawer"
+       aria-hidden="{{ 'false' if drawer_offen else 'true' }}" aria-labelledby="plan-titel">
+  <div class="drawer-kopf">
+    <h2 id="plan-titel">{{ t('fix.plan_heading') }}</h2>
+    <button type="button" class="drawer-zu" data-plan-zu
+            aria-label="{{ t('fix.plan_close') }}">×</button>
+  </div>
+  <div class="drawer-inhalt">
+    <div id="plan">
+    {% if plan %}
+    {% if plan.gesamt == 0 %}
+      {# Leertext nur, wenn es wirklich keine Gruppen gibt. #}
+
+      <p class="empty">{{ t('fix.plan_none_at_all') }}</p>
+    {% else %}
+      <div class="kopf-zeile">
+        <span class="muted small">{{ t('fix.plan_balance', gruppen=plan.gesamt, funde=plan.summe, mit=plan.mit_anzahl, ohne=plan.ohne_anzahl) }}</span>
+      </div>
+      <p class="hint">{{ t('fix.plan_hint') }}</p>
+      {% if plan.abgeschnitten %}
+      <p class="hint">{{ t('fix.plan_truncated') }}</p>
+      {% endif %}
+
+      <form method="get" class="filters plan-suche">
+        <input type="search" name="paket" value="{{ plan.suche }}" placeholder="{{ t('fix.plan_search') }}">
+        <input type="hidden" name="plan" value="offen">
+        <input type="hidden" name="tage" value="{{ chart.tage }}">
+        {% if filter and filter.quelle %}<input type="hidden" name="quelle" value="{{ filter.quelle }}">{% endif %}
+        {% if filter and filter.nur_kev %}<input type="hidden" name="nur_kev" value="1">{% endif %}
+        {% if filter and filter.nur_epss %}<input type="hidden" name="nur_epss" value="1">{% endif %}
+        <button type="submit">{{ t('common.apply') }}</button>
+        {% if plan.suche %}<a class="reset" href="?plan=offen#plan">{{ t('common.reset') }}</a>{% endif %}
+      </form>
+
+      {% if plan.suche %}
+      <p class="hint">{{ t('fix.plan_filtered', n=plan.gefiltert, gesamt=plan.gesamt) }}</p>
+      {% endif %}
+
+      {% if plan.gruppen or plan.ohne_gruppen %}
+      <div class="tab-scroll">
+      <table class="assets plan-tabelle">
+        <thead><tr><th>{{ t('fix.col.paket') }}</th>
+          <th class="num">{{ t('fix.col.funde') }}</th>
+          <th>{{ t('fix.col.aktion') }}</th></tr></thead>
+        <tbody>
+        {% for g in plan.gruppen %}
+          <tr>
+            <td><code>{{ g.paket or g.produkt or '-' }}</code>
+              {% if g.ziel %}<div class="small muted">{{ g.installiert or '-' }} → {{ g.ziel }}</div>{% endif %}</td>
+            <td class="num">{{ g.anzahl }}</td>
+            <td class="plan-aktion">
+              <div class="befehl-zeile">
+                <code class="befehl-kurz" title="{{ g.befehle[0].text }}">{{ g.befehle[0].text }}</code>
+                <button type="button" class="btn-sm kopieren"
+                        data-kopieren="{{ g.befehle[0].text }}" data-kopiert="{{ t('fix.copied') }}">{{ t('fix.copy') }}</button>
+              </div>
+              <details class="mehr">
+                <summary>{{ t('fix.plan_more_details') }}</summary>
+                <div class="befehl-lang"><code>{{ g.befehle[0].text }}</code></div>
+                {{ beheben_inhalt(g) }}
+              </details>
+            </td>
+          </tr>
+        {% endfor %}
+
+        {% if plan.ohne_gruppen %}
+          <tr class="plan-gruppe"><td colspan="3">{{ t('fix.plan_nocommand_group_one' if plan.ohne_gezeigt_anzahl == 1 else 'fix.plan_nocommand_group', n=plan.ohne_gezeigt_anzahl, funde=plan.ohne_gezeigt_summe) }}</td></tr>
+          {% for g in plan.ohne_gruppen %}
+          <tr>
+            <td><code>{{ g.paket or g.produkt or '-' }}</code>
+              {% if g.ziel %}<div class="small muted">{{ g.installiert or '-' }} → {{ g.ziel }}</div>{% endif %}</td>
+            <td class="num">{{ g.anzahl }}</td>
+            <td class="plan-aktion">
+              {# Grund und Beleg stehen in der Zeile, nicht im Klappfach. #}
+
+              <span class="badge">{{ t('fix.plan_none_badge') }}</span>
+              {% if g.hinweis %}<div class="small muted">{{ g.hinweis }}</div>{% endif %}
+              {% if g.belege %}
+              <div class="small">{% for l in g.belege %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+              {% endif %}
+              <details class="mehr">
+                <summary>{{ t('fix.plan_more_details') }}</summary>
+                {{ beheben_inhalt(g) }}
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+        </tbody>
+      </table>
+      </div>
+
+      {% if plan.ohne_rest %}
+      <p class="small muted">{{ t('fix.plan_rest_ohne', n=plan.ohne_rest) }}
+        · <a href="?{{ plan_qs }}{% if plan_qs %}&{% endif %}plan=alle#plan">{{ t('fix.plan_show_nocommand') }}</a></p>
+      {% endif %}
+      {% if plan.anzeige < plan.gefiltert %}
+      <p class="small"><a href="?{{ plan_qs }}{% if plan_qs %}&{% endif %}plan=alle#plan">{{ t('fix.plan_show_all', n=plan.gefiltert) }}</a></p>
+      {% elif plan.alle and plan.gefiltert > 10 %}
+      <p class="small"><a href="?{{ plan_qs }}#plan">{{ t('fix.plan_show_top') }}</a></p>
+      {% endif %}
+      {% else %}
+      <p class="empty">{{ t('fix.plan_empty_filter', q=plan.suche) }}</p>
+      {% endif %}
+    {% endif %}
+    {% endif %}
+    </div>
+  </div>
+</aside>
+
+</main>
+<script src="/static/kopieren.js" defer></script>
+<script>
+(function () {
+  var d = document.getElementById('plan-drawer');
+  var s = document.getElementById('plan-schleier');
+  if (!d || !s) { return; }
+  function auf(e) {
+    if (e) { e.preventDefault(); }
+    d.classList.add('offen'); s.classList.add('offen');
+    d.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function zu() {
+    d.classList.remove('offen'); s.classList.remove('offen');
+    d.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('[data-plan-auf]').forEach(function (b) {
+    b.addEventListener('click', auf);
+  });
+  document.querySelectorAll('[data-plan-zu]').forEach(function (b) {
+    b.addEventListener('click', zu);
+  });
+  s.addEventListener('click', zu);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { zu(); }
+  });
+  if (d.classList.contains('offen')) { document.body.style.overflow = 'hidden'; }
+})();
+</script>
+{% if pruefbar %}
+<script>
+(function () {
+  var b = document.getElementById('pruef-knopf');
+  var out = document.getElementById('pruef-status');
+  if (!b || !out) { return; }
+  var texte = {
+    laeuft: {{ t('geraet.pruefen_laeuft')|tojson }},
+    ergebnis: {{ t('geraet.pruefen_ergebnis')|tojson }},
+    fortschritt: {{ t('geraet.pruefen_fortschritt')|tojson }},
+    zeit: {{ t('geraet.pruefen_zeit')|tojson }},
+    fehler: {{ t('geraet.pruefen_fehler')|tojson }}
+  };
+  b.addEventListener('click', async function () {
+    b.disabled = true;
+    out.textContent = texte.laeuft;
+    try {
+      var r = await fetch('/scan/geraet/' + encodeURIComponent(b.dataset.ip),
+                          { method: 'POST' });
+      var d = await r.json();
+      // : den Grund des Dienstes zeigen, nicht „nicht gestartet".
+
+      if (!r.ok) { throw new Error(d.fehler || d.grund || ('HTTP ' + r.status)); }
+      if (!d.job_id) { throw new Error('kein job_id'); }
+      var t0 = Date.now();
+      while (Date.now() - t0 < 120000) {
+        await new Promise(function (x) { setTimeout(x, 2000); });
+        var q = await fetch('/scan/geraet/' + encodeURIComponent(d.job_id));
+        var e = await q.json();
+        if (e.status === 'laeuft') {
+          out.textContent = texte.fortschritt
+            .replace('{geprueft}', (e.geprueft != null ? e.geprueft : 0))
+            .replace('{gesamt}', (e.ports || []).length);
+          continue;
+        }
+        if (e.status && e.status !== 'laeuft') {
+          out.textContent = texte.ergebnis
+            .replace('{geprueft}', e.geprueft)
+            .replace('{geschlossen}', e.geschlossen)
+            .replace('{offen}', e.offen);
+          b.disabled = false;
+          return;
+        }
+      }
+      out.textContent = texte.zeit;
+      b.disabled = false;
+    } catch (err) {
+      out.textContent = texte.fehler + (err && err.message ? ' - ' + err.message : '');
+      b.disabled = false;
+    }
+  });
+})();
+</script>
+{% endif %}
+{% include "_footer.html" %}
+</body>
+</html>

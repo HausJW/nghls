@@ -1,0 +1,57 @@
+# Zugangsdaten — niemals ins Repository
+.env
+.env.*
+!.env.example
+
+# Laufzeitdaten
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Backups und alte Stände
+ui-old/
+ui.bak.*/
+*.bak
+*.bak.*
+*.bak.1*
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Container und Volumes
+.opensearch-data/
+opensearch-data/
+
+# Logs und temporäre Dateien
+*.log
+/tmp/
+nohup.out
+
+# Editor und OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Test- und Debug-Artefakte
+*.pcap
+*.json.tmp
+test_*.json
+
+# Quellen-Zugangsdaten (Token, Passwoerter) — niemals ins Repo.
+
+config/
+.trash/
+ui/COMMIT
+sicherung/
+.nghls-update.lock

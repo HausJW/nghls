@@ -1,0 +1,25 @@
+id: sigma_99c8be4f_3087_4f9f_9c24_8c7e257b442e
+familie: extern
+title: Setup16.EXE Execution With Custom .Lst File
+level: medium
+weight: 12
+mitre:
+- T1574.005
+type: match
+source: host
+query: (parent_process:(C:\Windows\SysWOW64\setup16.exe) AND parent_command_line:(* -m *)) AND NOT ((process:(C:\~MSSETUP.T\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 99c8be4f-3087-4f9f-9c24-8c7e257b442e
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "Setup16.EXE" and old installation utility with a custom ".lst" file. These ".lst" file can contain references to external program that "Setup16.EXE" will execute. Attackers and adversaries might leverage this as a living of the land utility.
+references:
+- https://www.hexacorn.com/blog/2024/10/12/the-sweet16-the-oldbin-lolbin-called-setup16-exe/

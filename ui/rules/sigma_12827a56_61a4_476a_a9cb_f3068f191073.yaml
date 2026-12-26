@@ -1,0 +1,26 @@
+id: sigma_12827a56_61a4_476a_a9cb_f3068f191073
+familie: extern
+title: HackTool - KrbRelayUp Execution
+level: high
+weight: 20
+mitre:
+- T1550.003
+- T1558.003
+type: match
+source: host
+query: (((process:(*\KrbRelayUp.exe) OR file_name_original:(KrbRelayUp.exe))) OR ((command_line:(* relay *) AND command_line:(* -Domain *) AND command_line:(* -ComputerName *))) OR ((command_line:(* krbscm *) AND command_line:(* -sc *))) OR ((command_line:(* spawn *) AND command_line:(* -d *) AND command_line:(* -cn *) AND command_line:(* -cp *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 12827a56-61a4-476a-a9cb-f3068f191073
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects KrbRelayUp used to perform a universal no-fix local privilege escalation in Windows domain environments where LDAP signing is not enforced
+references:
+- https://github.com/Dec0ne/KrbRelayUp

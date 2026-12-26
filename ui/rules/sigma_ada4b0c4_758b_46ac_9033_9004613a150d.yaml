@@ -1,0 +1,25 @@
+id: sigma_ada4b0c4_758b_46ac_9033_9004613a150d
+familie: extern
+title: Modify Group Policy Settings
+level: medium
+weight: 12
+mitre:
+- T1484.001
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND (command_line:(*\SOFTWARE\Policies\Microsoft\Windows\System*)) AND ((command_line:(*GroupPolicyRefreshTimeDC*) OR command_line:(*GroupPolicyRefreshTimeOffsetDC*) OR command_line:(*GroupPolicyRefreshTime*) OR command_line:(*GroupPolicyRefreshTimeOffset*) OR command_line:(*EnableSmartScreen*) OR command_line:(*ShellSmartScreenLevel*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ada4b0c4-758b-46ac-9033-9004613a150d
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect malicious GPO modifications can be used to implement many other malicious behaviors.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1484.001/T1484.001.md

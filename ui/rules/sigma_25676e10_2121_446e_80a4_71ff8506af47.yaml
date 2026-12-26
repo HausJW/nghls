@@ -1,0 +1,28 @@
+id: sigma_25676e10_2121_446e_80a4_71ff8506af47
+familie: extern
+title: Exchange PowerShell Snap-Ins Usage
+level: high
+weight: 20
+mitre:
+- T1059.001
+- T1114
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND (command_line:(*Add-PSSnapin*)) AND ((command_line:(*Microsoft.Exchange.Powershell.Snapin*) OR command_line:(*Microsoft.Exchange.Management.PowerShell.SnapIn*)))) AND NOT ((parent_process:(C:\Windows\System32\msiexec.exe) AND command_line:(*$exserver=Get-ExchangeServer ([Environment]::MachineName) -ErrorVariable exerr 2> $null*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 25676e10-2121-446e-80a4-71ff8506af47
+sigma_commit: 97a340d
+author: FPT.EagleEye, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects adding and using Exchange PowerShell snap-ins to export mailbox data. As seen used by HAFNIUM and APT27
+references:
+- https://www.volexity.com/blog/2021/03/02/active-exploitation-of-microsoft-exchange-zero-day-vulnerabilities/
+- https://www.microsoft.com/security/blog/2021/03/02/hafnium-targeting-exchange-servers/
+- https://www.intrinsec.com/apt27-analysis/

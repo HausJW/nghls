@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('asset.remove_title', name=hostname) }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<p class="small muted"><a href="{{ ('/assets/' ~ (ip|urlencode)) if not name_fehlt else '/assets' }}">← {{ hostname }} · {{ ip }}</a></p>
+
+<section class="card">
+  <h2>{{ t('asset.remove_title', name=hostname) }}</h2>
+
+  {% if fehler == 'bestaetigung' %}
+  <p class="warn-box">{{ t('asset.remove_confirm_error') }}</p>
+  {% endif %}
+  {% if fehler == 'agent' %}
+  <p class="warn-box">{{ t('asset.remove.agent_first') }}</p>
+  {% endif %}
+
+  <p class="hint">{{ t('asset.remove_hint') }}</p>
+  {% if name_fehlt %}
+  <p class="warn-box">{{ t('asset.remove_key_hint', name=erwartung) }}</p>
+  {% endif %}
+  <ul class="feed">
+    {% for key, n in zahlen %}
+    <li><strong>{{ n }}</strong> {{ t('asset.remove.count.' ~ key ~ ('_one' if n == 1 else '_many')) }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if archiviert %}
+  <h3>{{ t('asset.remove_restore') }}</h3>
+  <form method="post" action="/assets/{{ ip|urlencode }}/wiederherstellen">
+    <button class="btn-primary">{{ t('asset.remove_restore') }}</button>
+  </form>
+  {% else %}
+  <h3>{{ t('asset.remove_archive') }}</h3>
+  <p class="hint">{{ t('asset.remove_archive_hint') }}</p>
+  <form method="post" action="/assets/{{ ip|urlencode }}/archivieren{{ '?von=agent' if von == 'agent' else '' }}">
+    <button class="btn-primary">{{ t('asset.remove_archive') }}</button>
+  </form>
+  {% endif %}
+
+  <h3>{{ t('asset.remove_delete') }}</h3>
+  <p class="hint">{{ t('asset.remove_delete_hint') }}</p>
+  <form method="post" action="/assets/{{ ip|urlencode }}/loeschen{{ '?von=agent' if von == 'agent' else '' }}" class="filters">
+    {% if findings_offen %}
+    {# Zweite Bestätigung nur bei offenen Befunden. #}
+
+    <label class="small">{{ t('asset.remove_confirm_label', name=erwartung) }}
+      <input type="text" name="bestaetigung" autocomplete="off" required>
+    </label>
+    {% else %}
+    <input type="hidden" name="bestaetigung" value="{{ erwartung }}">
+    <p class="hint">{{ t('asset.remove.no_findings_hint') }}</p>
+    {% endif %}
+    <button class="btn-primary" style="background:var(--down)">{{ t('asset.remove_delete') }}</button>
+  </form>
+
+  <p class="small muted"><a href="{{ ('/assets/' ~ (ip|urlencode)) if not name_fehlt else '/assets' }}">{{ t('asset.remove_cancel') }}</a></p>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

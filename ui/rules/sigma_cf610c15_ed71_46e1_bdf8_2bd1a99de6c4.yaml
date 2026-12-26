@@ -1,0 +1,28 @@
+id: sigma_cf610c15_ed71_46e1_bdf8_2bd1a99de6c4
+familie: extern
+title: Download File To Potentially Suspicious Directory Via Wget
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: ((process:(*/wget)) AND ((command_line:/\s-O\s/ OR command_line:(*--output-document*))) AND (command_line:(*/tmp/*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cf610c15-ed71-46e1-bdf8-2bd1a99de6c4
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of wget to download content to a suspicious directory
+references:
+- https://blogs.jpcert.or.jp/en/2023/05/gobrat.html
+- https://jstnk9.github.io/jstnk9/research/GobRAT-Malware/
+- https://www.virustotal.com/gui/file/60bcd645450e4c846238cf0e7226dc40c84c96eba99f6b2cffcd0ab4a391c8b3/detection
+- https://www.virustotal.com/gui/file/3e44c807a25a56f4068b5b8186eee5002eed6f26d665a8b791c472ad154585d1/detection

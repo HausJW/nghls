@@ -1,0 +1,25 @@
+id: sigma_c6c56ada_612b_42d1_9a29_adad3c5c2c1e
+familie: extern
+title: Audit Policy Tampering Via NT Resource Kit Auditpol
+level: high
+weight: 20
+mitre:
+- T1685.001
+type: match
+source: host
+query: ((command_line:(*/logon:none*) OR command_line:(*/system:none*) OR command_line:(*/sam:none*) OR command_line:(*/privilege:none*) OR command_line:(*/object:none*) OR command_line:(*/process:none*) OR command_line:(*/policy:none*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c6c56ada-612b-42d1-9a29-adad3c5c2c1e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Threat actors can use an older version of the auditpol binary available inside the NT resource kit to change audit policy configuration to impair detection capability. This can be carried out by selectively disabling/removing certain audit policies as well as restoring a custom policy owned by the threat actor.
+references:
+- https://github.com/3CORESec/MAL-CL/tree/master/Descriptors/Windows%202000%20Resource%20Kit%20Tools/AuditPol

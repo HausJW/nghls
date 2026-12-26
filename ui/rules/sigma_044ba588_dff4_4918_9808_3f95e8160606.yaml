@@ -1,0 +1,23 @@
+id: sigma_044ba588_dff4_4918_9808_3f95e8160606
+familie: extern
+title: Copy .DMP/.DUMP Files From Remote Share Via Cmd.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\cmd.exe) OR file_name_original:(Cmd.Exe))) AND ((command_line:(*copy *) AND command_line:(* \\\\*)) AND (command_line:(*.dmp*) OR command_line:(*.dump*) OR command_line:(*.hdmp*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 044ba588-dff4-4918-9808-3f95e8160606
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the copy builtin cmd command to copy files with the ".dmp"/".dump" extension from a remote share
+references:
+- https://thedfirreport.com/2022/09/26/bumblebee-round-two/

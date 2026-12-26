@@ -1,0 +1,26 @@
+id: sigma_9719a8aa_401c_41af_8108_ced7ec9cd75c
+familie: extern
+title: Windows Defender Definition Files Removed
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((process:(*\MpCmdRun.exe) OR file_name_original:(MpCmdRun.exe))) AND ((command_line:(* -RemoveDefinitions*) AND command_line:(* -All*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9719a8aa-401c-41af-8108-ced7ec9cd75c
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may disable security tools to avoid possible detection of their tools and activities by removing Windows Defender Definition Files
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.001/T1562.001.md
+- https://unit42.paloaltonetworks.com/unit42-gorgon-group-slithering-nation-state-cybercrime/

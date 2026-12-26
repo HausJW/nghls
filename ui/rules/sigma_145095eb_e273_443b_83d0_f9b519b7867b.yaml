@@ -1,0 +1,23 @@
+id: sigma_145095eb_e273_443b_83d0_f9b519b7867b
+familie: extern
+title: PDF File Created By RegEdit.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (process:(*\regedit.exe) AND target_filename:(*.pdf))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 145095eb-e273-443b-83d0-f9b519b7867b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file with the ".pdf" extension by the "RegEdit.exe" process. This indicates that a user is trying to print/save a registry key as a PDF in order to potentially extract sensitive information and bypass defenses.
+references:
+- https://sensepost.com/blog/2024/dumping-lsa-secrets-a-story-about-task-decorrelation/

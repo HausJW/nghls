@@ -1,0 +1,28 @@
+id: sigma_7050bba1_1aed_454e_8f73_3f46f09ce56a
+familie: extern
+title: Cloudflared Tunnel Connections Cleanup
+level: medium
+weight: 12
+mitre:
+- T1090
+- T1102
+- T1572
+type: match
+source: host
+query: ((command_line:(* tunnel *) AND command_line:(*cleanup *)) AND (command_line:(*-config *) OR command_line:(*-connector-id *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7050bba1-1aed-454e-8f73-3f46f09ce56a
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "cloudflared" tool with the tunnel "cleanup" flag in order to cleanup tunnel connections.
+references:
+- https://github.com/cloudflare/cloudflared
+- https://developers.cloudflare.com/cloudflare-one/connections/connect-apps

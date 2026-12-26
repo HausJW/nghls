@@ -1,0 +1,30 @@
+id: sigma_af5732ed_764e_489d_826d_0447c8b36242
+familie: extern
+title: Windows MSIX Package Support Framework AI_STUBS Execution
+level: low
+weight: 5
+mitre:
+- T1204.002
+- T1218
+- T1553.005
+type: match
+source: host
+query: ((process:(*\AI_STUBS\AiStubX64Elevated.exe) OR process:(*\AI_STUBS\AiStubX86Elevated.exe) OR process:(*\AI_STUBS\AiStubX64.exe) OR process:(*\AI_STUBS\AiStubX86.exe)) AND file_name_original:(popupwrapper.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: af5732ed-764e-489d-826d-0447c8b36242
+sigma_commit: 97a340d
+author: Michael Haag, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of Advanced Installer MSIX Package Support Framework (PSF) components, specifically AI_STUBS executables with original filename 'popupwrapper.exe'. This activity may indicate malicious MSIX packages build with Advanced Installer leveraging the Package Support Framework to bypass application control restrictions.
+references:
+- https://redcanary.com/blog/threat-intelligence/msix-installers/
+- https://redcanary.com/threat-detection-report/techniques/installer-packages/
+- https://learn.microsoft.com/windows/msix/psf/package-support-framework
+- https://www.splunk.com/en_us/blog/security/msix-weaponization-threat-detection-splunk.html

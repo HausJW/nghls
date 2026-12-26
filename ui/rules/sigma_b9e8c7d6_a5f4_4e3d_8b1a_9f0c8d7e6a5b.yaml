@@ -1,0 +1,28 @@
+id: sigma_b9e8c7d6_a5f4_4e3d_8b1a_9f0c8d7e6a5b
+familie: extern
+title: Windows Defender Context Menu Removed
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(powershell_ise.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(*del*) OR command_line:(*Remove-Item*) OR command_line:(*ri *))) AND (command_line:(*\shellex\ContextMenuHandlers\EPP*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b9e8c7d6-a5f4-4e3d-8b1a-9f0c8d7e6a5b
+sigma_commit: 97a340d
+author: Matt Anderson (Huntress)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of reg.exe or PowerShell to delete the Windows Defender context menu handler registry keys. This action removes the "Scan with Microsoft Defender" option from the right-click menu for files, directories, and drives. Attackers may use this technique to hinder manual, on-demand scans and reduce the visibility of the security product.
+references:
+- https://research.splunk.com/endpoint/395ed5fe-ad13-4366-9405-a228427bdd91/
+- https://winaero.com/how-to-delete-scan-with-windows-defender-from-context-menu-in-windows-10/
+- https://thedfirreport.com/2021/10/18/icedid-to-xinglocker-ransomware-in-24-hours/
+- https://www.threatdown.com/blog/lazyscripter-from-empire-to-double-rat/

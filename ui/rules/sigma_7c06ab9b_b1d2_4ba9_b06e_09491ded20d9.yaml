@@ -1,0 +1,25 @@
+id: sigma_7c06ab9b_b1d2_4ba9_b06e_09491ded20d9
+familie: extern
+title: System Restore Registry Modification via CommandLine
+level: high
+weight: 20
+mitre:
+- T1490
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(* add *) OR command_line:(*Set-ItemProperty*) OR command_line:(*New-ItemProperty*))) AND ((command_line:(*\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore*) OR command_line:(*\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore*))) AND ((command_line:(*DisableConfig*) OR command_line:(*DisableSR*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7c06ab9b-b1d2-4ba9-b06e-09491ded20d9
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects system restore registry modification via command line, which can be used by adversaries to disable system restore on the computer.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1490/T1490.md#atomic-test-9---disable-system-restore-through-registry

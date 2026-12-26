@@ -1,0 +1,26 @@
+id: sigma_1193d960_2369_499f_a158_7b50a31df682
+familie: extern
+title: Potential Suspicious Browser Launch From Document Reader Process
+level: medium
+weight: 12
+mitre:
+- T1204.002
+type: match
+source: host
+query: ((parent_process:(*Acrobat Reader*) OR parent_process:(*Microsoft Office*) OR parent_process:(*PDF Reader*)) AND (process:(*\brave.exe) OR process:(*\chrome.exe) OR process:(*\firefox.exe) OR process:(*\msedge.exe) OR process:(*\opera.exe) OR process:(*\maxthon.exe) OR process:(*\seamonkey.exe) OR process:(*\vivaldi.exe)) AND command_line:(*http*)) AND NOT ((command_line:(*https://go.microsoft.com/fwlink/*))) AND NOT (((command_line:(*http://ad.foxitsoftware.com/adlog.php?*) OR command_line:(*https://globe-map.foxitservice.com/go.php?do=redirect*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1193d960-2369-499f-a158-7b50a31df682
+sigma_commit: 97a340d
+author: Joseph Kamau
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a browser process or browser tab is launched from an application that handles document files such as Adobe, Microsoft Office, etc. And connects to a web application over http(s), this could indicate a possible phishing attempt.
+references:
+- https://app.any.run/tasks/69c5abaa-92ad-45ba-8c53-c11e23e05d04/
+- https://app.any.run/tasks/64043a79-165f-4052-bcba-e6e49f847ec1/

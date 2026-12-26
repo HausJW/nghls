@@ -1,0 +1,29 @@
+id: sigma_3215aa19_f060_4332_86d5_5602511f3ca8
+familie: extern
+title: Suspicious LNK Double Extension File Created
+level: medium
+weight: 12
+mitre:
+- T1036.007
+type: match
+source: host
+query: (target_filename:(*.lnk) AND (target_filename:(*.doc.*) OR target_filename:(*.docx.*) OR target_filename:(*.jpg.*) OR target_filename:(*.pdf.*) OR target_filename:(*.ppt.*) OR target_filename:(*.pptx.*) OR target_filename:(*.xls.*) OR target_filename:(*.xlsx.*))) AND NOT ((target_filename:(*\AppData\Roaming\Microsoft\Windows\Recent\*))) AND NOT (((process:(*\excel.exe) OR process:(*\powerpnt.exe) OR process:(*\winword.exe)) AND target_filename:(*\AppData\Roaming\Microsoft\Office\Recent\*)) OR (process:(*\excel.exe) AND target_filename:(*\AppData\Roaming\Microsoft\Excel*)) OR (process:(*\powerpnt.exe) AND target_filename:(*\AppData\Roaming\Microsoft\PowerPoint*)) OR (process:(*\winword.exe) AND target_filename:(*\AppData\Roaming\Microsoft\Word*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3215aa19-f060-4332-86d5-5602511f3ca8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files with an "LNK" as a second extension. This is sometimes used by malware as a method to abuse the fact that Windows hides the "LNK" extension by default.
+references:
+- https://www.crowdstrike.com/blog/meet-crowdstrikes-adversary-of-the-month-for-june-mustang-panda/
+- https://www.anomali.com/blog/china-based-apt-mustang-panda-targets-minority-groups-public-and-private-sector-organizations
+- https://www.cybereason.com/blog/research/a-bazar-of-tricks-following-team9s-development-cycles
+- https://twitter.com/malwrhunterteam/status/1235135745611960321
+- https://twitter.com/luc4m/status/1073181154126254080

@@ -1,0 +1,25 @@
+id: sigma_47e4bab7_c626_47dc_967b_255608c9a920
+familie: extern
+title: Permission Misconfiguration Reconnaissance Via Findstr.EXE
+level: medium
+weight: 12
+mitre:
+- T1552.006
+type: match
+source: host
+query: ((((process:(*\find.exe) OR process:(*\findstr.exe)) OR (file_name_original:(FIND.EXE) OR file_name_original:(FINDSTR.EXE)))) AND ((command_line:(*"Everyone"*) OR command_line:(*'Everyone'*) OR command_line:(*"BUILTIN\\"*) OR command_line:(*'BUILTIN\'*)))) OR ((command_line:(*icacls *) AND command_line:(*findstr *) AND command_line:(*Everyone*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 47e4bab7-c626-47dc-967b-255608c9a920
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of findstr with the "EVERYONE" or "BUILTIN" keywords. This was seen being used in combination with "icacls" and other utilities to spot misconfigured files or folders permissions.
+references:
+- https://www.absolomb.com/2018-01-26-Windows-Privilege-Escalation-Guide/

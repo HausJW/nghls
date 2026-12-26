@@ -1,0 +1,26 @@
+id: sigma_ac20ae82_8758_4f38_958e_b44a3140ca88
+familie: extern
+title: Invoke-Obfuscation Via Use MSHTA
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*set*) AND command_line:(*&&*) AND command_line:(*mshta*) AND command_line:(*vbscript:createobject*) AND command_line:(*.run*) AND command_line:(*(window.close)*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ac20ae82-8758-4f38-958e-b44a3140ca88
+sigma_commit: 97a340d
+author: Nikita Nazarov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated Powershell via use MSHTA in Scripts
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

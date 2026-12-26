@@ -1,0 +1,28 @@
+id: sigma_452bce90_6fb0_43cc_97a5_affc283139b3
+familie: extern
+title: Suspicious Windows Defender Registry Key Tampering Via Reg.EXE
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(*SOFTWARE\Microsoft\Windows Defender\*) OR command_line:(*SOFTWARE\Policies\Microsoft\Windows Defender Security Center*) OR command_line:(*SOFTWARE\Policies\Microsoft\Windows Defender\*)))) AND (((command_line:(* add *) AND command_line:(*d 0*)) AND (command_line:(*DisallowExploitProtectionOverride*) OR command_line:(*EnableControlledFolderAccess*) OR command_line:(*MpEnablePus*) OR command_line:(*PUAProtection*) OR command_line:(*SpynetReporting*) OR command_line:(*SubmitSamplesConsent*) OR command_line:(*TamperProtection*))) OR ((command_line:(* add *) AND command_line:(*d 1*)) AND (command_line:(*DisableAccess*) OR command_line:(*DisableAntiSpyware*) OR command_line:(*DisableAntiSpywareRealtimeProtection*) OR command_line:(*DisableAntiVirus*) OR command_line:(*DisableAntiVirusSignatures*) OR command_line:(*DisableArchiveScanning*) OR command_line:(*DisableBehaviorMonitoring*) OR command_line:(*DisableBlockAtFirstSeen*) OR command_line:(*DisableCloudProtection*) OR command_line:(*DisableConfig*) OR command_line:(*DisableEnhancedNotifications*) OR command_line:(*DisableIntrusionPreventionSystem*) OR command_line:(*DisableIOAVProtection*) OR command_line:(*DisableNetworkProtection*) OR command_line:(*DisableOnAccessProtection*) OR command_line:(*DisablePrivacyMode*) OR command_line:(*DisableRealtimeMonitoring*) OR command_line:(*DisableRoutinelyTakingAction*) OR command_line:(*DisableScanOnRealtimeEnable*) OR command_line:(*DisableScriptScanning*) OR command_line:(*DisableSecurityCenter*) OR command_line:(*Notification_Suppress*) OR command_line:(*SignatureDisableUpdateOnStartupWithoutEngine*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 452bce90-6fb0-43cc-97a5-affc283139b3
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of "reg.exe" to tamper with different Windows Defender registry keys in order to disable some important features related to protection and detection
+references:
+- https://thedfirreport.com/2022/03/21/apt35-automates-initial-access-using-proxyshell/
+- https://web.archive.org/web/20240111104527/https://github.com/swagkarna/Defeat-Defender-V1.2.0/tree/ae4059c4276da6f6303b8f53cdff085ecae88a91
+- https://www.elevenforum.com/t/video-guide-how-to-completely-disable-microsoft-defender-antivirus.14608/page-2
+- https://tria.ge/241231-j9yatstqbm/behavioral1

@@ -1,0 +1,27 @@
+id: sigma_0bcfabcb_7929_47f4_93d6_b33fb67d34d1
+familie: extern
+title: Adwind RAT / JRAT File Artifact
+level: high
+weight: 20
+mitre:
+- T1059.005
+- T1059.007
+type: match
+source: host
+query: (((target_filename:(*\AppData\Roaming\Oracle\bin\java*) AND target_filename:(*.exe*)) OR (target_filename:(*\Retrive*) AND target_filename:(*.vbs*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0bcfabcb-7929-47f4-93d6-b33fb67d34d1
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Tom Ueltschi, Jonhnathan Ribeiro, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects javaw.exe in AppData folder as used by Adwind / JRAT
+references:
+- https://www.hybrid-analysis.com/sample/ba86fa0d4b6af2db0656a88b1dd29f36fe362473ae8ad04255c4e52f214a541c?environmentId=100
+- https://www.first.org/resources/papers/conf2017/Advanced-Incident-Detection-and-Threat-Hunting-using-Sysmon-and-Splunk.pdf

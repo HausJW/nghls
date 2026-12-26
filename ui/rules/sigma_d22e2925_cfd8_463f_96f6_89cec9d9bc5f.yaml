@@ -1,0 +1,25 @@
+id: sigma_d22e2925_cfd8_463f_96f6_89cec9d9bc5f
+familie: extern
+title: XBAP Execution From Uncommon Locations Via PresentationHost.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\presentationhost.exe) OR file_name_original:(PresentationHost.exe))) AND (command_line:(*.xbap*))) AND NOT (((command_line:(* C:\Windows\*) OR command_line:(* C:\Program Files*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d22e2925-cfd8-463f-96f6-89cec9d9bc5f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of ".xbap" (Browser Applications) files via PresentationHost.EXE from an uncommon location. These files can be abused to run malicious ".xbap" files any bypass AWL
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Presentationhost/

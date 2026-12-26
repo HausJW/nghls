@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.events') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% include "_nav.html" %}
+<main>
+<a class="back" href="/alerts">← {{ t('nav.alerts') }}</a>
+<section class="card">
+  <h2>{{ t('findings.title', n=f.total) }}</h2>
+  <p class="hint">{{ t('findings.hint') }}</p>
+
+  <form method="get" class="filters">
+    <select name="familie">
+      <option value="">{{ t('findings.all_families') }}</option>
+      {% for key in ['netz', 'agent', 'system', 'extern'] %}
+      <option value="{{ key }}" {% if sel_familie == key %}selected{% endif %}>{{ t('familie.' ~ key) }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="regel" value="{{ sel_regel }}" placeholder="{{ t('findings.rule_placeholder') }}">
+    <button type="submit">{{ t('common.apply') }}</button>
+    {% if sel_familie or sel_regel %}<a class="reset" href="/findings">{{ t('common.reset') }}</a>{% endif %}
+  </form>
+
+  {% if f.befunde %}
+  <table class="assets">
+    <thead><tr><th>{{ t('common.time') }}</th><th>{{ t('common.rule') }}</th><th>{{ t('common.family') }}</th><th>{{ t('common.asset') }}</th>
+      <th class="num">{{ t('findings.weight') }}</th><th>{{ t('findings.text') }}</th></tr></thead>
+    <tbody>
+    {% for x in f.befunde %}
+      <tr>
+        <td class="muted small">{{ x.zeit }}</td>
+        <td><a href="/findings/{{ x._id }}"><code>{{ x.rule_id }}</code></a></td>
+        <td>{% if x.familie != 'unbekannt' %}<span class="fam fam-{{ x.familie }}">{{ t_daten('familie', x.familie, x.familie) }}</span>{% endif %}</td>
+        <td class="small">{{ x.asset_id }}</td>
+        <td class="num">{{ x.weight }}</td>
+        <td class="small muted">{{ x.text|text_en }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('findings.empty') }}</p>
+  {% endif %}
+</section>
+</main>
+{% include "_footer.html" %}
+</body>
+</html>

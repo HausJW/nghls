@@ -1,0 +1,28 @@
+id: sigma_e80273e1_9faf_40bc_bd85_dbaff104c4e9
+familie: extern
+title: ESXi System Information Discovery Via ESXCLI
+level: medium
+weight: 12
+mitre:
+- T1007
+- T1033
+- T1059.012
+type: match
+source: host
+query: ((process:(*/esxcli) AND command_line:(*system*)) AND ((command_line:(* get*) OR command_line:(* list*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e80273e1-9faf-40bc-bd85-dbaff104c4e9
+sigma_commit: 97a340d
+author: Cedric Maurugeon
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "esxcli" command with the "system" flag in order to retrieve information about the different component of the system. Such as accounts, modules, NTP, etc.
+references:
+- https://www.crowdstrike.com/blog/hypervisor-jackpotting-ecrime-actors-increase-targeting-of-esxi-servers/
+- https://developer.broadcom.com/xapis/esxcli-command-reference/7.0.0/namespace/esxcli_system.html

@@ -1,0 +1,28 @@
+id: sigma_98a96a5a_64a0_4c42_92c5_489da3866cb0
+familie: extern
+title: DNS Exfiltration and Tunneling Tools Execution
+level: high
+weight: 20
+mitre:
+- T1048.001
+- T1071.004
+- T1132.001
+type: match
+source: host
+query: ((process:(*\iodine.exe) OR process:(*\dnscat2*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 98a96a5a-64a0-4c42-92c5-489da3866cb0
+sigma_commit: 97a340d
+author: Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Well-known DNS Exfiltration tools execution
+references:
+- https://github.com/iagox86/dnscat2
+- https://github.com/yarrick/iodine

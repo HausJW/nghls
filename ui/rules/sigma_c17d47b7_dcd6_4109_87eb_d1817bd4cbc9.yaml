@@ -1,0 +1,26 @@
+id: sigma_c17d47b7_dcd6_4109_87eb_d1817bd4cbc9
+familie: extern
+title: Windows Credential Guard Registry Tampering Via CommandLine
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(*add *) OR command_line:(*New-ItemProperty *) OR command_line:(*Set-ItemProperty *) OR command_line:(*si *) OR command_line:(*delete *) OR command_line:(*del *) OR command_line:(*Remove-ItemProperty *) OR command_line:(*rp *))) AND ((command_line:(*\Control\DeviceGuard*) OR command_line:(*\Control\LSA*) OR command_line:(*Software\Policies\Microsoft\Windows\DeviceGuard*))) AND ((command_line:(*EnableVirtualizationBasedSecurity*) OR command_line:(*RequirePlatformSecurityFeatures*) OR command_line:(*LsaCfgFlags*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c17d47b7-dcd6-4109-87eb-d1817bd4cbc9
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to add, modify, or delete Windows Credential Guard related registry keys or values via command line tools such as Reg.exe or PowerShell. Credential Guard uses virtualization-based security to isolate secrets so that only privileged system software can access them. Adversaries may disable Credential Guard to gain access to sensitive credentials stored in the system, such as NTLM ha
+references:
+- https://woshub.com/disable-credential-guard-windows/
+- https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-deviceguard

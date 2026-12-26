@@ -1,0 +1,25 @@
+id: sigma_480e7e51_e797_47e3_8d72_ebfce65b6d8d
+familie: extern
+title: Python Spawning Pretty TTY on Windows
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: ((process:(*python.exe) OR process:(*python3.exe) OR process:(*python2.exe))) AND (((command_line:(*import pty*) AND command_line:(*.spawn(*))) OR (command_line:(*from pty import spawn*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 480e7e51-e797-47e3-8d72-ebfce65b6d8d
+sigma_commit: 97a340d
+author: Nextron Systems
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects python spawning a pretty tty
+references:
+- https://www.volexity.com/blog/2022/06/02/zero-day-exploitation-of-atlassian-confluence/

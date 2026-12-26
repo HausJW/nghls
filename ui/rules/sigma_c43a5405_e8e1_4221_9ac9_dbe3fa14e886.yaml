@@ -1,0 +1,25 @@
+id: sigma_c43a5405_e8e1_4221_9ac9_dbe3fa14e886
+familie: extern
+title: System Language Discovery via Reg.Exe
+level: medium
+weight: 12
+mitre:
+- T1614.001
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(*query*) AND command_line:(*Control\Nls\Language*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c43a5405-e8e1-4221-9ac9-dbe3fa14e886
+sigma_commit: 97a340d
+author: Marco Pedrinazzi (@pedrinazziM) (InTheCyber)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of Reg.Exe to query system language settings. Attackers may discover the system language to determine the geographic location of victims, customize payloads for specific regions, or avoid targeting certain locales to evade detection.
+references:
+- https://scythe.io/threat-thursday/threatthursday-darkside-ransomware

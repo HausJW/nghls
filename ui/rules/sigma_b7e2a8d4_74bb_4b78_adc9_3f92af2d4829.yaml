@@ -1,0 +1,28 @@
+id: sigma_b7e2a8d4_74bb_4b78_adc9_3f92af2d4829
+familie: extern
+title: Reg Add Suspicious Paths
+level: high
+weight: 20
+mitre:
+- T1112
+- T1685
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(*\AppDataLow\Software\Microsoft\*) OR command_line:(*\Policies\Microsoft\Windows\OOBE*) OR command_line:(*\Policies\Microsoft\Windows NT\CurrentVersion\Winlogon*) OR command_line:(*\SOFTWARE\Microsoft\Windows NT\Currentversion\Winlogon*) OR command_line:(*\CurrentControlSet\Control\SecurityProviders\WDigest*) OR command_line:(*\Microsoft\Windows Defender\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b7e2a8d4-74bb-4b78-adc9-3f92af2d4829
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when an adversary uses the reg.exe utility to add or modify new keys or subkeys
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1112/T1112.md
+- https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1562.001/T1562.001.md
+- https://www.absolomb.com/2018-01-26-Windows-Privilege-Escalation-Guide/

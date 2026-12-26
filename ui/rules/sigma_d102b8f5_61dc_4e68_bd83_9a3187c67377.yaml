@@ -1,0 +1,24 @@
+id: sigma_d102b8f5_61dc_4e68_bd83_9a3187c67377
+familie: extern
+title: Renamed VsCode Code Tunnel Execution - File Indicator
+level: high
+weight: 20
+type: match
+source: host
+query: (target_filename:(*\code_tunnel.json)) AND NOT (((process:(*\code-tunnel.exe) OR process:(*\code.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d102b8f5-61dc-4e68-bd83-9a3187c67377
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file with the name "code_tunnel.json" which indicate execution and usage of VsCode tunneling utility by an "Image" or "Process" other than VsCode.
+references:
+- https://ipfyx.fr/post/visual-studio-code-tunnel/
+- https://badoption.eu/blog/2023/01/31/code_c2.html

@@ -1,0 +1,25 @@
+id: sigma_70bc5215_526f_4477_963c_a47a5c9ebd12
+familie: extern
+title: Potential Active Directory Enumeration Using AD Module - ProcCreation
+level: medium
+weight: 12
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*Import-Module *) OR command_line:(*ipmo *))) AND (command_line:(*Microsoft.ActiveDirectory.Management.dll*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 70bc5215-526f-4477-963c-a47a5c9ebd12
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "Import-Module" cmdlet to load the "Microsoft.ActiveDirectory.Management.dl" DLL. Which is often used by attackers to perform AD enumeration.
+references:
+- https://github.com/samratashok/ADModule
+- https://twitter.com/cyb3rops/status/1617108657166061568?s=20
+- https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/active-directory-enumeration-with-ad-module-without-rsat-or-admin-privileges

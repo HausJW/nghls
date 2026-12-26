@@ -1,0 +1,28 @@
+id: sigma_f99abdf0_6283_4e71_bd2b_b5c048a94743
+familie: extern
+title: Potentially Suspicious Office Document Executed From Trusted Location
+level: high
+weight: 20
+mitre:
+- T1202
+type: match
+source: host
+query: (((parent_process:(*\explorer.exe) OR parent_process:(*\dopus.exe))) AND (((process:(*\EXCEL.EXE) OR process:(*\POWERPNT.EXE) OR process:(*\WINWORD.exe)) OR (file_name_original:(Excel.exe) OR file_name_original:(POWERPNT.EXE) OR file_name_original:(WinWord.exe)))) AND ((command_line:(*\AppData\Roaming\Microsoft\Templates*) OR command_line:(*\AppData\Roaming\Microsoft\Word\Startup\*) OR command_line:(*\Microsoft Office\root\Templates\*) OR command_line:(*\Microsoft Office\Templates\*)))) AND NOT (((command_line:(*.dotx) OR command_line:(*.xltx) OR command_line:(*.potx))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f99abdf0-6283-4e71-bd2b-b5c048a94743
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of an Office application that points to a document that is located in a trusted location. Attackers often used this to avoid macro security and execute their malicious code.
+references:
+- Internal Research
+- https://twitter.com/Max_Mal_/status/1633863678909874176
+- https://techcommunity.microsoft.com/t5/microsoft-365-blog/new-security-hardening-policies-for-trusted-documents/ba-p/3023465
+- https://twitter.com/_JohnHammond/status/1588155401752788994

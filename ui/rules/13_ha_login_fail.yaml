@@ -1,0 +1,20 @@
+id: ha_login_fail
+familie: netz
+title: Fehlanmeldung an Home Assistant
+level: low
+weight: 8
+weight_per: 4
+weight_per_each: 1
+weight_cap: 30
+type: threshold
+mitre: [T1110]
+source: syslog
+window: 10m
+count_min: 1
+group_by: [from_ip]
+when:
+  source_kind: homeassistant
+  app: homeassistant
+  action: login_fail
+  outcome: fail
+text: "Falsche Anmeldung an Home Assistant von {from_ip} - {n}-mal in {window}"

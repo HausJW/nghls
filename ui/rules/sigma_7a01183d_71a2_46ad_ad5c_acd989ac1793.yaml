@@ -1,0 +1,25 @@
+id: sigma_7a01183d_71a2_46ad_ad5c_acd989ac1793
+familie: extern
+title: UAC Bypass Abusing Winsat Path Parsing - Process
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)) AND parent_process:(*\AppData\Local\Temp\system32\winsat.exe) AND parent_command_line:(*C:\Windows \system32\winsat.exe*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7a01183d-71a2-46ad-ad5c-acd989ac1793
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using a path parsing issue in winsat.exe (UACMe 52)
+references:
+- https://github.com/hfiref0x/UACME

@@ -1,0 +1,27 @@
+id: sigma_b0ce780f_10bd_496d_9067_066d23dc3aa5
+familie: extern
+title: HackTool - SharpWSUS/WSUSpendu Execution
+level: high
+weight: 20
+mitre:
+- T1210
+type: match
+source: host
+query: ((command_line:(* -Inject *)) AND ((command_line:(* -PayloadArgs *) OR command_line:(* -PayloadFile *)))) OR (((command_line:(* approve *) OR command_line:(* create *) OR command_line:(* check *) OR command_line:(* delete *))) AND ((command_line:(* /payload:*) OR command_line:(* /payload=*) OR command_line:(* /updateid:*) OR command_line:(* /updateid=*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b0ce780f-10bd-496d-9067-066d23dc3aa5
+sigma_commit: 97a340d
+author: '@Kostastsale, Nasreddine Bencherchali (Nextron Systems)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of SharpWSUS or WSUSpendu, utilities that allow for lateral movement through WSUS. Windows Server Update Services (WSUS) is a critical component of Windows systems and is frequently configured in a way that allows an attacker to circumvent internal networking limitations.
+references:
+- https://labs.nettitude.com/blog/introducing-sharpwsus/
+- https://github.com/nettitude/SharpWSUS
+- https://web.archive.org/web/20210512154016/https://github.com/AlsidOfficial/WSUSpendu/blob/master/WSUSpendu.ps1

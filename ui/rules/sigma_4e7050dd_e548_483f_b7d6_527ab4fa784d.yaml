@@ -1,0 +1,28 @@
+id: sigma_4e7050dd_e548_483f_b7d6_527ab4fa784d
+familie: extern
+title: NTDS.DIT Creation By Uncommon Parent Process
+level: high
+weight: 20
+mitre:
+- T1003.003
+type: match
+source: host
+query: (target_filename:(*\ntds.dit)) AND (((parent_process:(*\cscript.exe) OR parent_process:(*\httpd.exe) OR parent_process:(*\nginx.exe) OR parent_process:(*\php-cgi.exe) OR parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe) OR parent_process:(*\w3wp.exe) OR parent_process:(*\wscript.exe))) OR ((parent_process:(*\apache*) OR parent_process:(*\tomcat*) OR parent_process:(*\AppData\*) OR parent_process:(*\Temp\*) OR parent_process:(*\Public\*) OR parent_process:(*\PerfLogs\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4e7050dd-e548-483f-b7d6-527ab4fa784d
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a file named "ntds.dit" (Active Directory Database) by an uncommon parent process or directory
+references:
+- https://www.ired.team/offensive-security/credential-access-and-credential-dumping/ntds.dit-enumeration
+- https://www.n00py.io/2022/03/manipulating-user-passwords-without-mimikatz/
+- https://pentestlab.blog/tag/ntds-dit/
+- https://github.com/samratashok/nishang/blob/414ee1104526d7057f9adaeee196d91ae447283e/Gather/Copy-VSS.ps1

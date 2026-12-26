@@ -1,0 +1,26 @@
+id: sigma_b6e04788_29e1_4557_bb14_77f761848ab8
+familie: extern
+title: Potentially Suspicious File Download From File Sharing Domain Via PowerShell.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*0x0.st*) OR command_line:(*anonfiles.com*) OR command_line:(*bashupload.com*) OR command_line:(*cdn.discordapp.com*) OR command_line:(*chunk.io*) OR command_line:(*ddns.net*) OR command_line:(*dl.dropboxusercontent.com*) OR command_line:(*ghostbin.co*) OR command_line:(*glitch.me*) OR command_line:(*gofile.io*) OR command_line:(*hastebin.com*) OR command_line:(*mediafire.com*) OR command_line:(*mega.nz*) OR command_line:(*onrender.com*) OR command_line:(*pages.dev*) OR command_line:(*paste.ee*) OR command_line:(*pastebin.com*) OR command_line:(*pastebin.pl*) OR command_line:(*pastetext.net*) OR command_line:(*pixeldrain.com*) OR command_line:(*privatlab.com*) OR command_line:(*privatlab.net*) OR command_line:(*send.exploit.in*) OR command_line:(*sendspace.com*) OR command_line:(*storage.googleapis.com*) OR command_line:(*storjshare.io*) OR command_line:(*supabase.co*) OR command_line:(*temp.sh*) OR command_line:(*transfer.sh*) OR command_line:(*trycloudflare.com*) OR command_line:(*ufile.io*) OR command_line:(*w3spaces.com*) OR command_line:(*workers.dev*) OR command_line:(*x0.at*))) AND ((command_line:(*.DownloadString(*) OR command_line:(*.DownloadFile(*) OR command_line:(*Invoke-WebRequest *) OR command_line:(*iwr *) OR command_line:(*wget *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b6e04788-29e1-4557-bb14-77f761848ab8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious file downloads from file sharing domains using PowerShell.exe
+references:
+- https://labs.withsecure.com/publications/fin7-target-veeam-servers
+- https://github.com/WithSecureLabs/iocs/blob/344203de742bb7e68bd56618f66d34be95a9f9fc/FIN7VEEAM/iocs.csv
+- https://www.microsoft.com/en-us/security/blog/2024/01/17/new-ttps-observed-in-mint-sandstorm-campaign-targeting-high-profile-individuals-at-universities-and-research-orgs/
+- https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708

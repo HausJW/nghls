@@ -1,0 +1,25 @@
+id: sigma_3a9fa2ec_30bc_4ebd_b49e_7c9cff225502
+familie: extern
+title: VsCode Powershell Profile Modification
+level: medium
+weight: 12
+mitre:
+- T1546.013
+type: match
+source: host
+query: (target_filename:(*\Microsoft.VSCode_profile.ps1))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3a9fa2ec-30bc-4ebd-b49e-7c9cff225502
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation or modification of a vscode related powershell profile which could indicate suspicious activity as the profile can be used as a mean of persistence
+references:
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles?view=powershell-7.2

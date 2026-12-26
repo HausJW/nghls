@@ -1,0 +1,23 @@
+id: sigma_22e58743_4ac8_4a9f_bf19_00a0428d8c5f
+familie: extern
+title: Base64 MZ Header In CommandLine
+level: high
+weight: 20
+type: match
+source: host
+query: ((command_line:(*TVqQAAMAAAAEAAAA*) OR command_line:(*TVpQAAIAAAAEAA8A*) OR command_line:(*TVqAAAEAAAAEABAA*) OR command_line:(*TVoAAAAAAAAAAAAA*) OR command_line:(*TVpTAQEAAAAEAAAA*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 22e58743-4ac8-4a9f-bf19-00a0428d8c5f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects encoded base64 MZ header in the commandline
+references:
+- https://thedfirreport.com/2022/07/11/select-xmrig-from-sqlserver/

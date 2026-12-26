@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ display_name }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<div class="kopfzeile">
+  <a href="/assets" class="back">← {{ t('nav.assets') }}</a>
+  <span class="kopf-rechts">
+    {% if a.archiviert %}<span class="rule-tag">{{ t('asset.archived') }}</span>{% endif %}
+    {% if darf_entfernen %}<a class="btn-gefahr" href="/assets/{{ ip|urlencode }}/entfernen">{{ t('asset.remove_device') }}</a>{% endif %}
+  </span>
+</div>
+
+<section class="card">
+  <h2>{{ display_name }}</h2>
+
+  {% if risiko %}
+  <div class="riskhead">
+    <code>{{ a.ip }}</code>
+    {# Die Rolle war nur unter "Rohdaten" zu aendern - dort sucht sie
+
+       niemand. Jetzt direkt am Kopf: Klick auf das Etikett oeffnet die
+       Auswahl. #}
+    <details class="rolle-schnell">
+      <summary class="badge" title="{{ t('asset.change_role') }}">
+        {{ role_text or t('asset.set_role') }} <span class="muted small">{{ t('asset.change') }}</span>
+      </summary>
+      <form method="post" action="/assets/{{ ip }}/role" class="role-form">
+        <select name="role" id="role-kurz">
+          {# sechs Gruppen, nicht 23 Feinrollen. Die Feinrolle bleibt
+
+             gespeichert, wenn die Gruppe dieselbe bleibt. #}
+          {% for wert, text in known_roles %}
+          <option value="{{ wert }}" {% if wert == aktuelle_gruppe %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="note" placeholder="{{ t('asset.note_optional') }}"
+               maxlength="500" value="{{ a.role_note or '' }}">
+        <button type="submit">{{ t('common.save') }}</button>
+      </form>
+      {% if a.role_overridden %}
+      <form method="post" action="/assets/{{ ip }}/role/clear" class="role-clear">
+        <button type="submit" class="btn-plain">{{ t('asset.remove_correction') }}</button>
+      </form>
+      {% endif %}
+    </details>
+    <span class="ak-risk ak-risk-{{ risiko.level }}"
+          {% if risiko.gedeckelt %}title="{{ t('asset.capped_hint', raw=risiko.points_raw) }}"{% endif %}>
+      <span class="ak-zahl">{% set p = risiko.points|float %}{{ ('%.0f'|format(p)) if risiko.gedeckelt else ('%.1f'|format(p)).replace('.0','').replace('.', ',') }}{{ '+' if risiko.gedeckelt else '' }}</span>
+      <span class="ak-stufe">{{ t('level.' ~ risiko.level, default=risiko.level_de) }}</span>
+    </span>
+    {% if risiko.datenlage %}
+    <span class="badge {% if risiko.datenlage == 'unbekannt' %}badge-unklar{% endif %}"
+          title="{{ t('asset.data_state') }} {{ risiko.datenlage }}{% if risiko.fehlt %} - {{ t('asset.missing') }}: {{ risiko.fehlt|join(', ') }}{% endif %}">
+      {% if risiko.datenlage == 'unbekannt' %}?{% elif risiko.datenlage == 'teilweise' %}{{ t('asset.data_state_partial') }}{% else %}{{ t('asset.data_state_evidenced') }}{% endif %}
+    </span>
+    {% endif %}
+    <span class="muted small">· {{ t('asset.last_seen', rel=zuletzt_rel) }}</span>
+    {# ausdruecklich sagen, dass der Beleg alt ist. Die relative
+
+       Angabe allein wird ueberlesen - und ein Geraet, das seit Tagen
+       nichts gemeldet hat, ist kein aktueller Bestand. #}
+    {% if asset_veraltet %}<span class="badge badge-warn">{{ t('asset.stale') }}</span>{% endif %}
+    {% if agent or herz.vorhanden %}<span class="muted small">· {{ herz.text }}</span>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{# Normalverhalten - in jedem Tab sichtbar, aus dem schon geladenen
+
+   Baseline-Dokument. #}
+{% include "_baseline_karte.html" %}
+
+<nav class="tabs">
+  <a href="/assets/{{ ip }}" class="{{ 'active' if not tab else '' }}">{{ t('nav.overview') }}</a>
+  <a href="?tab=verbindungen" class="{{ 'active' if tab == 'verbindungen' else '' }}">{{ t('asset.tab.connections') }}</a>
+  <a href="?tab=schwachstellen" class="{{ 'active' if tab == 'schwachstellen' else '' }}">{{ t('nav.vulnerabilities') }}</a>
+  <a href="?tab=verlauf" class="{{ 'active' if tab == 'verlauf' else '' }}">{{ t('asset.tab.history') }}</a>
+  <a href="?tab=container" class="{{ 'active' if tab == 'container' else '' }}">{{ t('asset.container') }}</a>
+  <a href="?tab=software" class="{{ 'active' if tab == 'software' else '' }}">{{ t('asset.tab.software') }}</a>
+  <a href="?tab=rohdaten" class="{{ 'active' if tab == 'rohdaten' else '' }}">{{ t('asset.tab.raw') }}</a>
+</nav>
+
+{% if not tab %}
+<section class="card">
+  {% if risiko %}
+  <p class="risikosatz">
+    {% if satz %}{{ satz|text_en }}{% else %}<span class="muted">{{ t('asset.not_assessed') }}</span>{% endif %}
+  </p>
+  {% if risiko.exposition and risiko.exposition.lage == 'fehlt' %}
+    <p class="muted small">{{ t('asset.exposure_missing') }}</p>
+  {% elif risiko.exposition and not risiko.exposition.punkte %}
+    <p class="muted small">{{ t('asset.exposure_none') }}</p>
+  {% endif %}
+  {% if risiko.belege %}
+  <details class="belege">
+    <summary>{{ t('asset.evidence_n', n=risiko.belege|length) }}</summary>
+    <table class="compact">
+      <tr><th>{{ t('asset.part') }}</th><th>{{ t('asset.evidence') }}</th><th>{{ t('asset.points') }}</th><th>{{ t('common.source') }}</th></tr>
+      {% for b in risiko.belege %}
+      <tr>
+        <td class="small muted">{{ t('risk.part.' ~ b.teil, default=b.teil) }}</td>
+        <td>{{ b.text|text_en }}</td>
+        <td class="num">{{ b.punkte }}</td>
+        <td class="small muted">{{ b.quelle }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </details>
+  {% endif %}
+  {% endif %}
+
+  {% if agent %}
+  <p class="agentline small">
+    <span class="dot {{ 'ok' if agent.zustand == 'gruen' else ('down' if agent.zustand == 'rot' else 'muted') }}">●</span>
+    {{ agent.text }}
+  </p>
+  {% endif %}
+
+  <div class="bloecke">
+    <div class="block">
+      <h3>{{ t('asset.what_happened') }} <span class="muted">(24 h)</span></h3>
+      {% if ereignisse.zeilen %}
+      <table class="compact">
+        {% for e in ereignisse.zeilen %}
+        <tr>
+          <td class="small muted nowrap">{{ e.zeit }}</td>
+          <td class="small">{{ e.regel|title_en }}</td>
+          <td>{{ e.text|text_en }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if ereignisse.gesamt > ereignisse.zeilen|length %}
+      <p class="small muted">{{ t('asset.events_in_24h', n=ereignisse.gesamt) }}</p>
+      {% endif %}
+      {% elif ereignisse.fehler %}
+      <p class="muted small">{{ t('asset.events_unreadable') }}</p>
+      {% else %}
+      <p class="muted small">{{ t('asset.events_none') }}</p>
+      {% endif %}
+    </div>
+
+    <div class="block">
+      <h3>{{ t('asset.what_vulnerable') }}</h3>
+      {% if verwundbar.zeilen %}
+      <table class="compact">
+        <thead><tr><th></th><th>CVE</th><th>{{ t('asset.col.package_version') }}</th><th class="num">{{ t('asset.points') }}</th></tr></thead>
+        {% for s in verwundbar.zeilen %}
+        <tr>
+          <td class="small">{% if s.kev %}<span class="badge badge-kev">KEV</span>{% endif %}</td>
+          <td class="mono nowrap">{{ s.cve }}</td>
+          <td class="small">{{ s.paket }}</td>
+          <td class="num">{{ s.punkte if s.punkte is not none else '-' }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if verwundbar.gesamt > verwundbar.zeilen|length %}
+      <p class="small"><a href="?tab=schwachstellen">{{ t('asset.all_n', n=verwundbar.gesamt) }}</a></p>
+      {% endif %}
+      {% else %}
+        {% if risiko and risiko.datenlage == 'unbekannt' %}
+        <p class="muted small">{{ t('asset.no_package_data') }}</p>
+        {% else %}
+        <p class="muted small">{{ t('asset.no_vulns') }}</p>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    {# zuletzt geschlossen - 30 Tage sichtbar, danach aus der Anzeige.
+
+       Die Daten bleiben im Index; hier wird nur kuerzer abgefragt. #}
+    {% if geschlossen is defined and geschlossen.gesamt %}
+    <div class="block">
+      <h3>{{ t('asset.recently_closed', tage=geschlossen.tage) }}</h3>
+      <table class="compact">
+        {% for s in geschlossen.zeilen %}
+        <tr>
+          <td class="small">
+            {% if s.status == 'gepatcht' %}<span class="badge">Patch</span>
+            {% else %}<span class="badge">{{ t('asset.withdrawn') }}</span>{% endif %}
+          </td>
+          <td class="mono nowrap">{{ s.cve }}</td>
+          <td class="small">{{ s.paket or s.grund or '' }}</td>
+          <td class="small muted nowrap">{{ (s.wann or '')[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if geschlossen.gesamt > geschlossen.zeilen|length %}
+      <p class="small muted">{{ t('asset.closed_total', n=geschlossen.gesamt,
+        tage=geschlossen.tage) }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="block">
+      <h3>{{ t('asset.talks_to') }}</h3>
+      {% if partner_top %}
+      <table class="compact">
+        <thead><tr><th>{{ t('asset.col.target') }}</th><th class="num">{{ t('asset.col.port') }}</th>
+          <th>{{ t('asset.col.direction') }}</th><th class="num">{{ t('asset.col.volume') }}</th></tr></thead>
+        {% for p in partner_top %}
+        <tr>
+          <td class="mono nowrap">{{ p.ip }}</td>
+          <td class="num">{{ p.port if p.port is not none else '-' }}</td>
+          <td class="small muted">{{ t_daten('direction', p.richtung, p.richtung) }}</td>
+          <td class="num nowrap">{{ p.bytes_h }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="small"><a href="?tab=verbindungen">{{ t('asset.all') }}</a></p>
+      {% else %}
+      <p class="muted small">{{ t('asset.no_flow') }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if saved %}<p class="msg msg-ok">{{ t('asset.msg.role_saved') }}</p>{% endif %}
+  {% if cleared %}<p class="msg msg-ok">{{ t('asset.msg.correction_removed') }}</p>{% endif %}
+  {% if name_saved %}<p class="msg msg-ok">{{ t('asset.msg.name_saved') }}</p>{% endif %}
+  {% if merged %}<p class="msg msg-ok">{{ t('asset.msg.merged') }}</p>{% endif %}
+  {% if split %}<p class="msg msg-ok">{{ t('asset.msg.split') }}</p>{% endif %}
+  {% if error %}<p class="msg msg-err">{{ error }}</p>{% endif %}
+
+</section>
+{% endif %}
+
+
+
+{% if b %}
+{% if tab == 'rohdaten' %}
+{% if ports %}
+<section class="card" id="ports">
+  <h2>{{ t('asset.ports') }}
+    <span class="muted">{{ t('asset.ports_sub', n=ports|rejectattr('nur_lokal')|list|length) }}</span></h2>
+  <table class="assets">
+    <thead><tr><th>Port</th><th>Proto</th><th>{{ t('asset.port_process') }}</th><th>{{ t('asset.port_scope') }}</th></tr></thead>
+    <tbody>
+    {% for p in ports|sort(attribute='port') %}
+      <tr>
+        <td class="num">{{ p.port }}</td>
+        <td>{{ p.proto }}</td>
+        <td>{{ p.prozess or '-' }}</td>
+        <td>{% if p.nur_lokal %}<span class="muted">{{ t('asset.port_local') }}</span>{% else %}<strong>{{ t('asset.port_open') }}</strong>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+<section class="card" id="stammdaten">
+  <h2>{{ t('asset.master_data') }}</h2>
+  <h3 class="abschnitt">{{ t('asset.group_identity') }}</h3>
+  <dl class="kv2">
+    <div><dt>{{ t('common.name') }}</dt>
+      <dd>
+        <form method="post" action="/assets/{{ ip }}/name" class="name-edit">
+          <input type="text" name="name" maxlength="120" placeholder="{{ t('common.name') }}"
+                 value="{{ a.hostname_override or a.hostname or '' }}">
+          <button type="submit" class="btn-sm" title="{{ t('asset.name_for_all') }}">✎</button>
+        </form>
+        {% if a.hostname_override %}
+          <span class="badge badge-own">{{ t('asset.own_name') }}</span>
+          <span class="hint-inline">{{ t('asset.own_name_hint') }}</span>
+        {% endif %}
+        {% if a.merged_into and not a.split_override %}
+          <span class="hint-inline">{{ t('asset.merged_into', target=a.merged_into) }}</span>
+        {% endif %}
+        {% if a.merge_override and not a.split_override %}
+          <span class="hint-inline">{{ t('asset.merged_with') }}
+            {% for x in a.merge_override %}
+              {% if ':' not in x %}<a href="/assets/{{ x }}">{{ x }}</a>
+              {% else %}<code>{{ x }}</code>{% endif %}{{ ', ' if not loop.last }}
+            {% endfor %}</span>
+        {% endif %}
+        {% if a.split_override %}
+          <span class="hint-inline">{{ t('asset.split_set') }}</span>
+        {% endif %}
+      </dd></div>
+    <div><dt>{{ t('common.role') }}</dt>
+      <dd><span class="role">{{ role_text or '-' }}</span>
+        {% if a.role_overridden %}
+          <span class="badge badge-own" title="{{ t('asset.corrected_at', date=a.role_changed_at[:19]) }}">{{ t('asset.corrected') }}</span>
+          <span class="hint-inline">{{ t('asset.auto_role', role=(a.role_auto or '-')) }}</span>
+        {% endif %}</dd></div>
+    <div><dt>{{ t('common.vendor') }}</dt><dd>{{ a.vendor or '-' }}</dd></div>
+    <div><dt>MAC</dt><dd><code>{{ a.mac or '-' }}</code></dd></div>
+  </dl>
+
+  <h3 class="abschnitt">{{ t('asset.group_network') }}</h3>
+  <dl class="kv2">
+    <div><dt>{{ t('common.ip') }}</dt>
+      <dd><code>{{ a.ip }}</code>
+        {% if a.ip_alt %}<span class="muted small">{{ t('assets.previous') }}
+          {{ a.ip_alt|join(', ') }}</span>{% endif %}</dd></div>
+    <div><dt>{{ t('common.network') }}</dt><dd>{{ a.network or '-' }}</dd></div>
+    <div><dt>VLAN</dt><dd>{{ a.vlan or '-' }}</dd></div>
+    <div><dt>{{ t('common.sources') }}</dt>
+      <dd>{% for q in a.sources or [] %}<span class="rule-tag">{{ q }}</span> {% else %}-{% endfor %}</dd></div>
+  </dl>
+
+  <h3 class="abschnitt">{{ t('asset.group_status') }}</h3>
+  <dl class="kv2">
+    <div><dt>{{ t('asset.last_seen_label') }}</dt>
+      <dd>{{ zuletzt_rel }}{% if zuletzt_quelle %} <span class="muted small">· {{ zuletzt_quelle }}</span>{% endif %}
+        {% if asset_veraltet %}<span class="badge badge-warn">{{ t('asset.stale') }}</span>{% endif %}</dd></div>
+    {% if agent or herz.vorhanden %}
+    <div><dt>{{ t('agent.heartbeat_col') }}</dt><dd>{{ herz.text }}</dd></div>
+    {% endif %}
+  </dl>
+
+  <h3 class="abschnitt">{{ t('asset.correct_role') }}</h3>
+  <form method="post" action="/assets/{{ ip }}/role" class="korrektur-zeile">
+    <select name="role" id="role">
+      {% for wert, text in known_roles %}
+      <option value="{{ wert }}" {% if wert == a.role %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="note" placeholder="{{ t('asset.note_optional') }}" maxlength="500"
+           value="{{ a.role_note or '' }}">
+    <button type="submit">{{ t('common.save') }}</button>
+    {% if a.role_overridden %}
+    <button type="submit" formaction="/assets/{{ ip }}/role/clear" class="btn-plain">{{ t('asset.remove_correction') }}</button>
+    {% endif %}
+  </form>
+  <p class="hint">{{ t('asset.role_hint') }}</p>
+
+  <details class="merge-block">
+    <summary>{{ t('asset.merge_with') }}</summary>
+    {% if a.split_override %}
+    <p class="small">{{ t('asset.split_hint') }}</p>
+    {% elif a.merged_into or a.merge_override %}
+    <form method="post" action="/assets/{{ ip }}/split" class="korrektur-zeile">
+      <span class="small">
+        {% if a.merged_into %}{{ t('asset.merged_into', target=a.merged_into) }}{% endif %}
+        {% if a.merge_override %}{{ t('asset.merged_with') }}
+          {% for x in a.merge_override %}
+            {% if ':' not in x %}<a href="/assets/{{ x }}">{{ x }}</a>
+            {% else %}<code>{{ x }}</code>{% endif %}{{ ', ' if not loop.last }}
+          {% endfor %}
+        {% endif %}
+      </span>
+      <button type="submit" class="btn-sm">{{ t('asset.split_action') }}</button>
+    </form>
+    {% else %}
+    <form method="post" action="/assets/{{ ip }}/merge" class="korrektur-zeile">
+      <input type="text" id="ziel" name="ziel" maxlength="120"
+             placeholder="{{ t('asset.name_or_ip') }}">
+      <button type="submit" class="btn-sm">{{ t('asset.merge_action') }}</button>
+    </form>
+    {% endif %}
+    <p class="hint">{{ t('asset.merge_hint') }}</p>
+  </details>
+</section>
+
+{% endif %}
+
+{% if daten_von is defined and not tab %}
+<section class="card" id="daten-von">
+  <h2>{{ t('asset.data_from') }}</h2>
+  {% if daten_von %}
+  <table class="assets">
+    <thead><tr><th>{{ t('common.source') }}</th>
+      <th class="num">{{ t('asset.source_docs') }}</th>
+      <th>{{ t('asset.source_last') }}</th></tr></thead>
+    <tbody>
+    {% for d in daten_von %}
+      <tr id="daten-{{ d.key }}">
+        <td><span class="rule-tag">{{ d.label }}</span></td>
+        <td class="num">{{ d.dokumente if d.dokumente is not none else '-' }}</td>
+        <td class="small muted">{{ d.zuletzt }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="warn-box">{{ t('asset.source_none') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if tab == 'rohdaten' %}
+<section class="card">
+  <h2>{{ t('asset.baseline') }}
+    <span class="conf conf-{{ b.confidence }}">{{ b.confidence }}</span>
+  </h2>
+  <p class="hint">
+    {{ t('asset.baseline_window', days=zahl(b.window_days, 1), minutes=b.window_minutes,
+         coverage=zahl(((b.data_coverage * 100) | round(1)), 1), samples=b.sample_count,
+         computed=b.computed_at[:19]) }}
+  </p>
+  {% if b.confidence in ['none', 'low'] %}
+  <p class="warn-box">{{ t('asset.baseline_unreliable', minutes=b.window_minutes, samples=b.sample_count) }}</p>
+  {% endif %}
+
+  <h3>{{ t('asset.dns_normal') }}</h3>
+  {% if b.dns.domains %}
+  <table class="compact">
+    {% for d in b.dns.domains[:8] %}
+    <tr><td>{{ d.name }}</td><td class="num">{{ d.count }}</td>
+        <td class="num muted">{{ (d.share * 100) | round(0) | int }} %</td></tr>
+    {% endfor %}
+  </table>
+  <p class="hint">{{ t('asset.unique_domains', n=b.dns.unique_domains) }} ·
+    {{ t('asset.blocked_n', n=b.dns.blocked) }}</p>
+  {% else %}
+  <p class="empty">{{ t('asset.no_dns_window') }}</p>
+  {% endif %}
+
+  <h3>{{ t('asset.volume') }}</h3>
+  <table class="kv">
+    <tr><th>{{ t('asset.out_total') }}</th><td>{{ zahl(b.flow.bytes_out_total) }} Bytes</td></tr>
+    <tr><th>{{ t('asset.in_total') }}</th><td>{{ zahl(b.flow.bytes_in_total) }} Bytes</td></tr>
+    <tr><th>{{ t('asset.connections') }}</th><td>{{ b.flow.connections_total }}</td></tr>
+    <tr><th>{{ t('asset.partners_internal') }}</th><td>{{ b.flow.partners_internal | length }}</td></tr>
+    <tr><th>{{ t('asset.partners_external') }}</th><td>{{ b.flow.partners_external | length }}</td></tr>
+    {% if b.flow.bytes_out_per_day %}
+    <tr><th>{{ t('asset.out_per_day') }}</th><td>{{ zahl(b.flow.bytes_out_per_day) }} Bytes</td></tr>
+    {% else %}
+    <tr><th>{{ t('asset.out_per_day') }}</th><td class="muted">{{ t('asset.per_day_none') }}</td></tr>
+    {% endif %}
+  </table>
+</section>
+{% endif %}
+{% endif %}
+
+{% if tab == 'rohdaten' %}
+<section class="card">
+  <h2>{{ t('asset.dns_activity') }}</h2>
+  <p class="hint">
+    {{ t('asset.window_range',
+         from=(window.from[:19] if window.from else '-'),
+         to=(window.to[:19] if window.to else '-')) }}
+    {% if window.tz %}({{ window.tz }}){% endif %}
+  </p>
+  <p>{{ t('asset.dns_summary', total=dns.total, blocked=dns.blocked, unique=dns.unique) }}</p>
+
+  {% if dns.top %}
+  <h3>{{ t('asset.top_domains') }}</h3>
+  <table class="compact">
+    {% for d in dns.top %}
+    <tr><td>{{ d.domain }}</td><td class="num">{{ d.queries }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">{{ t('asset.no_dns_asset') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if tab == 'verbindungen' %}
+<section class="card" id="partner">
+  <h2>{{ t('asset.partners') }}</h2>
+  <p class="hint">{{ t('asset.partners_summary', connections=flow.connections, kb=((flow.bytes / 1000) | round(1))) }}</p>
+
+  {% for key, label in [('internal', t('asset.internal')), ('external', t('asset.external'))] %}
+    {% if flow.partners[key] %}
+    <h3>{{ label }}</h3>
+    <table class="compact">
+      <tr><th>{{ t('asset.partner') }}</th><th class="num">{{ t('asset.bytes') }}</th><th class="num">{{ t('asset.connections') }}</th></tr>
+      {% for p in flow.partners[key] %}
+      <tr>
+        <td>{% if key == 'internal' %}<a href="/assets/{{ p.ip }}">{{ p.ip }}</a>{% else %}{{ p.ip }}{% endif %}</td>
+        <td class="num">{{ zahl(p.bytes) }}</td>
+        <td class="num">{{ p.connections }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  {% endfor %}
+
+  {% if not flow.partners.internal and not flow.partners.external %}
+  <p class="empty">{{ t('asset.no_flow_asset') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if recent.dns %}
+{% if tab == 'rohdaten' %}
+<section class="card">
+  <h2>{{ t('asset.last_dns') }}</h2>
+  <table class="compact">
+    {% for r in recent.dns %}
+    <tr>
+      <td class="muted">{{ r.t[:19] if r.t else '-' }}</td>
+      <td>{{ r.domain or '-' }}</td>
+      <td class="muted">{{ r.qtype or '' }}</td>
+      <td class="muted">{{ r.status or '' }}</td>
+      <td>{% if r.blocked %}<span class="dot down">●</span> {{ r.reason or t('asset.blocked') }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endif %}
+
+{% if tab == 'container' %}
+{% set syn = a.synology if a.synology is defined else {} %}
+{% if syn and (syn.container or syn.container_fehler) %}
+<section class="card" id="nas-container">
+  <h2>Container auf der NAS</h2>
+  {% if syn.container %}
+  <p class="hint">
+    {{ syn.container | length }} Container, gelesen über den DSM Container
+    Manager{% if syn.stand %} (Stand {{ syn.stand[:16] | replace('T', ' ') }}){% endif %}.
+  </p>
+  <table class="compact">
+    <tr><th>Name</th><th>Image</th><th>Fassung</th><th>Abbild vom</th>
+        <th>Zustand</th><th>Ports</th></tr>
+    {% for c in syn.container %}
+    <tr>
+      <td><strong>{{ c.name }}</strong></td>
+      <td class="small muted">{{ c.image }}</td>
+      <td class="small">
+        {% if c.version %}{{ c.version }}
+        {% elif c.kennung %}<span class="muted">ohne Angabe</span>
+        {% else %}-{% endif %}
+      </td>
+      <td class="small muted">
+        {% if c.stand %}{{ c.stand[:10] | replace('-', '.') }}
+          {% if c.groesse %}<br>{{ (c.groesse / 1048576) | round | int }} MB{% endif %}
+        {% else %}-{% endif %}
+      </td>
+      <td><span class="dot {{ 'ok' if c.status == 'running' else 'down' }}">●</span> {{ c.status }}</td>
+      <td class="small">{{ c.ports | join(', ') if c.ports else '-' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="hint">
+    „Fassung" steht nur da, wenn das Abbild sie selbst mitbringt - viele
+    Images tragen keine Versionskennzeichnung. „Abbild vom" ist immer
+    belastbar: das Datum, an dem das Image gebaut wurde. Ein alter Stand
+    bei <code>:latest</code> heisst, dass niemand nachgezogen hat.
+  </p>
+  {% else %}
+  <p class="empty">
+    Container Manager antwortet nicht: {{ syn.container_fehler }}.
+    Fehlercode 102 heißt, das Paket fehlt; 105, dem Konto fehlen die
+    Docker-Rechte.
+  </p>
+  {% endif %}
+</section>
+{% endif %}
+<section class="card" id="container">
+  <h2>{{ t('asset.container') }}</h2>
+  {% if not inventar.vorhanden and syn and syn.container %}
+  <p class="empty">{{ t('asset.no_container') }}</p>
+  {% elif not inventar.vorhanden %}
+  <p class="empty">{{ inventar.hinweis }}</p>
+  {% elif not inventar.container %}
+  <p class="empty">{{ t('asset.no_container') }}</p>
+  {% else %}
+  <p class="hint">
+    {{ t('asset.container_summary', n=inventar.container_count,
+         running=inventar.container_laufend, time=inventar.erfasst_lokal) }}
+  </p>
+  <table class="compact">
+    <tr><th>{{ t('common.name') }}</th><th>Image</th><th>{{ t('asset.state') }}</th><th>{{ t('asset.running_since') }}</th>
+        <th class="num">{{ t('asset.restarts') }}</th><th>{{ t('asset.ports') }}</th></tr>
+    {% for c in inventar.container %}
+    <tr>
+      <td><strong>{{ c.name }}</strong>
+        {% if c.service %}<br><span class="muted small">{{ c.compose }}/{{ c.service }}</span>{% endif %}
+      </td>
+      <td class="small muted">{{ c.image }}</td>
+      <td><span class="dot {{ 'ok' if c.state == 'running' else 'down' }}">●</span> {{ c.state }}</td>
+      <td class="small muted">{{ c.started_at or '-' }}</td>
+      <td class="num">{{ c.restarts if c.restarts is not none else '-' }}</td>
+      <td class="small">{{ c.ports | join(', ') if c.ports else '-' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if tab == 'verlauf' %}
+<section class="card">
+  <h2>{{ t('asset.host_events') }}</h2>
+  <p class="hint">{{ t('asset.host_events_hint') }}</p>
+  {% if hostev is not defined or not hostev.vorhanden %}
+  <p class="empty">{{ hostev.hinweis if hostev is defined else t('asset.host_not_built') }}</p>
+  {% elif hostev.zeilen %}
+  {% if hostev.stand %}
+  <p class="small">
+    <span class="dot {{ 'warn' if hostev.stand.still else 'ok' }}">●</span>
+    {{ hostev.stand.text }}
+  </p>
+  {% endif %}
+  <table class="assets">
+    <thead><tr><th>{{ t('common.time') }}</th><th>{{ t('common.source') }}</th><th>{{ t('asset.action') }}</th><th>{{ t('asset.result') }}</th>
+        <th>{{ t('asset.user') }}</th><th>{{ t('asset.from') }}</th><th>{{ t('asset.message') }}</th></tr></thead>
+    <tbody>
+    {% for e in hostev.zeilen %}
+      <tr>
+        <td class="small muted">{{ (e.zeit or '')[:19]|replace('T', ' ') }}{% if e.alter_s is not none and e.alter_s < -60 %} <span class="sev sev-medium">{{ t('asset.future') }}</span>{% endif %}</td>
+        <td class="small">{{ e.source or '-' }}</td>
+        <td class="small"><code>{{ e.action or '-' }}</code></td>
+        <td class="small">
+          {% if e.outcome == 'failure' %}<span class="sev sev-high">{{ t('asset.failure') }}</span>
+          {% elif e.outcome == 'success' %}<span class="dot ok">●</span> {{ t('asset.success') }}
+          {% elif e.outcome %}{{ e.outcome }}{% else %}-{% endif %}
+        </td>
+        <td class="small">{{ e.user or '-' }}</td>
+        <td class="small muted">{{ e.src_ip or '-' }}</td>
+        <td class="small">
+          {{ e.message or e.command_line or e.process or '-' }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">{{ t('asset.host_last_n', n=hostev.zeilen|length) }}</p>
+  {% else %}
+  <p class="empty">{{ t('asset.host_none',
+    target=('<code>' ~ (hostev.gesucht|join(' / ')) ~ '</code>') if hostev.gesucht else t('asset.this_asset')) }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if tab == 'verlauf' %}
+<section class="card">
+  <h2>{{ t('asset.risk_history') }} <span class="muted">{{ t('asset.last_7_days') }}</span></h2>
+  {% if verlauf %}
+  <table class="compact">
+    <thead><tr><th>{{ t('common.time') }}</th><th>{{ t('asset.points') }}</th><th>{{ t('asset.level') }}</th></tr></thead>
+    <tbody>
+    {% for v in verlauf %}
+    <tr>
+      <td class="small muted">{{ (v.ts or '')[:16]|replace('T', ' ') }}</td>
+      <td class="num">{{ v.points }}</td>
+      <td class="small">{{ v.level }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">{{ t('asset.last_12') }}</p>
+  {% else %}
+  <p class="muted small">{{ t('asset.no_history') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if tab == 'rohdaten' %}
+<section class="card">
+  <h2>{{ t('asset.listening_ports') }}</h2>
+  <p class="hint">{{ t('asset.ports_hint') }}</p>
+  {% if inventar.vorhanden %}
+    <p class="small">
+      {{ t('asset.ports_summary', time=inventar.erfasst_lokal, age=(inventar.alter_text|system_en),
+         ports=inventar.port_count, open=inventar.port_offen_count,
+         local=[0, inventar.port_count - inventar.port_offen_count - inventar.port_ephemer_count]|max,
+         ephemer=inventar.port_ephemer_count, os=inventar.os) }}
+    </p>
+    {% if inventar.gekuerzt %}
+    <div class="warn-box"><strong>{{ t('asset.truncated') }}</strong> {{ t('asset.truncated_hint') }}</div>
+    {% endif %}
+    {% if inventar.ports_dienst %}
+    <table class="assets">
+      <thead><tr><th class="num">{{ t('asset.ports') }}</th><th>{{ t('asset.proto') }}</th><th>{{ t('asset.address') }}</th>
+          <th>{{ t('asset.process') }}</th><th>{{ t('asset.reachability') }}</th></tr></thead>
+      <tbody>
+      {% for p in inventar.ports_dienst %}
+        <tr>
+          <td class="num">{{ p.port }}</td>
+          <td class="small">{{ p.proto }}</td>
+          <td class="small"><code>{{ p.adresse }}</code></td>
+          <td class="small">{{ p.prozess }}</td>
+          <td class="small">
+            {% if p.nur_lokal %}<span class="sev sev-medium">{{ t('asset.local_only') }}</span>
+            {% else %}<span class="dot ok">●</span> {{ t('asset.reachable') }}{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">{{ t('asset.no_fixed_services') }}</p>
+    {% endif %}
+    {% if inventar.ports_ephemer %}
+    <details class="src-devices">
+      <summary>{{ t('asset.ephemeral_n', n=inventar.port_ephemer_count) }}</summary>
+      <table class="assets">
+        <thead><tr><th class="num">{{ t('asset.ports') }}</th><th>{{ t('asset.proto') }}</th><th>{{ t('asset.address') }}</th>
+            <th>{{ t('asset.process') }}</th><th>{{ t('asset.class') }}</th></tr></thead>
+        <tbody>
+        {% for p in inventar.ports_ephemer %}
+          <tr>
+            <td class="num">{{ p.port }}</td>
+            <td class="small">{{ p.proto }}</td>
+            <td class="small"><code>{{ p.adresse }}</code></td>
+            <td class="small">{{ p.prozess }}</td>
+            <td class="small"><span class="sev sev-low">{{ t('asset.ephemeral') }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    {% endif %}
+  {% else %}
+    <p class="empty">{{ inventar.hinweis }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if tab == 'software' %}
+<section class="card" id="software">
+  <h2>{{ t('asset.software') }}</h2>
+  <p class="hint">{{ t('asset.software_hint') }}</p>
+  {% if inventar.vorhanden %}
+    <p class="small">
+      {{ t('asset.software_summary', time=inventar.erfasst_lokal, age=(inventar.alter_text|system_en),
+         n=inventar.paket_count, version=inventar.agent_version) }}
+    </p>
+    {% if inventar.ohne_version %}
+    <p class="hint">{{ t('asset.software_no_version', n=inventar.ohne_version) }}</p>
+    {% endif %}
+    <p><input type="search" id="paket-filter" class="paket-filter"
+              placeholder="{{ t('asset.search_software') }}" autocomplete="off"></p>
+    <div class="paket-liste">
+    <table class="assets" id="software-tabelle">
+      <thead><tr>
+        <th class="sort" data-sort="name" data-typ="text">{{ t('asset.package') }} <span class="pfeil"></span></th>
+        <th class="sort" data-sort="version" data-typ="version">{{ t('asset.version') }} <span class="pfeil"></span></th>
+        <th class="num sort" data-sort="funde" data-typ="zahl"
+            title="{{ t('asset.funde_hint') }}">{{ t('asset.funde') }} <span class="pfeil"></span></th>
+        <th>{{ t('common.source') }}</th>
+        <th>{{ t('asset.manufacturer_or_id') }}</th>
+      </tr></thead>
+      <tbody>
+      {% for p in inventar.pakete %}
+        <tr data-suche="{{ (p.name ~ ' ' ~ p.version ~ ' ' ~ p.bundle_id ~ ' ' ~ p.hersteller)|lower }}">
+          <td><code>{{ p.name }}</code></td>
+          {% if p.version_unbekannt %}
+          <td class="small muted">{{ t('asset.version_unknown') }}</td>
+          {% else %}
+          <td><code class="small">{{ p.version }}</code></td>
+          {% endif %}
+          {# Zahl nur, wenn es Funde gibt - leer heisst „keine", nicht „0". #}
+
+          <td class="num">
+            {% if p.funde %}<a href="/schwachstellen?paket={{ p.name|urlencode }}&version={{ (p.version or '')|urlencode }}"
+               title="{{ t('asset.funde_hint') }}">{{ p.funde }}</a>{% endif %}
+          </td>
+          <td><span class="rule-tag">{{ p.quelle }}</span></td>
+          <td class="small muted">
+            {% if p.hersteller %}{{ p.hersteller }}{% endif %}
+            {% if p.bundle_id %}{% if p.hersteller %} · {% endif %}<code class="small">{{ p.bundle_id }}</code>{% endif %}
+            {% if not p.hersteller and not p.bundle_id %}-{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="muted small" id="paket-zaehler"></p>
+  {% else %}
+    <p class="empty">{{ t('asset.software_no_agent') }}</p>
+    <p class="small"><a href="/agent">{{ t('agent.setup_heading') }}</a></p>
+  {% endif %}
+</section>
+{% endif %}
+
+
+{% if tab == 'schwachstellen' %}
+<section class="card" id="schwachstellen">
+  <h2>{{ t('asset.vulns') }}</h2>
+  <p class="hint">{{ t('asset.vulns_hint') }}</p>
+  {% if schwachstellen is defined and schwachstellen.vorhanden %}
+    {% set z = schwachstellen.summary %}
+    <p class="small">
+      <strong>{{ t('asset.findings_n', n=z.gesamt) }}</strong> · {{ t('asset.cves_n', n=z.cves) }}{% if z.cve_docs and z.cve_docs != z.cves %}
+      {{ t('asset.findings_n_paren', n=z.cve_docs) }}{% endif %}
+      {% if z.platzhalter %}· {{ t('asset.placeholders_n', n=z.platzhalter) }}{% endif %}
+      · {{ t('asset.kev_n', n=z.kev) }}{% if z.kev_docs and z.kev_docs != z.kev %}
+      {{ t('asset.findings_n_paren', n=z.kev_docs) }}{% endif %} · {{ t('asset.highest_level', level=z.hoechste_stufe) }}
+      {% if z.punkte %}· {{ t('asset.points_n', n=z.punkte) }}{% endif %}
+      {% if z.quellen %}· {% for q, n in z.quellen.items() %}{{ q }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}
+    </p>
+    {% if z.abdeckung %}
+    <p class="hint">
+      {{ t('asset.package_coverage', coverage=z.abdeckung, unknown=z.unbekannt,
+           rejected=(t('asset.rejected', n=z.verworfen) if z.verworfen else '')) }}
+    </p>
+    {% endif %}
+    <form method="get" action="/assets/{{ ip }}" class="filters">
+      <input type="hidden" name="tab" value="schwachstellen">
+      <select name="quelle">
+        <option value="">{{ t('asset.all_sources') }}</option>
+        {% for q in ['paket', 'scan', 'patch'] %}
+        <option value="{{ q }}" {% if schwachstellen.filter.quelle == q %}selected{% endif %}>{{ t('vuln.source.' ~ q, default=q) }}</option>
+        {% endfor %}
+      </select>
+      <label class="checkbox">
+        <input type="checkbox" name="nur_kev" value="1"
+               {% if schwachstellen.filter.nur_kev %}checked{% endif %}>
+        {{ t('asset.only_kev') }}
+      </label>
+      <button type="submit">{{ t('common.apply') }}</button>
+      {% if schwachstellen.filter.quelle or schwachstellen.filter.nur_kev %}
+      <a href="/assets/{{ ip }}?tab=schwachstellen" class="reset">{{ t('common.reset') }}</a>
+      {% endif %}
+    </form>
+    {% if schwachstellen.zeilen %}
+    <table class="assets">
+      <thead><tr><th>CVE</th><th>{{ t('asset.col.package_version') }}</th><th class="num">{{ t('asset.points') }}</th>
+          <th>KEV</th><th class="num">EPSS</th><th>{{ t('common.source') }}</th><th>{{ t('asset.evidence') }}</th></tr></thead>
+      <tbody>
+      {% for s in schwachstellen.zeilen %}
+        <tr>
+          <td>{% if s.ist_cve %}
+            <a href="/schwachstellen/{{ s.cve|urlencode }}?von={{ ip|urlencode }}"><code>{{ s.cve }}</code></a>
+            {% else %}<a href="/schwachstellen/eigen/{{ s.kennung }}?asset={{ ip|urlencode }}"><code>{{ s.kennung }}</code></a>
+            <span class="sev sev-low">{{ t('asset.without_cve') }}</span>{% endif %}</td>
+          <td class="small">{% if s.paket and s.paket != '-' %}{{ s.paket }}{% else %}<span class="muted">{{ t('asset.no_package') }}</span>{% endif %} <span class="muted">{{ s.version if s.version and s.version != '-' else '' }}</span></td>
+          <td class="num">{{ s.punkte if s.punkte is not none else '-' }}</td>
+          <td>{% if s.kev %}<span class="sev sev-high">KEV</span>{% else %}-{% endif %}</td>
+          <td class="num">{{ s.epss if s.epss is not none else '-' }}</td>
+          <td class="small">{% for q in s.quellen %}<span class="rule-tag">{{ q }}</span> {% endfor %}</td>
+          <td class="small">
+            {% if s.beleg and s.beleg.startswith('http') %}
+              <a href="{{ s.beleg }}" target="_blank" rel="noopener">{{ t('asset.evidence') }}</a>
+            {% elif s.beleg %}<span class="muted">{{ s.beleg }}</span>
+            {% else %}-{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if schwachstellen.gesamt %}
+    <p class="pager">
+      <span class="muted">{{ t('alerts.pager_range', from=schwachstellen.von, to=schwachstellen.bis, total=schwachstellen.gesamt) }}</span>
+      {% if schwachstellen.seite > 1 %}
+      <a href="?tab=schwachstellen&seite={{ schwachstellen.seite - 1 }}{{ schwachstellen.qs }}">← {{ t('common.back') }}</a>
+      {% endif %}
+      <span>{{ t('alerts.pager_page', page=schwachstellen.seite, pages=schwachstellen.seiten) }}</span>
+      {% if schwachstellen.seite < schwachstellen.seiten %}
+      <a href="?tab=schwachstellen&seite={{ schwachstellen.seite + 1 }}{{ schwachstellen.qs }}">{{ t('alerts.next') }} →</a>
+      {% endif %}
+    </p>
+    {% endif %}
+    {% else %}
+    {% if schwachstellen.gesamt == 0 and (schwachstellen.filter.quelle or schwachstellen.filter.nur_kev) %}
+    <p class="empty">{{ t('asset.no_findings_filter') }}</p>
+    {% else %}
+    <p class="empty">{{ t('asset.no_findings') }}</p>
+    {% endif %}
+    {% endif %}
+  {% else %}
+    <p class="empty">{{ schwachstellen.hinweis if schwachstellen is defined
+        else t('asset.no_vulns_recorded') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+
+<script>
+(function () {
+  var tabelle = document.getElementById('software-tabelle');
+  if (!tabelle) return;
+  var feld = document.getElementById('paket-filter');
+  var zaehler = document.getElementById('paket-zaehler');
+  var tbody = tabelle.tBodies[0];
+  var zeilen = Array.prototype.slice.call(tbody.rows);
+  var spalte = Array.prototype.indexOf.call;
+  function text(tr, i) { return tr.cells[i].textContent.trim(); }
+  function zaehlen() {
+    var q = feld ? feld.value.trim().toLowerCase() : '';
+    var sichtbar = 0;
+    zeilen.forEach(function (tr) {
+      var treffer = !q || tr.getAttribute('data-suche').indexOf(q) !== -1;
+      tr.style.display = treffer ? '' : 'none';
+      if (treffer) sichtbar++;
+    });
+    if (zaehler) zaehler.textContent = {{ t('asset.packages_count', n='{n}', total='{total}')|tojson }}
+      .replace('{n}', sichtbar).replace('{total}', zeilen.length);
+  }
+  // : natuerlich sortieren - 3.9 vor 3.15, nicht alphabetisch.
+
+  Array.prototype.forEach.call(
+    tabelle.querySelectorAll('th.sort'), function (th) {
+      th.style.cursor = 'pointer';
+      th.addEventListener('click', function () {
+        var idx = spalte.call(th.parentNode.children, th);
+        var typ = th.getAttribute('data-typ');
+        var auf = th.getAttribute('data-richtung') !== 'asc';
+        zeilen.sort(function (x, y) {
+          var a = text(x, idx), b = text(y, idx), v;
+          if (typ === 'zahl') {
+            // : leere Zelle = keine Funde, sortiert vor die Zahlen.
+
+            var na = a === '' ? -1 : Number(a);
+            var nb = b === '' ? -1 : Number(b);
+            v = na - nb;
+          } else {
+            v = a.localeCompare(b, 'de',
+                  typ === 'version'
+                    ? {numeric: true, sensitivity: 'base'}
+                    : {sensitivity: 'base'});
+          }
+          return auf ? v : -v;
+        });
+        zeilen.forEach(function (tr) { tbody.appendChild(tr); });
+        Array.prototype.forEach.call(
+          tabelle.querySelectorAll('th.sort'), function (o) {
+            o.removeAttribute('data-richtung');
+            var p = o.querySelector('.pfeil');
+            if (p) p.textContent = '';
+          });
+        th.setAttribute('data-richtung', auf ? 'asc' : 'desc');
+        var pfeil = th.querySelector('.pfeil');
+        if (pfeil) pfeil.textContent = auf ? '▲' : '▼';
+        zaehlen();
+      });
+    });
+  if (feld) feld.addEventListener('input', zaehlen);
+  zaehlen();
+})();
+</script>
+
+</body>
+</html>

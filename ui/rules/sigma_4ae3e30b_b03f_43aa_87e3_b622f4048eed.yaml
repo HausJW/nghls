@@ -1,0 +1,29 @@
+id: sigma_4ae3e30b_b03f_43aa_87e3_b622f4048eed
+familie: extern
+title: Potential Arbitrary File Download Using Office Application
+level: high
+weight: 20
+mitre:
+- T1202
+type: match
+source: host
+query: ((((process:(*\EXCEL.EXE) OR process:(*\MSOXMLED.EXE) OR process:(*\POWERPNT.EXE) OR process:(*\WINWORD.exe)) OR (file_name_original:(Excel.exe) OR file_name_original:(msoxmled.exe) OR file_name_original:(POWERPNT.EXE) OR file_name_original:(WinWord.exe)))) AND ((command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4ae3e30b-b03f-43aa-87e3-b622f4048eed
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Beyu Denis, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential arbitrary file download using a Microsoft Office application
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Winword/
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Powerpnt/
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Excel/
+- https://lolbas-project.github.io/lolbas/Binaries/Msoxmled/
+- https://medium.com/@reegun/unsanitized-file-validation-leads-to-malicious-payload-download-via-office-binaries-202d02db7191

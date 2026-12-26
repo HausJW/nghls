@@ -1,0 +1,19 @@
+id: dns_tunnel
+familie: netz
+title: Viele Namen unter einer Domain (DNS-Tunnel)
+level: high
+weight: 20
+type: distinct
+source: dns
+window: 1h
+mitre: [T1071.004, T1048]
+# Tunneling braucht Antworten: der Client fragt hunderte erfundene Namen unter
+# derselben Domain. Ein CDN tut das nicht - dessen Namen sind in der Allowlist.
+when:
+  min_labels: 40
+  min_share: 0.6
+  count_min: 40
+suppress:
+  key: "tunnel:{asset}:{domain}"
+  minutes: 360
+text: "{asset} fragt {n} verschiedene Namen unter {domain} ab - Muster fuer einen DNS-Tunnel"

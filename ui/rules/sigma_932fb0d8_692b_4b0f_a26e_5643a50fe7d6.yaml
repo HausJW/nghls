@@ -1,0 +1,27 @@
+id: sigma_932fb0d8_692b_4b0f_a26e_5643a50fe7d6
+familie: extern
+title: Audio Capture via PowerShell
+level: medium
+weight: 12
+mitre:
+- T1123
+type: match
+source: host
+query: ((command_line:(*WindowsAudioDevice-Powershell-Cmdlet*) OR command_line:(*Toggle-AudioDevice*) OR command_line:(*Get-AudioDevice *) OR command_line:(*Set-AudioDevice *) OR command_line:(*Write-AudioDevice *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 932fb0d8-692b-4b0f-a26e-5643a50fe7d6
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects audio capture via PowerShell Cmdlet.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1123/T1123.md
+- https://eqllib.readthedocs.io/en/latest/analytics/ab7a6ef4-0983-4275-a4f1-5c6bd3c31c23.html
+- https://github.com/frgnca/AudioDeviceCmdlets

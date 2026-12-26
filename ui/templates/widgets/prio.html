@@ -1,0 +1,20 @@
+<section class="card prio-card">
+  <div class="prio-head">
+    <h2><a href="/alerts">{{ t('index.prio.title') }}</a></h2>
+    <span class="muted small">{{ t('index.prio.total_from', n=ueberblick.cases_text, total=ueberblick.alerts_offen_text) }}</span>
+  </div>
+  <div class="prio">
+    <a class="prio-item" href="/alerts?severity=critical"
+       title="{{ t('index.prio.critical_title') }}"><span class="sev sev-high">{{ t('sev.critical') }}</span>
+      <strong>{{ ueberblick.case_sev.critical }}</strong></a>
+    <a class="prio-item" href="/alerts?severity=high"
+       title="{{ t('index.prio.high_title') }}"><span class="sev sev-high">{{ t('sev.high') }}</span>
+      <strong>{{ ueberblick.case_sev.high }}</strong></a>
+    <a class="prio-item" href="/alerts?severity=medium"
+       title="{{ t('index.prio.medium_title') }}"><span class="sev sev-medium">{{ t('sev.medium') }}</span>
+      <strong>{{ ueberblick.case_sev.medium }}</strong></a>
+    <a class="prio-item" href="/alerts?severity=low"
+       title="{{ t('index.prio.low_title') }}"><span class="sev sev-low">{{ t('sev.low') }}</span>
+      <strong>{{ ueberblick.case_sev.low }}</strong></a>
+  </div>
+</section>

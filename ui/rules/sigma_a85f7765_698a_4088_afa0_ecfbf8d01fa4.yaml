@@ -1,0 +1,23 @@
+id: sigma_a85f7765_698a_4088_afa0_ecfbf8d01fa4
+familie: extern
+title: Potential Memory Dumping Activity Via LiveKD
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\livekd.exe) OR process:(*\livekd64.exe)) OR file_name_original:(livekd.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a85f7765-698a-4088-afa0-ecfbf8d01fa4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of LiveKD based on PE metadata or image name
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/livekd

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einrichtung - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<section class="card" id="fuehrung">
+  <h1>Einrichtung <span class="muted small">Station {{ st }} von 5</span></h1>
+  {% if msg_ok %}<div class="ok-box">{{ msg_ok }}</div>{% endif %}
+  {% if msg_fehler %}<div class="warn-box">{{ msg_fehler }}</div>{% endif %}
+  {% if modell_fehler %}
+  <div class="warn-box">{{ modell_fehler }}
+    <a href="/einrichtung?formular=1">Zum Formular</a></div>
+  {% elif assistent is defined and not assistent.nutzbar %}
+  <div class="warn-box">Das Modell antwortet nicht{% if assistent.grund %}
+    ({{ assistent.grund }}){% endif %}. Du kannst hier weitermachen oder
+    <a href="/einrichtung?formular=1">ins Formular wechseln</a>.</div>
+  {% endif %}
+  <p class="frage">{{ frage }}</p>
+  {% if st <= 4 %}
+  <form method="post" action="/einrichtung/assistent" class="antwort-form">
+    <textarea name="text" rows="3" placeholder="Antwort">{{ antwort }}</textarea>
+    <button type="submit" class="btn-primary">Senden</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if st == 1 and auswahl %}
+<section class="card">
+  <h2>Quellen</h2>
+  {% for name in auswahl %}
+  {% set p = pruefungen.get(name) %}
+  <section class="card" id="quelle-{{ name }}">
+    <h3>{{ {'unifi':'UniFi (UDM)','adguard':'AdGuard Home','pihole':'Pi-hole (v6)','proxmox':'Proxmox','ha':'Home Assistant'}.get(name, name) }}
+      {% if p and p.zustand == 'keine_daten' %}<span class="wizard-badge schlecht">verbunden, keine Daten</span>
+      {% elif p and p.ok %}<span class="wizard-badge">geprüft</span>
+      {% elif p and p.satz %}<span class="wizard-badge schlecht">abgelehnt</span>
+      {% elif q[name].gesetzt %}<span class="wizard-badge">eingerichtet</span>{% endif %}
+    </h3>
+    {% if p and p.satz %}<p class="hint">{{ p.satz }}</p>{% endif %}
+    <form method="post" action="/einrichtung/quelle/{{ name }}" class="quelle-form">
+      {% for feld, label in ([('url','Adresse')] if name == 'pihole'
+                              else [('url','Adresse'),('user','Benutzer')]) %}
+      <label>{{ label }}<input name="{{ feld }}" value="{{ q[name][feld] or '' }}"></label>
+      {% endfor %}
+      {% if name == 'unifi' %}
+      <label>Site<input name="site" value="{{ q[name].site or '' }}" placeholder="default"></label>
+      {% endif %}
+      <label>{% if name in ('proxmox','ha') %}Token{% else %}Passwort{% endif %}
+        <input type="password" name="{% if name in ('proxmox','ha') %}token{% else %}pass{% endif %}"
+               placeholder="{{ 'gesetzt - leer lassen zum Behalten' if q[name].gesetzt else 'eingeben' }}">
+      </label>
+      <div class="knopfreihe">
+        <button type="submit" name="aktion" value="pruefen" class="btn-sm">Verbindung prüfen</button>
+        <button type="submit" name="aktion" value="speichern" class="btn-primary">Speichern</button>
+      </div>
+    </form>
+  </section>
+  {% endfor %}
+</section>
+
+{% elif st == 2 %}
+<section class="card" id="schluessel">
+  <h2>Schlüssel (optional)</h2>
+  <p class="hint">Ohne Schlüssel läuft NGHLS auch - die Anreicherung wird
+    nur ungenauer. Leer lassen und überspringen ist in Ordnung.</p>
+  {% for name in ['otx','vt','nvd'] %}
+  {% set s = schluessel[name] %}
+  <div class="schluessel-zeile">
+    <div class="schluessel-kopf">
+      <strong>{{ schluessel_titel[name] }}</strong>
+      {% if s.gesetzt and s.gueltig %}<span class="wizard-badge">gültig</span>
+      {% elif s.gesetzt and s.grund not in ('gesetzt, noch nicht geprüft',) %}
+      <span class="wizard-badge schlecht">ungültig</span>
+      {% elif s.gesetzt %}<span class="wizard-badge">gesetzt</span>
+      {% else %}<span class="wizard-badge">fehlt</span>{% endif %}
+      <span class="hint">{{ s.grund }}</span>
+    </div>
+    <form method="post" action="/einrichtung/assistent/schluessel"
+          class="schluessel-form">
+      <input type="hidden" name="name" value="{{ name }}">
+      <input type="password" name="wert" autocomplete="off"
+             placeholder="{{ 'gesetzt - leer lassen zum Behalten' if s.gesetzt else 'Schlüssel' }}">
+      <button type="submit" class="btn-sm">Prüfen</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+
+{% elif st == 3 and vorschlag %}
+<section class="card">
+  <h2>Vorschlag</h2>
+  <p class="hint">{{ vorschlag.begruendung }}
+    {% if not vorschlag.sicher %}<strong>- geschätzt</strong>{% endif %}</p>
+  <form method="post" action="/einrichtung/netze">
+    <input type="hidden" name="station_weiter" value="1">
+    <label class="feld">Netze
+      <textarea name="netze" rows="4">{{ netze_text }}</textarea></label>
+    <p class="hint"><strong>Ohne Eintrag scannt NGHLS nichts.</strong>
+      Gesperrte Bereiche (deny) bleiben gesperrt.</p>
+    <button type="submit" class="btn-primary">Übernehmen</button>
+  </form>
+</section>
+
+{% elif st == 4 %}
+<section class="card" id="iot">
+  <h2>IoT-Netz</h2>
+  <p class="hint">Kameras, Drucker, Steuerungen. Optional - „keines“ ist
+    in Ordnung.</p>
+  <form method="post" action="/einrichtung/netze">
+    <input type="hidden" name="station_weiter" value="1">
+    <textarea name="netze" hidden>{{ netze_bestand }}</textarea>
+    {# B5: siehe einrichtung.html - beim ersten Start leer. #}
+
+    <label class="feld">IoT-Netz
+      {% if iot_auswahl %}
+      <select name="iot">
+        <option value="">keines</option>
+        {% for n in iot_auswahl %}
+        <option value="{{ n }}" {% if iot == n %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+      {% else %}
+      <input type="text" name="iot" value="{{ iot or '' }}"
+             placeholder="z. B. 192.0.2.0/24">
+      <span class="hint">Noch keine Geräte im Bestand - Netz von Hand
+        eintragen oder „keines" wählen.</span>
+      {% endif %}
+    </label>
+    <button type="submit" class="btn-primary">Übernehmen</button>
+  </form>
+</section>
+
+{% elif st == 5 %}
+<section class="card">
+  <h2>Erstes Gerät</h2>
+  {% if vorschlag and vorschlag.feld == 'geraet' %}
+  <p class="hint">Vorschlag: <strong>{{ vorschlag.wert }}</strong>
+    {% if not vorschlag.sicher %}- geschätzt{% endif %}</p>
+  {% endif %}
+  {% if befehl.verfuegbar %}
+  <p class="hint">Installieren:</p>
+  <pre class="befehl">{{ befehl.linux_install }}</pre>
+  <p class="hint">Token und Adresse:</p>
+  <pre class="befehl">{{ befehl.linux }}</pre>
+  <p class="hint">Windows: Token in
+    <code>C:\ProgramData\nghls\ghls-token.txt</code>, dann das Paket
+    installieren.</p>
+  <pre class="befehl">{{ befehl.windows }}</pre>
+  <p><a class="btn-sm" href="{{ befehl.download }}">Windows-Paket herunterladen</a></p>
+  <p class="hint">macOS:</p>
+  <pre class="befehl">{{ befehl.macos_install }}</pre>
+  <p><a class="btn-sm" href="{{ befehl.macos_download }}">macOS-Paket herunterladen</a></p>
+  {% else %}<p class="empty">{{ befehl.grund }}</p>{% endif %}
+  <form method="post" action="/einrichtung/assistent/agent">
+    <button type="submit" class="btn-sm">Status prüfen (60 s)</button>
+  </form>
+  <p class="hint">{% if agent.anzahl %}<strong>{{ agent.anzahl }} Geräte</strong>
+    melden sich{% if agent.geraete %}: {{ agent.geraete|join(', ') }}{% endif %}.
+    {% else %}Noch kein Gerät gemeldet.{% endif %}</p>
+</section>
+<section class="card">
+  <h2>Abschluss</h2>
+  <ul class="status-punkte">
+    <li>Quellen: <strong>{{ zusammenfassung.quellen|join(', ') or 'keine' }}</strong></li>
+    <li>Netze: <strong>{{ zusammenfassung.netze|join(', ') or 'keine' }}</strong>
+      {% if zusammenfassung.iot %}· IoT: <strong>{{ zusammenfassung.iot }}</strong>{% endif %}</li>
+    <li>Geräte im Index: <strong>{{ vorschau.assets }}</strong></li>
+    <li>Geräte mit Agent: <strong>{{ zusammenfassung.geraete }}</strong></li>
+  </ul>
+  <div class="knopfreihe">
+    <form method="post" action="/einrichtung/assistent/discovery">
+      <button type="submit" class="btn-primary">Discovery jetzt starten</button>
+    </form>
+    <form method="post" action="/einrichtung/fertig">
+      <button type="submit" class="btn-sm">Fertig</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+{% if st < 5 %}
+<div class="knopfreihe">
+  <form method="post" action="/einrichtung/assistent/weiter">
+    <button type="submit" class="btn-sm">Weiter</button>
+  </form>
+  <form method="post" action="/einrichtung/assistent/weiter">
+    <button type="submit" class="btn-sm">Überspringen</button>
+  </form>
+</div>
+{% endif %}
+
+<p class="hint"><a href="/einrichtung?formular=1">Lieber selbst einstellen</a></p>
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

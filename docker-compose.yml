@@ -1,0 +1,477 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.19.0
+    container_name: ndr-opensearch
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      # auf kleinen Kisten per.env kleiner setzbar (512m reicht fuer
+
+      # den Haushalt; 1g ist die Vorgabe fuer groessere Installationen).
+      - OPENSEARCH_JAVA_OPTS=${OPENSEARCH_JAVA_OPTS:--Xms1g -Xmx1g}
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    ports:
+      - "127.0.0.1:9200:9200"
+
+  ndr-collector:
+    build: ./dienste/collector
+    container_name: ndr-collector
+    restart: unless-stopped
+    environment:
+      # die Liste, die das Formular schreibt
+
+      - SOURCES_FILE=/app/data/sources.yaml
+      - LISTEN_PORT=5514
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - INDEX_NAME=ndr-syslog
+      # GEMESSEN - eine NICHT in sources.yaml eingetragene Quelle
+
+      # bekam UTC, ihre Ortszeit (14:19 CET) wurde als 14:19 UTC
+      # gespeichert - eine Stunde in der Zukunft. Der Collector braucht
+      # die Zone des Betreibers, sonst kann er sie nicht annehmen.
+      - DISPLAY_TZ=${DISPLAY_TZ:-Europe/Berlin}
+    ports:
+      - "5514:5514/udp"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+
+
+  ndr-ha-log:
+    build: ./dienste/collector
+    container_name: ndr-ha-log
+    restart: unless-stopped
+    command: ["python", "-u", "ha_log.py"]
+    environment:
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - INDEX_NAME=ndr-syslog
+      - HA_LOG_TAKT=30
+      - NGHLS_QUELLEN=/app/config/quellen.env
+      - SOURCES_FILE=/app/data/sources.yaml
+      - DISPLAY_TZ=${DISPLAY_TZ:-Europe/Berlin}
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+
+
+  ndr-netflow:
+    build: ./dienste/netflow
+    container_name: ndr-netflow
+    restart: unless-stopped
+    environment:
+      - LISTEN_PORT=2055
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - INDEX_NAME=ndr-flow
+    ports:
+      - "2055:2055/udp"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  ndr-discovery:
+    # Kontext ist das Repo - die Auswerter aus collector/ gehoeren
+
+    # mit ins Bild (pbs_alarme.py, ha_namen.py).
+    build:
+      context: .
+      dockerfile: dienste/discovery/Dockerfile
+    container_name: ndr-discovery
+    restart: unless-stopped
+    environment:
+      - UNIFI_URL=${UNIFI_URL:-}
+      - UNIFI_USER=${UNIFI_USER:-}
+      - UNIFI_PASS=${UNIFI_PASS:-}
+      - UNIFI_SITE=default
+      # nur jetzt verbundene Clients (keine Leichen bei der ersten Einrichtung)
+
+      - UNIFI_NUR_ONLINE=${UNIFI_NUR_ONLINE:-true}
+      # KEINE Quellen-Zugangsdaten in der Umgebung. Die Sammler
+
+      # lesen sie aus /app/config/quellen.env - dieselbe Ablage, die der
+      # Einrichtungsassistent schreibt. Die Umgebung war der zweite Weg
+      # und damit die zweite Wahrheit: wer in der Oberflaeche eintrug,
+      # wirkte je nach Dienst gar nicht. Umgebung bleibt nur Bootstrap
+      # (.env.example), nicht der Betriebsweg.
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - INDEX_NAME=ndr-assets
+      - POLL_SECONDS=300
+      # Fritzbox (URL, Benutzer, Passwort aus.env)
+
+      - FRITZBOX_URL=${FRITZBOX_URL:-}
+      - FRITZBOX_USER=${FRITZBOX_USER:-}
+      - FRITZBOX_PASS=${FRITZBOX_PASS:-}
+      # nur Geraete in diesem Prefix uebernehmen
+
+      - INTERNAL_CIDR=${INTERNAL_CIDR:-10.0.0.0/8,172.16.0.0/12,192.0.2.0/24}
+      - T124_WAN_IP=${T124_WAN_IP:-}
+      - T124_TAKT_S=${T124_TAKT_S:-21600}
+      # die Datei, die der Einrichtungsassistent schreibt
+
+      - NGHLS_QUELLEN=/app/config/quellen.env
+      # „Discovery jetzt starten" aus der Oberfläche
+
+      - DISCOVERY_TRIGGER=/app/data/discovery.jetzt
+      # Proxmox Backup Server. Die Werte schreibt der Assistent in
+
+      # quellen.env; die Umgebung ist nur Bootstrap, wie bei den anderen
+      # Quellen. Ohne sie steht die Quelle auf "nicht eingerichtet".
+      # -Nachtrag: ein Token (`benutzer@pbs!tokenname:geheim`), wie
+
+      # ihn der Nutzer in der Oberflaeche eintraegt. Der Knoten kommt aus
+      # der API, nicht aus der Umgebung.
+      - PBS_URL=${PBS_URL:-}
+      - PBS_TOKEN=${PBS_TOKEN:-}
+      - PBS_TAKT=${PBS_TAKT:-300}
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  ndr-dns:
+    build: ./dienste/dns
+    container_name: ndr-dns
+    restart: unless-stopped
+    environment:
+      # KEINE Quellen-Zugangsdaten hier. GEMESSEN 03.12.:
+
+      #   docker exec ndr-dns env  ->  ADGUARD_URL=https://…
+      #                                 ADGUARD_USER=adadmin
+      # Der Benutzer war sogar FEST verdrahtet ("adadmin"), nicht aus der
+      # .env. Wer in der Oberflaeche einen anderen eintraegt, haette nichts
+      # gemerkt - der Dienst nahm weiter den hier.
+      #
+      # Gelesen wird /app/config/quellen.env (mount unten, NGHLS_QUELLEN).
+      # Umgebung ist nur Bootstrap fuer eine frische Installation.
+      - NGHLS_QUELLEN=/app/config/quellen.env
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - INDEX_NAME=ndr-dns
+      - SYSLOG_DEST=ndr-collector:5514
+      - POLL_SECONDS=10
+      - QUERY_LIMIT=1000
+      # NGHLS_QUELLEN stand hier ZWEIMAL (Zeile 130 und 137).
+
+      # Compose nimmt die letzte, aber zwei Zeilen fuer dieselbe
+      # Variable sind eine Einladung zum Widerspruch.
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
+      ndr-collector:
+        condition: service_started
+
+  ndr-ui:
+    build:
+      # GEMESSEN - `/app/einrichtung.py` importiert `fritzbox`, aber
+
+      # der Baukontext war `./ui`. Die Datei liegt in `discovery/` und war
+      # im ndr-ui-Image nie vorhanden:
+      #     ModuleNotFoundError: No module named 'fritzbox'
+      # Die Fritzbox-Pruefung im Assistenten fand das Modul also nie.
+      # Kontext jetzt das Repo; das Dockerfile kopiert nur `ui/` und die
+      # zwei gemeinsamen Module.
+      context: .
+      dockerfile: ui/Dockerfile
+      # Der Commit kommt beim BAU ins Bild. Bisher stand er nur in
+
+      # ui/COMMIT, die aktualisieren.sh beim Update schreibt - das Bild
+      # trug also den Stand des Hosts, nicht den des Builds.
+      args:
+        NGHLS_COMMIT: ${NGHLS_COMMIT:-}
+    container_name: ndr-ui
+    restart: unless-stopped
+    healthcheck:
+      # -6: ohne Healthcheck hiess `service_started` nur "Prozess
+
+      # gestartet". /healthz antwortet 200 (gemessen); /health gibt 302.
+      test: ["CMD", "python", "-c", "import sys,urllib.request;sys.exit(0 if urllib.request.urlopen(sys.argv[1],timeout=6).status==200 else 1)", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 8s
+      start_period: 20s
+      retries: 3
+    environment:
+      - INGEST_INTERN=${INGEST_INTERN:-}
+      # Kurzkennung des Standes fuer die Fusszeile. Leer = Auslieferung.
+
+      - NGHLS_COMMIT=${NGHLS_COMMIT:-}
+      # Pfad der Installation fuer den Passwort-Hinweis.
+
+      - NGHLS_INSTALL_DIR=${NGHLS_INSTALL_DIR:-}
+      # Auf dem Bauhof ist der Update-Knopf aus. NGHLS_ENTWICKLUNG=1
+
+      # in .env -> Endpunkt antwortet 403, Oberflaeche zeigt keinen Knopf.
+      - NGHLS_ENTWICKLUNG=${NGHLS_ENTWICKLUNG:-0}
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      # der oeffentliche Name. Leer = nur IP und Port.
+
+      - PUBLIC_URL=${PUBLIC_URL:-}
+      - PUBLIC_INGEST_URL=${PUBLIC_INGEST_URL:-}
+      - DISPLAY_TZ=Europe/Berlin
+      - SOURCES_FILE=/app/data/sources.yaml
+      # Anmeldung. Standard an; false nur fuer die Entwicklung.
+
+      - NGHLS_ANMELDUNG_PFLICHT=${NGHLS_ANMELDUNG_PFLICHT:-true}
+      - NGHLS_SESSION_SECRET=${NGHLS_SESSION_SECRET:-}
+      - NGHLS_SITZUNG_STUNDEN=${NGHLS_SITZUNG_STUNDEN:-12}
+      - OTX_API_KEY=${OTX_API_KEY:-}
+      - VT_API_KEY=${VT_API_KEY:-}
+      - VT_MIN_SCORE=20
+      # Berichte verschicken. Passwort und Bot-Token kommen NUR von hier.
+
+      - BERICHT_KANAL=${BERICHT_KANAL:-kein}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - SMTP_TO=${SMTP_TO:-}
+      - SMTP_TLS=${SMTP_TLS:-true}
+      - TELEGRAM_TOKEN=${TELEGRAM_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+      # Zieldatei liegt im gemounteten data-Verzeichnis, kein
+
+      # Einzeldatei-Mount mehr (Docker legte dort sonst ein Verzeichnis an).
+      - SCAN_TARGETS=/app/data/ziele.yaml
+    volumes:
+      - ./data:/app/data
+      # SSH-Kennwort des Scan-Zugangs - eigene Datei (0600), nie im
+
+      # Auftragsdokument. Die UI schreibt, der Scanner liest und loescht.
+      - scan-secrets:/app/secrets
+      # Quellen-Zugangsdaten. Die UI schreibt, der Connector liest (nur lesend).
+
+      - ./config:/app/config
+      # Repo-Stand lesbar machen - die Systemseite vergleicht
+
+      # ui/VERSION im Repo mit der Version im Image. Nur lesend.
+      - ./ui:/repo-ui:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  ndr-scanner:
+    build: ./dienste/scanner
+    container_name: ndr-scanner
+    restart: unless-stopped
+    # host-Netzwerk: nmap muss die VLANs erreichen, ohne Bridge-Gefummel.
+    network_mode: host
+    # -2: Der Container laeuft als eigener Benutzer (USER nghls im
+
+    # Dockerfile). Die Capabilities fuer nmap stehen weiter unten bei
+    # cap_add - dort waren sie schon, bevor es den Benutzer gab.
+    environment:
+      # Kein Standardwert: Eine frische Installation ohne .env soll NICHT stumm
+      # auf eine fremde IP zeigen, sondern gar nicht starten.
+      - OS_HOST=${OS_HOST:?OS_HOST fehlt in .env}
+      - OS_PORT=${OS_PORT:-9200}
+      # ohne Key antwortet NVD nur mit 5 Anfragen je 30 s. Leer ist
+
+      # erlaubt - dann laeuft der Scan langsamer, aber er laeuft.
+      - NVD_API_KEY=${NVD_API_KEY:-}
+      # Zieldatei im gemounteten data-Verzeichnis.
+
+      - TARGETS_FILE=/app/data/ziele.yaml
+      # Schreibort fuer die Erst-Anlage (eigenes Volume).
+
+      - TARGETS_LOCAL=/app/ziele/ziele.yaml
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      # GEMESSEN - `./data:/app/data` mit data 750 nghls:nghls war
+
+      # fuer den Scanner (uid 10001) nicht lesbar: "[targets] nicht lesbar:
+      # [Errno 13] Permission denied: '/app/data/ziele.yaml'" und "0 erlaubt"
+      # -> jede Freigabe abgelehnt. Jetzt: die EINE Datei lesend gemountet,
+      # data bleibt 750. Schreibort fuer die Erst-Anlage ist ein eigenes
+      # Volume (der Scanner legt dort aus der Vorlage an, wenn die Datei
+      # fehlt oder ein Mount-Verzeichnis ist).
+      - ./data/ziele.yaml:/app/data/ziele.yaml:ro
+      - scanner-ziele:/app/ziele
+      # SSH-Kennwort aus der Secret-Datei (UI schreibt, Scanner liest
+
+      # und loescht nach dem Lauf).
+      - scan-secrets:/app/secrets
+
+  # Waechter: prueft, ob das System noch arbeitet. Kein Reparieren - nur melden.
+  ndr-waechter:
+    build: ./dienste/waechter
+    container_name: ndr-waechter
+    restart: unless-stopped
+    environment:
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - CHECK_SECONDS=${CHECK_SECONDS:-300}
+      # Adresse dieses Hosts, damit der Alarm auf der Geraeteseite landet.
+      - NGHLS_HOST_IP=${NGHLS_HOST_IP:-}
+    volumes:
+      # nur lesend: er schaut, er fasst nichts an
+      # GEMESSEN - `:ro` begrenzt den DATEImount, nicht die
+
+      # API. Ueber den Socket sind beliebige Docker-Aktionen moeglich,
+      # also praktisch root.
+      # Geprueft, was der Waechter wirklich braucht: genau EINE
+      # Anfrage, `GET /containers/json?all=1` (container_stand() in
+      # waechter.py). Lesend, keine Aenderung.
+      # Ein Proxy waere besser, kostet aber einen eigenen Dienst. Der
+      # Socket bleibt deshalb - mit dieser Begruendung und dem
+      # Hinweis, dass der Waechter-Container wie root zu behandeln ist.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  ndr-ingest:
+    build: ./dienste/ingest
+    container_name: ndr-ingest
+    restart: unless-stopped
+    # GEMESSEN - `NGHLS_SESSION_SECRET` stand nur bei ndr-ui. Der
+
+    # Ingest stellt aber die Einmal-Codes aus und hatte keinen Wert:
+    #     POST /api/agenten/einmal-token -> 503 "Server ohne
+    #     Sitzungsgeheimnis - Einmal-Codes aus Sperre"
+    # Damit war der Einmal-Code auf JEDER frischen Installation tot.
+    # Der Wert kommt jetzt aus derselben .env wie bei der UI.
+    healthcheck:
+      # -6: /health gibt 200 (gemessen). Seit auch 503,
+
+      # wenn OpenSearch fehlt oder INGEST_TOKEN leer ist.
+      test: ["CMD", "python", "-c", "import sys,urllib.request;sys.exit(0 if urllib.request.urlopen(sys.argv[1],timeout=6).status==200 else 1)", "http://localhost:8090/health"]
+      interval: 30s
+      timeout: 8s
+      start_period: 20s
+      retries: 3
+    environment:
+      - INGEST_INTERN=${INGEST_INTERN:-}
+      # B1: kein `:?` mehr - der Dienst sagt selbst, was fehlt.
+
+      # Compose brach mit einer Meldung ab, die den Namen nennt, aber
+      # nicht den Weg. `install.sh` erzeugt das Token; wer `docker
+      # compose up` direkt tippt, bekommt jetzt eine Anleitung.
+      - INGEST_TOKEN=${INGEST_TOKEN:-}
+      # ohne diesen Wert gibt die Aufnahme ohne Sitzung keinen
+
+      # Einmal-Code aus - der Download scheiterte bei „Anmeldung aus".
+      - NGHLS_ANMELDUNG_PFLICHT=${NGHLS_ANMELDUNG_PFLICHT:-true}
+      # der Ingest stellt die Einmal-Codes aus.
+
+      - NGHLS_SESSION_SECRET=${NGHLS_SESSION_SECRET:-}
+      # Betreiber-Schluessel fuer den Agenten-Einzeiler.
+
+      # Er darf nur Pakete laden - nicht Ereignisse einreichen.
+      - INSTALL_KEY=${INSTALL_KEY:-}
+      - INGEST_PORT=8090
+      # Name, unter dem Agenten sich melden.
+
+      - PUBLIC_URL=${PUBLIC_URL:-}
+      - PUBLIC_INGEST_URL=${PUBLIC_INGEST_URL:-}
+      - HOST_IP=${NGHLS_HOST_IP:-}
+      - OS_HOST=opensearch
+      - OS_PORT=9200
+      - INDEX_NAME=ndr-host
+      # /agent/download baut das Zip aus agent/. Der Build-Kontext ist
+
+      # ./ingest, also liegen die Dateien nicht im Image. Nur lesend mounten.
+      - REPO_DIR=/repo
+    volumes:
+      # GEMESSEN - `./:/repo:ro` gab dem Ingest das GANZE Repo
+
+      # samt .env. Fuer den Agenten-Download reichen agent/ und
+      # werkzeuge/ (BASIS_ORTE in agent_endpunkte.py: /repo, /app).
+      - ./agent:/repo/agent:ro
+      - ./werkzeuge:/repo/werkzeuge:ro
+    ports:
+      - "8090:8090"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  ndr-pakete:
+    # GEMESSEN - `build:./dienste/pakete` machte `pakete/` zum einzigen
+
+    # Baukontext. `pakete/job.py` importiert aber `seiten` aus
+    # `scanner/seiten.py` - die Datei war im Image nicht da, und
+
+    # der Container startete alle 30 s neu:
+    #     ModuleNotFoundError: No module named 'seiten'
+    # Der Baukontext ist jetzt das Repo; das Dockerfile kopiert nur die
+    # Ordner, die dieser Dienst braucht.
+    build:
+      context: .
+      dockerfile: dienste/pakete/Dockerfile
+    container_name: ndr-pakete
+    restart: unless-stopped
+    environment:
+      # .env fuehrt OS_HOST=127.0.0.1 (fuer Werkzeuge auf dem Host).
+
+      # Im Container zeigt das auf sich selbst - der Paketbauer lief seit
+      # Tagen in Connection refused, und der Waechter meldete zu Recht
+      # "pakete lief zuletzt vor 133 Stunden".
+      - OS_HOST=opensearch
+      - OS_PORT=${OS_PORT:-9200}
+      # GEMESSEN - hier stand fest 86400. Damit lief die
+
+      # Auswertung einmal taeglich, egal was der Code als Vorgabe hatte:
+      # ein frisch installierter Agent stand bis zu 24 h ohne Befunde da.
+      - PAKETE_TAKT=${PAKETE_TAKT:-600}
+    volumes:
+      # Cache fuer Tracker (86 MB) und MSRC - sonst laedt der Dienst
+      # bei jedem Neustart alles neu.
+      - pakete-cache:/app/data
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  ndr-cloudflare:
+    build: ./dienste/cloudflare
+    container_name: ndr-cloudflare
+    restart: unless-stopped
+    environment:
+      - OS_URL=http://opensearch:9200
+      - NGHLS_QUELLEN=/app/config/quellen.env
+      - CLOUDFLARE_TAKT_CONFIG=600
+      - CLOUDFLARE_TAKT_ANALYTICS=900
+    volumes:
+      # Nur lesen: der Token wird in der Oberflaeche geschrieben.
+
+      - ./config:/app/config:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+volumes:
+  scan-secrets:
+  scanner-ziele:
+  pakete-cache:
+  opensearch-data:

@@ -1,0 +1,27 @@
+id: sigma_fcc6d700_68d9_4241_9a1a_06874d621b06
+familie: extern
+title: Suspicious File Created Via OneNote Application
+level: high
+weight: 20
+type: match
+source: host
+query: ((process:(*\onenote.exe) OR process:(*\onenotem.exe) OR process:(*\onenoteim.exe)) AND target_filename:(*\AppData\Local\Temp\OneNote\*) AND (target_filename:(*.bat) OR target_filename:(*.chm) OR target_filename:(*.cmd) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.htm) OR target_filename:(*.html) OR target_filename:(*.js) OR target_filename:(*.lnk) OR target_filename:(*.ps1) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.wsf)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fcc6d700-68d9-4241-9a1a-06874d621b06
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious files created via the OneNote application. This could indicate a potential malicious ".one"/".onepkg" file was executed as seen being used in malware activity in the wild
+references:
+- https://www.bleepingcomputer.com/news/security/hackers-now-use-microsoft-onenote-attachments-to-spread-malware/
+- https://blog.osarmor.com/319/onenote-attachment-delivers-asyncrat-malware/
+- https://twitter.com/MaD_c4t/status/1623414582382567424
+- https://labs.withsecure.com/publications/detecting-onenote-abuse
+- https://www.trustedsec.com/blog/new-attacks-old-tricks-how-onenote-malware-is-evolving/

@@ -1,0 +1,26 @@
+id: sigma_b243b280_65fe_48df_ba07_6ddea7646427
+familie: extern
+title: Discovery of a System Time
+level: low
+weight: 5
+mitre:
+- T1124
+type: match
+source: host
+query: (((process:(*\net.exe) OR process:(*\net1.exe)) AND command_line:(*time*)) OR (process:(*\w32tm.exe) AND command_line:(*tz*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b243b280-65fe-48df-ba07-6ddea7646427
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Identifies use of various commands to query a systems time. This technique may be used before executing a scheduled task or to discover the time zone of a target system.
+references:
+- https://eqllib.readthedocs.io/en/latest/analytics/fcdb99c2-ac3c-4bde-b664-4b336329bed2.html
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1124/T1124.md

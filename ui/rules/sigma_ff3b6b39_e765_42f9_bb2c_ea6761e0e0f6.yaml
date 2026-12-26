@@ -1,0 +1,24 @@
+id: sigma_ff3b6b39_e765_42f9_bb2c_ea6761e0e0f6
+familie: extern
+title: Mstsc.EXE Execution From Uncommon Parent
+level: high
+weight: 20
+type: match
+source: host
+query: (((parent_process:(*\brave.exe) OR parent_process:(*\CCleanerBrowser.exe) OR parent_process:(*\chrome.exe) OR parent_process:(*\chromium.exe) OR parent_process:(*\firefox.exe) OR parent_process:(*\iexplore.exe) OR parent_process:(*\microsoftedge.exe) OR parent_process:(*\msedge.exe) OR parent_process:(*\opera.exe) OR parent_process:(*\vivaldi.exe) OR parent_process:(*\whale.exe) OR parent_process:(*\outlook.exe))) AND ((process:(*\mstsc.exe) OR file_name_original:(mstsc.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ff3b6b39-e765-42f9-bb2c-ea6761e0e0f6
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential RDP connection via Mstsc using a local ".rdp" file located in suspicious locations.
+references:
+- https://www.blackhillsinfosec.com/rogue-rdp-revisiting-initial-access-methods/
+- https://web.archive.org/web/20230726144748/https://blog.thickmints.dev/mintsights/detecting-rogue-rdp/

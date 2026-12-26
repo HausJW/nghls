@@ -1,0 +1,24 @@
+id: sigma_9d779ce8_5256_4b13_8b6f_b91c602b43f4
+familie: extern
+title: Named Pipe Created Via Mkfifo
+level: low
+weight: 5
+type: match
+source: host
+query: (process:(*/mkfifo))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9d779ce8-5256-4b13-8b6f-b91c602b43f4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new named pipe using the "mkfifo" utility
+references:
+- https://dev.to/0xbf/use-mkfifo-to-create-named-pipe-linux-tips-5bbk
+- https://www.mandiant.com/resources/blog/barracuda-esg-exploited-globally

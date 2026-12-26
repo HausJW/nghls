@@ -1,0 +1,5 @@
+{% set p = request.url.path %}
+<nav class="tabbar" aria-label="{{ t('nav.rules') }}">
+  <a href="/rules" class="tab {{ 'aktiv' if p.startswith('/rules') else '' }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>{{ t('nav.rules.detection') }}</span></a>
+  <a href="/whitelist" class="tab {{ 'aktiv' if p.startswith('/whitelist') else '' }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>{{ t('nav.whitelist') }}</span></a>
+</nav>

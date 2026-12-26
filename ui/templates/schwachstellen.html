@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.vulnerabilities') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_tabs_schwach.html" %}
+
+{% if fehler %}
+<div class="warn-box">{{ fehler }}</div>
+{% endif %}
+
+<section class="card">
+  <div class="kopf-zeile">
+    <h2>{{ t('vuln.heading') }} <span class="muted">{{ t('vuln.subtitle') }}</span></h2>
+    <a class="btn-sm" href="/scan/konfigurieren">{{ t('vuln.scan') }}</a>
+  </div>
+  <p class="hint">{{ t('vuln.hint') }}</p>
+
+  <div class="kpis">
+    <div class="kpi{{ ' kpi-alarm' if kopf.ausnutzbar }}"><div class="label">{{ t('vuln.kpi.exploitable') }}</div>
+      <div class="value">{{ kopf.ausnutzbar }}</div>
+      <div class="sub">{{ t('vuln.kpi.exploitable_sub') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('vuln.kpi.packages') }}</div>
+      <div class="value">{{ kopf.pakete }}</div>
+      <div class="sub">{{ t('vuln.kpi.packages_sub') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('vuln.kpi.devices') }}</div>
+      <div class="value">{{ kopf.geraete }}</div>
+      <div class="sub">{{ t('vuln.kpi.devices_sub') }}</div></div>
+    <div class="kpi{{ ' kpi-alarm' if kopf.kev }}"><div class="label">{{ t('vuln.kpi.exploited') }}</div>
+      <div class="value">{{ kopf.kev }}</div>
+      <div class="sub">{{ t('vuln.kpi.exploited_sub', n=kopf.kev_cves) }}</div></div>
+  </div>
+</section>
+
+<nav class="detail-tabs" aria-label="{{ t('fund.tabs') }}">
+  <a href="/schwachstellen?ansicht=funde" class="{% if ansicht == 'funde' %}aktiv{% endif %}"
+     {% if ansicht == 'funde' %}aria-current="page"{% endif %}>{{ t('fund.tab') }}</a>
+  <a href="/schwachstellen?ansicht=themen" class="{% if ansicht == 'themen' %}aktiv{% endif %}"
+     {% if ansicht == 'themen' %}aria-current="page"{% endif %}>{{ t('vuln.tab.topics') }}</a>
+</nav>
+
+{% if ansicht == 'funde' %}
+<section class="card" id="funde">
+  <div class="kopf-zeile">
+    <h2>{{ t('fund.heading') }}
+      <span class="muted">{{ t('fund.device.summary', n=geraete.geraete, gruppen=geraete.schwachstellen, offen=geraete.ausnutzbar) }}</span></h2>
+  </div>
+  <p class="hint">{{ t('fund.device.hint') }}</p>
+  {% if geraete.abgeschnitten %}
+  <p class="hint">{{ t('fund.device.truncated') }}</p>
+  {% endif %}
+
+  {% if geraete.zeilen %}
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead><tr><th>{{ t('common.asset') }}</th>
+      <th class="num">{{ t('fund.device.vulns') }}</th>
+      <th class="num">{{ t('fund.device.exploitable') }}</th>
+      <th class="num">{{ t('fund.device.kev') }}</th>
+      <th>{{ t('fund.device.level') }}</th>
+      <th>{{ t('fund.device.last_seen') }}</th></tr></thead>
+    <tbody>
+    {% for g in geraete.zeilen %}
+      <tr class="zeile-klick" onclick="location.href='/schwachstellen/geraet/{{ g.ip|urlencode }}'">
+        <td><a href="/schwachstellen/geraet/{{ g.ip|urlencode }}">{{ g.name }}</a>
+          {% if g.name != (g.ip_anzeige or g.ip) %}<div class="small muted">{{ g.ip_anzeige or g.ip }}</div>{% endif %}</td>
+        <td class="num">{% if g.schwachstellen %}<strong>{{ g.schwachstellen }}</strong>{% else %}0{% endif %}
+          <div class="small muted">{{ t('fund.device.cves', n=g.cves) }}</div></td>
+        <td class="num">{% if g.ausnutzbar %}<strong>{{ g.ausnutzbar }}</strong>{% else %}0{% endif %}</td>
+        {# Zahlen zeigen 0, eine fehlende Kategorie zeigt „-“ mit Grund. #}
+
+        <td class="num">{% if g.kev %}<strong class="warn">{{ g.kev }}</strong>{% else %}0{% endif %}</td>
+        <td class="small">{% if g.stufe == '-' %}{% if g.kev %}<span title="{{ t('fund.device.kev_no_cvss_title') }}">{{ t('fund.device.kev_no_cvss') }}</span>{% else %}<span title="{{ t('fund.no_cvss') }}">-</span>{% endif %}{% else %}{% set ssev = {'kritisch': 'critical', 'hoch': 'high', 'mittel': 'medium', 'niedrig': 'low'}.get(g.stufe, 'info') %}<span class="sev sev-{{ ssev }}">{{ t('fund.level.' ~ g.stufe, default=g.stufe) }}</span>{% endif %}</td>
+        <td class="small muted"{% if g.zuletzt_quelle == 'stand' %} title="{{ t('fund.device.last_seen_stand') }}"{% endif %}>{{ g.zuletzt }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ t('fund.empty') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if ansicht == 'themen' %}
+{% if liste.ausnutzbar %}
+<section class="card" id="ausnutzbar">
+  <div class="kopf-zeile">
+    <h2>{{ t('vuln.exploitable_title') }}
+      <span class="muted">({{ liste.ausnutzbar|length }})</span></h2>
+  </div>
+  <p class="hint">{{ t('vuln.exploitable_hint') }}</p>
+  <table class="assets">
+    <thead><tr><th>CVE</th>
+      <th>{{ t('vuln.col.package') }}</th>
+      <th class="num">EPSS</th>
+      <th class="num">CVSS</th>
+      <th>{{ t('vuln.col.fix') }}</th></tr></thead>
+    <tbody>
+    {% for g in liste.ausnutzbar %}
+      <tr>
+        <td><a href="/schwachstellen/{{ g.cve|urlencode }}?ansicht=themen{% if liste.qs %}&{{ liste.qs }}{% endif %}">{{ g.cve }}</a></td>
+        <td>{{ g.quelle_paket or g.produkt }}</td>
+        <td class="num">{{ '%.1f'|format((g.epss or 0) * 100) }} %</td>
+        <td class="num">{{ '%.1f'|format(g.cvss or 0) }}</td>
+        <td>{{ g.fix or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% if liste.pakete %}
+<section class="card" id="pakete">
+  <div class="kopf-zeile">
+    <h2>{{ t('vuln.packages_title') }}
+      <span class="muted">{{ t('vuln.packages_sub', n=liste.pakete|length, findings=liste.funde) }}</span></h2>
+  </div>
+  <p class="hint">{{ t('vuln.packages_hint') }}</p>
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead><tr><th>{{ t('vuln.col.package') }}</th>
+      <th class="num">{{ t('vuln.kpi.cves') }}</th>
+      <th class="num">{{ t('vuln.kpi.findings') }}</th>
+      <th class="num">{{ t('vuln.col.cvss') }}</th>
+      <th>{{ t('vuln.col.fix') }}</th></tr></thead>
+    <tbody>
+    {% for p in liste.pakete %}
+      <tr>
+        <td>{{ p.paket }}</td>
+        <td class="num">{{ p.cves }}</td>
+        <td class="num">{{ p.funde }}</td>
+        <td class="num">{{ p.cvss_text or '-' }}</td>
+        <td>{{ p.fix or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+<section class="card">
+  <div class="kopf-zeile">
+    <h2>{{ t('vuln.topics_title') }}
+      <span class="muted">{{ t('vuln.topics_sub', findings=liste.funde, devices=liste.geraete, cves=liste.cves_echt) }}{% if liste.ohne_cve %}{{ t('vuln.topics_sub_no_cve', n=liste.ohne_cve) }}{% endif %}</span></h2>
+  </div>
+
+  <form method="get" class="filters">
+    <input type="hidden" name="ansicht" value="themen">
+    <select name="quelle">
+      <option value="">{{ t('asset.all_sources') }}</option>
+      <option value="paket" {% if filter.quelle == 'paket' %}selected{% endif %}>{{ t('vuln.source.paket') }}</option>
+      <option value="scan" {% if filter.quelle == 'scan' %}selected{% endif %}>{{ t('vuln.source.scan') }}</option>
+    </select>
+    <input type="text" name="geraet" value="{{ filter.geraet }}"
+           placeholder="{{ t('vuln.device_placeholder') }}">
+    <input type="text" name="produkt" value="{{ filter.produkt }}"
+           placeholder="{{ t('vuln.product') }}">
+    <div class="filter-gruppe">
+      <span class="filter-titel">{{ t('vuln.filter_risk') }}</span>
+      <label class="checkbox">
+        <input type="checkbox" name="nur_kev" value="1"
+               {% if filter.nur_kev %}checked{% endif %}>
+        {{ t('vuln.only_kev_active') }}
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" name="nur_aktiv" value="1"
+               {% if filter.nur_aktiv %}checked{% endif %}>
+        {{ t('vuln.only_active') }}
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" name="nur_epss" value="1"
+               {% if filter.nur_epss %}checked{% endif %}>
+        {{ t('vuln.only_epss') }}
+      </label>
+    </div>
+    <button type="submit">{{ t('common.apply') }}</button>
+    {% if filter.quelle or filter.geraet or filter.produkt or filter.nur_kev or filter.nur_aktiv or filter.nur_epss %}
+    <a href="/schwachstellen?ansicht=themen" class="reset">{{ t('common.reset') }}</a>
+    {% endif %}
+  </form>
+
+  {% if filter.quelle or filter.geraet or filter.produkt or filter.nur_kev or filter.nur_aktiv or filter.nur_epss %}
+  <p class="hint">{{ t('vuln.filtered', findings=liste.funde, cves=liste.cves, devices=liste.geraete) }}</p>
+  {% endif %}
+
+  {% if liste.zeilen %}
+  <details class="cve-details">
+  <summary>{{ t('vuln.cve_details', n=liste.cves) }}</summary>
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead>
+      <tr><th>CVE</th><th>{{ t('vuln.product') }}</th><th>{{ t('vuln.col.exploitation') }}</th>
+        <th class="num">CVSS</th><th class="num">EPSS</th>
+        <th class="num">{{ t('vuln.kpi.devices') }}</th><th>{{ t('vuln.col.fix') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for g in liste.zeilen %}
+      <tr>
+        <td>{% if g.cve.startswith('CVE-') %}
+          <a href="/schwachstellen/{{ g.cve|urlencode }}?ansicht=themen{% if liste.qs %}&{{ liste.qs }}{% endif %}">
+            <code>{{ g.cve }}</code></a>
+          {% else %}<span class="muted">{{ g.cve }} ({{ t('vuln.finding_one', n=g.funde) if g.funde == 1 else t('vuln.finding_many', n=g.funde) }})</span>{% endif %}
+          {% if g.cve.startswith('CVE-') %}
+          <div class="small muted">{{ t('vuln.finding_one', n=g.funde) if g.funde == 1 else t('vuln.finding_many', n=g.funde) }}</div>
+          {% endif %}
+        </td>
+        <td class="produkt-zelle" title="{{ g.produkt }}{% if g.version %} · {{ g.version }}{% endif %}">
+          {{ g.produkt }}
+          {% if g.version %}<span class="neben">{{ t('vuln.version', v=g.version) }}</span>{% endif %}
+        </td>
+        <td>
+          {% if g.ausnutzung == 'kev' %}
+          <span class="sev sev-high">{{ t('vuln.exploited') }}</span>
+          <div class="small muted">
+            {% if g.kev_seit != '-' %}{{ t('vuln.since', date=g.kev_seit) }}{% endif %}
+            {% if g.kev_faellig != '-' %} · {{ t('vuln.due', date=g.kev_faellig) }}{% endif %}
+          </div>
+          {% if g.kev_ransomware %}
+          <span class="rule-tag">Ransomware</span>
+          {% endif %}
+          {% elif g.ausnutzung == 'active' %}
+          <span class="sev sev-high">{{ t('vuln.active_exploited') }}</span>
+          <div class="small muted">SSVC</div>
+          {% elif g.ausnutzung == 'poc' %}
+          <span class="rule-tag">{{ t('vuln.poc_known') }}</span>
+          {% elif g.ausnutzung == 'epss' %}
+          <span class="rule-tag">{{ t('vuln.exploitable') }}</span>
+          {% else %}
+          <span class="muted">-</span>
+          {% endif %}
+        </td>
+        <td class="num">{{ g.cvss_text }}
+          {% if g.cvss_quelle %}
+          <span class="quelle {{ 'cisa' if g.cvss_quelle == 'CISA' else '' }}">{{ g.cvss_quelle }}</span>
+          {% endif %}
+        </td>
+        <td class="num">{{ g.epss_text }}</td>
+        <td class="num">{{ g.geraete }}</td>
+        <td class="small">
+          {% if g.fix %}{{ g.fix }}{% else %}<span class="muted">{{ t('vuln.no_fix') }}</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  </details>
+
+  {% if liste.seiten > 1 %}
+  <p class="pager">
+    <span class="muted">{{ t('alerts.pager_range', from=liste.von, to=liste.bis, total=liste.cves) }}</span>
+    {% if liste.seite > 1 %}
+    <a href="?ansicht=themen&seite={{ liste.seite - 1 }}{% if liste.qs %}&{{ liste.qs }}{% endif %}">← {{ t('common.back') }}</a>
+    {% endif %}
+    <span>{{ t('alerts.pager_page', page=liste.seite, pages=liste.seiten) }}</span>
+    {% if liste.seite < liste.seiten %}
+    <a href="?ansicht=themen&seite={{ liste.seite + 1 }}{% if liste.qs %}&{{ liste.qs }}{% endif %}">{{ t('alerts.next') }} →</a>
+    {% endif %}
+    <span class="muted">{{ t('vuln.pager_sum', n=liste.funde) }}</span>
+  </p>
+  {% endif %}
+
+  {% else %}
+  <p class="empty">{{ liste.hinweis or t('vuln.empty') }}</p>
+  {% endif %}
+
+  {% if liste.ohne_cve_zeilen %}
+  <h3>{{ t('vuln.without_cve', n=liste.ohne_cve_funde) }}</h3>
+  <p class="hint">{{ t('vuln.without_cve_hint') }}</p>
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead><tr><th>{{ t('vuln.topic') }}</th><th class="num">{{ t('vuln.kpi.findings') }}</th><th>{{ t('vuln.product') }}</th>
+      <th>{{ t('asset.version') }}</th><th class="num">{{ t('vuln.kpi.devices') }}</th><th>{{ t('vuln.col.fix') }}</th></tr></thead>
+    <tbody>
+    {% for g in liste.ohne_cve_zeilen %}
+    <tr>
+      <td><span class="muted">{{ t('vuln.without_cve_label') if g.cve == 'ohne CVE' else g.cve }}</span></td>
+      <td class="num">{{ g.funde }}</td>
+      <td>{{ g.produkt }}</td>
+      <td class="small">{{ g.version or '-' }}</td>
+      <td class="num">{{ g.geraete }}</td>
+      <td class="small">{% if g.fix %}{{ g.fix }}{% else %}<span class="muted">{{ t('vuln.no_fix') }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  {% if liste.truncated %}
+  <div class="warn-box">
+    {{ t('vuln.truncated') }}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

@@ -1,0 +1,28 @@
+id: sigma_7638e5fe_600c_4289_a968_f49dd537ec7d
+familie: extern
+title: HackTool - NetExec Execution
+level: high
+weight: 20
+mitre:
+- T1018
+- T1021
+type: match
+source: host
+query: (process:(*\nxc.exe) AND (command_line:(* ftp *) OR command_line:(* ldap *) OR command_line:(* mssql *) OR command_line:(* nfs *) OR command_line:(* rdp *) OR command_line:(* smb *) OR command_line:(* ssh *) OR command_line:(* vnc *) OR command_line:(* winrm *) OR command_line:(* wmi *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7638e5fe-600c-4289-a968-f49dd537ec7d
+sigma_commit: 97a340d
+author: Chirag Damani
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the hacktool NetExec. NetExec (formerly CrackMapExec) is a widely used post-exploitation tool designed for Active Directory penetration testing and network enumeration In enterprise environments, the use of NetExec is considered suspicious or potentially malicious because it enables attackers to enumerate hosts, exploit network services, and move laterally across systems. Thre
+references:
+- https://thedfirreport.com/2025/12/17/cats-got-your-files-lynx-ransomware/
+- https://github.com/Pennyw0rth/NetExec
+- https://www.netexec.wiki/

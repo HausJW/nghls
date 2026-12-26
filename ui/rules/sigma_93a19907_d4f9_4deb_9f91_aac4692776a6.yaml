@@ -1,0 +1,25 @@
+id: sigma_93a19907_d4f9_4deb_9f91_aac4692776a6
+familie: extern
+title: UAC Bypass Using .NET Code Profiler on MMC
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (target_filename:(C:\Users\*) AND target_filename:(*\AppData\Local\Temp\pe386.dll))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 93a19907-d4f9-4deb-9f91-aac4692776a6
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using .NET Code Profiler and mmc.exe DLL hijacking (UACMe 39)
+references:
+- https://github.com/hfiref0x/UACME

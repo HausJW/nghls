@@ -1,0 +1,25 @@
+id: sigma_a9e416a8_e613_4f8b_88b8_a7d1d1af2f61
+familie: extern
+title: Suspicious Use of CSharp Interactive Console
+level: high
+weight: 20
+mitre:
+- T1127
+type: match
+source: host
+query: (process:(*\csi.exe) AND (parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe) OR parent_process:(*\powershell_ise.exe)) AND file_name_original:(csi.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a9e416a8-e613-4f8b-88b8-a7d1d1af2f61
+sigma_commit: 97a340d
+author: Michael R. (@nahamike01)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of CSharp interactive console by PowerShell
+references:
+- https://redcanary.com/blog/detecting-attacks-leveraging-the-net-framework/

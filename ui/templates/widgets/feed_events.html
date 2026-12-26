@@ -1,0 +1,19 @@
+<section class="card">
+  <h2>{{ t('index.feed.events') }}</h2>
+  {% if latest_alerts %}
+  <ul class="feed">
+    {% for a in latest_alerts %}
+    <li>
+      <span class="dot {{ 'down' if a.severity == 'high' else ('warn' if a.severity == 'medium' else 'ok') }}">●</span>
+      <a href="/alerts/{{ a._id }}">{{ a.domain or a.asset_ip }}</a>
+      <span class="muted small">{{ a.asset_name or a.asset_ip }}</span>
+      {% if a.familie and a.familie != 'unbekannt' %}<span class="fam fam-{{ a.familie }}">{{ a.familie }}</span>{% endif %}
+      <span class="feed-time">{{ a.time_display[:16] if a.time_display else "" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint"><a href="/alerts">{{ t('index.feed.all_alerts') }}</a></p>
+  {% else %}
+  <p class="empty">{{ t('index.feed.no_events') }}</p>
+  {% endif %}
+</section>

@@ -1,0 +1,30 @@
+id: sigma_f9f62824_de4e_40ca_afe7_8358f76a876d
+familie: extern
+title: Suspicious WSL InstallLocation Registry Key Modification Via CommandLine
+level: high
+weight: 20
+mitre:
+- T1112
+- T1218
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(* add *) OR command_line:(*New-ItemProperty*) OR command_line:(*Set-ItemProperty*) OR command_line:(*sp *))) AND ((command_line:(*\Lxss\MSI*) OR command_line:(*/Lxss/MSI*))) AND (command_line:(*InstallLocation*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f9f62824-de4e-40ca-afe7-8358f76a876d
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of reg.exe or PowerShell to modify the WSL InstallLocation registry key via command-line arguments. Legitimate modifications to this key are performed exclusively by the Windows Installer (msiexec.exe) during WSL package installation or update. Manual use of reg.exe or PowerShell to set this value strongly indicates an attempt to redirect WSL execution to a malicious binary.
+references:
+- https://web.archive.org/web/20260718025639/https://cardinalops.com/blog/bash-and-switch-hijacking-via-windows-subsystem-for-linux/
+- https://blog.qualys.com/vulnerabilities-threat-research/2022/04/20/implications-of-windows-subsystem-for-linux-for-adversaries-defenders-part-2
+- https://www.bleepingcomputer.com/news/security/new-malware-uses-windows-subsystem-for-linux-for-stealthy-attacks/
+- https://thehackernews.com/2021/09/new-malware-targets-windows-subsystem.html
+- https://learn.microsoft.com/en-us/windows/wsl/

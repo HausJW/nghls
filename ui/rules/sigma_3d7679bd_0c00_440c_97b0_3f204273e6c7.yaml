@@ -1,0 +1,25 @@
+id: sigma_3d7679bd_0c00_440c_97b0_3f204273e6c7
+familie: extern
+title: New Process Created Via Taskmgr.EXE
+level: low
+weight: 5
+mitre:
+- T1036
+type: match
+source: host
+query: (parent_process:(*\taskmgr.exe)) AND NOT (((process:(*:\Windows\System32\mmc.exe) OR process:(*:\Windows\System32\resmon.exe) OR process:(*:\Windows\System32\Taskmgr.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3d7679bd-0c00-440c-97b0-3f204273e6c7
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a process via the Windows task manager. This might be an attempt to bypass UAC
+references:
+- https://twitter.com/ReneFreingruber/status/1172244989335810049

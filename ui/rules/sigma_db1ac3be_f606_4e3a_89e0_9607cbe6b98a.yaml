@@ -1,0 +1,26 @@
+id: sigma_db1ac3be_f606_4e3a_89e0_9607cbe6b98a
+familie: extern
+title: Capsh Shell Invocation - Linux
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (process:(*/capsh) AND command_line:(* --))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: db1ac3be-f606-4e3a-89e0-9607cbe6b98a
+sigma_commit: 97a340d
+author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the "capsh" utility to invoke a shell.
+references:
+- https://gtfobins.github.io/gtfobins/capsh/#shell
+- https://github.com/elastic/detection-rules/blob/0aacc5e19292f764a002ea2093b2a076db35b589/rules/_deprecated/execution_shell_evasion_linux_binary.toml

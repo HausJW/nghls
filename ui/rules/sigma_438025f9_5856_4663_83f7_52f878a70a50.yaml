@@ -1,0 +1,31 @@
+id: sigma_438025f9_5856_4663_83f7_52f878a70a50
+familie: extern
+title: Suspicious Microsoft Office Child Process
+level: high
+weight: 20
+mitre:
+- T1047
+- T1204.002
+- T1218.010
+type: match
+source: host
+query: ((parent_process:(*\EQNEDT32.EXE) OR parent_process:(*\EXCEL.EXE) OR parent_process:(*\MSACCESS.EXE) OR parent_process:(*\MSPUB.exe) OR parent_process:(*\ONENOTE.EXE) OR parent_process:(*\POWERPNT.exe) OR parent_process:(*\VISIO.exe) OR parent_process:(*\WINWORD.EXE) OR parent_process:(*\wordpad.exe) OR parent_process:(*\wordview.exe))) AND ((((file_name_original:(bitsadmin.exe) OR file_name_original:(CertOC.exe) OR file_name_original:(CertUtil.exe) OR file_name_original:(Cmd.Exe) OR file_name_original:(CMSTP.EXE) OR file_name_original:(cscript.exe) OR file_name_original:(curl.exe) OR file_name_original:(HH.exe) OR file_name_original:(IEExec.exe) OR file_name_original:(InstallUtil.exe) OR file_name_original:(javaw.exe) OR file_name_original:(Microsoft.Workflow.Compiler.exe) OR file_name_original:(msdt.exe) OR file_name_original:(MSHTA.EXE) OR file_name_original:(msiexec.exe) OR file_name_original:(Msxsl.exe) OR file_name_original:(odbcconf.exe) OR file_name_original:(pcalua.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(RegAsm.exe) OR file_name_original:(RegSvcs.exe) OR file_name_original:(REGSVR32.exe) OR file_name_original:(RUNDLL32.exe) OR file_name_original:(schtasks.exe) OR file_name_original:(ScriptRunner.exe) OR file_name_original:(wmic.exe) OR file_name_original:(WorkFolders.exe) OR file_name_original:(wscript.exe)) OR (process:(*\AppVLP.exe) OR process:(*\bash.exe) OR process:(*\bitsadmin.exe) OR process:(*\certoc.exe) OR process:(*\certutil.exe) OR process:(*\cmd.exe) OR process:(*\cmstp.exe) OR process:(*\control.exe) OR process:(*\cscript.exe) OR process:(*\curl.exe) OR process:(*\forfiles.exe) OR process:(*\hh.exe) OR process:(*\ieexec.exe) OR process:(*\installutil.exe) OR process:(*\javaw.exe) OR process:(*\mftrace.exe) OR process:(*\Microsoft.Workflow.Compiler.exe) OR process:(*\msbuild.exe) OR process:(*\msdt.exe) OR process:(*\mshta.exe) OR process:(*\msidb.exe) OR process:(*\msiexec.exe) OR process:(*\msxsl.exe) OR process:(*\odbcconf.exe) OR process:(*\pcalua.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regasm.exe) OR process:(*\regsvcs.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\schtasks.exe) OR process:(*\scrcons.exe) OR process:(*\scriptrunner.exe) OR process:(*\sh.exe) OR process:(*\svchost.exe) OR process:(*\verclsid.exe) OR process:(*\wmic.exe) OR process:(*\workfolders.exe) OR process:(*\wscript.exe)))) OR ((process:(*\AppData\*) OR process:(*\Users\Public\*) OR process:(*\ProgramData\*) OR process:(*\Windows\Tasks\*) OR process:(*\Windows\Temp\*) OR process:(*\Windows\System32\Tasks\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 438025f9-5856-4663-83f7-52f878a70a50
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Markus Neis, FPT.EagleEye Team, Vadim Khrykov, Cyb3rEng, Michael Haag, Christopher Peacock @securepeacock, @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious process spawning from one of the Microsoft Office suite products (Word, Excel, PowerPoint, Publisher, Visio, etc.)
+references:
+- https://www.hybrid-analysis.com/sample/465aabe132ccb949e75b8ab9c5bda36d80cf2fd503d52b8bad54e295f28bbc21?environmentId=100
+- https://mgreen27.github.io/posts/2018/04/02/DownloadCradle.html
+- https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/
+- https://doublepulsar.com/follina-a-microsoft-office-code-execution-vulnerability-1a47fce5629e
+- https://github.com/vadim-hunter/Detection-Ideas-Rules/blob/02bcbfc2bfb8b4da601bb30de0344ae453aa1afe/Threat%20Intelligence/The%20DFIR%20Report/20210329_Sodinokibi_(aka_REvil)_Ransomware.yaml

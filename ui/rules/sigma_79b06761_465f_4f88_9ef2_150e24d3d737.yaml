@@ -1,0 +1,26 @@
+id: sigma_79b06761_465f_4f88_9ef2_150e24d3d737
+familie: extern
+title: Potential SysInternals ProcDump Evasion
+level: high
+weight: 20
+mitre:
+- T1003.001
+- T1036
+type: match
+source: host
+query: (((command_line:(*copy procdump*) OR command_line:(*move procdump*))) OR ((command_line:(*copy *) AND command_line:(*.dmp *)) AND (command_line:(*2.dmp*) OR command_line:(*lsass*) OR command_line:(*out.dmp*))) OR ((command_line:(*copy lsass.exe_*) OR command_line:(*move lsass.exe_*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 79b06761-465f-4f88-9ef2-150e24d3d737
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uses of the SysInternals ProcDump utility in which ProcDump or its output get renamed, or a dump file is moved or copied to a different name
+references:
+- https://twitter.com/mrd0x/status/1480785527901204481

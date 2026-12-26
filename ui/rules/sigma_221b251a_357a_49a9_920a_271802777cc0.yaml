@@ -1,0 +1,27 @@
+id: sigma_221b251a_357a_49a9_920a_271802777cc0
+familie: extern
+title: Potential Process Reconnaissance via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1057
+type: match
+source: host
+query: (((process:(*\WMIC.exe) OR file_name_original:(wmic.exe))) AND (command_line:(*process*))) AND NOT (((command_line:(*call*) AND command_line:(*create*))) OR ((command_line:(*call*) AND command_line:(*terminate*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 221b251a-357a-49a9-920a-271802777cc0
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "wmic" with the "process" flag, which might indicate an attempt to perform reconnaissance on running processes. Adversaries may use wmic to query for running processes and their details as part of their reconnaissance efforts.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1047/T1047.md
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic

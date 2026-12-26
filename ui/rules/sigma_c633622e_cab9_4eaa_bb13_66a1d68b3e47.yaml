@@ -1,0 +1,23 @@
+id: sigma_c633622e_cab9_4eaa_bb13_66a1d68b3e47
+familie: extern
+title: New Virtual Smart Card Created Via TpmVscMgr.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\tpmvscmgr.exe) AND file_name_original:(TpmVscMgr.exe)) AND (command_line:(*create*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c633622e-cab9-4eaa-bb13-66a1d68b3e47
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "Tpmvscmgr.exe" to create a new virtual smart card.
+references:
+- https://learn.microsoft.com/en-us/windows/security/identity-protection/virtual-smart-cards/virtual-smart-card-tpmvscmgr

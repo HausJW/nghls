@@ -1,0 +1,25 @@
+id: sigma_a6976974_ea6f_4e97_818e_ea08625c52cb
+familie: extern
+title: Potential RipZip Attack on Startup Folder
+level: high
+weight: 20
+mitre:
+- T1547
+type: match
+source: host
+query: ((target_filename:(*\Microsoft\Windows\Start Menu\Programs\Startup*) AND target_filename:(*.lnk.{0AFACED1-E828-11D1-9187-B532F1E9575D}*)) AND process:(*\explorer.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a6976974-ea6f-4e97-818e-ea08625c52cb
+sigma_commit: 97a340d
+author: Greg (rule)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a phishing attack which expands a ZIP file containing a malicious shortcut. If the victim expands the ZIP file via the explorer process, then the explorer process expands the malicious ZIP file and drops a malicious shortcut redirected to a backdoor into the Startup folder. Additionally, the file name of the malicious shortcut in Startup folder contains {0AFACED1-E828-11D1-9187-B532F1E9575
+references:
+- https://twitter.com/jonasLyk/status/1549338335243534336?t=CrmPocBGLbDyE4p6zTX1cg&s=19

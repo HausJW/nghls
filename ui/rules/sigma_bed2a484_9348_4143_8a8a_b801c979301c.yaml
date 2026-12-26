@@ -1,0 +1,30 @@
+id: sigma_bed2a484_9348_4143_8a8a_b801c979301c
+familie: extern
+title: Webshell Detection With Command Line Keywords
+level: high
+weight: 20
+mitre:
+- T1018
+- T1033
+- T1087
+- T1505.003
+type: match
+source: host
+query: (((parent_process:(*\w3wp.exe) OR parent_process:(*\php-cgi.exe) OR parent_process:(*\nginx.exe) OR parent_process:(*\httpd.exe) OR parent_process:(*\caddy.exe) OR parent_process:(*\ws_tomcatservice.exe))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (parent_process:(*-tomcat-*) OR parent_process:(*\tomcat*))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (command_line:(*catalina.jar*) OR command_line:(*CATALINA_HOME*)))) AND (((file_name_original:(net.exe) OR file_name_original:(net1.exe)) AND (command_line:(* user *) OR command_line:(* use *) OR command_line:(* group *))) OR (file_name_original:(ping.exe) AND command_line:(* -n *)) OR ((command_line:(*&cd&echo*) OR command_line:(*cd /d *))) OR (file_name_original:(wmic.exe) AND command_line:(* /node:*)) OR ((process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(* -enc *) OR command_line:(* -EncodedCommand *) OR command_line:(* -w hidden *) OR command_line:(* -windowstyle hidden*) OR command_line:(*.WebClient).Download*))) OR (((process:(*\dsquery.exe) OR process:(*\find.exe) OR process:(*\findstr.exe) OR process:(*\ipconfig.exe) OR process:(*\netstat.exe) OR process:(*\nslookup.exe) OR process:(*\pathping.exe) OR process:(*\quser.exe) OR process:(*\schtasks.exe) OR process:(*\systeminfo.exe) OR process:(*\tasklist.exe) OR process:(*\tracert.exe) OR process:(*\wevtutil.exe) OR process:(*\whoami.exe)) OR (file_name_original:(dsquery.exe) OR file_name_original:(find.exe) OR file_name_original:(findstr.exe) OR file_name_original:(ipconfig.exe) OR file_name_original:(netstat.exe) OR file_name_original:(nslookup.exe) OR file_name_original:(pathping.exe) OR file_name_original:(quser.exe) OR file_name_original:(schtasks.exe) OR file_name_original:(sysinfo.exe) OR file_name_original:(tasklist.exe) OR file_name_original:(tracert.exe) OR file_name_original:(VSSADMIN.EXE) OR file_name_original:(wevtutil.exe) OR file_name_original:(whoami.exe)))) OR ((command_line:(* Test-NetConnection *) OR command_line:(*dir \*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bed2a484-9348-4143-8a8a-b801c979301c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Jonhnathan Ribeiro, Anton Kutepov, oscd.community, Chad Hudson, Matt Anderson
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects certain command line parameters often used during reconnaissance activity via web shells
+references:
+- https://www.fireeye.com/blog/threat-research/2013/08/breaking-down-the-china-chopper-web-shell-part-ii.html
+- https://unit42.paloaltonetworks.com/bumblebee-webshell-xhunt-campaign/
+- https://www.huntress.com/blog/threat-advisory-oh-no-cleo-cleo-software-actively-being-exploited-in-the-wild

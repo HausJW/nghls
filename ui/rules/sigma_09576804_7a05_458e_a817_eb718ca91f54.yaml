@@ -1,0 +1,26 @@
+id: sigma_09576804_7a05_458e_a817_eb718ca91f54
+familie: extern
+title: Suspicious PowerShell IEX Execution Patterns
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: (((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(* | iex;*) OR command_line:(* | iex *) OR command_line:(* | iex}*) OR command_line:(* | IEX ;*) OR command_line:(* | IEX -Error*) OR command_line:(* | IEX (new*) OR command_line:(*);IEX *))) AND ((command_line:(*::FromBase64String*) OR command_line:(*.GetString([System.Convert]::*)))) OR ((command_line:(*)|iex;$*) OR command_line:(*);iex($*) OR command_line:(*);iex $*) OR command_line:(* | IEX | *) OR command_line:(* | iex\"*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 09576804-7a05-458e-a817-eb718ca91f54
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious ways to run Invoke-Execution using IEX alias
+references:
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-expression?view=powershell-7.2
+- https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708

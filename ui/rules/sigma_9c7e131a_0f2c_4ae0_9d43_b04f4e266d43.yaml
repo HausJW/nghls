@@ -1,0 +1,25 @@
+id: sigma_9c7e131a_0f2c_4ae0_9d43_b04f4e266d43
+familie: extern
+title: Uncommon Child Process Of Appvlp.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (parent_process:(*\appvlp.exe)) AND NOT (((process:(*:\Windows\SysWOW64\rundll32.exe) OR process:(*:\Windows\System32\rundll32.exe)))) AND NOT ((process:(*:\Program Files\Microsoft Office*) AND process:(*\msoasb.exe)) OR ((process:(*:\Program Files\Microsoft Office*) AND process:(*\SkypeSrv\*)) AND process:(*\SKYPESERVER.EXE)) OR (process:(*:\Program Files\Microsoft Office*) AND process:(*\MSOUC.EXE)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9c7e131a-0f2c-4ae0-9d43-b04f4e266d43
+sigma_commit: 97a340d
+author: Sreeman
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon child processes of Appvlp.EXE Appvlp or the Application Virtualization Utility is included with Microsoft Office. Attackers are able to abuse "AppVLP" to execute shell commands. Normally, this binary is used for Application Virtualization, but it can also be abused to circumvent the ASR file path rule folder or to mark a file as a system file.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Appvlp/

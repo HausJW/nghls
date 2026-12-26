@@ -1,0 +1,28 @@
+id: sigma_6ddff2e8_ea1a_45d0_8938_93dfc1d67ae7
+familie: extern
+title: PUA - Restic Backup Tool Execution
+level: high
+weight: 20
+mitre:
+- T1048
+- T1567.002
+type: match
+source: host
+query: ((((command_line:(*--password-file*) AND command_line:(*init*) AND command_line:(* -r *)) OR (command_line:(*--use-fs-snapshot*) AND command_line:(*backup*) AND command_line:(* -r *)))) OR ((command_line:(*sftp:*) OR command_line:(*rest:http*) OR command_line:(*s3:s3.*) OR command_line:(*s3.http*) OR command_line:(*azure:*) OR command_line:(* gs:*) OR command_line:(*rclone:*) OR command_line:(*swift:*) OR command_line:(* b2:*)) AND (command_line:(* init *) AND command_line:(* -r *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6ddff2e8-ea1a-45d0-8938-93dfc1d67ae7
+sigma_commit: 97a340d
+author: Nounou Mbeiri, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the Restic backup tool, which can be used for data exfiltration. Threat actors may leverage Restic to back up and exfiltrate sensitive data to remote storage locations, including cloud services. If not legitimately used in the enterprise environment, its presence may indicate malicious activity.
+references:
+- https://thedfirreport.com/2024/09/30/nitrogen-campaign-drops-sliver-and-ends-with-blackcat-ransomware/#exfiltration
+- https://restic.net/
+- https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html

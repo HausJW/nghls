@@ -1,0 +1,28 @@
+id: sigma_edf3485d_dac4_4d50_90e4_b0e5813f7e60
+familie: extern
+title: Suspicious Network Connection to IP Lookup Service APIs
+level: medium
+weight: 12
+mitre:
+- T1016
+type: match
+source: host
+query: (((dst_hostname:(www.ip.cn) OR dst_hostname:(l2.io)) OR (dst_hostname:(*api.2ip.ua*) OR dst_hostname:(*api.bigdatacloud.net*) OR dst_hostname:(*api.ipify.org*) OR dst_hostname:(*bot.whatismyipaddress.com*) OR dst_hostname:(*canireachthe.net*) OR dst_hostname:(*checkip.amazonaws.com*) OR dst_hostname:(*checkip.dyndns.org*) OR dst_hostname:(*curlmyip.com*) OR dst_hostname:(*db-ip.com*) OR dst_hostname:(*edns.ip-api.com*) OR dst_hostname:(*eth0.me*) OR dst_hostname:(*freegeoip.app*) OR dst_hostname:(*geoipy.com*) OR dst_hostname:(*getip.pro*) OR dst_hostname:(*icanhazip.com*) OR dst_hostname:(*ident.me*) OR dst_hostname:(*ifconfig.io*) OR dst_hostname:(*ifconfig.me*) OR dst_hostname:(*ip-api.com*) OR dst_hostname:(*ip.360.cn*) OR dst_hostname:(*ip.anysrc.net*) OR dst_hostname:(*ip.taobao.com*) OR dst_hostname:(*ip.tyk.nu*) OR dst_hostname:(*ipaddressworld.com*) OR dst_hostname:(*ipapi.co*) OR dst_hostname:(*ipconfig.io*) OR dst_hostname:(*ipecho.net*) OR dst_hostname:(*ipinfo.io*) OR dst_hostname:(*ipip.net*) OR dst_hostname:(*ipof.in*) OR dst_hostname:(*ipv4.icanhazip.com*) OR dst_hostname:(*ipv4bot.whatismyipaddress.com*) OR dst_hostname:(*ipv6-test.com*) OR dst_hostname:(*ipwho.is*) OR dst_hostname:(*jsonip.com*) OR dst_hostname:(*myexternalip.com*) OR dst_hostname:(*seeip.org*) OR dst_hostname:(*wgetip.com*) OR dst_hostname:(*whatismyip.akamai.com*) OR dst_hostname:(*whois.pconline.com.cn*) OR dst_hostname:(*wtfismyip.com*)))) AND NOT ((process:(*\brave.exe)) OR ((process:(C:\Program Files\Google\Chrome\Application\chrome.exe) OR process:(C:\Program Files (x86)\Google\Chrome\Application\chrome.exe))) OR ((process:(C:\Program Files\Mozilla Firefox\firefox.exe) OR process:(C:\Program Files (x86)\Mozilla Firefox\firefox.exe))) OR ((process:(C:\Program Files (x86)\Internet Explorer\iexplore.exe) OR process:(C:\Program Files\Internet Explorer\iexplore.exe))) OR (process:(*\maxthon.exe)) OR ((process:(C:\Program Files (x86)\Microsoft\EdgeWebView\Application\*) OR process:(*\WindowsApps\MicrosoftEdge.exe) OR (process:(C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe) OR process:(C:\Program Files\Microsoft\Edge\Application\msedge.exe)))) OR ((process:(C:\Program Files (x86)\Microsoft\EdgeCore\*) OR process:(C:\Program Files\Microsoft\EdgeCore\*)) AND (process:(*\msedge.exe) OR process:(*\msedgewebview2.exe))) OR (process:(*\opera.exe)) OR (process:(*\safari.exe)) OR (process:(*\seamonkey.exe)) OR (process:(*\vivaldi.exe)) OR (process:(*\whale.exe)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: edf3485d-dac4-4d50-90e4-b0e5813f7e60
+sigma_commit: 97a340d
+author: Janantha Marasinghe, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects external IP address lookups by non-browser processes via services such as "api.ipify.org". This could be indicative of potential post compromise internet test activity.
+references:
+- https://github.com/rsp/scripts/blob/c8bb272d68164a9836e4f273d8f924927f39b8c6/externalip-benchmark.md
+- https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-302a
+- https://thedfirreport.com/2022/11/28/emotet-strikes-again-lnk-file-leads-to-domain-wide-ransomware/
+- https://www.trendmicro.com/en_us/research/23/e/managed-xdr-investigation-of-ducktail-in-trend-micro-vision-one.html

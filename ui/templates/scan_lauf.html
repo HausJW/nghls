@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ j.name or t('scan.run', id=j.job_id) }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+<style>
+/* /: Ergebnisseite mit Geräteblock und Schwachstellen-Tabelle. */
+
+.scan-ziel h2{margin:0 0 10px;font-size:17px}
+.scan-ziel h3{margin:14px 0 6px;font-size:14px}
+.scan-geraet{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0;font-size:13px}
+.scan-geraet dt{color:var(--muted)}
+.scan-geraet dd{margin:0}
+.scan-kurz{max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scan-chips{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+.scan-summary{margin:4px 0 0;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<p class="small muted"><a href="/scan">← {{ t('scan.back_history') }}</a></p>
+
+<section class="card" id="scan-kopf">
+  <h2>{{ j.name or t('scan.run', id=j.job_id) }}</h2>
+  <p class="scan-summary">
+    {{ t('scan.res.scan_from', time=j.zeit_kurz or j.zeitpunkt[:16]|replace('T', ' ')) }} ·
+    {{ j.summe_ziele }} {{ t('scan.res.targets_one' if j.summe_ziele == 1 else 'scan.res.targets_many') }} ·
+    {{ j.summe_dienste }} {{ t('scan.res.services_one' if j.summe_dienste == 1 else 'scan.res.services_many') }} ·
+    {{ j.summe_cves }} {{ t('scan.res.vulns_one' if j.summe_cves == 1 else 'scan.res.vulns_many') }} ·
+    {{ j.summe_kev }} {{ t('scan.res.exploitable') }}
+  </p>
+</section>
+
+{% if j.zeilen %}
+{% for z in j.zeilen %}
+{% set g = z.geraet or {} %}
+<section class="card scan-ziel" id="ziel-{{ z.ip|urlencode }}">
+  <h2>{{ z.name or z.ip }}{% if (z.name or z.ip) != z.ip %} · {{ z.ip }}{% endif %}</h2>
+  <p class="small muted scan-ziel-summe">
+    {{ z.anzahl }} {{ t('scan.unit.services_one' if z.anzahl == 1 else 'scan.unit.services_many') }} ·
+    {{ z.cves }} {{ t('scan.unit.vulns_one' if z.cves == 1 else 'scan.unit.vulns_many') }} ·
+    {{ z.kev }} {{ t('scan.res.exploitable') }}
+  </p>
+
+  <h3>{{ t('scan.device_heading') }}</h3>
+  <dl class="scan-geraet">
+    <dt>{{ t('scan.device.name') }}</dt>
+    <dd><a href="/schwachstellen/geraet/{{ z.ip|urlencode }}">{{ g.get('name') or z.name or z.ip }}</a></dd>
+    <dt>{{ t('scan.device.ip') }}</dt>
+    <dd><code>{{ g.get('ip') or z.ip }}</code></dd>
+    {% if g.get('mac') %}<dt>{{ t('scan.device.mac') }}</dt><dd><code>{{ g.get('mac') }}</code></dd>{% endif %}
+    {% if g.get('os') %}<dt>{{ t('scan.device.os') }}</dt><dd>{{ g.get('os') }}</dd>{% endif %}
+    {% if g.get('hersteller') or g.get('modell') %}
+    <dt>{{ t('scan.device.vendor_model') }}</dt>
+    <dd>{{ [g.get('hersteller'), g.get('modell')]|select|join(' / ') }}</dd>
+    {% endif %}
+    {% if g.get('zuletzt') %}<dt>{{ t('scan.device.last_seen') }}</dt><dd>{{ g.get('zuletzt') }}</dd>{% endif %}
+  </dl>
+
+  <h3>{{ t('scan.vulns_heading') }}</h3>
+  {% set ftop = z.funde_top if z.funde_top is defined else [] %}
+  {% if ftop %}
+  <div class="tab-scroll">
+  <table class="assets scan-vulns">
+    <thead><tr>
+      <th>{{ t('scan.col.cve') }}</th>
+      <th>{{ t('scan.col.short') }}</th>
+      <th>{{ t('scan.col.chips') }}</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for c in ftop %}
+      <tr>
+        <td><a href="/schwachstellen/{{ c.cve|urlencode }}"><code>{{ c.cve }}</code></a></td>
+        <td class="small scan-kurz" title="{{ c.label }}">{{ c.kurzbeschreibung or c.label }}</td>
+        <td class="small">
+          <span class="scan-chips">
+            {% if c.kev %}<span class="sev sev-high">{{ t('scan.chip.kev') }}</span>{% endif %}
+            {% if c.stufe and c.stufe != '-' %}{% set ssev = {'kritisch': 'critical', 'hoch': 'high', 'mittel': 'medium', 'niedrig': 'low'}.get(c.stufe, 'info') %}<span class="sev sev-{{ ssev }}">{{ t('fund.level.' ~ c.stufe, default=c.stufe) }}</span>{% if c.cvss_text and c.cvss_text != '-' %} <span class="muted small">CVSS {{ c.cvss_text }}</span>{% endif %}{% endif %}
+            {% if c.metasploit %}<span class="rule-tag">{{ t('exploit.metasploit') }}</span>{% endif %}
+            {% if c.exploitdb %}<span class="rule-tag">{{ t('exploit.quelle.exploitdb') }}</span>{% endif %}
+          </span>
+          {% if c.metasploit and c.metasploit_modul %}<div class="small muted">{{ c.metasploit_modul }}</div>{% endif %}
+        </td>
+        <td class="small"><a href="/schwachstellen/{{ c.cve|urlencode }}">{{ t('scan.more_info') }} →</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">-</p>
+  {% endif %}
+  {% if z.funde_weitere %}
+  <p class="small"><a href="/schwachstellen/geraet/{{ z.ip|urlencode }}">{{ t('scan.more_findings', n=z.funde_weitere) }} →</a></p>
+  {% endif %}
+</section>
+{% endfor %}
+{% else %}
+<section class="card"><p class="empty">{{ t('scan.no_result') }}</p></section>
+{% endif %}
+
+{% if j.zeilen or j.log %}
+<section class="card" id="technisch">
+  <details class="technisch">
+    <summary>{{ t('scan.technical') }}</summary>
+    <div class="small">
+      <p>{{ t('scan.technical_job') }}: <code>{{ j.job_id }}</code></p>
+      {% for z in j.zeilen %}
+      <h4>{{ z.name or z.ip }}{% if (z.name or z.ip) != z.ip %} · {{ z.ip }}{% endif %}</h4>
+      {% if z.dienste %}
+      <table class="assets">
+        <thead><tr><th>{{ t('scan.col.port') }}</th><th>{{ t('scan.col.service') }}</th>
+          <th>{{ t('scan.col.version') }}</th><th>CPE</th><th>{{ t('scan.col.info') }}</th></tr></thead>
+        <tbody>
+        {% for d in z.dienste %}
+          <tr>
+            <td><code>{{ d.port }}/{{ d.protocol }}</code></td>
+            <td>{{ d.name or d.product or '-' }}</td>
+            <td>{{ d.version or '-' }}</td>
+            <td><code>{{ d.cpe or '-' }}</code></td>
+            <td class="muted">{{ d.extrainfo or '' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if z.cve_liste %}
+      <p>{{ t('scan.technical_cves') }}:
+        {% for c in z.cve_liste %}<code>{{ c.cve }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+      </p>
+      {% endif %}
+      {% endfor %}
+      {% if j.log %}<pre class="small">{{ j.log|join('\n') }}</pre>{% endif %}
+    </div>
+  </details>
+</section>
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

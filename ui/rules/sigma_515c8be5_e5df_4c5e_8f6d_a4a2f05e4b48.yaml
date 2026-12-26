@@ -1,0 +1,27 @@
+id: sigma_515c8be5_e5df_4c5e_8f6d_a4a2f05e4b48
+familie: extern
+title: CreateDump Process Dump
+level: high
+weight: 20
+mitre:
+- T1003.001
+- T1036
+type: match
+source: host
+query: (((process:(*\createdump.exe) OR file_name_original:(FX_VER_INTERNALNAME_STR))) AND ((command_line:(* -u *) OR command_line:(* --full *) OR command_line:(* -f *) OR command_line:(* --name *) OR command_line:(*.dmp *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 515c8be5-e5df-4c5e-8f6d-a4a2f05e4b48
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uses of the createdump.exe LOLOBIN utility to dump process memory
+references:
+- https://www.crowdstrike.com/blog/overwatch-exposes-aquatic-panda-in-possession-of-log-4-shell-exploit-tools/
+- https://twitter.com/bopin2020/status/1366400799199272960

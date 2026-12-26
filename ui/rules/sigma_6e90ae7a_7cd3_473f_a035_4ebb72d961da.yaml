@@ -1,0 +1,26 @@
+id: sigma_6e90ae7a_7cd3_473f_a035_4ebb72d961da
+familie: extern
+title: PCRE.NET Package Temp Files
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (target_filename:(*\AppData\Local\Temp\ba9ea7344a4a5f591d6e5dc32a13494b\*))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6e90ae7a-7cd3-473f-a035-4ebb72d961da
+sigma_commit: 97a340d
+author: Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects processes creating temp files related to PCRE.NET package
+references:
+- https://twitter.com/rbmaslen/status/1321859647091970051
+- https://twitter.com/tifkin_/status/1321916444557365248

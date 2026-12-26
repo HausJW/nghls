@@ -1,0 +1,25 @@
+id: sigma_01d2e2a1_5f09_44f7_9fc1_24faa7479b6d
+familie: extern
+title: Uncommon Svchost Parent Process
+level: medium
+weight: 12
+mitre:
+- T1036.005
+type: match
+source: host
+query: (process:(*\svchost.exe)) AND NOT (((parent_process:(*\Mrt.exe) OR parent_process:(*\MsMpEng.exe) OR parent_process:(*\ngen.exe) OR parent_process:(*\rpcnet.exe) OR parent_process:(*\services.exe) OR parent_process:(*\TiWorker.exe))) OR (parent_process:(*\svchost.exe) AND (command_line:(*svchost.exe") OR command_line:(*svchost.exe) OR command_line:(*-k TSLicensing))) OR (parent_process:(None)) OR ((parent_process:(-) OR parent_process:())))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 01d2e2a1-5f09-44f7-9fc1-24faa7479b6d
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an uncommon svchost parent process
+references:
+- Internal Research

@@ -1,0 +1,23 @@
+id: sigma_d55b793d_f847_4eea_b59a_5ab09908ac90
+familie: extern
+title: Suspicious Child Process Of Veeam Dabatase
+level: high
+weight: 25
+type: match
+source: host
+query: (parent_process:(*\sqlservr.exe) AND parent_command_line:(*VEEAMSQL*)) AND (((process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wsl.exe) OR process:(*\wt.exe)) AND (command_line:(*-ex *) OR command_line:(*bypass*) OR command_line:(*cscript*) OR command_line:(*DownloadString*) OR command_line:(*http://*) OR command_line:(*https://*) OR command_line:(*mshta*) OR command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*wscript*) OR command_line:(*copy *))) OR ((process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\netstat.exe) OR process:(*\nltest.exe) OR process:(*\ping.exe) OR process:(*\tasklist.exe) OR process:(*\whoami.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d55b793d-f847-4eea-b59a-5ab09908ac90
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of the Veeam service process. This could indicate potential RCE or SQL Injection.
+references:
+- https://labs.withsecure.com/publications/fin7-target-veeam-servers

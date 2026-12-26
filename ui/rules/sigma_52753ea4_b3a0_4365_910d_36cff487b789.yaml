@@ -1,0 +1,25 @@
+id: sigma_52753ea4_b3a0_4365_910d_36cff487b789
+familie: extern
+title: Hijack Legit RDP Session to Move Laterally
+level: high
+weight: 20
+mitre:
+- T1219.002
+type: match
+source: host
+query: (process:(*\mstsc.exe) AND target_filename:(*\Microsoft\Windows\Start Menu\Programs\Startup\*))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 52753ea4-b3a0-4365-910d-36cff487b789
+sigma_commit: 97a340d
+author: Samir Bousseaden
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of tsclient share to place a backdoor on the RDP source machine's startup folder
+references:
+- Internal Research

@@ -1,0 +1,26 @@
+id: sigma_22154f0e_5132_4a54_aa78_cc62f6def531
+familie: extern
+title: Vulnerable Driver Blocklist Registry Tampering Via CommandLine
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(*add *) OR command_line:(*New-ItemProperty *) OR command_line:(*Set-ItemProperty *) OR command_line:(*si *))) AND ((command_line:(*\Control\CI\Config*) AND command_line:(*VulnerableDriverBlocklistEnable*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 22154f0e-5132-4a54-aa78-cc62f6def531
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects tampering of the Vulnerable Driver Blocklist registry via command line tools such as PowerShell or REG.EXE. The Vulnerable Driver Blocklist is a security feature that helps prevent the loading of known vulnerable drivers. Disabling this feature may indicate an attempt to bypass security controls, often targeted by threat actors to facilitate the installation of malicious or vulnerable driv
+references:
+- https://www.sophos.com/en-us/blog/sharpening-the-knife-gold-blades-strategic-evolution
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules

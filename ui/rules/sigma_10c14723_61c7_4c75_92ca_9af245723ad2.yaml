@@ -1,0 +1,30 @@
+id: sigma_10c14723_61c7_4c75_92ca_9af245723ad2
+familie: extern
+title: HackTool - Potential Impacket Lateral Movement Activity
+level: high
+weight: 20
+mitre:
+- T1021.003
+- T1047
+type: match
+source: host
+query: (((parent_process:(*\wmiprvse.exe) OR parent_process:(*\mmc.exe) OR parent_process:(*\explorer.exe) OR parent_process:(*\services.exe)) AND (command_line:(*cmd.exe*) AND command_line:(*/Q*) AND command_line:(*/c*) AND command_line:(*\\\\127.0.0.1\\*) AND command_line:(*&1*))) OR ((parent_command_line:(*svchost.exe -k netsvcs*) OR parent_command_line:(*taskeng.exe*)) AND (command_line:(*cmd.exe*) AND command_line:(*/C*) AND command_line:(*Windows\Temp\*) AND command_line:(*&1*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 10c14723-61c7-4c75-92ca-9af245723ad2
+sigma_commit: 97a340d
+author: Ecco, oscd.community, Jonhnathan Ribeiro, Tim Rauch
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects wmiexec/dcomexec/atexec/smbexec from Impacket framework
+references:
+- https://github.com/SecureAuthCorp/impacket/blob/8b1a99f7c715702eafe3f24851817bb64721b156/examples/wmiexec.py
+- https://github.com/SecureAuthCorp/impacket/blob/8b1a99f7c715702eafe3f24851817bb64721b156/examples/atexec.py
+- https://github.com/SecureAuthCorp/impacket/blob/8b1a99f7c715702eafe3f24851817bb64721b156/examples/smbexec.py
+- https://github.com/SecureAuthCorp/impacket/blob/8b1a99f7c715702eafe3f24851817bb64721b156/examples/dcomexec.py
+- https://www.elastic.co/guide/en/security/current/suspicious-cmd-execution-via-wmi.html

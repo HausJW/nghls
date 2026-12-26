@@ -1,0 +1,25 @@
+id: sigma_7002aa10_b8d4_47ae_b5ba_51ab07e228b9
+familie: extern
+title: Potential Mpclient.DLL Sideloading Via Defender Binaries
+level: high
+weight: 20
+mitre:
+- T1574.001
+type: match
+source: host
+query: ((process:(*\MpCmdRun.exe) OR process:(*\NisSrv.exe))) AND NOT (((process:(C:\Program Files (x86)\Windows Defender\*) OR process:(C:\Program Files\Microsoft Security Client\*) OR process:(C:\Program Files\Windows Defender\*) OR process:(C:\ProgramData\Microsoft\Windows Defender\Platform\*) OR process:(C:\Windows\WinSxS\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7002aa10-b8d4-47ae-b5ba-51ab07e228b9
+sigma_commit: 97a340d
+author: Bhabesh Raj
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential sideloading of "mpclient.dll" by Windows Defender processes ("MpCmdRun" and "NisSrv") from their non-default directory.
+references:
+- https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool

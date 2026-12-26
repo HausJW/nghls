@@ -1,0 +1,25 @@
+id: sigma_1e0e1a81_e79b_44bc_935b_ddb9c8006b3d
+familie: extern
+title: Potential Script Proxy Execution Via CL_Mutexverifiers.ps1
+level: medium
+weight: 12
+mitre:
+- T1216
+type: match
+source: host
+query: (((parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe)) AND process:(*\powershell.exe) AND command_line:(* -nologo -windowstyle minimized -file *)) AND ((command_line:(*\AppData\Local\Temp\*) OR command_line:(*\Windows\Temp\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1e0e1a81-e79b-44bc-935b-ddb9c8006b3d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), oscd.community, Natalia Shornikova, frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the Microsoft signed script "CL_mutexverifiers" to proxy the execution of additional PowerShell script commands
+references:
+- https://lolbas-project.github.io/lolbas/Scripts/CL_mutexverifiers/

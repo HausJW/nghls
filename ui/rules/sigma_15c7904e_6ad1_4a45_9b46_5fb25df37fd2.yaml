@@ -1,0 +1,27 @@
+id: sigma_15c7904e_6ad1_4a45_9b46_5fb25df37fd2
+familie: extern
+title: Malicious PE Execution by Microsoft Visual Studio Debugger
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (parent_process:(*\vsjitdebugger.exe)) AND NOT ((process:(*\vsimmersiveactivatehelper*.exe)) OR (process:(*\devenv.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 15c7904e-6ad1-4a45-9b46-5fb25df37fd2
+sigma_commit: 97a340d
+author: Agro (@agro_sev), Ensar Şamil (@sblmsrsn), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: There is an option for a MS VS Just-In-Time Debugger "vsjitdebugger.exe" to launch specified executable and attach a debugger. This option may be used adversaries to execute malicious code by signed verified binary. The debugger is installed alongside with Microsoft Visual Studio package.
+references:
+- https://twitter.com/pabraeken/status/990758590020452353
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Vsjitdebugger/
+- https://learn.microsoft.com/en-us/visualstudio/debugger/debug-using-the-just-in-time-debugger?view=vs-2019

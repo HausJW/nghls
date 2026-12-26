@@ -1,0 +1,6 @@
+{% set p = request.url.path %}
+<nav class="tabbar" aria-label="{{ t('nav.vulnerabilities') }}">
+  <a href="/schwachstellen" class="tab {{ 'aktiv' if p.startswith('/schwachstellen') else '' }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 19 6v6c0 4.4-3 8.3-7 9-4-.7-7-4.6-7-9V6l7-3Z"/><path d="M12 9v4M12 16h.01"/></svg><span>{{ t('nav.findings_short') }}</span></a>
+  <a href="/scan" class="tab {{ 'aktiv' if p == '/scan' else '' }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12 4.9 4.9"/><path d="M12 21a9 9 0 1 1 9-9"/><circle cx="12" cy="12" r="4.5"/></svg><span>{{ t('nav.scans') }}</span></a>
+  <a href="/scan/konfigurieren" class="tab {{ 'aktiv' if p.startswith('/scan/konfigurieren') else '' }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg><span>{{ t('nav.scan.configure') }}</span></a>
+</nav>

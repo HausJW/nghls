@@ -1,0 +1,25 @@
+id: sigma_63d1ccc0_2a43_4f4b_9289_361b308991ff
+familie: extern
+title: Wab/Wabmig Unusual Parent Or Child Processes
+level: high
+weight: 20
+type: match
+source: host
+query: (((parent_process:(*\WmiPrvSE.exe) OR parent_process:(*\svchost.exe) OR parent_process:(*\dllhost.exe)) AND (process:(*\wab.exe) OR process:(*\wabmig.exe))) OR ((parent_process:(*\wab.exe) OR parent_process:(*\wabmig.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 63d1ccc0-2a43-4f4b-9289-361b308991ff
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects unusual parent or children of the wab.exe (Windows Contacts) and Wabmig.exe (Microsoft Address Book Import Tool) processes as seen being used with bumblebee activity
+references:
+- https://thedfirreport.com/2022/08/08/bumblebee-roasts-its-way-to-domain-admin/
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/bumblebee-loader-cybercrime
+- https://thedfirreport.com/2022/09/26/bumblebee-round-two/

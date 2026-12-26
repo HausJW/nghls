@@ -1,0 +1,26 @@
+id: sigma_3b4e950b_a3ea_44d3_877e_432071990709
+familie: extern
+title: Notepad Password Files Discovery
+level: low
+weight: 5
+mitre:
+- T1083
+type: match
+source: host
+query: (parent_process:(*\explorer.exe) AND process:(*\notepad.exe) AND (command_line:(*password*.txt) OR command_line:(*password*.csv) OR command_line:(*password*.doc) OR command_line:(*password*.xls)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3b4e950b-a3ea-44d3-877e-432071990709
+sigma_commit: 97a340d
+author: The DFIR Report
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of Notepad to open a file that has the string "password" which may indicate unauthorized access to credentials or suspicious activity.
+references:
+- https://thedfirreport.com/2025/02/24/confluence-exploit-leads-to-lockbit-ransomware/
+- https://intel.thedfirreport.com/eventReports/view/57

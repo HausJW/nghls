@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nghls - Next Gen Homelab Security</title>
+<link rel="stylesheet" href="/static/vendor/gridstack/gridstack.css">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+  <div class="layout">
+    <div class="col-main">
+
+      <div class="dash-toolbar">
+        <label class="muted small" for="dash-ansicht">{{ t('index.view') }}</label>
+        <select id="dash-ansicht">
+          {% for a in dashboard.ansichten %}
+          <option value="{{ a.slug }}" {% if a.slug == dashboard.slug %}selected{% endif %}>{{ a.name }}</option>
+          {% endfor %}
+        </select>
+        {% if dashboard.edit %}
+          <button type="button" id="dash-neu">{{ t('index.new_view') }}</button>
+          <button type="button" id="dash-reset">{{ t('index.reset_view') }}</button>
+          {% if dashboard.slug != 'standard' %}
+          <button type="button" id="dash-loeschen">{{ t('index.delete_view') }}</button>
+          {% endif %}
+          <a class="reset" href="/?ansicht={{ dashboard.slug }}">{{ t('index.done') }}</a>
+          <span id="dash-status" class="muted small"></span>
+        {% else %}
+          <a class="reset" href="/?ansicht={{ dashboard.slug }}&amp;bearbeiten=1">{{ t('index.edit') }}</a>
+        {% endif %}
+      </div>
+
+      {% if dashboard.edit %}
+      <form id="dash-neu-form" class="dash-neu" hidden>
+        <input name="name" maxlength="60" placeholder="{{ t('index.view_name') }}" required>
+        <button type="submit">{{ t('index.create') }}</button>
+      </form>
+      <p class="hint">{{ t('index.drag_hint') }}</p>
+      {% if dashboard.ausgeblendet %}
+      <div class="dash-ausgeblendet">
+        <span class="muted small">{{ t('index.hidden') }}</span>
+        {% for h in dashboard.ausgeblendet %}
+        <button type="button" class="dash-unhide" data-unhide="{{ h.id }}">
+          {{ t('index.show_widget', title=h.titel) }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {# Die Quellen-Tabelle steht auf /system. Hier bleibt der Hinweis,
+
+         damit ein Ausfall sichtbar wird, ohne die Übersicht zuzustellen.
+         Er steht bewusst ausserhalb des Rasters: Ausblenden darf keinen
+         Ausfall verstecken. #}
+      {# Der Warnbalken wird berechnet, nicht behauptet. Zahlen aus
+
+         der Quellenmessung (ueberblick), sonst aus dem Statusaufbau. #}
+      {% set _gestoert = (ueberblick.sources_gestoert
+                          if ueberblick and ueberblick.sources_gestoert is defined
+                          else (s.total - s.healthy)) %}
+      {% set _quellen = (ueberblick.sources.total
+                         if ueberblick and ueberblick.sources is defined
+                         and ueberblick.sources.total is defined
+                         else s.total) %}
+      {% with gestoert=_gestoert, total=_quellen %}
+        {% include "_warnbalken.html" %}
+      {% endwith %}
+
+      {# ehrlicher Leerzustand statt einer Null ohne Begruendung. #}
+
+      {% if ueberblick and ueberblick.events is defined and ueberblick.events is none %}
+      {% with titel=t('index.no_data_title'), grund=t('index.no_data_reason') %}
+        {% include "_leerzustand.html" %}
+      {% endwith %}
+      {% endif %}
+
+      {# Ohne JavaScript bleibt das ein normaler Block (Kacheln untereinander).
+         Die Klasse `grid-stack` setzt dashboard.js erst beim Initialisieren. #}
+      <div class="dash-grid" id="dashboard">
+        {% for w in dashboard.widgets %}
+        {% if not w.hidden %}
+        <div class="grid-stack-item" data-widget="{{ w.id }}" gs-id="{{ w.id }}"
+             gs-x="{{ w.x }}" gs-y="{{ w.y }}" gs-w="{{ w.w }}" gs-h="{{ w.h }}"
+             gs-min-w="2" gs-min-h="2">
+          <div class="grid-stack-item-content">
+            {% if dashboard.edit %}
+            <div class="widget-tools">
+              {# Kein <button>: GridStack startet Ziehen standardmässig nicht auf
+                 buttons (cancel-Liste). Ein span mit role=button geht. #}
+              <span class="drag" data-drag role="button" tabindex="0"
+                    title="{{ t('index.widget.drag') }}">⠿</span>
+              <select data-act="size" title="{{ t('index.widget.width') }}">
+                {% if w.w not in [3, 4, 6, 8, 12] %}
+                <option value="{{ w.w }}" selected>{{ t('index.widget.width_value', w=w.w) }}</option>
+                {% endif %}
+                <option value="3"  {% if w.w == 3 %}selected{% endif %}>{{ t('index.widget.w_quarter') }}</option>
+                <option value="4"  {% if w.w == 4 %}selected{% endif %}>{{ t('index.widget.w_third') }}</option>
+                <option value="6"  {% if w.w == 6 %}selected{% endif %}>{{ t('index.widget.w_half') }}</option>
+                <option value="8"  {% if w.w == 8 %}selected{% endif %}>{{ t('index.widget.w_two_thirds') }}</option>
+                <option value="12" {% if w.w == 12 %}selected{% endif %}>{{ t('index.widget.w_full') }}</option>
+              </select>
+              <button type="button" data-act="fit" title="{{ t('index.widget.fit') }}">⤢</button>
+              <button type="button" data-act="hide">{{ t('index.widget.hide') }}</button>
+            </div>
+            {% endif %}
+            {% include "widgets/" ~ w.id ~ ".html" %}
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <p class="small"><a href="/assets?neu=24">{{ t('index.new_assets', n=ueberblick.neue_geraete_text) }}</a></p>
+      <p class="hint">{{ t('index.system_hint') }} <a href="/system">{{ t('index.system') }}</a>.</p>
+
+    </div>
+
+    <aside class="rail">
+      <section class="card">
+        <h2>{{ t('index.sources') }}</h2>
+        <ul class="rail-list">
+          {% for src in s.sources if src.type != 'assets' %}
+          <li>
+            <span class="dot {{ 'ok' if src.status == 'ok' else ('warn' if src.status == 'warn' else 'down') }}">●</span>
+            <span class="rail-name">{{ src.label }}</span>
+            <span class="rail-num">{{ src.count_1h if src.count_1h is not none else '-' }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="hint"><a href="/system">{{ t('index.details') }}</a></p>
+      </section>
+
+      {# Kachel "Sicherungen". Ohne Daten steht hier "keine Daten" -
+
+         nicht vier Nullen, die saehen aus wie "alles in Ordnung". #}
+      <section class="card">
+        <h2>Sicherungen</h2>
+        {% if sicherungen %}
+        <ul class="rail-list">
+          <li>
+            <span class="rail-name">Gäste mit Sicherung</span>
+            <span class="rail-num">{{ sicherungen.gaeste_mit_sicherung }}</span>
+          </li>
+          <li>
+            <span class="rail-name">Jüngste</span>
+            <span class="rail-num">{{ sicherungen.juengste[:16]|replace('T', ' ') }}</span>
+          </li>
+          <li>
+            <span class="rail-name">Am längsten nicht: {{ sicherungen.aelteste_gast }}</span>
+            <span class="rail-num">{{ sicherungen.aelteste[:10] }}</span>
+          </li>
+          <li>
+            <span class="rail-name">Fehlgeschlagen (24 h)</span>
+            <span class="rail-num">{{ sicherungen.fehlgeschlagen_24h }}</span>
+          </li>
+          {% if sicherungen.datastore %}
+          <li>
+            <span class="rail-name">Datastore</span>
+            <span class="rail-num">
+              {{ (sicherungen.datastore.belegt / 1073741824)|round(1) }} /
+              {{ (sicherungen.datastore.gesamt / 1073741824)|round(1) }} GiB
+            </span>
+          </li>
+          {% endif %}
+        </ul>
+        {% else %}
+        <p class="hint">keine Daten - Proxmox Backup Server nicht eingerichtet
+          oder noch kein Lauf.</p>
+        {% endif %}
+      </section>
+
+      {% if wan %}
+      <section class="card">
+        <h2>{{ t('index.internet') }}</h2>
+        <p class="wan-line">
+          <span class="dot {{ 'ok' if wan.status == 'ok' else ('warn' if wan.status == 'degraded' else 'down') }}">●</span>
+          <strong>{{ wan.label|wan_en }}</strong>
+        </p>
+        <p class="hint">{{ wan.cause|wan_cause_en }}</p>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+
+</main>
+
+{% include "_footer.html" %}
+
+<script>
+/* : Texte für das JavaScript. Die Platzhalter {n}, {hours} … bleiben
+
+   stehen und werden von tr() gefüllt - so muss keine Zeichenkette doppelt
+   gepflegt werden. */
+window.NGHLS = {
+  locale: {{ js_locale()|tojson }},
+  t: {{ {
+    'tooltip_events': t('index.js.tooltip_events', h='{h}', events='{events}', cases='{cases}'),
+    'events_hours': t('index.js.events_hours', n='{n}', hours='{hours}'),
+    'no_data': t('index.js.no_data'),
+    'no_events_window': t('index.js.no_events_window'),
+    'events_over': t('index.js.events_over', n='{n}', hours='{hours}'),
+    'tooltip_syslog': t('index.js.tooltip_syslog', label='{label}', n='{n}'),
+    'saved': t('index.js.saved', time='{time}'),
+    'not_saved': t('index.js.not_saved', error='{error}'),
+    'reset_confirm': t('index.js.reset_confirm'),
+    'delete_confirm': t('index.js.delete_confirm', name='{name}'),
+    'not_deleted': t('index.js.not_deleted', error='{error}'),
+    'name_missing': t('index.js.name_missing'),
+    'not_created': t('index.js.not_created', error='{error}'),
+    'width_value': t('index.js.width_value', w='{w}')
+  }|tojson }}
+};
+function tr(key, werte) {
+  var s = (window.NGHLS.t[key] || key);
+  return s.replace(/\{(\w+)\}/g, function (m, k) {
+    return werte && werte[k] !== undefined ? werte[k] : m;
+  });
+}
+function nf(n) { return Number(n).toLocaleString(window.NGHLS.locale); }
+</script>
+
+<script>
+const trend = {{ trend|tojson }};
+(function () {
+  const el = document.getElementById('trend');
+  const hint = document.getElementById('trend-hint');
+  if (!el || !trend || !trend.hours) return;
+  const max = Math.max(...trend.alerts, ...trend.cases, 1);
+  const bars = trend.hours.map((h, i) => {
+    const a = Math.max(2, Math.round(trend.alerts[i] / max * 100));
+    const c = Math.max(2, Math.round(trend.cases[i] / max * 100));
+    return `<div class="duo" title="${tr('tooltip_events', {h: h, events: trend.alerts[i], cases: trend.cases[i]})}">`
+         + `<div class="bar" style="height:${a}%"></div>`
+         + `<div class="bar case" style="height:${c}%"></div></div>`;
+  }).join('');
+  el.innerHTML = `<div class="duo-bars">${bars}</div>`;
+  const axis = document.getElementById('trend-axis');
+  if (axis) {
+    axis.innerHTML = trend.hours
+      .map((h, i) => i % 4 === 0 ? `<span>${h}</span>` : '<span></span>').join('');
+  }
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  hint.textContent = tr('events_hours',
+    {n: nf(sum(trend.alerts)), hours: trend.hours.length});
+})();
+</script>
+
+<script>
+const data = {{ timeline|tojson }};
+(function () {
+  const el = document.getElementById('chart');
+  const hint = document.getElementById('chart-hint');
+  if (!el) return;   {# Widget kann ausgeblendet sein #}
+  if (!data.length) {
+    el.innerHTML = '<span class="dash">-</span> ' + tr('no_data');
+    hint.textContent = tr('no_events_window');
+    return;
+  }
+  const max = Math.max(...data.map(d => d.count), 1);
+  const bars = data.map(d => {
+    const h = Math.max(2, Math.round((d.count / max) * 100));
+    const t = new Date(d.t);
+    const label = t.toLocaleString(window.NGHLS.locale,
+      {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'});
+    const empty = d.count === 0 ? ' empty' : '';
+    return `<div class="bar${empty}" style="height:${h}%"
+             title="${tr('tooltip_syslog', {label: label, n: d.count})}"></div>`;
+  }).join('');
+  el.innerHTML = `<div class="bars">${bars}</div>`;
+  const axis = document.getElementById('chart-axis');
+  if (axis) {
+    axis.innerHTML = data
+      .map((d, i) => i % 4 === 0
+        ? `<span>${new Date(d.t).getHours().toString().padStart(2, '0')}:00</span>`
+        : '<span></span>').join('');
+  }
+  const sum = data.reduce((a,b) => a + b.count, 0);
+  hint.textContent = tr('events_over', {n: nf(sum), hours: data.length});
+})();
+</script>
+
+<script>window.DASH = {{ dashboard|tojson }};</script>
+<script src="/static/vendor/gridstack/gridstack-all.js" defer></script>
+<script src="/static/dashboard.js" defer></script>
+
+</body>
+</html>

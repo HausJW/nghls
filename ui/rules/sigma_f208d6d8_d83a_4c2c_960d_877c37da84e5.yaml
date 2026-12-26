@@ -1,0 +1,23 @@
+id: sigma_f208d6d8_d83a_4c2c_960d_877c37da84e5
+familie: extern
+title: Process Launched Without Image Name
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*\.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f208d6d8-d83a-4c2c-960d-877c37da84e5
+sigma_commit: 97a340d
+author: Matt Anderson (Huntress)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect the use of processes with no name (".exe"), which can be used to evade Image-based detections.
+references:
+- https://www.huntress.com/blog/fake-browser-updates-lead-to-boinc-volunteer-computing-software

@@ -1,0 +1,25 @@
+id: sigma_0b7163dc_7eee_4960_af17_c0cd517f92da
+familie: extern
+title: Service Started/Stopped Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+type: match
+source: host
+query: (((file_name_original:(wmic.exe) OR process:(*\WMIC.exe))) AND ((command_line:(* service *) AND command_line:(* call *)) AND (command_line:(*stopservice*) OR command_line:(*startservice*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0b7163dc-7eee-4960-af17-c0cd517f92da
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of wmic to start or stop a service
+references:
+- https://sushant747.gitbooks.io/total-oscp-guide/content/privilege_escalation_windows.html

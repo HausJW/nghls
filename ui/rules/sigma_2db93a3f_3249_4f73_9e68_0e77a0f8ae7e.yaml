@@ -1,0 +1,27 @@
+id: sigma_2db93a3f_3249_4f73_9e68_0e77a0f8ae7e
+familie: extern
+title: Remote Access Tool - TacticalRMM Agent Registration to Potentially Attacker-Controlled Server
+level: medium
+weight: 12
+mitre:
+- T1105
+- T1219
+type: match
+source: host
+query: (process:(*\TacticalAgent\tacticalrmm.exe*) AND (command_line:(*--api*) AND command_line:(*--auth*) AND command_line:(*--client-id*) AND command_line:(*--site-id*) AND command_line:(*--agent-type*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2db93a3f-3249-4f73-9e68-0e77a0f8ae7e
+sigma_commit: 97a340d
+author: Ahmed Nosir (@egycondor)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects TacticalRMM agent installations where the --api, --auth, and related flags are used on the command line. These parameters configure the agent to connect to a specific RMM server with authentication, client ID, and site ID. This technique could indicate a threat actor attempting to register the agent with an attacker-controlled RMM infrastructure silently.
+references:
+- https://github.com/amidaware/tacticalrmm
+- https://apophis133.medium.com/powershell-script-tactical-rmm-installation-45afb639eff3

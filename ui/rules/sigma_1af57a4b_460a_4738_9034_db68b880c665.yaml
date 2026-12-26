@@ -1,0 +1,25 @@
+id: sigma_1af57a4b_460a_4738_9034_db68b880c665
+familie: extern
+title: PowerShell SAM Copy
+level: high
+weight: 20
+mitre:
+- T1003.002
+type: match
+source: host
+query: (((command_line:(*\HarddiskVolumeShadowCopy*) AND command_line:(*System32\config\sam*))) AND ((command_line:(*Copy-Item*) OR command_line:(*cp $_.*) OR command_line:(*cpi $_.*) OR command_line:(*copy $_.*) OR command_line:(*.File]::Copy(*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1af57a4b-460a-4738-9034-db68b880c665
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious PowerShell scripts accessing SAM hives
+references:
+- https://twitter.com/splinter_code/status/1420546784250769408

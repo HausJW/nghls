@@ -1,0 +1,26 @@
+id: sigma_8f3ab69a_aa22_4943_aa58_e0a52fdf6818
+familie: extern
+title: User Shell Folders Registry Modification via CommandLine
+level: high
+weight: 20
+mitre:
+- T1112
+- T1547.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(* add *) OR command_line:(*New-ItemProperty*) OR command_line:(*Set-ItemProperty*) OR command_line:(*si *))) AND ((command_line:(*\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders*) OR command_line:(*\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders*))) AND (command_line:(*Startup*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8f3ab69a-aa22-4943-aa58-e0a52fdf6818
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects modifications to User Shell Folders registry values via reg.exe or PowerShell, which could indicate persistence attempts. Attackers may modify User Shell Folders registry values to point to malicious executables or scripts that will be executed during startup. This technique is often used to maintain persistence on a compromised system by ensuring that malicious payloads are executed autom
+references:
+- https://www.welivesecurity.com/en/eset-research/muddywater-snakes-riverbank/

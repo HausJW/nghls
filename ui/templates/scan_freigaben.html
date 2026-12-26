@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('scan.release_heading') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_tabs_schwach.html" %}
+
+<p class="small muted"><a href="/scan/konfigurieren">← {{ t('scan.back_to_scan') }}</a></p>
+
+{% if s.fehler %}
+<div class="warn-box"><strong>{{ t('scan.not_started') }}</strong> {{ s.fehler }}</div>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('scan.release_heading') }}</h2>
+  <p class="hint">{{ t('scan.release_hint', pfad=s.freigabe_pfad) }}</p>
+  <div class="freigabe">
+    <div>
+      <h3>{{ t('scan.blocked') }}</h3>
+      <ul class="feed">
+        {% for e in s.liste.deny %}
+        <li><code>{{ e.adresse }}</code>
+            <span class="muted small">{{ e.kommentar }}</span></li>
+        {% else %}
+        <li class="muted small">{{ t('scan.no_deny') }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3>{{ t('scan.allowed') }}</h3>
+      {% for e in s.liste.allow %}
+      <form method="post" action="/scan/entziehen" class="addr">
+        <input type="hidden" name="adresse" value="{{ e.adresse }}">
+        <input type="hidden" name="zurueck" value="/scan/ziele">
+        <code>{{ e.adresse }}</code>
+        <span class="muted small">{{ e.kommentar }}</span>
+        <button type="submit" class="btn-sm" title="{{ t('scan.revoke') }}">×</button>
+      </form>
+      {% else %}
+      <p class="muted small">{{ t('scan.nothing_allowed') }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <form method="post" action="/scan/freigabe" class="src-add">
+    <input type="hidden" name="zurueck" value="/scan/ziele">
+    <input type="text" name="adresse" placeholder="{{ t('scan.address_placeholder') }}">
+    <input type="text" name="grund" placeholder="{{ t('scan.reason_placeholder') }}">
+    <label class="checkbox">
+      <input type="checkbox" name="bestaetigt" value="1">
+      {{ t('scan.confirm_target') }}
+    </label>
+    <button type="submit">{{ t('scan.allow_target') }}</button>
+  </form>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

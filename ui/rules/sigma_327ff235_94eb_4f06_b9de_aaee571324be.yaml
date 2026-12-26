@@ -1,0 +1,25 @@
+id: sigma_327ff235_94eb_4f06_b9de_aaee571324be
+familie: extern
+title: Regsvr32 Execution From Highly Suspicious Location
+level: high
+weight: 20
+mitre:
+- T1218.010
+type: match
+source: host
+query: ((process:(*\regsvr32.exe) OR file_name_original:(REGSVR32.EXE))) AND (((command_line:(*:\PerfLogs\*) OR command_line:(*:\Temp\*) OR command_line:(*\Windows\Registration\CRMLog*) OR command_line:(*\Windows\System32\com\dmp\*) OR command_line:(*\Windows\System32\FxsTmp\*) OR command_line:(*\Windows\System32\Microsoft\Crypto\RSA\MachineKeys\*) OR command_line:(*\Windows\System32\spool\drivers\color\*) OR command_line:(*\Windows\System32\spool\PRINTERS\*) OR command_line:(*\Windows\System32\spool\SERVERS\*) OR command_line:(*\Windows\System32\Tasks_Migrated\*) OR command_line:(*\Windows\System32\Tasks\Microsoft\Windows\SyncCenter\*) OR command_line:(*\Windows\SysWOW64\com\dmp\*) OR command_line:(*\Windows\SysWOW64\FxsTmp\*) OR command_line:(*\Windows\SysWOW64\Tasks\Microsoft\Windows\PLA\System\*) OR command_line:(*\Windows\SysWOW64\Tasks\Microsoft\Windows\SyncCenter\*) OR command_line:(*\Windows\Tasks\*) OR command_line:(*\Windows\Tracing\*))) OR (((command_line:(* "C:\*) OR command_line:(* C:\*) OR command_line:(* 'C:\*) OR command_line:(*D:\*))) AND NOT ((command_line:(*C:\Program Files (x86)\*) OR command_line:(*C:\Program Files\*) OR command_line:(*C:\ProgramData\*) OR command_line:(*C:\Users\*) OR command_line:(* C:\Windows\*) OR command_line:(* "C:\Windows\*) OR command_line:(* 'C:\Windows\*)))) AND NOT ((command_line:()) OR (command_line:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 327ff235-94eb-4f06-b9de-aaee571324be
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of regsvr32 where the DLL is located in a highly suspicious locations
+references:
+- Internal Research

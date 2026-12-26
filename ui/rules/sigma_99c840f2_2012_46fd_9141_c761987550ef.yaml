@@ -1,0 +1,29 @@
+id: sigma_99c840f2_2012_46fd_9141_c761987550ef
+familie: extern
+title: Suspicious Download From Direct IP Via Bitsadmin
+level: high
+weight: 20
+mitre:
+- T1036.003
+- T1197
+type: match
+source: host
+query: (((process:(*\bitsadmin.exe) OR file_name_original:(bitsadmin.exe))) AND ((command_line:(* /transfer *) OR command_line:(* /create *) OR command_line:(* /addfile *))) AND ((command_line:(*://1*) OR command_line:(*://2*) OR command_line:(*://3*) OR command_line:(*://4*) OR command_line:(*://5*) OR command_line:(*://6*) OR command_line:(*://7*) OR command_line:(*://8*) OR command_line:(*://9*)))) AND NOT ((command_line:(*://7-*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 99c840f2-2012-46fd-9141-c761987550ef
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of bitsadmin downloading a file using an URL that contains an IP
+references:
+- https://blog.netspi.com/15-ways-to-download-a-file/#bitsadmin
+- https://isc.sans.edu/diary/22264
+- https://lolbas-project.github.io/lolbas/Binaries/Bitsadmin/
+- https://blog.talosintelligence.com/breaking-the-silence-recent-truebot-activity/

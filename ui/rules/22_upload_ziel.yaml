@@ -1,0 +1,16 @@
+id: upload_ziel
+familie: netz
+title: Große Datenmenge an ein einzelnes Ziel
+level: high
+weight: 18
+type: ratio
+source: flow
+window: 24h
+mitre: [T1041, T1567]
+factor: 4
+when:
+  # Unter 50 MB am Tag ist jedes Verhaeltnis Zufall - gemessen liegt das groesste
+  # externe Paar bei 103 MB, darunter ist nichts zu holen.
+  min_bytes_per_day: 52428800
+max_per_day: 1
+text: "{asset} hat {current} Bytes an {dst_ip} geschickt - das {factor}-fache des eigenen Schnitts von {median} Bytes"

@@ -1,0 +1,7 @@
+{% if gestoert and gestoert > 0 %}
+<div class="warn-box" id="warnbalken" role="status">
+  <strong>{{ t('index.sources_warn_title', n=gestoert, total=total) }}</strong>
+  {{ t('index.sources_warn_body') }}
+  <a href="/system">{{ t('index.system_status') }}</a>
+</div>
+{% endif %}

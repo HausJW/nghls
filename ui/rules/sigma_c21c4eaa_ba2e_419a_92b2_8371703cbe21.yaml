@@ -1,0 +1,25 @@
+id: sigma_c21c4eaa_ba2e_419a_92b2_8371703cbe21
+familie: extern
+title: Setuid and Setgid
+level: low
+weight: 5
+mitre:
+- T1548.001
+type: match
+source: host
+query: ((command_line:(*chown root*)) AND ((command_line:(* chmod u+s*) OR command_line:(* chmod g+s*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c21c4eaa-ba2e-419a-92b2-8371703cbe21
+sigma_commit: 97a340d
+author: Ömer Günal
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious change of file privileges with chown and chmod commands
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1548.001/T1548.001.md

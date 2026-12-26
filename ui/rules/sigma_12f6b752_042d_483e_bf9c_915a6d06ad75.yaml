@@ -1,0 +1,25 @@
+id: sigma_12f6b752_042d_483e_bf9c_915a6d06ad75
+familie: extern
+title: Windows Firewall Disabled via PowerShell
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\powershell_ise.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*Set-NetFirewallProfile *) AND command_line:(* -Enabled *) AND command_line:(* False*))) AND ((command_line:(* -All *) OR command_line:(*Public*) OR command_line:(*Domain*) OR command_line:(*Private*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 12f6b752-042d-483e-bf9c-915a6d06ad75
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to disable the Windows Firewall using PowerShell
+references:
+- https://www.elastic.co/guide/en/security/current/windows-firewall-disabled-via-powershell.html

@@ -1,0 +1,26 @@
+id: sigma_676381a6_15ca_4d73_a9c8_6a22e970b90d
+familie: extern
+title: Local Groups Discovery Attempt - Linux
+level: low
+weight: 5
+mitre:
+- T1069.001
+type: match
+source: host
+query: ((process:(*/groups)) OR ((process:(*/cat) OR process:(*/ed) OR process:(*/emacs) OR process:(*/head) OR process:(*/less) OR process:(*/makemap) OR process:(*/more) OR process:(*/nano) OR process:(*/sqlite3) OR process:(*/tail) OR process:(*/vi) OR process:(*/vim)) AND (command_line:(*group*) OR command_line:(*gshadow*))) OR (process:(*/getent) AND (command_line:(* group*) OR command_line:(* gshadow*))) OR (process:(*/ypcat) AND command_line:(*group*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 676381a6-15ca-4d73-a9c8-6a22e970b90d
+sigma_commit: 97a340d
+author: Ömer Günal, Alejandro Ortuno, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to enumerate local groups and group membership via common Linux utilities and sensitive file access. Adversaries may read files such as /etc/group and /etc/gshadow, or use tools like getent and groups to identify group memberships and privilege assignments on a compromised system.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1069.001/T1069.001.md
+- https://man7.org/linux/man-pages/man1/getent.1.html

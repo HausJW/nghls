@@ -1,0 +1,29 @@
+id: sigma_1e8a9b4d_3c2a_4f9b_8d1e_7c6a5b4f3d2e
+familie: extern
+title: PowerShell Defender Threat Severity Default Action Set to 'Allow' or 'NoAction'
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((command_line:(*Set-MpPreference*)) AND ((command_line:(*-LowThreatDefaultAction*) OR command_line:(*-ModerateThreatDefaultAction*) OR command_line:(*-HighThreatDefaultAction*) OR command_line:(*-SevereThreatDefaultAction*) OR command_line:(*-ltdefac *) OR command_line:(*-mtdefac *) OR command_line:(*-htdefac *) OR command_line:(*-stdefac *))) AND ((command_line:(*Allow*) OR command_line:(*6*) OR command_line:(*NoAction*) OR command_line:(*9*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1e8a9b4d-3c2a-4f9b-8d1e-7c6a5b4f3d2e
+sigma_commit: 97a340d
+author: Matt Anderson (Huntress)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of PowerShell to execute the 'Set-MpPreference' cmdlet to configure Windows Defender's threat severity default action to 'Allow' (value '6') or 'NoAction' (value '9'). This is a highly suspicious configuration change that effectively disables Defender's ability to automatically mitigate threats of a certain severity level. An attacker might use this technique via the command line t
+references:
+- https://learn.microsoft.com/en-us/powershell/module/defender/set-mppreference
+- https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-threatseveritydefaultaction
+- https://research.splunk.com/endpoint/7215831c-8252-4ae3-8d43-db588e82f952
+- https://gist.github.com/Dump-GUY/8daef859f382b895ac6fd0cf094555d2
+- https://thedfirreport.com/2021/10/18/icedid-to-xinglocker-ransomware-in-24-hours/

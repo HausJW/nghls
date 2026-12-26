@@ -1,0 +1,26 @@
+id: sigma_e13f668e_7f95_443d_98d2_1816a7648a7b
+familie: extern
+title: Detected Windows Software Discovery
+level: medium
+weight: 12
+mitre:
+- T1518
+type: match
+source: host
+query: (process:(*\reg.exe) AND (command_line:(*query*) AND command_line:(*\software\*) AND command_line:(*/v*) AND command_line:(*svcversion*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e13f668e-7f95-443d-98d2-1816a7648a7b
+sigma_commit: 97a340d
+author: Nikita Nazarov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may attempt to enumerate software for a variety of reasons, such as figuring out what security measures are present or if the compromised system has a version of software that is vulnerable.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1518/T1518.md
+- https://github.com/harleyQu1nn/AggressorScripts

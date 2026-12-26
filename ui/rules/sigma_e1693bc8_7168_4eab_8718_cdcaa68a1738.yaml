@@ -1,0 +1,28 @@
+id: sigma_e1693bc8_7168_4eab_8718_cdcaa68a1738
+familie: extern
+title: Suspicious WMIC Execution Via Office Process
+level: high
+weight: 20
+mitre:
+- T1047
+- T1204.002
+- T1218.010
+type: match
+source: host
+query: (((parent_process:(*\WINWORD.EXE) OR parent_process:(*\EXCEL.EXE) OR parent_process:(*\POWERPNT.exe) OR parent_process:(*\MSPUB.exe) OR parent_process:(*\VISIO.exe) OR parent_process:(*\MSACCESS.EXE) OR parent_process:(*\EQNEDT32.EXE) OR parent_process:(*\ONENOTE.EXE) OR parent_process:(*\wordpad.exe) OR parent_process:(*\wordview.exe))) AND ((process:(*\wbem\WMIC.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*process*) AND command_line:(*create*) AND command_line:(*call*)) AND (command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*msiexec*) OR command_line:(*mshta*) OR command_line:(*verclsid*) OR command_line:(*wscript*) OR command_line:(*cscript*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e1693bc8-7168-4eab-8718-cdcaa68a1738
+sigma_commit: 97a340d
+author: Vadim Khrykov, Cyb3rEng
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Office application called wmic to proxye execution through a LOLBIN process. This is often used to break suspicious parent-child chain (Office app spawns LOLBin).
+references:
+- https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/
+- https://github.com/vadim-hunter/Detection-Ideas-Rules/blob/02bcbfc2bfb8b4da601bb30de0344ae453aa1afe/Threat%20Intelligence/The%20DFIR%20Report/20210329_Sodinokibi_(aka_REvil)_Ransomware.yaml

@@ -1,0 +1,27 @@
+id: sigma_68c8acb4_1b60_4890_8e82_3ddf7a6dba84
+familie: extern
+title: HH.EXE Execution
+level: low
+weight: 5
+mitre:
+- T1218.001
+type: match
+source: host
+query: (((file_name_original:(HH.exe) OR process:(*\hh.exe))) AND (command_line:(*.chm*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 68c8acb4-1b60-4890-8e82-3ddf7a6dba84
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Dan Beavin), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "hh.exe" to open ".chm" files.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1218.001/T1218.001.md
+- https://eqllib.readthedocs.io/en/latest/analytics/b25aa548-7937-11e9-8f5c-d46d6d62a49e.html
+- https://www.zscaler.com/blogs/security-research/unintentional-leak-glimpse-attack-vectors-apt37

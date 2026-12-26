@@ -1,0 +1,26 @@
+id: sigma_fabfb3a7_3ce1_4445_9c7c_3c27f1051cdd
+familie: extern
+title: Potential ReflectDebugger Content Execution Via WerFault.EXE
+level: medium
+weight: 12
+mitre:
+- T1036
+type: match
+source: host
+query: (((process:(*\WerFault.exe) OR file_name_original:(WerFault.exe))) AND (command_line:(* -pr *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fabfb3a7-3ce1-4445-9c7c-3c27f1051cdd
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "WerFault.exe" with the "-pr" commandline flag that is used to run files stored in the ReflectDebugger key which could be used to store the path to the malware in order to masquerade the execution flow
+references:
+- https://cocomelonc.github.io/malware/2022/11/02/malware-pers-18.html
+- https://www.hexacorn.com/blog/2018/08/31/beyond-good-ol-run-key-part-85/

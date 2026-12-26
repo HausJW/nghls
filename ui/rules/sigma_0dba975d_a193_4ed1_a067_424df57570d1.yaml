@@ -1,0 +1,25 @@
+id: sigma_0dba975d_a193_4ed1_a067_424df57570d1
+familie: extern
+title: Uncommon Network Connection Initiated By Certutil.EXE
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: (process:(*\certutil.exe) AND initiated:(true) AND (dst_port:(80) OR dst_port:(135) OR dst_port:(443) OR dst_port:(445)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0dba975d-a193-4ed1-a067-424df57570d1
+sigma_commit: 97a340d
+author: frack113, Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a network connection initiated by the certutil.exe utility. Attackers can abuse the utility in order to download malware or additional payloads.
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil

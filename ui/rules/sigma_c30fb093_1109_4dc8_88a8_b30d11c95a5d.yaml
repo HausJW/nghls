@@ -1,0 +1,27 @@
+id: sigma_c30fb093_1109_4dc8_88a8_b30d11c95a5d
+familie: extern
+title: Whoami.EXE Execution With Output Option
+level: medium
+weight: 12
+mitre:
+- T1033
+type: match
+source: host
+query: (((process:(*\whoami.exe) OR file_name_original:(whoami.exe))) AND ((command_line:(* /FO CSV*) OR command_line:(* -FO CSV*)))) OR (command_line:(whoami*>))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c30fb093-1109-4dc8-88a8-b30d11c95a5d
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "whoami.exe" with the "/FO" flag to choose CSV as output format or with redirection options to export the results to a file for later use.
+references:
+- https://brica.de/alerts/alert/public/1247926/agent-tesla-keylogger-delivered-inside-a-power-iso-daa-archive/
+- https://app.any.run/tasks/7eaba74e-c1ea-400f-9c17-5e30eee89906/
+- https://www.youtube.com/watch?v=DsJ9ByX84o4&t=6s

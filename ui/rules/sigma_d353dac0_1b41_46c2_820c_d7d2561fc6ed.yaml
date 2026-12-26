@@ -1,0 +1,25 @@
+id: sigma_d353dac0_1b41_46c2_820c_d7d2561fc6ed
+familie: extern
+title: AWL Bypass with Winrm.vbs and Malicious WsmPty.xsl/WsmTxt.xsl - File
+level: medium
+weight: 12
+mitre:
+- T1216
+type: match
+source: host
+query: ((target_filename:(*WsmPty.xsl) OR target_filename:(*WsmTxt.xsl))) AND NOT ((target_filename:(C:\Windows\System32\*) OR target_filename:(C:\Windows\SysWOW64\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d353dac0-1b41-46c2-820c-d7d2561fc6ed
+sigma_commit: 97a340d
+author: Julia Fomina, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of attacker-controlled WsmPty.xsl or WsmTxt.xsl via winrm.vbs and copied cscript.exe (can be renamed)
+references:
+- https://posts.specterops.io/application-whitelisting-bypass-and-arbitrary-unsigned-code-execution-technique-in-winrm-vbs-c8c24fb40404

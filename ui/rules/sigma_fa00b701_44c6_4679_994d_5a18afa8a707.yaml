@@ -1,0 +1,28 @@
+id: sigma_fa00b701_44c6_4679_994d_5a18afa8a707
+familie: extern
+title: PUA - AdvancedRun Suspicious Execution
+level: high
+weight: 20
+mitre:
+- T1134.002
+type: match
+source: host
+query: (((command_line:(*/EXEFilename*) OR command_line:(*/CommandLine*))) AND (((command_line:(* /RunAs 8 *) OR command_line:(* /RunAs 4 *) OR command_line:(* /RunAs 10 *) OR command_line:(* /RunAs 11 *)) OR (command_line:(*/RunAs 8) OR command_line:(*/RunAs 4) OR command_line:(*/RunAs 10) OR command_line:(*/RunAs 11)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fa00b701-44c6-4679-994d-5a18afa8a707
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of AdvancedRun utility in the context of the TrustedInstaller, SYSTEM, Local Service or Network Service accounts
+references:
+- https://twitter.com/splinter_code/status/1483815103279603714
+- https://medium.com/s2wblog/analysis-of-destructive-malware-whispergate-targeting-ukraine-9d5d158f19f3
+- https://www.elastic.co/security-labs/operation-bleeding-bear
+- https://www.winhelponline.com/blog/run-program-as-system-localsystem-account-windows/

@@ -1,0 +1,26 @@
+id: sigma_2daa93a0_a5fb_41c5_8cd8_3c11294bfd1f
+familie: extern
+title: Potential SSH Tunnel Persistence Install Using A Scheduled Task
+level: high
+weight: 20
+mitre:
+- T1053.005
+type: match
+source: host
+query: ((process:(*\schtasks.exe) OR file_name_original:(schtasks.exe))) AND (((command_line:(* /create *) AND command_line:(*sshd.exe*) AND command_line:(*-f*))) OR ((command_line:(* /create *) AND command_line:(*ssh.exe*) AND command_line:(*-i*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2daa93a0-a5fb-41c5-8cd8-3c11294bfd1f
+sigma_commit: 97a340d
+author: Rory Duncan
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of new scheduled tasks via commandline, using Schtasks.exe. This rule detects tasks creating that call OpenSSH, which may indicate the creation of reverse SSH tunnel to the attacker's server.
+references:
+- https://thedfirreport.com/2023/10/30/netsupport-intrusion-results-in-domain-compromise/
+- https://www.kroll.com/en/insights/publications/cyber/cactus-ransomware-prickly-new-variant-evades-detection

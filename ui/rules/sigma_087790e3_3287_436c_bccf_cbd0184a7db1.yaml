@@ -1,0 +1,26 @@
+id: sigma_087790e3_3287_436c_bccf_cbd0184a7db1
+familie: extern
+title: Potential CommandLine Path Traversal Via Cmd.EXE
+level: high
+weight: 20
+mitre:
+- T1059.003
+type: match
+source: host
+query: (((parent_process:(*\cmd.exe) OR process:(*\cmd.exe) OR file_name_original:(cmd.exe))) AND (((parent_command_line:(*/c*) OR parent_command_line:(*/k*) OR parent_command_line:(*/r*)) OR (command_line:(*/c*) OR command_line:(*/k*) OR command_line:(*/r*)))) AND ((parent_command_line:(/../../) OR command_line:(*/../../*)))) AND NOT ((command_line:(*\Tasktop\keycloak\bin\/../../jre\bin\java*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 087790e3-3287-436c-bccf-cbd0184a7db1
+sigma_commit: 97a340d
+author: xknow @xknow_infosec, Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential path traversal attempt via cmd.exe. Could indicate possible command/argument confusion/hijacking
+references:
+- https://hackingiscool.pl/cmdhijack-command-argument-confusion-with-path-traversal-in-cmd-exe/
+- https://twitter.com/Oddvarmoe/status/1270633613449723905

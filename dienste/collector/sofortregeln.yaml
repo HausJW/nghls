@@ -1,0 +1,268 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 NGHLS
+#
+# Regeln fuer Alarme beim Eintreffen der Zeile.
+
+#
+# Diese Datei ist die Tabelle, nicht der Code. Wer eine Regel ergaenzen will,
+# schreibt hier - `sofort.py` muss niemand anfassen.
+#
+# WO WELCHE QUELLE ANKOMMT (wichtig, sonst feuert eine Regel nie):
+#   ndr-host   (ueber /ingest/host, Hook in ingest/ingest.py)
+#              -> Aktionen des Host-Agenten: invalid_user, ssh_login,
+#                 konto_neu, konto_weg, sudo_command, service_start
+#   ndr-syslog (ueber UDP 5514, Hook in collector/collector.py)
+#              -> udm, udm-firewall, udm-client, nginx, synology,
+#                 homeassistant, unifi-ap, adguard
+# Eine Regel mit `action: login_fail` greift nur in ndr-syslog; eine Regel
+# mit `action: invalid_user` nur in ndr-host. Der Motor entscheidet das
+# nicht selbst - er laeuft in beiden Hooks, aber die Dokumente sind
+# verschieden.
+#
+# Felder:
+#   id            eindeutig, erscheint im Alarm als rule_id
+#   art           fenster (zaehlen) | ereignis (sofort)
+#   quelle        quelle/source_kind des Dokuments (optional)
+#   action        Treffer auf doc["action"] (optional)
+#   status        Treffer auf doc["status"] fuer nginx (optional)
+#   enthaelt      Liste von Zeichenketten, eine muss vorkommen
+#   pfad_regex    Regex auf pfad/message (nginx)
+#   bedingung     "feld nicht 'wert'" oder "feld == 'wert' und feld2 == 'wert'"
+#   gruppe        wonach gezaehlt wird, Standard from_ip
+#   fenster_s     Fensterlaenge (nur art: fenster)
+#   schwelle      ab wie vielen Treffern ein Alarm entsteht
+#   gedaechtnis_s wie lange ein Fehlversuch fuer `vorgaenger` zaehlt
+#   severity      low | medium | high
+#   sofortalarm   true, wenn ein einzelner Fund schon hoch wiegt
+#   titel         Platzhalter {anzahl} {gruppe} {fenster_s}
+
+# ==========================================================================
+# ndr-host - Ereignisse des Host-Agenten
+# ==========================================================================
+
+# --- sshd: Fehlversuche und Login danach (Haeppchen A) ---------------------
+- id: ssh_bruteforce
+  art: fenster
+  action: invalid_user
+  gruppe: from_ip
+  fenster_s: 60
+  schwelle: 5
+  severity: medium
+  sofortalarm: false
+  titel: "{anzahl} Fehlversuche von {gruppe} in {fenster_s}"
+
+- id: ssh_login_after_fail
+  art: fenster
+  action: ssh_login
+  vorgaenger: invalid_user
+  gruppe: from_ip
+  gedaechtnis_s: 900
+  schwelle: 3
+  severity: high
+  sofortalarm: true
+  titel: "Login von {gruppe} nach Fehlversuchen"
+
+# --- Einzelereignisse: kein Fenster, kein Zustand (Haeppchen B) ------------
+# Ein neues Konto ist immer eine Meldung wert. Es gibt keine Schwelle:
+# das erste ist schon das Ereignis.
+- id: konto_neu
+  art: ereignis
+  action: konto_neu
+  gruppe: host
+  severity: high
+  sofortalarm: true
+  titel: "Neues Konto auf dem Host: {gruppe}"
+
+- id: konto_weg
+  art: ereignis
+  action: konto_weg
+  gruppe: host
+  severity: high
+  sofortalarm: true
+  titel: "Konto entfernt auf dem Host: {gruppe}"
+
+# Ein Shell-Aufruf ueber sudo ist der klassische Weg, aus einem
+# unauffaelligen Konto eine Wurzel zu machen. `/bin/sh`, `curl`, `chmod +x`
+# kommen in einem Wartungsskript nicht vor.
+- id: sudo_shell
+  art: ereignis
+  action: sudo_command
+  gruppe: host
+  enthaelt: ["/bin/sh", "/bin/bash", "bash -c", "curl", "wget", "chmod +x"]
+  severity: medium
+  sofortalarm: false
+  titel: "Shell-Aufruf ueber sudo"
+
+# Hinweis: `dienst_neu` fehlt hier absichtlich. Ob ein Dienst neu ist,
+# weiss nur das Profil (was ist auf diesem Host normal?) - das ist eine
+# Fensterregel im Detektor, nicht eine Regel beim Eintreffen.
+
+# ==========================================================================
+# ndr-syslog - Firewall, nginx, Synology (Haeppchen C)
+# ==========================================================================
+
+# Ausgehend geblockt: ein Geraet im LAN will ins Internet und wird
+# abgewiesen. Kommt ueber udm-firewall (CEF, Signatur 2xx).
+# `vlan_von nicht 'wan'` schliesst eingehende Blocks aus - die sind
+# Normalbetrieb und keine Meldung wert.
+- id: firewall_out_blocked
+  art: ereignis
+  quelle: udm-firewall
+  action: blocked
+  gruppe: dst_ip
+  bedingung: "vlan_nach nicht 'wesch.prod' und vlan_nach nicht 'wesch.iot'"
+  severity: medium
+  sofortalarm: true
+  titel: "Ausgehend geblockt: {gruppe}"
+
+# Viele 401 auf einmal: jemand probiert Zugangsdaten durch. Der nginx-Parser
+# setzt status als Zahl und client_ip als Absender.
+- id: nginx_401_burst
+  art: fenster
+  quelle: nginx
+  status: 401
+  gruppe: client_ip
+  fenster_s: 60
+  schwelle: 10
+  severity: medium
+  sofortalarm: false
+  titel: "{anzahl} x HTTP 401 von {gruppe} in {fenster_s}"
+
+# Bekannte Angriffspfade. Der nginx-Parser kuerzt die Query ab, deshalb
+# trifft die Regex nur den Pfad.
+- id: nginx_exploit_pfad
+  art: ereignis
+  quelle: nginx
+  gruppe: client_ip
+  pfad_regex: "\\.(env|git)|wp-login|phpmyadmin|cgi-bin|/vendor/"
+  severity: medium
+  sofortalarm: false
+  titel: "Angriffspfad von {gruppe}"
+
+# DSM-Fehlversuche: drei in fuenf Minuten ist ein Muster, einer ist ein
+# Tippfehler.
+- id: dsm_login_fail
+  art: fenster
+  quelle: synology
+  action: login_fail
+  gruppe: from_ip
+  fenster_s: 300
+  schwelle: 3
+  severity: medium
+  sofortalarm: false
+  titel: "{anzahl} DSM-Fehlversuche von {gruppe} in {fenster_s}"
+
+# Home Assistant: schon ein Fehlversuch ist interessant, weil HA selten
+# von aussen angesprochen wird.
+- id: ha_login_fail
+  art: fenster
+  quelle: homeassistant
+  action: login_fail
+  gruppe: from_ip
+  fenster_s: 300
+  schwelle: 1
+  severity: low
+  sofortalarm: false
+  titel: "HA-Login fehlgeschlagen von {gruppe}"
+
+# ==========================================================================
+# ndr-syslog - WLAN
+
+# ==========================================================================
+
+# --- W1: Reconnect-Schleife je MAC (hoch) ---------------------------------
+# Der Auftrag nennt "> 10 fehlgeschlagene Anmeldungen in 10 Minuten".
+# In den Daten erscheint der Fehlschlag als wifi_leave kurz nach wifi_join.
+# Deshalb: 20 Ereignisse (join+leave) in 10 Minuten = 10 Versuche.
+- id: wlan_reconnect_schleife
+  art: fenster
+  quelle: unifi-ap
+  gruppe: client_mac
+  # nur Anmeldungen zaehlen, nicht jede Zeile mit der MAC.
+
+  ereignis_typen: [wifi_join]
+  # ein Zustand, kein Ereignis. Der Treffer wird geschrieben,
+
+  # steht aber auf der Geraeteseite (Verbindungsqualitaet), nicht in der
+  # Alarmliste. 397 von 398 Alarmen betrafen bekannte Geraete.
+  alarmrelevant: false
+  fenster_s: 86400
+  schwelle: 400
+  # Eine Dauerbaustelle meldet sich einmal am Tag, nicht alle 10 Minuten.
+  ruhe_s: 43200
+  severity: high
+  sofortalarm: false
+  titel: "WLAN: {gruppe} haengt seit ueber einem Tag in einer Anmeldeschleife ({anzahl} Ereignisse in 24 h)"
+
+# --- W1b: kurze, sehr dichte Spitze (eigenes Ereignis) --------------------
+# Nicht die Schleife, sondern ein Geraet, das in einer Minute 30-mal
+# anklopft: das ist ein Fehler beim Verbindungsaufbau oder ein Angriff.
+# Gemessen: 50:ec:... hatte 39 in 10 Minuten - genau dieses Bild.
+- id: wlan_anmelde_sturm
+  art: fenster
+  quelle: unifi-ap
+  gruppe: client_mac
+  # nur Anmeldungen zaehlen, und als Zustand statt Alarm.
+
+  ereignis_typen: [wifi_join]
+  alarmrelevant: false
+  # Zaehlen und Melden sind zwei Dinge.
+
+  #   fenster_s         30 Anmeldungen in 10 Minuten - die Empfindlichkeit.
+  # Unveraendert wie vor.
+
+  #   gruppe_fenster_s  derselbe Client am selben Tag landet im SELBEN
+  #                     Dokument. Der Verlauf zaehlt hoch, die Alarmseite
+  #                     zeigt eine Zeile, nicht 24.
+  # hatte fenster_s auf 86400 gesetzt - damit hiess die Regel
+
+  # "30 am Tag" statt "30 in 10 Minuten". Das war der Fehler.
+  fenster_s: 600
+  gruppe_fenster_s: 86400
+  # EIN Alarm je Client, nicht je Client und Tag. Mit dem Tages-Eimer
+
+  # kam derselbe Client am naechsten Tag als neuer Alarm zurueck, und ein
+  # Schliessen hielt nur bis Mitternacht.
+  dauerhaft: true
+  schwelle: 30
+  ruhe_s: 43200
+  severity: medium
+  sofortalarm: false
+  titel: "WLAN: {gruppe} klopft {anzahl}-mal in {fenster_s} an"
+
+- id: wlan_deauth_sturm
+  art: fenster
+  quelle: unifi-ap
+  gruppe: device
+  enthaelt: ["deauth", "deauthenticated"]
+  fenster_s: 60
+  schwelle: 20
+  ruhe_s: 900
+  severity: high
+  sofortalarm: true
+  titel: "Deauth-Sturm auf {gruppe}: {anzahl} Abmeldungen in {fenster_s}"
+
+# --- : Eskalation eines BEKANNTEN Geraets -------------------------
+
+# Die Staerke des Rauschens ist kein Alarm (siehe oben: alarmrelevant
+# false). Ein Alarm entsteht nur, wenn ein Geraet deutlich ueber seinem
+# eigenen Normalverhalten liegt - und das setzt 7 Tage Baseline voraus.
+#
+# Ohne Median feuert die Regel NICHT. "Keine Baseline, kein Alarm" ist
+# die Auflage: keine Schwelle ohne Messung.
+- id: wlan_anschluss_eskalation
+  art: fenster
+  quelle: unifi-ap
+  gruppe: client_mac
+  ereignis_typen: [wifi_join]
+  fenster_s: 600
+  gruppe_fenster_s: 86400
+  # dauerhaft - ein Schliessen soll halten.
+
+  dauerhaft: true
+  schwelle: 30
+  ruhe_s: 43200
+  baseline: wlan_join_median
+  severity: medium
+  sofortalarm: false
+  titel: "{gruppe} meldet sich {anzahl}-mal in {fenster_s} an - deutlich ueber dem ueblichen"

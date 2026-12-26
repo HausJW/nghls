@@ -1,0 +1,28 @@
+id: sigma_f8ad2e2c_40b6_4117_84d7_20b89896ab23
+familie: extern
+title: Suspicious Scan Loop Network
+level: medium
+weight: 12
+mitre:
+- T1018
+- T1059
+type: match
+source: host
+query: (((command_line:(*for *) OR command_line:(*foreach *))) AND ((command_line:(*nslookup*) OR command_line:(*ping*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f8ad2e2c-40b6-4117-84d7-20b89896ab23
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may attempt to get a listing of other systems by IP address, hostname, or other logical identifier on a network that may be used for Lateral Movement from the current system
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1018/T1018.md
+- https://ss64.com/nt/for.html
+- https://ss64.com/ps/foreach-object.html

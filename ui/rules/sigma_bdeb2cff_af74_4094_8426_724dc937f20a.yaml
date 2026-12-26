@@ -1,0 +1,24 @@
+id: sigma_bdeb2cff_af74_4094_8426_724dc937f20a
+familie: extern
+title: PowerShell Script Change Permission Via Set-Acl
+level: high
+weight: 20
+type: match
+source: host
+query: ((((file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)) OR (process:(*\powershell.exe) OR process:(*\pwsh.exe)))) AND ((command_line:(*Set-Acl *) AND command_line:(*-AclObject *) AND command_line:(*-Path *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bdeb2cff-af74-4094-8426-724dc937f20a
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell execution to set the ACL of a file or a folder
+references:
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-acl?view=powershell-5.1
+- https://github.com/redcanaryco/atomic-red-team/blob/74438b0237d141ee9c99747976447dc884cb1a39/atomics/T1505.005/T1505.005.md

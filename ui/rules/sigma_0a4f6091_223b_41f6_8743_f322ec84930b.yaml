@@ -1,0 +1,25 @@
+id: sigma_0a4f6091_223b_41f6_8743_f322ec84930b
+familie: extern
+title: Suspicious GUP Usage
+level: high
+weight: 20
+mitre:
+- T1574.001
+type: match
+source: host
+query: (process:(*\GUP.exe)) AND NOT (((process:(*\Program Files\Notepad++\updater\GUP.exe) OR process:(*\Program Files (x86)\Notepad++\updater\GUP.exe))) OR (process:(*\Users\*) AND (process:(*\AppData\Local\Notepad++\updater\GUP.exe) OR process:(*\AppData\Roaming\Notepad++\updater\GUP.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0a4f6091-223b-41f6-8743-f322ec84930b
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the Notepad++ updater in a suspicious directory, which is often used in DLL side-loading attacks
+references:
+- https://www.fireeye.com/blog/threat-research/2018/09/apt10-targeting-japanese-corporations-using-updated-ttps.html

@@ -1,0 +1,27 @@
+id: sigma_36475a7d_0f6d_4dce_9b01_6aeb473bbaf1
+familie: extern
+title: SyncAppvPublishingServer VBS Execute Arbitrary PowerShell Code
+level: medium
+weight: 12
+mitre:
+- T1216
+- T1218
+type: match
+source: host
+query: ((command_line:(*\SyncAppvPublishingServer.vbs*) AND command_line:(*;*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 36475a7d-0f6d-4dce-9b01-6aeb473bbaf1
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Executes arbitrary PowerShell code using SyncAppvPublishingServer.vbs
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1216/T1216.md
+- https://lolbas-project.github.io/lolbas/Binaries/Syncappvpublishingserver/

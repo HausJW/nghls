@@ -1,0 +1,25 @@
+id: sigma_43103702_5886_11ed_9b6a_0242ac120002
+familie: extern
+title: Suspicious Vsls-Agent Command With AgentExtensionPath Load
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\vsls-agent.exe) AND command_line:(*--agentExtensionPath*)) AND NOT (command_line:(*Microsoft.VisualStudio.LiveShare.Agent.*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 43103702-5886-11ed-9b6a-0242ac120002
+sigma_commit: 97a340d
+author: bohops
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Microsoft Visual Studio vsls-agent.exe lolbin execution with a suspicious library load using the --agentExtensionPath parameter
+references:
+- https://twitter.com/bohops/status/1583916360404729857

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('settings.assistant.heading') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<script>
+(function () {
+  var ausUrl = new URLSearchParams(location.search).get('thema');
+  if (ausUrl) {
+    document.documentElement.dataset.theme = ausUrl;
+    return;
+  }
+  var w = localStorage.getItem('ndr-theme');
+  if (w === 'hell' || w === 'dunkel') {
+    document.documentElement.dataset.theme = w;
+  } else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.dataset.theme = 'dunkel';
+  }
+})();
+</script>
+<style>
+.im-fenster .sidebar{display:none}
+.im-fenster main{margin-left:0;padding:14px}
+</style>
+</head>
+<body class="im-fenster">
+<main>
+{% include "_assistent_form.html" %}
+  <p class="small muted" style="margin-top:12px">
+    <a href="/settings/assistent">Auf eigener Seite öffnen</a>
+  </p>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+id: sigma_48917adc_a28e_4f5d_b729_11e75da8941f
+familie: extern
+title: Suspicious Windows Defender Folder Exclusion Added Via Reg.EXE
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: (process:(*\reg.exe) AND (command_line:(*SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths*) OR command_line:(*SOFTWARE\Microsoft\Microsoft Antimalware\Exclusions\Paths*)) AND (command_line:(*ADD *) AND command_line:(*/t *) AND command_line:(*REG_DWORD *) AND command_line:(*/v *) AND command_line:(*/d *) AND command_line:(*0*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 48917adc-a28e-4f5d-b729-11e75da8941f
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of "reg.exe" to add Defender folder exclusions. Qbot has been seen using this technique to add exclusions for folders within AppData and ProgramData.
+references:
+- https://thedfirreport.com/2022/02/07/qbot-likes-to-move-it-move-it/
+- https://redcanary.com/threat-detection-report/threats/qbot/

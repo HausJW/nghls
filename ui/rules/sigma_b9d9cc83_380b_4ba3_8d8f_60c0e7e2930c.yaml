@@ -1,0 +1,25 @@
+id: sigma_b9d9cc83_380b_4ba3_8d8f_60c0e7e2930c
+familie: extern
+title: Suspicious PowerShell Encoded Command Patterns
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.Exe) OR file_name_original:(pwsh.dll)))) AND ((command_line:(* -e *) OR command_line:(* -en *) OR command_line:(* -enc *) OR command_line:(* -enco*))) AND ((command_line:(* JAB*) OR command_line:(* SUVYI*) OR command_line:(* SQBFAFgA*) OR command_line:(* aWV4I*) OR command_line:(* IAB*) OR command_line:(* PAA*) OR command_line:(* aQBlAHgA*)))) AND NOT (((parent_process:(*C:\Packages\Plugins\Microsoft.GuestConfiguration.ConfigurationforWindows\*) OR parent_process:(*\gc_worker.exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b9d9cc83-380b-4ba3-8d8f-60c0e7e2930c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell command line patterns in combincation with encoded commands that often appear in malware infection chains
+references:
+- https://app.any.run/tasks/b9040c63-c140-479b-ad59-f1bb56ce7a97/

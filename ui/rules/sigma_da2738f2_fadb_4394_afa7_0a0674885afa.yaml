@@ -1,0 +1,26 @@
+id: sigma_da2738f2_fadb_4394_afa7_0a0674885afa
+familie: extern
+title: Sdclt Child Processes
+level: medium
+weight: 12
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\sdclt.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: da2738f2-fadb-4394-afa7-0a0674885afa
+sigma_commit: 97a340d
+author: Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: A General detection for sdclt spawning new processes. This could be an indicator of sdclt being used for bypass UAC techniques.
+references:
+- https://github.com/OTRF/detection-hackathon-apt29/issues/6
+- https://github.com/OTRF/ThreatHunter-Playbook/blob/2d4257f630f4c9770f78d0c1df059f891ffc3fec/docs/evals/apt29/detections/3.B.2_C36B49B5-DF58-4A34-9FE9-56189B9DEFEA.md

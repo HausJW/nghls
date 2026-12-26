@@ -1,0 +1,29 @@
+id: sigma_9f0a8bf3_a65b_440a_8c1e_5cb1547c8e70
+familie: extern
+title: New DLL Registered Via Odbcconf.EXE
+level: medium
+weight: 12
+mitre:
+- T1218.008
+type: match
+source: host
+query: (((process:(*\odbcconf.exe) OR file_name_original:(odbcconf.exe))) AND ((command_line:(*REGSVR *) AND command_line:(*.dll*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9f0a8bf3-a65b-440a-8c1e-5cb1547c8e70
+sigma_commit: 97a340d
+author: Kirill Kiryanov, Beyu Denis, Daniil Yugoslavskiy, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "odbcconf" with "REGSVR" in order to register a new DLL (equivalent to running regsvr32). Attackers abuse this to install and run malicious DLLs.
+references:
+- https://learn.microsoft.com/en-us/sql/odbc/odbcconf-exe?view=sql-server-ver16
+- https://lolbas-project.github.io/lolbas/Binaries/Odbcconf/
+- https://redcanary.com/blog/raspberry-robin/
+- https://web.archive.org/web/20191023232753/https://twitter.com/Hexacorn/status/1187143326673330176
+- https://www.hexacorn.com/blog/2020/08/23/odbcconf-lolbin-trifecta/

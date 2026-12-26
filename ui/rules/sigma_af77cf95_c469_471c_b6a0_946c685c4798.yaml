@@ -1,0 +1,26 @@
+id: sigma_af77cf95_c469_471c_b6a0_946c685c4798
+familie: extern
+title: Proxy Execution Via Wuauclt.EXE
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\wuauclt.exe) OR file_name_original:(wuauclt.exe))) AND ((command_line:(*UpdateDeploymentProvider*) AND command_line:(*RunHandlerComServer*)))) AND NOT ((command_line:(* /UpdateDeploymentProvider UpdateDeploymentProvider.dll *)) OR (command_line:(* wuaueng.dll *)) OR ((command_line:(*:\Windows\UUS\Packages\Preview\amd64\updatedeploy.dll /ClassId*) OR command_line:(*:\Windows\UUS\amd64\UpdateDeploy.dll /ClassId*))) OR ((command_line:(*:\Windows\WinSxS\*) AND command_line:(*\UpdateDeploy.dll /ClassId *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: af77cf95-c469-471c-b6a0-946c685c4798
+sigma_commit: 97a340d
+author: Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), Florian Roth (Nextron Systems), Sreeman, FPT.EagleEye Team
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the Windows Update Client binary (wuauclt.exe) for proxy execution.
+references:
+- https://dtm.uk/wuauclt/
+- https://blog.malwarebytes.com/threat-intelligence/2022/01/north-koreas-lazarus-apt-leverages-windows-update-client-github-in-latest-campaign/

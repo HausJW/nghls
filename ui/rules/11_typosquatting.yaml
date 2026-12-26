@@ -1,0 +1,15 @@
+id: typosquatting
+familie: netz
+title: Nachahmer-Domain einer bekannten Familie
+level: medium
+weight: 15
+type: threshold
+mitre: [T1566.002]
+source: dns
+window: 60m
+count_min: 1
+group_by: [asset_id, domain]
+when:
+  family_min_assets: 5
+  distance: 1
+text: "{domain} ähnelt {known_family}, die {n} Geräte nutzen - ein Zeichen Abweichung"

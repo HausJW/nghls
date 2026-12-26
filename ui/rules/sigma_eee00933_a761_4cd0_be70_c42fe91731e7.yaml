@@ -1,0 +1,25 @@
+id: sigma_eee00933_a761_4cd0_be70_c42fe91731e7
+familie: extern
+title: Arbitrary File Download Via GfxDownloadWrapper.EXE
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: (process:(*\GfxDownloadWrapper.exe) AND (command_line:(*http://*) OR command_line:(*https://*))) AND NOT ((command_line:(*https://gameplayapi.intel.com/*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: eee00933-a761-4cd0-be70-c42fe91731e7
+sigma_commit: 97a340d
+author: Victor Sergeev, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of GfxDownloadWrapper.exe with a URL as an argument to download file.
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/blob/2056cb7662509dc998fc6ce79636aec4e6c0397f/yml/HonorableMentions/GfxDownloadWrapper.yml

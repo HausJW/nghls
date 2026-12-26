@@ -1,0 +1,25 @@
+id: sigma_b9f0e6f5_09b4_4358_bae4_08408705bd5c
+familie: extern
+title: New User Created Via Net.EXE With Never Expire Option
+level: high
+weight: 20
+mitre:
+- T1136.001
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND ((command_line:(*user*) AND command_line:(*add*) AND command_line:(*expires:never*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b9f0e6f5-09b4-4358-bae4-08408705bd5c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of local users via the net.exe command with the option "never expire"
+references:
+- https://thedfirreport.com/2022/07/11/select-xmrig-from-sqlserver/

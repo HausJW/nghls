@@ -1,0 +1,25 @@
+id: sigma_8f02c935_effe_45b3_8fc9_ef8696a9e41d
+familie: extern
+title: Non-privileged Usage of Reg or Powershell
+level: high
+weight: 20
+mitre:
+- T1112
+type: match
+source: host
+query: ((((command_line:(*reg *) AND command_line:(*add*)) OR (command_line:(*powershell*) OR command_line:(*set-itemproperty*) OR command_line:(* sp *) OR command_line:(*new-itemproperty*)))) AND ((integrity:(Medium) OR integrity:(S-1-16-8192)) AND (command_line:(*ControlSet*) AND command_line:(*Services*)) AND (command_line:(*ImagePath*) OR command_line:(*FailureCommand*) OR command_line:(*ServiceDLL*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8f02c935-effe-45b3-8fc9-ef8696a9e41d
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov (idea), Ryan Plas (rule), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Search for usage of reg or Powershell by non-privileged users to modify service configuration in registry
+references:
+- https://image.slidesharecdn.com/kheirkhabarovoffzonefinal-181117201458/95/hunting-for-privilege-escalation-in-windows-environment-20-638.jpg

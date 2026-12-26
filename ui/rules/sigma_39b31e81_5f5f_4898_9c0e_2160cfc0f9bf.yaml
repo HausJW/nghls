@@ -1,0 +1,26 @@
+id: sigma_39b31e81_5f5f_4898_9c0e_2160cfc0f9bf
+familie: extern
+title: HackTool - Hashcat Password Cracker Execution
+level: high
+weight: 20
+mitre:
+- T1110.002
+type: match
+source: host
+query: ((process:(*\hashcat.exe)) OR ((command_line:(*-a *) AND command_line:(*-m 1000 *) AND command_line:(*-r *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 39b31e81-5f5f-4898-9c0e-2160cfc0f9bf
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Execute Hashcat.exe with provided SAM file from registry of Windows and Password list to crack against
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1110.002/T1110.002.md#atomic-test-1---password-cracking-with-hashcat
+- https://hashcat.net/wiki/doku.php?id=hashcat

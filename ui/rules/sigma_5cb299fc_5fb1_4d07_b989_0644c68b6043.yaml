@@ -1,0 +1,25 @@
+id: sigma_5cb299fc_5fb1_4d07_b989_0644c68b6043
+familie: extern
+title: Suspicious File Download From IP Via Curl.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND (command_line:/:\/\/[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/) AND (command_line:(*http*)) AND ((command_line:(* -O*) OR command_line:(*--remote-name*) OR command_line:(*--output*))) AND ((command_line:(*.bat) OR command_line:(*.bat") OR command_line:(*.dat) OR command_line:(*.dat") OR command_line:(*.dll) OR command_line:(*.dll") OR command_line:(*.exe) OR command_line:(*.exe") OR command_line:(*.gif) OR command_line:(*.gif") OR command_line:(*.hta) OR command_line:(*.hta") OR command_line:(*.jpeg) OR command_line:(*.jpeg") OR command_line:(*.log) OR command_line:(*.log") OR command_line:(*.msi) OR command_line:(*.msi") OR command_line:(*.png) OR command_line:(*.png") OR command_line:(*.ps1) OR command_line:(*.ps1") OR command_line:(*.psm1) OR command_line:(*.psm1") OR command_line:(*.vbe) OR command_line:(*.vbe") OR command_line:(*.vbs) OR command_line:(*.vbs") OR command_line:(*.bat') OR command_line:(*.dat') OR command_line:(*.dll') OR command_line:(*.exe') OR command_line:(*.gif') OR command_line:(*.hta') OR command_line:(*.jpeg') OR command_line:(*.log') OR command_line:(*.msi') OR command_line:(*.png') OR command_line:(*.ps1') OR command_line:(*.psm1') OR command_line:(*.vbe') OR command_line:(*.vbs'))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5cb299fc-5fb1-4d07-b989-0644c68b6043
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious file downloads directly from IP addresses using curl.exe
+references:
+- https://labs.withsecure.com/publications/fin7-target-veeam-servers
+- https://github.com/WithSecureLabs/iocs/blob/344203de742bb7e68bd56618f66d34be95a9f9fc/FIN7VEEAM/iocs.csv
+- https://github.com/pr0xylife/IcedID/blob/8dd1e218460db4f750d955b4c65b2f918a1db906/icedID_09.28.2023.txt

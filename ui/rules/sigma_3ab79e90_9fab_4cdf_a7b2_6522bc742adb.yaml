@@ -1,0 +1,25 @@
+id: sigma_3ab79e90_9fab_4cdf_a7b2_6522bc742adb
+familie: extern
+title: HackTool - RemoteKrbRelay SMB Relay Secrets Dump Module Indicators
+level: high
+weight: 20
+mitre:
+- T1219.002
+type: match
+source: host
+query: ((target_filename:(*:\windows\temp\sam.tmp) OR target_filename:(*:\windows\temp\sec.tmp) OR target_filename:(*:\windows\temp\sys.tmp)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3ab79e90-9fab-4cdf-a7b2-6522bc742adb
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of file with specific names used by RemoteKrbRelay SMB Relay attack module.
+references:
+- https://github.com/CICADA8-Research/RemoteKrbRelay/blob/19ec76ba7aa50c2722b23359bc4541c0a9b2611c/Exploit/RemoteKrbRelay/Relay/Attacks/RemoteRegistry.cs#L31-L40

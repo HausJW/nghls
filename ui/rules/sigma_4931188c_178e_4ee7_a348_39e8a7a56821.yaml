@@ -1,0 +1,28 @@
+id: sigma_4931188c_178e_4ee7_a348_39e8a7a56821
+familie: extern
+title: Filter Driver Unloaded Via Fltmc.EXE
+level: medium
+weight: 12
+mitre:
+- T1070
+- T1685
+- T1685.001
+type: match
+source: host
+query: (((process:(*\fltMC.exe) OR file_name_original:(fltMC.exe))) AND (command_line:(*unload*))) AND NOT (((parent_process:(*\AppData\Local\Temp\*) OR parent_process:(*:\Windows\Temp\*)) AND parent_process:(*\endpoint-protection-installer-x64.tmp) AND (command_line:(*unload rtp_filesystem_filter) OR command_line:(*unload rtp_filter))) OR (parent_process:(C:\Program Files (x86)\ManageEngine\uems_agent\bin\dcfaservice64.exe) AND command_line:(*unload DFMFilter)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4931188c-178e-4ee7-a348-39e8a7a56821
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect filter driver unloading activity via fltmc.exe
+references:
+- https://www.darkoperator.com/blog/2018/10/5/operating-offensively-against-sysmon
+- https://www.cybereason.com/blog/threat-analysis-report-lockbit-2.0-all-paths-lead-to-ransom

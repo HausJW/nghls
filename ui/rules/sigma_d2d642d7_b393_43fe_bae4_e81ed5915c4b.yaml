@@ -1,0 +1,25 @@
+id: sigma_d2d642d7_b393_43fe_bae4_e81ed5915c4b
+familie: extern
+title: Scheduled Task/Job At
+level: low
+weight: 5
+mitre:
+- T1053.002
+type: match
+source: host
+query: ((process:(*/at) OR process:(*/atd)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d2d642d7-b393-43fe-bae4-e81ed5915c4b
+sigma_commit: 97a340d
+author: Ömer Günal, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of at/atd which are utilities that are used to schedule tasks. They are often abused by adversaries to maintain persistence or to perform task scheduling for initial or recurring execution of malicious code
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1053.002/T1053.002.md

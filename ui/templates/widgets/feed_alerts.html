@@ -1,0 +1,18 @@
+<section class="card">
+  <h2>{{ t('index.feed.alerts') }}</h2>
+  {% if latest_cases %}
+  <ul class="feed">
+    {% for c in latest_cases %}
+    <li>
+      <span class="sev sev-{{ c.severity }}">{{ c.count }}×</span>
+      <a href="/alerts?alarm={{ c.key|urlencode }}">{{ c.rule_name|title_en }}</a>
+      <span class="muted small">{% if c.family_known %}{{ c.family }}{% else %}{{ t('common.family.none') }}{% endif %}</span>
+      <span class="feed-time">{{ c.last_display[:16] if c.last_display else "" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint"><a href="/alerts">{{ t('index.feed.all_alerts') }}</a></p>
+  {% else %}
+  <p class="empty">{{ t('index.feed.no_alerts') }}</p>
+  {% endif %}
+</section>

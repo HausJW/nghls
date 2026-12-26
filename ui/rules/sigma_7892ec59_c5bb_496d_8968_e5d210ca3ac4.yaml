@@ -1,0 +1,27 @@
+id: sigma_7892ec59_c5bb_496d_8968_e5d210ca3ac4
+familie: extern
+title: DPAPI Backup Keys And Certificate Export Activity IOC
+level: high
+weight: 20
+mitre:
+- T1552.004
+- T1555
+type: match
+source: host
+query: ((target_filename:(*ntds_capi_*) OR target_filename:(*ntds_legacy_*) OR target_filename:(*ntds_unknown_*)) AND (target_filename:(*.cer) OR target_filename:(*.key) OR target_filename:(*.pfx) OR target_filename:(*.pvk)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7892ec59-c5bb-496d-8968-e5d210ca3ac4
+sigma_commit: 97a340d
+author: Nounou Mbeiri, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file names with specific patterns seen generated and used by tools such as Mimikatz and DSInternals related to exported or stolen DPAPI backup keys and certificates.
+references:
+- https://www.dsinternals.com/en/dpapi-backup-key-theft-auditing/
+- https://github.com/MichaelGrafnetter/DSInternals/blob/39ee8a69bbdc1cfd12c9afdd7513b4788c4895d4/Src/DSInternals.Common/Data/DPAPI/DPAPIBackupKey.cs#L28-L32

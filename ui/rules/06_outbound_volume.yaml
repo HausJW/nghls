@@ -1,0 +1,20 @@
+id: outbound_volume
+familie: netz
+title: Ungewöhnlich viel Verkehr nach draußen
+level: high
+weight: 20
+type: ratio
+mitre: [T1041]
+source: flow
+window: 60m
+when:
+  factor: 3
+  # kein absoluter Wert. Verglichen wird der heutige Tag mit dem
+
+  # Median der eigenen Tageswerte der letzten 7 Tage - und nur, wenn das
+  # Profil reif ist (>= 7 Tage, data_coverage >= 0.9).
+  metric: bytes_per_day
+  # Unter 200 MB am Tag ist jedes Verhaeltnis Zufall: 353-faches
+  # von 240 KB sind 85 MB - keine Aussage ueber ein Geraet.
+  min_bytes_per_day: 209715200
+text: "{current} heute - das {factor}-fache des üblichen ({median})"

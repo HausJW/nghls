@@ -1,0 +1,26 @@
+id: sigma_146aace8_9bd6_42ba_be7a_0070d8027b76
+familie: extern
+title: Potentially Suspicious Child Process Of WinRAR.EXE
+level: medium
+weight: 12
+mitre:
+- T1203
+type: match
+source: host
+query: ((parent_process:(*\WinRAR.exe)) AND (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)) OR (file_name_original:(Cmd.Exe) OR file_name_original:(cscript.exe) OR file_name_original:(mshta.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(regsvr32.exe) OR file_name_original:(RUNDLL32.EXE) OR file_name_original:(wscript.exe)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 146aace8-9bd6-42ba-be7a-0070d8027b76
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of WinRAR.exe.
+references:
+- https://www.group-ib.com/blog/cve-2023-38831-winrar-zero-day/
+- https://github.com/knight0x07/WinRAR-Code-Execution-Vulnerability-CVE-2023-38831/blob/26ab6c40b6d2c09bb4fc60feaa4a3a90cfd20c23/Part-1-Overview.md

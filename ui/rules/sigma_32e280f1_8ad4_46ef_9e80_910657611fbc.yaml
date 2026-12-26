@@ -1,0 +1,27 @@
+id: sigma_32e280f1_8ad4_46ef_9e80_910657611fbc
+familie: extern
+title: Potential Homoglyph Attack Using Lookalike Characters
+level: medium
+weight: 12
+mitre:
+- T1036
+- T1036.003
+type: match
+source: host
+query: (((command_line:(*А*) OR command_line:(*В*) OR command_line:(*Е*) OR command_line:(*К*) OR command_line:(*М*) OR command_line:(*Н*) OR command_line:(*О*) OR command_line:(*Р*) OR command_line:(*С*) OR command_line:(*Т*) OR command_line:(*Х*) OR command_line:(*Ѕ*) OR command_line:(*І*) OR command_line:(*Ј*) OR command_line:(*Ү*) OR command_line:(*Ӏ*) OR command_line:(*Ԍ*) OR command_line:(*Ԛ*) OR command_line:(*Ԝ*) OR command_line:(*Α*) OR command_line:(*Β*) OR command_line:(*Ε*) OR command_line:(*Ζ*) OR command_line:(*Η*) OR command_line:(*Ι*) OR command_line:(*Κ*) OR command_line:(*Μ*) OR command_line:(*Ν*) OR command_line:(*Ο*) OR command_line:(*Ρ*) OR command_line:(*Τ*) OR command_line:(*Υ*) OR command_line:(*Χ*))) OR ((command_line:(*а*) OR command_line:(*е*) OR command_line:(*о*) OR command_line:(*р*) OR command_line:(*с*) OR command_line:(*х*) OR command_line:(*ѕ*) OR command_line:(*і*) OR command_line:(*ӏ*) OR command_line:(*ј*) OR command_line:(*һ*) OR command_line:(*ԁ*) OR command_line:(*ԛ*) OR command_line:(*ԝ*) OR command_line:(*ο*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 32e280f1-8ad4-46ef-9e80-910657611fbc
+sigma_commit: 97a340d
+author: Micah Babinski, @micahbabinski
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of unicode characters which are homoglyphs, or identical in appearance, to ASCII letter characters. This is used as an obfuscation and masquerading techniques. Only "perfect" homoglyphs are included; these are characters that are indistinguishable from ASCII characters and thus may make excellent candidates for homoglyph attack characters.
+references:
+- https://redcanary.com/threat-detection-report/threats/socgholish/#threat-socgholish
+- http://www.irongeek.com/homoglyph-attack-generator.php

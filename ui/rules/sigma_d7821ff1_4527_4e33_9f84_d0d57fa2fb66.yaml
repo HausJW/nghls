@@ -1,0 +1,26 @@
+id: sigma_d7821ff1_4527_4e33_9f84_d0d57fa2fb66
+familie: extern
+title: Print History File Contents
+level: medium
+weight: 12
+mitre:
+- T1592.004
+type: match
+source: host
+query: (((process:(*/cat) OR process:(*/head) OR process:(*/tail) OR process:(*/more))) AND (((command_line:(*/.bash_history*) OR command_line:(*/.zsh_history*)) OR (command_line:(*_history) OR command_line:(*.history) OR command_line:(*zhistory)))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d7821ff1-4527-4e33-9f84-d0d57fa2fb66
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects events in which someone prints the contents of history files to the commandline or redirects it to a file for reconnaissance
+references:
+- https://github.com/sleventyeleven/linuxprivchecker/
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1552.003/T1552.003.md

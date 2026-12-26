@@ -1,0 +1,26 @@
+id: sigma_7124aebe_4cd7_4ccb_8df0_6d6b93c96795
+familie: extern
+title: Suspicious Kernel Dump Using Dtrace
+level: high
+weight: 20
+mitre:
+- T1082
+type: match
+source: host
+query: ((process:(*\dtrace.exe) AND command_line:(*lkd(0)*)) OR ((command_line:(*syscall:::return*) AND command_line:(*lkd(*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7124aebe-4cd7-4ccb-8df0-6d6b93c96795
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious way to dump the kernel on Windows systems using dtrace.exe, which is available on Windows systems since Windows 10 19H1
+references:
+- https://twitter.com/0gtweet/status/1474899714290208777?s=12
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/dtrace

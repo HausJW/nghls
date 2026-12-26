@@ -1,0 +1,26 @@
+id: sigma_1c0e41cd_21bb_4433_9acc_4a2cd6367b9b
+familie: extern
+title: Suspicious Modification Of Scheduled Tasks
+level: high
+weight: 20
+mitre:
+- T1053.005
+type: match
+source: host
+query: ((process:(*\schtasks.exe) AND (command_line:(* /Change *) AND command_line:(* /TN *))) AND ((command_line:(*\AppData\Local\Temp*) OR command_line:(*\AppData\Roaming\*) OR command_line:(*\Users\Public\*) OR command_line:(*\WINDOWS\Temp\*) OR command_line:(*\Desktop\*) OR command_line:(*\Downloads\*) OR command_line:(*\Temporary Internet*) OR command_line:(*C:\ProgramData\*) OR command_line:(*C:\Perflogs\*) OR command_line:(*%ProgramData%*) OR command_line:(*%appdata%*) OR command_line:(*%comspec%*) OR command_line:(*%localappdata%*))) AND ((command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*cmd /c *) OR command_line:(*cmd /k *) OR command_line:(*cmd /r *) OR command_line:(*cmd.exe /c *) OR command_line:(*cmd.exe /k *) OR command_line:(*cmd.exe /r *) OR command_line:(*powershell*) OR command_line:(*mshta*) OR command_line:(*wscript*) OR command_line:(*cscript*) OR command_line:(*certutil*) OR command_line:(*bitsadmin*) OR command_line:(*bash.exe*) OR command_line:(*bash *) OR command_line:(*scrcons*) OR command_line:(*wmic *) OR command_line:(*wmic.exe*) OR command_line:(*forfiles*) OR command_line:(*scriptrunner*) OR command_line:(*hh.exe*) OR command_line:(*hh *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1c0e41cd-21bb-4433-9acc-4a2cd6367b9b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when an attacker tries to modify an already existing scheduled tasks to run from a suspicious location Attackers can create a simple looking task in order to avoid detection on creation as it's often the most focused on Instead they modify the task after creation to include their malicious payload
+references:
+- Internal Research
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks

@@ -1,0 +1,26 @@
+id: sigma_bed26dea_4525_47f4_b24a_76e30e44ffb0
+familie: extern
+title: Audit Rules Deleted Via Auditctl
+level: high
+weight: 20
+mitre:
+- T1685.004
+type: match
+source: host
+query: (process:(*/auditctl) AND command_line:/-D/)
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bed26dea-4525-47f4-b24a-76e30e44ffb0
+sigma_commit: 97a340d
+author: Mohamed LAKRI
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of 'auditctl' with the '-D' command line parameter, which deletes all configured audit rules and watches on Linux systems. This technique is commonly used by attackers to disable audit logging and cover their tracks by removing monitoring capabilities. Removal of audit rules can significantly impair detection of malicious activities on the affected system.
+references:
+- https://www.atomicredteam.io/atomic-red-team/atomics/T1562.012
+- https://linux.die.net/man/8/auditct

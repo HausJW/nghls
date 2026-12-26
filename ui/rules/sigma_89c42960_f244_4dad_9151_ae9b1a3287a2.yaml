@@ -1,0 +1,26 @@
+id: sigma_89c42960_f244_4dad_9151_ae9b1a3287a2
+familie: extern
+title: Suspicious File Write to Webapps Root Directory
+level: medium
+weight: 12
+mitre:
+- T1190
+- T1505.003
+type: match
+source: host
+query: (((process:(*\dotnet.exe) OR process:(*\w3wp.exe) OR process:(*\java.exe))) AND ((target_filename:(*\apache*) OR target_filename:(*\tomcat*))) AND (target_filename:(*\webapps\ROOT\*)) AND (target_filename:(*.jsp)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 89c42960-f244-4dad-9151-ae9b1a3287a2
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious file writes to the root directory of web applications, particularly Apache web servers or Tomcat servers. This may indicate an attempt to deploy malicious files such as web shells or other unauthorized scripts.
+references:
+- https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/

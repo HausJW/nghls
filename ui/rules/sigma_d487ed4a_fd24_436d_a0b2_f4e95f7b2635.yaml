@@ -1,0 +1,30 @@
+id: sigma_d487ed4a_fd24_436d_a0b2_f4e95f7b2635
+familie: extern
+title: Suspicious ClickFix/FileFix Execution Pattern
+level: high
+weight: 20
+mitre:
+- T1204.001
+- T1204.004
+type: match
+source: host
+query: ((parent_process:(*\explorer.exe) AND command_line:(*#*)) AND ((command_line:(*account*) OR command_line:(*anti-bot*) OR command_line:(*botcheck*) OR command_line:(*captcha*) OR command_line:(*challenge*) OR command_line:(*confirmation*) OR command_line:(*fraud*) OR command_line:(*human*) OR command_line:(*identification*) OR command_line:(*identificator*) OR command_line:(*identity*) OR command_line:(*robot*) OR command_line:(*validation*) OR command_line:(*verification*) OR command_line:(*verify*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d487ed4a-fd24-436d-a0b2-f4e95f7b2635
+sigma_commit: 97a340d
+author: montysecurity, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: 'Detects suspicious execution patterns where users are tricked into running malicious commands via clipboard manipulation, either through the Windows Run dialog (ClickFix) or File Explorer address bar (FileFix). Attackers leverage social engineering campaigns-such as fake CAPTCHA challenges or urgent alerts-encouraging victims to paste clipboard contents, often executing mshta.exe, powershell.exe, '
+references:
+- https://github.com/JohnHammond/recaptcha-phish
+- https://www.zscaler.com/blogs/security-research/deepseek-lure-using-captchas-spread-malware
+- https://www.threatdown.com/blog/clipboard-hijacker-tries-to-install-a-trojan/
+- https://app.any.run/tasks/5c16b4db-4b36-4039-a0ed-9b09abff8be2
+- https://www.esentire.com/security-advisories/netsupport-rat-clickfix-distribution

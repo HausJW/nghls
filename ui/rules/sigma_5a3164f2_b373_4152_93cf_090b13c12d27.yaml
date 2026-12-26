@@ -1,0 +1,27 @@
+id: sigma_5a3164f2_b373_4152_93cf_090b13c12d27
+familie: extern
+title: Potentially Suspicious Child Process Of VsCode
+level: medium
+weight: 12
+mitre:
+- T1202
+- T1218
+type: match
+source: host
+query: (parent_process:(*\code.exe)) AND (((process:(*\calc.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\cscript.exe) OR process:(*\wscript.exe))) OR ((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\cmd.exe)) AND (command_line:(*Invoke-Expressions*) OR command_line:(*IEX*) OR command_line:(*Invoke-Command*) OR command_line:(*ICM*) OR command_line:(*DownloadString*) OR command_line:(*rundll32*) OR command_line:(*regsvr32*) OR command_line:(*wscript*) OR command_line:(*cscript*))) OR ((process:(*:\Users\Public\*) OR process:(*:\Windows\Temp\*) OR process:(*:\Temp\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5a3164f2-b373-4152-93cf-090b13c12d27
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon or suspicious child processes spawning from a VsCode "code.exe" process. This could indicate an attempt of persistence via VsCode tasks or terminal profiles.
+references:
+- https://twitter.com/nas_bench/status/1618021838407495681
+- https://twitter.com/nas_bench/status/1618021415852335105

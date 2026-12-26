@@ -1,0 +1,29 @@
+id: sigma_9a019ffc_3580_4c9d_8d87_079f7e8d3fd4
+familie: extern
+title: Cloudflared Tunnel Execution
+level: medium
+weight: 12
+mitre:
+- T1090
+- T1102
+- T1572
+type: match
+source: host
+query: ((command_line:(* tunnel *) AND command_line:(* run *)) AND (command_line:(*-config *) OR command_line:(*-credentials-contents *) OR command_line:(*-credentials-file *) OR command_line:(*-token *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9a019ffc-3580-4c9d-8d87-079f7e8d3fd4
+sigma_commit: 97a340d
+author: Janantha Marasinghe, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "cloudflared" tool to connect back to a tunnel. This was seen used by threat actors to maintain persistence and remote access to compromised networks.
+references:
+- https://blog.reconinfosec.com/emergence-of-akira-ransomware-group
+- https://github.com/cloudflare/cloudflared
+- https://developers.cloudflare.com/cloudflare-one/connections/connect-apps

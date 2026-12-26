@@ -1,0 +1,30 @@
+id: sigma_a642964e_bead_4bed_8910_1bb4d63e3b4d
+familie: extern
+title: HackTool - Mimikatz Execution
+level: high
+weight: 20
+mitre:
+- T1003.001
+- T1003.002
+- T1003.004
+- T1003.005
+- T1003.006
+type: match
+source: host
+query: (((command_line:(*DumpCreds*) OR command_line:(*mimikatz*))) OR ((command_line:(*::aadcookie*) OR command_line:(*::detours*) OR command_line:(*::memssp*) OR command_line:(*::mflt*) OR command_line:(*::ncroutemon*) OR command_line:(*::ngcsign*) OR command_line:(*::printnightmare*) OR command_line:(*::skeleton*) OR command_line:(*::preshutdown*) OR command_line:(*::mstsc*) OR command_line:(*::multirdp*))) OR ((command_line:(*rpc::*) OR command_line:(*token::*) OR command_line:(*crypto::*) OR command_line:(*dpapi::*) OR command_line:(*sekurlsa::*) OR command_line:(*kerberos::*) OR command_line:(*lsadump::*) OR command_line:(*privilege::*) OR command_line:(*process::*) OR command_line:(*vault::*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a642964e-bead-4bed-8910-1bb4d63e3b4d
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov, oscd.community, David ANDRE (additional keywords), Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detection well-known mimikatz command line arguments
+references:
+- https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment
+- https://tools.thehacker.recipes/mimikatz/modules

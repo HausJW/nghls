@@ -1,0 +1,26 @@
+id: sigma_93199800_b52a_4dec_b762_75212c196542
+familie: extern
+title: PUA - RunXCmd Execution
+level: high
+weight: 20
+mitre:
+- T1569.002
+type: match
+source: host
+query: (((command_line:(* /account=system *) OR command_line:(* /account=ti *))) AND (command_line:(*/exec=*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 93199800-b52a-4dec-b762-75212c196542
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the RunXCmd tool to execute commands with System or TrustedInstaller accounts
+references:
+- https://www.d7xtech.com/free-software/runx/
+- https://www.winhelponline.com/blog/run-program-as-system-localsystem-account-windows/

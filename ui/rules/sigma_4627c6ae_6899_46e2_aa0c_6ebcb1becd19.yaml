@@ -1,0 +1,25 @@
+id: sigma_4627c6ae_6899_46e2_aa0c_6ebcb1becd19
+familie: extern
+title: HackTool - Impacket Tools Execution
+level: high
+weight: 20
+mitre:
+- T1557.001
+type: match
+source: host
+query: (((process:(*\goldenPac*) OR process:(*\karmaSMB*) OR process:(*\kintercept*) OR process:(*\ntlmrelayx*) OR process:(*\rpcdump*) OR process:(*\samrdump*) OR process:(*\secretsdump*) OR process:(*\smbexec*) OR process:(*\smbrelayx*) OR process:(*\wmiexec*) OR process:(*\wmipersist*)) OR (process:(*\atexec_windows.exe) OR process:(*\dcomexec_windows.exe) OR process:(*\dpapi_windows.exe) OR process:(*\findDelegation_windows.exe) OR process:(*\GetADUsers_windows.exe) OR process:(*\GetNPUsers_windows.exe) OR process:(*\getPac_windows.exe) OR process:(*\getST_windows.exe) OR process:(*\getTGT_windows.exe) OR process:(*\GetUserSPNs_windows.exe) OR process:(*\ifmap_windows.exe) OR process:(*\mimikatz_windows.exe) OR process:(*\netview_windows.exe) OR process:(*\nmapAnswerMachine_windows.exe) OR process:(*\opdump_windows.exe) OR process:(*\psexec_windows.exe) OR process:(*\rdp_check_windows.exe) OR process:(*\sambaPipe_windows.exe) OR process:(*\smbclient_windows.exe) OR process:(*\smbserver_windows.exe) OR process:(*\sniff_windows.exe) OR process:(*\sniffer_windows.exe) OR process:(*\split_windows.exe) OR process:(*\ticketer_windows.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4627c6ae-6899-46e2-aa0c-6ebcb1becd19
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of different compiled Windows binaries of the impacket toolset (based on names or part of their names - could lead to false positives)
+references:
+- https://github.com/ropnop/impacket_static_binaries/releases/tag/0.9.21-dev-binaries

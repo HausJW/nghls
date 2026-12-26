@@ -1,0 +1,29 @@
+id: sigma_8fbf3271_1ef6_4e94_8210_03c2317947f6
+familie: extern
+title: Cred Dump Tools Dropped Files
+level: high
+weight: 20
+mitre:
+- T1003.001
+- T1003.002
+- T1003.003
+- T1003.004
+- T1003.005
+type: match
+source: host
+query: (((target_filename:(*\fgdump-log*) OR target_filename:(*\kirbi*) OR target_filename:(*\pwdump*) OR target_filename:(*\pwhashes*) OR target_filename:(*\wce_ccache*) OR target_filename:(*\wce_krbtkts*)) OR (target_filename:(*\cachedump.exe) OR target_filename:(*\cachedump64.exe) OR target_filename:(*\DumpExt.dll) OR target_filename:(*\DumpSvc.exe) OR target_filename:(*\Dumpy.exe) OR target_filename:(*\fgexec.exe) OR target_filename:(*\lsremora.dll) OR target_filename:(*\lsremora64.dll) OR target_filename:(*\NTDS.out) OR target_filename:(*\procdump.exe) OR target_filename:(*\procdump64.exe) OR target_filename:(*\procdump64a.exe) OR target_filename:(*\pstgdump.exe) OR target_filename:(*\pwdump.exe) OR target_filename:(*\SAM.out) OR target_filename:(*\SECURITY.out) OR target_filename:(*\servpw.exe) OR target_filename:(*\servpw64.exe) OR target_filename:(*\SYSTEM.out) OR target_filename:(*\test.pwd) OR target_filename:(*\wceaux.dll))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8fbf3271-1ef6-4e94-8210-03c2317947f6
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Files with well-known filenames (parts of credential dump software or files produced by them) creation
+references:
+- https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment

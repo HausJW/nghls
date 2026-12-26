@@ -1,0 +1,26 @@
+id: sigma_7280c9f3_a5af_45d0_916a_bc01cb4151c9
+familie: extern
+title: Suspicious MSExchangeMailboxReplication ASPX Write
+level: high
+weight: 20
+mitre:
+- T1190
+- T1505.003
+type: match
+source: host
+query: (process:(*\MSExchangeMailboxReplication.exe) AND (target_filename:(*.aspx) OR target_filename:(*.asp)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7280c9f3-a5af-45d0-916a-bc01cb4151c9
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious activity in which the MSExchangeMailboxReplication process writes .asp and .apsx files to disk, which could be a sign of ProxyShell exploitation
+references:
+- https://redcanary.com/blog/blackbyte-ransomware/

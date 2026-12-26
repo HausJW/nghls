@@ -1,0 +1,25 @@
+id: sigma_c02e96b7_c63a_4c47_bd83_4a9f74afcfb2
+familie: extern
+title: New Service Creation Using PowerShell
+level: low
+weight: 5
+mitre:
+- T1543.003
+type: match
+source: host
+query: ((command_line:(*New-Service*) AND command_line:(*-BinaryPathName*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c02e96b7-c63a-4c47-bd83-4a9f74afcfb2
+sigma_commit: 97a340d
+author: Timur Zinniatullin, Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new service using powershell.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1543.003/T1543.003.md

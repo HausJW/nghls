@@ -1,0 +1,25 @@
+id: sigma_a4824fca_976f_4964_b334_0621379e84c4
+familie: extern
+title: Potential File Overwrite Via Sysinternals SDelete
+level: high
+weight: 20
+mitre:
+- T1485
+type: match
+source: host
+query: (file_name_original:(sdelete.exe)) AND NOT ((command_line:(* -h*) OR command_line:(* -c*) OR command_line:(* -z*) OR command_line:(* /\?*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a4824fca-976f-4964-b334-0621379e84c4
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of SDelete to erase a file not the free space
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1485/T1485.md

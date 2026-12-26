@@ -1,0 +1,26 @@
+id: sigma_7a02e22e_b885_4404_b38b_1ddc7e65258a
+familie: extern
+title: Suspicious Schtasks Schedule Type With High Privileges
+level: medium
+weight: 12
+mitre:
+- T1053.005
+type: match
+source: host
+query: (((process:(*\schtasks.exe) OR file_name_original:(schtasks.exe))) AND ((command_line:(* ONLOGON *) OR command_line:(* ONSTART *) OR command_line:(* ONCE *) OR command_line:(* ONIDLE *))) AND ((command_line:(*NT AUT*) OR command_line:(* SYSTEM*) OR command_line:(*HIGHEST*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7a02e22e-b885-4404-b38b-1ddc7e65258a
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects scheduled task creations or modification to be run with high privileges on a suspicious schedule type
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-change
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create

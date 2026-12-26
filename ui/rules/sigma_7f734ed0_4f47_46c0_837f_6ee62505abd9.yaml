@@ -1,0 +1,29 @@
+id: sigma_7f734ed0_4f47_46c0_837f_6ee62505abd9
+familie: extern
+title: Potential Netcat Reverse Shell Execution
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*/nc.openbsd) OR process:(*/nc.traditional) OR process:(*/nc) OR process:(*/ncat) OR process:(*/netcat.openbsd) OR process:(*/netcat.traditional) OR process:(*/netcat))) AND ((command_line:(* -c *) OR command_line:(* -e *))) AND ((command_line:(* ash*) OR command_line:(* bash*) OR command_line:(* bsh*) OR command_line:(* csh*) OR command_line:(* ksh*) OR command_line:(* pdksh*) OR command_line:(* sh*) OR command_line:(* tcsh*) OR command_line:(*/bin/ash*) OR command_line:(*/bin/bash*) OR command_line:(*/bin/bsh*) OR command_line:(*/bin/csh*) OR command_line:(*/bin/ksh*) OR command_line:(*/bin/pdksh*) OR command_line:(*/bin/sh*) OR command_line:(*/bin/tcsh*) OR command_line:(*/bin/zsh*) OR command_line:(*$IFSash*) OR command_line:(*$IFSbash*) OR command_line:(*$IFSbsh*) OR command_line:(*$IFScsh*) OR command_line:(*$IFSksh*) OR command_line:(*$IFSpdksh*) OR command_line:(*$IFSsh*) OR command_line:(*$IFStcsh*) OR command_line:(*$IFSzsh*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7f734ed0-4f47-46c0-837f-6ee62505abd9
+sigma_commit: 97a340d
+author: '@d4ns4n_, Nasreddine Bencherchali (Nextron Systems)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of netcat with the "-e" or "-c" flags followed by common shells, which are commonly used to spawn reverse shells.
+references:
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+- https://www.revshells.com/
+- https://www.hackingtutorials.org/networking/hacking-netcat-part-2-bind-reverse-shells/
+- https://www.infosecademy.com/netcat-reverse-shells/
+- https://man7.org/linux/man-pages/man1/ncat.1.html

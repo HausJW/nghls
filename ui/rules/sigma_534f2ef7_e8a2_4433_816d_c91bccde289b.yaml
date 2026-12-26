@@ -1,0 +1,25 @@
+id: sigma_534f2ef7_e8a2_4433_816d_c91bccde289b
+familie: extern
+title: Explorer NOUACCHECK Flag
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (process:(*\explorer.exe) AND command_line:(*/NOUACCHECK*)) AND NOT (((parent_command_line:(C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule) OR parent_process:(C:\Windows\System32\svchost.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 534f2ef7-e8a2-4433-816d-c91bccde289b
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious starts of explorer.exe that use the /NOUACCHECK flag that allows to run all sub processes of that newly started explorer.exe without any UAC checks
+references:
+- https://twitter.com/ORCA6665/status/1496478087244095491

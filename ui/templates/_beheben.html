@@ -1,0 +1,79 @@
+{# der Block „So beheben". Einmal definiert, auf der Fundseite und
+
+   im Plan der Geräteseite benutzt. Alle Werte kommen aus `_beheben()`.
+   : `inhalt` ist der Koerper ohne Rahmen - die Plantabelle braucht ihn
+
+   in einer Zeile, ohne einen zweiten „So beheben"-Kopf. #}
+{% macro inhalt(b) %}
+  <div class="beheben-inhalt">
+    <dl class="beheben-daten">
+      <dt>{{ t('fix.system') }}</dt>
+      <dd>{{ b.system_name }}{% if b.system_quelle %}
+        <span class="small muted">({{ t('fix.src.' ~ b.system_quelle) }})</span>{% endif %}</dd>
+      {% if b.paket %}
+      <dt>{{ t('fix.paket') }}</dt>
+      <dd><code>{{ b.paket }}</code></dd>
+      {% endif %}
+      <dt>{{ t('fix.version') }}</dt>
+      <dd><code>{{ b.installiert or '-' }}</code> →
+        <code>{{ b.ziel or t('fix.unknown') }}</code></dd>
+    </dl>
+
+    {% for c in b.befehle %}
+    <div class="befehl">
+      <div class="small muted">{{ t('fix.cmd.' ~ c.art) }}</div>
+      <div class="befehl-zeile">
+        <code>{{ c.text }}</code>
+        <button type="button" class="btn-sm kopieren"
+                data-kopieren="{{ c.text }}" data-kopiert="{{ t('fix.copied') }}">{{ t('fix.copy') }}</button>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if b.kopie %}
+    <div class="befehl">
+      <div class="small muted">{{ t('fix.kb') }}</div>
+      <div class="befehl-zeile">
+        <code>{{ b.kopie }}</code>
+        <button type="button" class="btn-sm kopieren"
+                data-kopieren="{{ b.kopie }}" data-kopiert="{{ t('fix.copied') }}">{{ t('fix.copy') }}</button>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if b.weitere_pakete %}
+    <p class="hint">{{ t('fix.more_packages', n=b.weitere_pakete) }}</p>
+    {% endif %}
+    {% if b.hinweis %}<p class="hint">{{ b.hinweis }}</p>{% endif %}
+
+    {% if b.cves and b.cves|length > 1 %}
+    <p class="small muted">{{ t('fix.plan_closes') }}:
+      {% for c in b.cves[:12] %}<a href="/schwachstellen/{{ c|urlencode }}"><code>{{ c }}</code></a>{% if not loop.last %} · {% endif %}{% endfor %}
+      {% if b.cves|length > 12 %} · {{ t('fix.plan_more', n=b.cves|length - 12) }}{% endif %}
+    </p>
+    {% endif %}
+
+    <p class="small">
+      {% if b.belege %}{{ t('fix.evidence') }}:
+      {% for l in b.belege %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+      {% endif %}
+      {% if b.quelle %} · {{ t('fix.source', q=b.quelle) }}{% endif %}
+    </p>
+
+    <p class="hint">{{ b.danach }}</p>
+  </div>
+{% endmacro %}
+
+{% macro block(b, offen=False) %}
+<details class="beheben"{% if offen %} open{% endif %}>
+  <summary>
+    <span class="beheben-titel">{{ t('fix.heading') }}</span>
+    {% if b.paket %}<code>{{ b.paket }}</code>
+    {% elif b.produkt %}<code>{{ b.produkt }}</code>{% endif %}
+    {% if b.anzahl and b.anzahl > 1 %}
+    <span class="muted">· {{ t('fix.plan_findings', n=b.anzahl) }}</span>{% endif %}
+    {% if not b.hat_anleitung %}<span class="muted">· {{ t('fix.plan_none') }}</span>{% endif %}
+  </summary>
+  {{ inhalt(b) }}
+</details>
+{% endmacro %}

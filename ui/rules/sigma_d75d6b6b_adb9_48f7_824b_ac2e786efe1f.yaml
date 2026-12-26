@@ -1,0 +1,25 @@
+id: sigma_d75d6b6b_adb9_48f7_824b_ac2e786efe1f
+familie: extern
+title: Suspicious FromBase64String Usage On Gzip Archive - Process Creation
+level: medium
+weight: 12
+mitre:
+- T1132.001
+type: match
+source: host
+query: ((command_line:(*FromBase64String*) AND command_line:(*MemoryStream*) AND command_line:(*H4sI*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d75d6b6b-adb9-48f7-824b-ac2e786efe1f
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts of decoding a base64 Gzip archive via PowerShell. This technique is often used as a method to load malicious content into memory afterward.
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-powershell-abuse?slide=43

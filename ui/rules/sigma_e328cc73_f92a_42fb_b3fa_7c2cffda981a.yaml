@@ -1,0 +1,25 @@
+id: sigma_e328cc73_f92a_42fb_b3fa_7c2cffda981a
+familie: extern
+title: Curl File Upload To File Sharing Websites
+level: high
+weight: 20
+mitre:
+- T1567.002
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND ((command_line:(*0x0.st*) OR command_line:(*bashupload.com*) OR command_line:(*chunk.io*) OR command_line:(*file.io*) OR command_line:(*filebin.net*) OR command_line:(*pastebin*) OR command_line:(*send.firefox.com*) OR command_line:(*temp.sh*) OR command_line:(*transfer.sh*) OR command_line:(*ufile.io*) OR command_line:(*uploadfiles.io*) OR command_line:(*wetransfer.com*) OR command_line:(*x0.at*))) AND (((command_line:(* --form*) OR command_line:(* --upload-file*) OR command_line:(* --data*) OR command_line:(* -X POST*) OR command_line:(* --request POST *)) OR (command_line:/\s-[FTd]\s/ OR command_line:/\s-sT\s/))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e328cc73-f92a-42fb-b3fa-7c2cffda981a
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of curl to upload files to known file sharing domains, which may indicate data exfiltration.
+references:
+- https://unit42.paloaltonetworks.com/advanced-backdoor-squidoor/

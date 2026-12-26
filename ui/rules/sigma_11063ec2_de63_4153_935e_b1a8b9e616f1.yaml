@@ -1,0 +1,25 @@
+id: sigma_11063ec2_de63_4153_935e_b1a8b9e616f1
+familie: extern
+title: Linux Remote System Discovery
+level: low
+weight: 5
+mitre:
+- T1018
+type: match
+source: host
+query: ((process:(*/arp) AND command_line:(*-a*)) OR (process:(*/ping) AND (command_line:(* 10.*) OR command_line:(* 192.0.2.*) OR command_line:(* 172.16.*) OR command_line:(* 172.17.*) OR command_line:(* 172.18.*) OR command_line:(* 172.19.*) OR command_line:(* 172.20.*) OR command_line:(* 172.21.*) OR command_line:(* 172.22.*) OR command_line:(* 172.23.*) OR command_line:(* 172.24.*) OR command_line:(* 172.25.*) OR command_line:(* 172.26.*) OR command_line:(* 172.27.*) OR command_line:(* 172.28.*) OR command_line:(* 172.29.*) OR command_line:(* 172.30.*) OR command_line:(* 172.31.*) OR command_line:(* 127.*) OR command_line:(* 169.254.*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 11063ec2-de63-4153-935e-b1a8b9e616f1
+sigma_commit: 97a340d
+author: Alejandro Ortuno, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the enumeration of other remote systems.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1018/T1018.md

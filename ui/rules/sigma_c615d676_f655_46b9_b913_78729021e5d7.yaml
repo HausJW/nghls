@@ -1,0 +1,29 @@
+id: sigma_c615d676_f655_46b9_b913_78729021e5d7
+familie: extern
+title: Data Export From MSSQL Table Via BCP.EXE
+level: medium
+weight: 12
+mitre:
+- T1048
+type: match
+source: host
+query: (((process:(*\bcp.exe) OR file_name_original:(BCP.exe))) AND ((command_line:(* out *) OR command_line:(* queryout *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c615d676-f655-46b9-b913-78729021e5d7
+sigma_commit: 97a340d
+author: Omar Khaled (@beacon_exe), MahirAli Khan (in/mahiralikhan), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the BCP utility in order to export data from the database. Attackers were seen saving their malware to a database column or table and then later extracting it via "bcp.exe" into a file.
+references:
+- https://docs.microsoft.com/en-us/sql/tools/bcp-utility
+- https://asec.ahnlab.com/en/61000/
+- https://asec.ahnlab.com/en/78944/
+- https://www.huntress.com/blog/attacking-mssql-servers
+- https://www.huntress.com/blog/attacking-mssql-servers-pt-ii

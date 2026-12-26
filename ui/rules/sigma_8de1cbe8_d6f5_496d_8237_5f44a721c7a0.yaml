@@ -1,0 +1,27 @@
+id: sigma_8de1cbe8_d6f5_496d_8237_5f44a721c7a0
+familie: extern
+title: Whoami.EXE Execution Anomaly
+level: medium
+weight: 12
+mitre:
+- T1033
+type: match
+source: host
+query: ((process:(*\whoami.exe) OR file_name_original:(whoami.exe))) AND NOT (((parent_process:(*\cmd.exe) OR parent_process:(*\powershell_ise.exe) OR parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe))) OR (parent_process:(None)) OR ((parent_process:() OR parent_process:(-)))) AND NOT ((parent_process:(*:\Program Files\Microsoft Monitoring Agent\Agent\MonitoringHost.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8de1cbe8-d6f5-496d-8237-5f44a721c7a0
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of whoami.exe with suspicious parent processes.
+references:
+- https://brica.de/alerts/alert/public/1247926/agent-tesla-keylogger-delivered-inside-a-power-iso-daa-archive/
+- https://app.any.run/tasks/7eaba74e-c1ea-400f-9c17-5e30eee89906/
+- https://www.youtube.com/watch?v=DsJ9ByX84o4&t=6s

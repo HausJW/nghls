@@ -1,0 +1,25 @@
+id: sigma_cd8c163e_a19b_402e_bdd5_419ff5859f12
+familie: extern
+title: HackTool - ADCSPwn Execution
+level: high
+weight: 20
+mitre:
+- T1557.001
+type: match
+source: host
+query: ((command_line:(* --adcs *) AND command_line:(* --port *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cd8c163e-a19b-402e-bdd5-419ff5859f12
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects command line parameters used by ADCSPwn, a tool to escalate privileges in an active directory network by coercing authenticate from machine accounts and relaying to the certificate service
+references:
+- https://github.com/bats3c/ADCSPwn

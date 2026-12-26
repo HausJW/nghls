@@ -1,0 +1,25 @@
+id: sigma_52d097e2_063e_4c9c_8fbb_855c8948d135
+familie: extern
+title: Suspicious Windows Update Agent Empty Cmdline
+level: high
+weight: 20
+mitre:
+- T1036
+type: match
+source: host
+query: (((process:(*\Wuauclt.exe) OR file_name_original:(Wuauclt.exe))) AND ((command_line:(*Wuauclt) OR command_line:(*Wuauclt ) OR command_line:(*Wuauclt") OR command_line:(*Wuauclt" ) OR command_line:(*Wuauclt.exe) OR command_line:(*Wuauclt.exe ) OR command_line:(*Wuauclt.exe") OR command_line:(*Wuauclt.exe" ))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 52d097e2-063e-4c9c-8fbb-855c8948d135
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Windows Update Agent activity in which a wuauclt.exe process command line doesn't contain any command line flags
+references:
+- https://redcanary.com/blog/blackbyte-ransomware/

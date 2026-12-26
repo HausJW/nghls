@@ -1,0 +1,25 @@
+id: sigma_5394fcc7_aeb2_43b5_9a09_cac9fc5edcd5
+familie: extern
+title: Suspicious Execution Location Of Wermgr.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (process:(*\wermgr.exe)) AND NOT (((process:(C:\Windows\System32\*) OR process:(C:\Windows\SysWOW64\*) OR process:(C:\Windows\WinSxS\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5394fcc7-aeb2-43b5-9a09-cac9fc5edcd5
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Windows Error Reporting manager (wermgr.exe) execution location.
+references:
+- https://www.trendmicro.com/en_us/research/22/j/black-basta-infiltrates-networks-via-qakbot-brute-ratel-and-coba.html
+- https://www.echotrail.io/insights/search/wermgr.exe
+- https://github.com/binderlabs/DirCreate2System

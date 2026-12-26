@@ -1,0 +1,27 @@
+id: sigma_56c217c3_2de2_479b_990f_5c109ba8458f
+familie: extern
+title: HackTool - Default PowerSploit/Empire Scheduled Task Creation
+level: high
+weight: 20
+mitre:
+- T1053.005
+- T1059.001
+type: match
+source: host
+query: ((parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe)) AND process:(*\schtasks.exe) AND (command_line:(*/Create*) AND command_line:(*powershell.exe -NonI*) AND command_line:(*/TN Updater /TR*)) AND (command_line:(*/SC ONLOGON*) OR command_line:(*/SC DAILY /ST*) OR command_line:(*/SC ONIDLE*) OR command_line:(*/SC HOURLY*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 56c217c3-2de2-479b-990f-5c109ba8458f
+sigma_commit: 97a340d
+author: Markus Neis, @Karneades
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a schtask via PowerSploit or Empire Default Configuration.
+references:
+- https://github.com/PowerShellMafia/PowerSploit/blob/8690399ef70d2cad10213575ac67e8fa90ddf7c3/Persistence/Persistence.psm1
+- https://github.com/EmpireProject/Empire/blob/08cbd274bef78243d7a8ed6443b8364acd1fc48b/lib/modules/powershell/persistence/userland/schtasks.py

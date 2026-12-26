@@ -1,0 +1,29 @@
+id: sigma_ad691d92_15f2_4181_9aa4_723c74f9ddc3
+familie: extern
+title: Potential Defense Evasion Via Right-to-Left Override
+level: high
+weight: 20
+mitre:
+- T1036.002
+type: match
+source: host
+query: ((command_line:(*\u202e*) OR command_line:(*[U+202E]*) OR command_line:(*‮*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ad691d92-15f2-4181-9aa4-723c74f9ddc3
+sigma_commit: 97a340d
+author: Micah Babinski, @micahbabinski, Swachchhanda Shrawan Poudel (Nextron Systems), Luc Génaux
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of the "u202+E" character, which causes a terminal, browser, or operating system to render text in a right-to-left sequence. This character is used as an obfuscation and masquerading techniques by adversaries to trick users into opening malicious files.
+references:
+- https://redcanary.com/blog/right-to-left-override/
+- https://www.malwarebytes.com/blog/news/2014/01/the-rtlo-method
+- https://unicode-explorer.com/c/202E
+- https://tria.ge/241015-l98snsyeje/behavioral2
+- https://unprotect.it/technique/right-to-left-override-rlo-extension-spoofing/

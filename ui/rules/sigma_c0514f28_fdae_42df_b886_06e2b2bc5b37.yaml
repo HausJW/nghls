@@ -1,0 +1,26 @@
+id: sigma_c0514f28_fdae_42df_b886_06e2b2bc5b37
+familie: extern
+title: Service Startup Type Change Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1685
+type: match
+source: host
+query: (((process:(*\WMIC.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(* service *) AND command_line:(*ChangeStartMode*)) AND (command_line:(*Manual*) OR command_line:(*Disabled*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c0514f28-fdae-42df-b886-06e2b2bc5b37
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changes to service startup type to 'disabled' or 'manual' using the WMIC command-line utility.
+references:
+- https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/

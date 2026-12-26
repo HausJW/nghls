@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistent - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+{% if fenster|default(false) or request.query_params.get('fenster') == '1' %}
+<script>
+/* : Im Fenster fehlt die Navigation - und mit ihr das Theme-Skript.
+
+   Ohne das hier waere das Fenster immer dunkel. */
+(function () {
+  var g = null;
+  try { g = localStorage.getItem("ndr-theme"); } catch (e) {}
+  var t = g || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+{% endif %}
+<style>
+/* : Der Assistent hat seine eigene Seite - erreichbar ueber die
+
+   Kachel auf Allgemein. Gleiche Gestaltung wie Quellen und System. */
+.as-kopf{margin:4px 0 14px}
+.as-kopf h1{margin:0 0 4px;font-size:26px;font-weight:650;letter-spacing:-.01em}
+.as-kopf .sub{color:var(--muted);font-size:13px;max-width:90ch}
+.as-zurueck{font-size:13px;color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+{% include "_nav.html" %}
+<main>
+{% include "_settings_tabs.html" %}
+
+<div class="as-kopf">
+  <h1>Assistent</h1>
+  <div class="sub">{{ t('settings.assistant.hint') }}</div>
+</div>
+<p><a class="as-zurueck" href="/settings">← Zurück zu Allgemein</a></p>
+
+
+{% include "_assistent_form.html" %}
+
+</main>
+</body>
+</html>

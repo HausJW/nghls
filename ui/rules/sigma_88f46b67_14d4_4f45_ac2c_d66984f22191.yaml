@@ -1,0 +1,23 @@
+id: sigma_88f46b67_14d4_4f45_ac2c_d66984f22191
+familie: extern
+title: Renamed Microsoft Teams Execution
+level: medium
+weight: 12
+type: match
+source: host
+query: ((file_name_original:(msteams.exe) OR file_name_original:(teams.exe))) AND NOT (((process:(*\msteams.exe) OR process:(*\teams.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 88f46b67-14d4-4f45-ac2c-d66984f22191
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed Microsoft Teams binary.
+references:
+- Internal Research

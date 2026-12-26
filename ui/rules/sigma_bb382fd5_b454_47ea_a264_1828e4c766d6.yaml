@@ -1,0 +1,26 @@
+id: sigma_bb382fd5_b454_47ea_a264_1828e4c766d6
+familie: extern
+title: Shell Invocation via Apt - Linux
+level: medium
+weight: 12
+mitre:
+- T1083
+type: match
+source: host
+query: ((process:(*/apt) OR process:(*/apt-get)) AND command_line:(*APT::Update::Pre-Invoke::=*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bb382fd5-b454-47ea-a264-1828e4c766d6
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the "apt" and "apt-get" commands to execute a shell or proxy commands. Such behavior may be associated with privilege escalation, unauthorized command execution, or to break out from restricted environments.
+references:
+- https://gtfobins.github.io/gtfobins/apt/
+- https://gtfobins.github.io/gtfobins/apt-get/

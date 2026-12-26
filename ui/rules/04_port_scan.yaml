@@ -1,0 +1,14 @@
+id: port_scan
+familie: netz
+title: Portscan gegen ein Ziel
+level: medium
+weight: 15
+type: distinct
+mitre: [T1046]
+source: flow
+window: 5m
+count_min: 20
+group_by: [asset_id, dst_ip]
+when:
+  field: dst_port
+text: "{n} verschiedene Ports an {dst_ip} in {window} - das ist ein Scan, keine Nutzung"

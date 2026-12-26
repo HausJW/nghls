@@ -1,0 +1,25 @@
+id: sigma_cc1abf27_78a3_4ac5_a51c_f3070b1d8e40
+familie: extern
+title: Registry Export of Third-Party Credentials
+level: high
+weight: 20
+mitre:
+- T1552.002
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(*save*) OR command_line:(*export*))) AND ((command_line:(*\Software\Aerofox\Foxmail\V3.1*) OR command_line:(*\Software\Aerofox\FoxmailPreview*) OR command_line:(*\Software\DownloadManager\Passwords*) OR command_line:(*\Software\FTPWare\COREFTP\Sites*) OR command_line:(*\Software\IncrediMail\Identities*) OR command_line:(*\Software\Martin Prikryl\WinSCP 2\Sessions*) OR command_line:(*\Software\Mobatek\MobaXterm*) OR command_line:(*\Software\OpenSSH\Agent\Keys*) OR command_line:(*\Software\OpenVPN-GUI\configs*) OR command_line:(*\Software\ORL\WinVNC3\Password*) OR command_line:(*\Software\Qualcomm\Eudora\CommandLine*) OR command_line:(*\Software\RealVNC\WinVNC4*) OR command_line:(*\Software\RimArts\B2\Settings*) OR command_line:(*\Software\SimonTatham\PuTTY\Sessions*) OR command_line:(*\Software\SimonTatham\PuTTY\SshHostKeys*) OR command_line:(*\Software\Sota\FFFTP*) OR command_line:(*\Software\TightVNC\Server*) OR command_line:(*\Software\WOW6432Node\Radmin\v3.0\Server\Parameters\Radmin*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cc1abf27-78a3-4ac5-a51c-f3070b1d8e40
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of reg.exe to export registry paths associated with third-party credentials. Credential stealers have been known to use this technique to extract sensitive information from the registry.
+references:
+- https://www.virustotal.com/gui/file/fdc86a5b3d7df37a72c3272836f743747c47bfbc538f05af9ecf78547fa2e789/behavior

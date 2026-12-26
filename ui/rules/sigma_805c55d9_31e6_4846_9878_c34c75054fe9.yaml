@@ -1,0 +1,26 @@
+id: sigma_805c55d9_31e6_4846_9878_c34c75054fe9
+familie: extern
+title: Octopus Scanner Malware
+level: high
+weight: 20
+mitre:
+- T1195
+- T1195.001
+type: match
+source: host
+query: ((target_filename:(*\AppData\Local\Microsoft\Cache134.dat) OR target_filename:(*\AppData\Local\Microsoft\ExplorerSync.db)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 805c55d9-31e6-4846-9878-c34c75054fe9
+sigma_commit: 97a340d
+author: NVISO
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Octopus Scanner Malware.
+references:
+- https://securitylab.github.com/research/octopus-scanner-malware-open-source-supply-chain

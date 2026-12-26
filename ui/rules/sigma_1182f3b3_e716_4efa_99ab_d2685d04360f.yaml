@@ -1,0 +1,26 @@
+id: sigma_1182f3b3_e716_4efa_99ab_d2685d04360f
+familie: extern
+title: History File Deletion
+level: high
+weight: 20
+mitre:
+- T1565.001
+type: match
+source: host
+query: (((process:(*/rm) OR process:(*/unlink) OR process:(*/shred))) AND (((command_line:(*/.bash_history*) OR command_line:(*/.zsh_history*)) OR (command_line:(*_history) OR command_line:(*.history) OR command_line:(*zhistory)))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1182f3b3-e716-4efa-99ab-d2685d04360f
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects events in which a history file gets deleted, e.g. the ~/bash_history to remove traces of malicious activity
+references:
+- https://github.com/sleventyeleven/linuxprivchecker/
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1552.003/T1552.003.md

@@ -1,0 +1,25 @@
+id: sigma_8a8379b8_780b_4dbf_b1e9_31c8d112fefb
+familie: extern
+title: Schtasks From Suspicious Folders
+level: high
+weight: 20
+mitre:
+- T1053.005
+type: match
+source: host
+query: (((process:(*\schtasks.exe) OR file_name_original:(schtasks.exe))) AND (command_line:(* /create *)) AND ((command_line:(*powershell*) OR command_line:(*pwsh*) OR command_line:(*cmd /c *) OR command_line:(*cmd /k *) OR command_line:(*cmd /r *) OR command_line:(*cmd.exe /c *) OR command_line:(*cmd.exe /k *) OR command_line:(*cmd.exe /r *))) AND ((command_line:(*C:\ProgramData\*) OR command_line:(*%ProgramData%*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8a8379b8-780b-4dbf-b1e9-31c8d112fefb
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects scheduled task creations that have suspicious action command and folder combinations
+references:
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/lazarus-dream-job-chemical

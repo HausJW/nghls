@@ -1,0 +1,26 @@
+id: sigma_502b42de_4306_40b4_9596_6f590c81f073
+familie: extern
+title: Local Accounts Discovery
+level: low
+weight: 5
+mitre:
+- T1033
+- T1087.001
+type: match
+source: host
+query: ((process:(*\cmd.exe) AND (command_line:(* /c*) AND command_line:(*dir *) AND command_line:(*\Users\*))) AND NOT (command_line:(* rmdir *))) OR (((process:(*\net.exe) OR process:(*\net1.exe)) AND command_line:(*user*)) AND NOT ((command_line:(*/domain*) OR command_line:(*/add*) OR command_line:(*/delete*) OR command_line:(*/active*) OR command_line:(*/expires*) OR command_line:(*/passwordreq*) OR command_line:(*/scriptpath*) OR command_line:(*/times*) OR command_line:(*/workstations*)))) OR ((((process:(*\whoami.exe) OR process:(*\quser.exe) OR process:(*\qwinsta.exe)) OR (file_name_original:(whoami.exe) OR file_name_original:(quser.exe) OR file_name_original:(qwinsta.exe)))) OR (process:(*\wmic.exe) AND (command_line:(*useraccount*) AND command_line:(*get*))) OR (process:(*\cmdkey.exe) AND command_line:(* /l*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 502b42de-4306-40b4-9596-6f590c81f073
+sigma_commit: 97a340d
+author: Timur Zinniatullin, Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Local accounts, System Owner/User discovery using operating systems utilities
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1033/T1033.md

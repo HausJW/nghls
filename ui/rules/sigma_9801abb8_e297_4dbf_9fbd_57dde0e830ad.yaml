@@ -1,0 +1,25 @@
+id: sigma_9801abb8_e297_4dbf_9fbd_57dde0e830ad
+familie: extern
+title: File Download And Execution Via IEExec.EXE
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: (((process:(*\IEExec.exe) OR file_name_original:(IEExec.exe))) AND ((command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9801abb8-e297-4dbf-9fbd-57dde0e830ad
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the IEExec utility to download and execute files
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Ieexec/

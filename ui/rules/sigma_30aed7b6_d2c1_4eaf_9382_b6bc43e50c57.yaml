@@ -1,0 +1,25 @@
+id: sigma_30aed7b6_d2c1_4eaf_9382_b6bc43e50c57
+familie: extern
+title: File Deletion
+level: info
+weight: 3
+mitre:
+- T1070.004
+type: match
+source: host
+query: ((process:(*/rm) OR process:(*/shred) OR process:(*/unlink)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 30aed7b6-d2c1-4eaf-9382-b6bc43e50c57
+sigma_commit: 97a340d
+author: Ömer Günal, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file deletion using "rm", "shred" or "unlink" commands which are used often by adversaries to delete files left behind by the actions of their intrusion activity
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.004/T1070.004.md

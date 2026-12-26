@@ -1,0 +1,28 @@
+id: sigma_f5d19838_41b5_476c_98d8_ba8af4929ee2
+familie: extern
+title: LOL-Binary Copied From System Directory
+level: high
+weight: 20
+mitre:
+- T1036.003
+type: match
+source: host
+query: ((process:(*\cmd.exe) AND command_line:(*copy *)) OR ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(*copy-item*) OR command_line:(* copy *) OR command_line:(*cpi *) OR command_line:(* cp *))) OR (((process:(*\robocopy.exe) OR process:(*\xcopy.exe)) OR (file_name_original:(robocopy.exe) OR file_name_original:(XCOPY.EXE))))) AND (((command_line:(*\System32*) OR command_line:(*\SysWOW64*) OR command_line:(*\WinSxS*))) AND ((command_line:(*\bitsadmin.exe*) OR command_line:(*\calc.exe*) OR command_line:(*\certutil.exe*) OR command_line:(*\cmdl32.exe*) OR command_line:(*\cscript.exe*) OR command_line:(*\mshta.exe*) OR command_line:(*\rundll32.exe*) OR command_line:(*\wscript.exe*) OR command_line:(*\ie4uinit.exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f5d19838-41b5-476c-98d8-ba8af4929ee2
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious copy operation that tries to copy a known LOLBIN from system (System32, SysWOW64, WinSxS) directories to another on disk in order to bypass detections based on locations.
+references:
+- https://www.hybrid-analysis.com/sample/8da5b75b6380a41eee3a399c43dfe0d99eeefaa1fd21027a07b1ecaa4cd96fdd?environmentId=120
+- https://web.archive.org/web/20180331144337/https://www.fireeye.com/blog/threat-research/2018/03/sanny-malware-delivery-method-updated-in-recently-observed-attacks.html
+- https://thedfirreport.com/2023/08/28/html-smuggling-leads-to-domain-wide-ransomware/
+- https://www.virustotal.com/gui/file/14e722855605ba78dc1d21153f0e1be90e7528149f2cd2d7d6eba8ef27534bdc/behavior

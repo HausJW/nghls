@@ -1,0 +1,26 @@
+id: sigma_b66474aa_bd92_4333_a16c_298155b120df
+familie: extern
+title: Potential Persistence Via Powershell Search Order Hijacking - Task
+level: high
+weight: 20
+mitre:
+- T1053.005
+- T1059.001
+type: match
+source: host
+query: (parent_process:(C:\WINDOWS\System32\svchost.exe) AND (parent_command_line:(*-k netsvcs*) AND parent_command_line:(*-s Schedule*)) AND (command_line:(* -windowstyle hidden) OR command_line:(* -w hidden) OR command_line:(* -ep bypass) OR command_line:(* -noni)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b66474aa-bd92-4333-a16c-298155b120df
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems), Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious powershell execution via a schedule task where the command ends with an suspicious flags to hide the powershell instance instead of executeing scripts or commands. This could be a sign of persistence via PowerShell "Get-Variable" technique as seen being used in Colibri Loader
+references:
+- https://blog.malwarebytes.com/threat-intelligence/2022/04/colibri-loader-combines-task-scheduler-and-powershell-in-clever-persistence-technique/

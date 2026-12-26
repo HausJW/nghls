@@ -1,0 +1,27 @@
+id: sigma_8468111a_ef07_4654_903b_b863a80bbc95
+familie: extern
+title: VHD Image Download Via Browser
+level: medium
+weight: 12
+mitre:
+- T1587.001
+type: match
+source: host
+query: ((process:(*\brave.exe) OR process:(*\chrome.exe) OR process:(*\firefox.exe) OR process:(*\iexplore.exe) OR process:(*\maxthon.exe) OR process:(*\MicrosoftEdge.exe) OR process:(*\msedge.exe) OR process:(*\msedgewebview2.exe) OR process:(*\opera.exe) OR process:(*\safari.exe) OR process:(*\seamonkey.exe) OR process:(*\vivaldi.exe) OR process:(*\whale.exe)) AND target_filename:(*.vhd*))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8468111a-ef07-4654-903b-b863a80bbc95
+sigma_commit: 97a340d
+author: frack113, Christopher Peacock '@securepeacock', SCYTHE '@scythe_io'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of ".vhd"/".vhdx" files by browser processes. Malware can use mountable Virtual Hard Disk ".vhd" files to encapsulate payloads and evade security controls.
+references:
+- https://redcanary.com/blog/intelligence-insights-october-2021/
+- https://www.kaspersky.com/blog/lazarus-vhd-ransomware/36559/
+- https://securelist.com/lazarus-on-the-hunt-for-big-game/97757/

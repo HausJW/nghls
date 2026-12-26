@@ -1,0 +1,28 @@
+id: sigma_979baf41_ca44_4540_9d0c_4fcef3b5a3a4
+familie: extern
+title: Potential File Extension Spoofing Using Right-to-Left Override
+level: high
+weight: 20
+mitre:
+- T1036.002
+type: match
+source: host
+query: (((target_filename:(*\u202e*) OR target_filename:(*[U+202E]*) OR target_filename:(*‮*))) AND ((target_filename:(*3pm.*) OR target_filename:(*4pm.*) OR target_filename:(*cod.*) OR target_filename:(*fdp.*) OR target_filename:(*ftr.*) OR target_filename:(*gepj.*) OR target_filename:(*gnp.*) OR target_filename:(*gpj.*) OR target_filename:(*ism.*) OR target_filename:(*lmth.*) OR target_filename:(*nls.*) OR target_filename:(*piz.*) OR target_filename:(*slx.*) OR target_filename:(*tdo.*) OR target_filename:(*vsc.*) OR target_filename:(*vwm.*) OR target_filename:(*xcod.*) OR target_filename:(*xslx.*) OR target_filename:(*xtpp.*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 979baf41-ca44-4540-9d0c-4fcef3b5a3a4
+sigma_commit: 97a340d
+author: Jonathan Peters (Nextron Systems), Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious filenames that contain a right-to-left override character and a potentially spoofed file extensions.
+references:
+- https://redcanary.com/blog/right-to-left-override/
+- https://www.malwarebytes.com/blog/news/2014/01/the-rtlo-method
+- https://tria.ge/241015-l98snsyeje/behavioral2
+- https://www.unicode.org/versions/Unicode5.2.0/ch02.pdf

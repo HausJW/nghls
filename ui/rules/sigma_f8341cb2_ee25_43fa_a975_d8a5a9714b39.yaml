@@ -1,0 +1,26 @@
+id: sigma_f8341cb2_ee25_43fa_a975_d8a5a9714b39
+familie: extern
+title: BPFtrace Unsafe Option Usage
+level: medium
+weight: 12
+mitre:
+- T1059.004
+type: match
+source: host
+query: (process:(*bpftrace) AND command_line:(*--unsafe*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f8341cb2-ee25-43fa-a975-d8a5a9714b39
+sigma_commit: 97a340d
+author: Andreas Hunkeler (@Karneades)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of the unsafe bpftrace option
+references:
+- https://embracethered.com/blog/posts/2021/offensive-bpf-bpftrace/
+- https://bpftrace.org/

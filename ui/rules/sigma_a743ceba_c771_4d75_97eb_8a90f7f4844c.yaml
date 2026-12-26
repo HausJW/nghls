@@ -1,0 +1,25 @@
+id: sigma_a743ceba_c771_4d75_97eb_8a90f7f4844c
+familie: extern
+title: UAC Bypass Using PkgMgr and DISM
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\pkgmgr.exe) AND process:(*\dism.exe) AND (integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a743ceba-c771-4d75-97eb-8a90f7f4844c
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using pkgmgr.exe and dism.exe (UACMe 23)
+references:
+- https://github.com/hfiref0x/UACME

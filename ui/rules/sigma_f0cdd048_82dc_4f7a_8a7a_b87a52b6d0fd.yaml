@@ -1,0 +1,29 @@
+id: sigma_f0cdd048_82dc_4f7a_8a7a_b87a52b6d0fd
+familie: extern
+title: Potential Commandline Obfuscation Using Escape Characters
+level: medium
+weight: 12
+mitre:
+- T1140
+type: match
+source: host
+query: ((command_line:(*h^t^t^p*) OR command_line:(*h"t"t"p*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f0cdd048-82dc-4f7a-8a7a-b87a52b6d0fd
+sigma_commit: 97a340d
+author: juju4
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential commandline obfuscation using known escape characters
+references:
+- https://twitter.com/vysecurity/status/885545634958385153
+- https://twitter.com/Hexacorn/status/885553465417756673
+- https://twitter.com/Hexacorn/status/885570278637678592
+- https://www.mandiant.com/resources/blog/obfuscation-wild-targeted-attackers-lead-way-evasion-techniques
+- https://web.archive.org/web/20190213114956/http://www.windowsinspired.com/understanding-the-command-line-string-and-arguments-received-by-a-windows-program/

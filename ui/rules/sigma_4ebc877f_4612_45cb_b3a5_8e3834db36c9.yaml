@@ -1,0 +1,28 @@
+id: sigma_4ebc877f_4612_45cb_b3a5_8e3834db36c9
+familie: extern
+title: Webshell Hacking Activity Patterns
+level: high
+weight: 20
+mitre:
+- T1018
+- T1033
+- T1087
+- T1505.003
+type: match
+source: host
+query: (((parent_process:(*\caddy.exe) OR parent_process:(*\httpd.exe) OR parent_process:(*\nginx.exe) OR parent_process:(*\php-cgi.exe) OR parent_process:(*\w3wp.exe) OR parent_process:(*\ws_tomcatservice.exe))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (parent_process:(*-tomcat-*) OR parent_process:(*\tomcat*))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (command_line:(*catalina.jar*) OR command_line:(*CATALINA_HOME*)))) AND (((command_line:(*rundll32*) AND command_line:(*comsvcs*))) OR ((command_line:(* -hp*) AND command_line:(* a *) AND command_line:(* -m*))) OR ((command_line:(*net*) AND command_line:(* user *) AND command_line:(* /add*))) OR ((command_line:(*net*) AND command_line:(* localgroup *) AND command_line:(* administrators *) AND command_line:(*/add*))) OR ((process:(*\ntdsutil.exe) OR process:(*\ldifde.exe) OR process:(*\adfind.exe) OR process:(*\procdump.exe) OR process:(*\Nanodump.exe) OR process:(*\vssadmin.exe) OR process:(*\fsutil.exe))) OR ((command_line:(* -decode *) OR command_line:(* -NoP *) OR command_line:(* -W Hidden *) OR command_line:(* /decode *) OR command_line:(* /ticket:*) OR command_line:(* sekurlsa*) OR command_line:(*.dmp full*) OR command_line:(*.downloadfile(*) OR command_line:(*.downloadstring(*) OR command_line:(*FromBase64String*) OR command_line:(*process call create*) OR command_line:(*reg save *) OR command_line:(*whoami /priv*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4ebc877f-4612-45cb-b3a5-8e3834db36c9
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects certain parent child patterns found in cases in which a web shell is used to perform certain credential dumping or exfiltration activities on a compromised system
+references:
+- https://youtu.be/7aemGhaE9ds?t=641

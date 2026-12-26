@@ -1,0 +1,27 @@
+id: sigma_4f1707b1_b50b_45b4_b5a2_3978b5a5d0d6
+familie: extern
+title: Potential Homoglyph Attack Using Lookalike Characters in Filename
+level: medium
+weight: 12
+mitre:
+- T1036
+- T1036.003
+type: match
+source: host
+query: (((target_filename:(*А*) OR target_filename:(*В*) OR target_filename:(*Е*) OR target_filename:(*К*) OR target_filename:(*М*) OR target_filename:(*Н*) OR target_filename:(*О*) OR target_filename:(*Р*) OR target_filename:(*С*) OR target_filename:(*Т*) OR target_filename:(*Х*) OR target_filename:(*Ѕ*) OR target_filename:(*І*) OR target_filename:(*Ј*) OR target_filename:(*Ү*) OR target_filename:(*Ӏ*) OR target_filename:(*Ԍ*) OR target_filename:(*Ԛ*) OR target_filename:(*Ԝ*) OR target_filename:(*Α*) OR target_filename:(*Β*) OR target_filename:(*Ε*) OR target_filename:(*Ζ*) OR target_filename:(*Η*) OR target_filename:(*Ι*) OR target_filename:(*Κ*) OR target_filename:(*Μ*) OR target_filename:(*Ν*) OR target_filename:(*Ο*) OR target_filename:(*Ρ*) OR target_filename:(*Τ*) OR target_filename:(*Υ*) OR target_filename:(*Χ*))) OR ((target_filename:(*а*) OR target_filename:(*е*) OR target_filename:(*о*) OR target_filename:(*р*) OR target_filename:(*с*) OR target_filename:(*х*) OR target_filename:(*ѕ*) OR target_filename:(*і*) OR target_filename:(*ӏ*) OR target_filename:(*ј*) OR target_filename:(*һ*) OR target_filename:(*ԁ*) OR target_filename:(*ԛ*) OR target_filename:(*ԝ*) OR target_filename:(*ο*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4f1707b1-b50b-45b4-b5a2-3978b5a5d0d6
+sigma_commit: 97a340d
+author: Micah Babinski, @micahbabinski
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of unicode characters which are homoglyphs, or identical in appearance, to ASCII letter characters. This is used as an obfuscation and masquerading techniques. Only "perfect" homoglyphs are included; these are characters that are indistinguishable from ASCII characters and thus may make excellent candidates for homoglyph attack characters.
+references:
+- https://redcanary.com/threat-detection-report/threats/socgholish/#threat-socgholish
+- http://www.irongeek.com/homoglyph-attack-generator.php

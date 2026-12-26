@@ -1,0 +1,28 @@
+id: sigma_e66779cc_383e_4224_a3a4_267eeb585c40
+familie: extern
+title: Bypass UAC via CMSTP
+level: high
+weight: 20
+mitre:
+- T1218.003
+- T1548.002
+type: match
+source: host
+query: (((process:(*\cmstp.exe) OR file_name_original:(CMSTP.EXE))) AND ((command_line:(*/s*) OR command_line:(*-s*) OR command_line:(*/au*) OR command_line:(*-au*) OR command_line:(*/ni*) OR command_line:(*-ni*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e66779cc-383e-4224-a3a4-267eeb585c40
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect commandline usage of Microsoft Connection Manager Profile Installer (cmstp.exe) to install specially formatted local .INF files
+references:
+- https://eqllib.readthedocs.io/en/latest/analytics/e584f1a1-c303-4885-8a66-21360c90995b.html
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1218.003/T1218.003.md
+- https://lolbas-project.github.io/lolbas/Binaries/Cmstp/

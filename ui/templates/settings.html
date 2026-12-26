@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.settings') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+<style>
+/* : Allgemein in derselben Gestaltung wie Quellen und System. */
+
+.set-kopf{margin:4px 0 14px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-start;justify-content:space-between}
+.set-aktionen{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.set-aktionen form{margin:0}
+/* : Die beiden Knoepfe sollen auffallen, nicht wie Hinweistext wirken. */
+
+.set-aktionen .btn-sm{background:var(--fg);color:var(--bg);border:1px solid var(--fg);
+  border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:600;
+  line-height:1;text-decoration:none;cursor:pointer}
+.set-aktionen .btn-sm:hover{opacity:.86}
+.set-aktionen .btn-sm:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.set-kopf h1{margin:0 0 4px;font-size:26px;font-weight:650;letter-spacing:-.01em}
+.set-kopf .sub{color:var(--muted);font-size:13px}
+.set-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.set-chips .chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);
+  border:1px solid var(--border);border-radius:99px;padding:6px 12px;
+  font-size:12.5px;color:var(--muted);text-decoration:none}
+.set-chips .chip i{width:8px;height:8px;border-radius:50%}
+.set-chips .chip.ok i{background:var(--ok)}
+.set-chips .chip.warn i{background:var(--warn)}
+.set-chips .chip.bad i{background:var(--down)}
+.set-tile{display:flex;align-items:center;gap:14px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+  margin:0 0 16px;text-decoration:none;color:inherit}
+.set-tile:hover{border-color:var(--muted)}
+.set-tile.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--border))}
+.set-tile-ic{width:40px;height:40px;border-radius:10px;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;flex:none;color:var(--accent)}
+.set-tile-ic svg{width:22px;height:22px}
+.set-tile-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.set-tile-text b{font-size:14.5px;font-weight:600}
+.set-tile-text .sub{font-size:12.5px;color:var(--muted)}
+.set-tile-go{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent);
+  white-space:nowrap}
+</style>
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_settings_tabs.html" %}
+
+<div class="set-kopf">
+  <h1>{{ t('nav.settings.general') }}</h1>
+  <div class="set-aktionen">
+    <form method="post" action="/settings/restart">
+      <button type="submit" class="btn-sm">{{ 'UI neu laden' if sprache() == 'de' else 'Reload UI' }}</button>
+    </form>
+    <a class="btn-sm" href="/settings/passwort/fenster" data-fenster>{{ 'Passwort ändern' if sprache() == 'de' else 'Change password' }}</a>
+  </div>
+</div>
+
+<div class="set-chips">
+  <span class="chip ok"><i></i>{{ t('settings.counts.ok', n=s.counts.ok) }}</span>
+  <span class="chip warn"><i></i>{{ t('settings.counts.warn', n=s.counts.warn) }}</span>
+  <span class="chip bad"><i></i>{{ t('settings.counts.bad', n=s.counts.bad) }}</span>
+  <a class="chip" href="/settings.env" title="Sicherung der Einstellungen als .env-Datei - enthält gesetzte Schlüssel im Klartext, sicher aufbewahren">{{ t('settings.download_env') }}</a>
+  <span class="chip">{{ t('settings.stand', stand=s.generated_at) }}</span>
+</div>
+
+
+
+
+<a class="set-tile {{ 'ok' if a.status.nutzbar else 'warn' }}" href="/settings/assistent" data-fenster data-titel="{{ t('settings.assistant.heading') }}">
+  <span class="set-tile-ic" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-6H6"/><path d="M12 3a7 7 0 0 1 7 7v4a3 3 0 0 1-3 3h-1v-6h3"/><path d="M9 20h6"/></svg>
+  </span>
+  <span class="set-tile-text">
+    <b>Assistent / LLM</b>
+    <span class="sub">{% if a.status.nutzbar %}{{ t('settings.assistant.ready', modell=a.status.modell) }}{% elif a.modell %}{{ a.status.grund }}{% else %}{{ t('settings.assistant.no_model') }}{% endif %}</span>
+  </span>
+  <span class="set-tile-go">Konfigurieren →</span>
+</a>
+
+
+
+
+{% if server %}
+<div class="card srv">
+  <h2>Server</h2>
+  <div class="srv-grid">
+    {% if server.last %}
+    <div class="srv-kachel">
+      <span class="srv-titel">Prozessorlast</span>
+      <span class="srv-gross">{{ server.last.prozent }} %</span>
+      <span class="srv-klein">Last {{ '%.2f'|format(server.last.eins)|replace('.', ',') }} · {{ server.last.kerne }} Kerne</span>
+      <span class="srv-bar {{ 'bad' if server.last.prozent > 90 else ('warn' if server.last.prozent > 70 else '') }}"><i style="width:{{ server.last.prozent }}%"></i></span>
+    </div>
+    {% endif %}
+    {% if server.speicher %}
+    <div class="srv-kachel">
+      <span class="srv-titel">Arbeitsspeicher</span>
+      <span class="srv-gross">{{ server.speicher.prozent }} %</span>
+      <span class="srv-klein">{{ server.speicher.text }}</span>
+      <span class="srv-bar {{ 'bad' if server.speicher.prozent > 90 else ('warn' if server.speicher.prozent > 80 else '') }}"><i style="width:{{ server.speicher.prozent }}%"></i></span>
+    </div>
+    {% endif %}
+    {% for platte in server.platten %}
+    <div class="srv-kachel">
+      <span class="srv-titel">{{ platte.name }}</span>
+      <span class="srv-gross">{{ platte.prozent }} %</span>
+      <span class="srv-klein">{{ platte.text }}</span>
+      <span class="srv-bar {{ 'bad' if platte.prozent > 90 else ('warn' if platte.prozent > 80 else '') }}"><i style="width:{{ platte.prozent }}%"></i></span>
+    </div>
+    {% endfor %}
+    <div class="srv-kachel">
+      <span class="srv-titel">Laufzeit</span>
+      <span class="srv-gross">{{ server.laufzeit }}</span>
+      <span class="srv-klein">seit dem Start</span>
+    </div>
+  </div>
+  <p class="srv-fuss">System: {{ server.system }} · Last 1,00 je Kern heisst voll ausgelastet.</p>
+</div>
+{% endif %}
+
+{% for g in s.groups if g.entries|selectattr("wichtig")|list %}<details class="card gruppe" id="gruppe-{{ g.name|lower|replace(' ', '-') }}" {{ 'open' if g.auf or g.entries|selectattr('wichtig')|list else '' }}>
+  <summary>
+    <span class="gtitel">{{ t_daten('group', g.name, g.name) }}</span>
+    <span class="small muted">{{ g.entries|length }} {{ t('settings.entries') }}</span>
+    {% if g.offen %}<span class="lvl lvl-warn">{{ t('settings.open_count', n=g.offen) }}</span>{% endif %}
+  </summary>
+  <table class="assets settings">
+    <thead>
+      <tr><th>{{ t('settings.col.name') }}</th><th>{{ t('settings.col.value') }}</th><th>{{ t('settings.col.origin') }}</th><th>{{ t('settings.col.meaning') }}</th><th>{{ t('settings.col.check') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for e in g.entries if e.wichtig %}
+{% include "_setting_row.html" %}
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if g.name == 'Berichte' %}
+  <form method="post" action="/berichte/test" class="filters">
+    <select name="kanal">
+      <option value="smtp" {% if s.bericht_kanal == 'smtp' %}selected{% endif %}>smtp</option>
+      <option value="telegram" {% if s.bericht_kanal == 'telegram' %}selected{% endif %}>telegram</option>
+    </select>
+    <button type="submit" class="btn-sm">{{ t('settings.test_message') }}</button>
+    <span class="hint">{{ t('settings.test_hint') }}</span>
+  </form>
+  {% endif %}
+</details>
+{% endfor %}
+
+<script>
+  /* : Ein Sprung auf eine zugeklappte Gruppe soll sie oeffnen. */
+
+  (function () {
+    function oeffne() {
+      var id = (location.hash || "").slice(1);
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (el && el.tagName === "DETAILS") { el.open = true; }
+    }
+    oeffne();
+    window.addEventListener("hashchange", oeffne);
+  })();
+</script>
+
+<p class="hint">{{ t('settings.bottom_hint') }}</p>
+
+
+<details class="card gruppe" id="erweitert">
+  <summary>
+    <span class="gtitel">{{ 'Erweiterte Einstellungen' if sprache() == 'de' else 'Advanced settings' }}</span>
+    <span class="small muted">{{ 'nur bei Bedarf' if sprache() == 'de' else 'only when needed' }}</span>
+  </summary>
+  <table class="assets settings">
+    <thead>
+      <tr><th>{{ t('settings.col.name') }}</th><th>{{ t('settings.col.value') }}</th><th>{{ t('settings.col.origin') }}</th><th>{{ t('settings.col.meaning') }}</th><th>{{ t('settings.col.check') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for g in s.groups %}{% for e in g.entries if not e.wichtig %}
+{% include "_setting_row.html" %}
+    {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+</details>
+</main>
+
+{% include "_footer.html" %}
+
+<script>
+(function () {
+  const presets = {
+    ollama: "http://localhost:11434/v1",
+    openai: "https://api.openai.com/v1",
+    anthropic: "https://api.anthropic.com/v1",
+    eigener: ""
+  };
+  const sel = document.getElementById("anbieter");
+  const basis = document.getElementById("basis");
+  const hinweis = document.getElementById("cloud-hinweis");
+  if (!sel || !basis) return;
+  function privat(v) {
+    try {
+      const h = new URL(v).hostname;
+      if (h === "localhost" || h === "127.0.0.1" || h === "::1") return true;
+      if (/^10\./.test(h) || /^192\.168\./.test(h) || /^127\./.test(h)) return true;
+      if (/^172\.(1[6-9]|2[0-9]|3[01])\./.test(h)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function erkenne(mitHinweis) {
+    const v = basis.value.trim().replace(/\/+$/, "");
+    let treffer = null;
+    if (v && v.indexOf(":11434") >= 0) treffer = "ollama";
+    if (!treffer) {
+      treffer = Object.keys(presets).find(function (k) {
+        return presets[k] && presets[k] === v;
+      }) || null;
+    }
+    sel.value = v ? (treffer || "eigener") : "";
+    if (hinweis && mitHinweis) hinweis.hidden = !v || privat(v);
+  }
+  sel.addEventListener("change", function () {
+    if (sel.value && presets[sel.value]) basis.value = presets[sel.value];
+    erkenne(true);
+  });
+  basis.addEventListener("input", function () { erkenne(true); });
+  erkenne(false);   // beim Laden gilt die Server-Entscheidung
+})();
+</script>
+
+{# Passwort aendern. Ohne diesen Block gab es keinen Weg - wer
+
+   sein Passwort vergass, kam nur ueber die Datei von Hand wieder hinein. #}
+
+
+
+<style>
+.dwr{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end}
+.dwr[hidden]{display:none}
+.dwr-bg{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.dwr-panel{position:relative;width:min(520px,100%);height:100%;background:var(--card);
+  border-left:1px solid var(--border);display:flex;flex-direction:column;
+  animation:dwr-in .18s ease-out}
+@keyframes dwr-in{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.dwr-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--border)}
+.dwr-titel{font-weight:600}
+.dwr-x{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--muted)}
+.dwr-frame{flex:1;border:0;width:100%}
+</style>
+
+<div class="dwr" id="dwr" hidden>
+  <div class="dwr-bg" data-zu></div>
+  <aside class="dwr-panel" role="dialog" aria-modal="true" aria-label="Passwort ändern">
+    <div class="dwr-kopf">
+      <span class="dwr-titel">Passwort ändern</span>
+      <button type="button" class="dwr-x" data-zu aria-label="Schliessen">&times;</button>
+    </div>
+    <iframe class="dwr-frame" id="dwr-frame" title="Passwort ändern"></iframe>
+  </aside>
+</div>
+<script>
+(function () {
+  var dwr = document.getElementById('dwr');
+  var frame = document.getElementById('dwr-frame');
+  function zu() { dwr.hidden = true; frame.src = 'about:blank'; }
+  var titel = dwr.querySelector('.dwr-titel');
+  function auf(href, name) {
+    if (titel) titel.textContent = name || 'Fenster';
+    var thema = document.documentElement.dataset.theme || '';
+    frame.src = href + (href.indexOf('?') >= 0 ? '&' : '?') + 'fenster=1'
+              + (thema ? '&thema=' + thema : '');
+    dwr.hidden = false;
+  }
+  document.querySelectorAll('a[data-fenster]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      auf(a.getAttribute('href'), a.getAttribute('data-titel'));
+    });
+  });
+  frame.addEventListener('load', function () {
+    try {
+      if (frame.contentWindow.location.pathname === '/settings') { zu(); location.reload(); }
+    } catch (e) {}
+  });
+  dwr.querySelectorAll('[data-zu]').forEach(function (x) { x.addEventListener('click', zu); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !dwr.hidden) zu();
+  });
+})();
+</script>
+</body>
+</html>

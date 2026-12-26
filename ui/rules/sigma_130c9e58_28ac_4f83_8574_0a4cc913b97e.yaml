@@ -1,0 +1,25 @@
+id: sigma_130c9e58_28ac_4f83_8574_0a4cc913b97e
+familie: extern
+title: Potential Winnti Dropper Activity
+level: high
+weight: 20
+mitre:
+- T1027
+type: match
+source: host
+query: ((target_filename:(*\gthread-3.6.dll) OR target_filename:(*\sigcmm-2.4.dll) OR target_filename:(*\Windows\Temp\tmp.bat)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 130c9e58-28ac-4f83-8574-0a4cc913b97e
+sigma_commit: 97a340d
+author: Alexander Rausch
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects files dropped by Winnti as described in RedMimicry Winnti playbook
+references:
+- https://web.archive.org/web/20240222070028/https://redmimicry.com/posts/redmimicry-winnti/#dropper

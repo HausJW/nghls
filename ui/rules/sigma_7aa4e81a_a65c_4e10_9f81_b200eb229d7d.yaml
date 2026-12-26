@@ -1,0 +1,26 @@
+id: sigma_7aa4e81a_a65c_4e10_9f81_b200eb229d7d
+familie: extern
+title: Potential Persistence Via VMwareToolBoxCmd.EXE VM State Change Script
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\VMwareToolBoxCmd.exe) OR file_name_original:(toolbox-cmd.exe))) AND ((command_line:(* script *) AND command_line:(* set *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7aa4e81a-a65c-4e10-9f81-b200eb229d7d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "VMwareToolBoxCmd.exe" with the "script" and "set" flag to setup a specific script to run for a specific VM state
+references:
+- https://bohops.com/2021/10/08/analyzing-and-detecting-a-vmtools-persistence-technique/
+- https://www.hexacorn.com/blog/2017/01/14/beyond-good-ol-run-key-part-53/

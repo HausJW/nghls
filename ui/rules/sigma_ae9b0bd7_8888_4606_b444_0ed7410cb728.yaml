@@ -1,0 +1,26 @@
+id: sigma_ae9b0bd7_8888_4606_b444_0ed7410cb728
+familie: extern
+title: Writing Of Malicious Files To The Fonts Folder
+level: medium
+weight: 12
+mitre:
+- T1059
+- T1211
+type: match
+source: host
+query: (((command_line:(*echo*) OR command_line:(*copy*) OR command_line:(*type*) OR command_line:(*file createnew*) OR command_line:(*cacls*))) AND (command_line:(*C:\Windows\Fonts\*)) AND ((command_line:(*.sh*) OR command_line:(*.exe*) OR command_line:(*.dll*) OR command_line:(*.bin*) OR command_line:(*.bat*) OR command_line:(*.cmd*) OR command_line:(*.js*) OR command_line:(*.msh*) OR command_line:(*.reg*) OR command_line:(*.scr*) OR command_line:(*.ps*) OR command_line:(*.vb*) OR command_line:(*.jar*) OR command_line:(*.pl*) OR command_line:(*.inf*) OR command_line:(*.cpl*) OR command_line:(*.hta*) OR command_line:(*.msi*) OR command_line:(*.vbs*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ae9b0bd7-8888-4606-b444-0ed7410cb728
+sigma_commit: 97a340d
+author: Sreeman
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Monitors for the hiding possible malicious files in the C:\Windows\Fonts\ location. This folder doesn't require admin privillege to be written and executed from.
+references:
+- https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/

@@ -1,0 +1,25 @@
+id: sigma_f956c7c1_0f60_4bc5_b7d7_b39ab3c08908
+familie: extern
+title: PktMon.EXE Execution
+level: medium
+weight: 12
+mitre:
+- T1040
+type: match
+source: host
+query: ((process:(*\pktmon.exe) OR file_name_original:(PktMon.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f956c7c1-0f60-4bc5-b7d7-b39ab3c08908
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of PktMon, a tool that captures network packets.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Pktmon/

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token für {{ asset_id }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main class="wrap">
+
+<section class="card">
+  <h1>Token für {{ asset_id }}{% if hostname %} · {{ hostname }}{% endif %}</h1>
+  <div class="ok-box">
+    <strong>Dieses Token wird nur jetzt gezeigt.</strong> Gespeichert ist nur der Hash -
+    wenn es weg ist, muss ein neues erzeugt werden.
+  </div>
+
+  <p class="hint">Damit meldet sich dieses eine Gerät. Es gilt nur für dieses Gerät; andere
+    Geräte können es nicht benutzen. Das alte Sammel-Token bleibt übergangsweise gültig.</p>
+
+  <p><textarea id="tok" readonly rows="2" style="width:100%;font-family:monospace"
+     onclick="this.select()">{{ token }}</textarea></p>
+
+  <h2>Linux - eintragen</h2>
+  <pre class="code">sudo sh -c 'umask 077; printf "NGHLS_ENDPUNKT=%s\nNGHLS_INGEST_TOKEN=%s\n" "{{ oeffentlich }}/ingest/host" "{{ token }}" &gt; /etc/nghls-ingest-env'
+sudo systemctl restart nghls-host-agent</pre>
+  <p class="small muted">Die Adresse muss auf <code>/ingest/host</code> enden -
+    der Agent benutzt sie, wie sie dasteht.</p>
+
+  <h2>Windows - eintragen</h2>
+  <pre class="code">notepad C:\ProgramData\nghls\nghls-token.txt
+# nur diese eine Zeile, ohne Raute, ohne NGHLS_INGEST_TOKEN=:
+{{ token }}
+
+notepad C:\ProgramData\nghls\nghls-endpunkt.txt
+# die ganze Adresse, mit /ingest/host am Ende:
+{{ oeffentlich }}/ingest/host
+
+Restart-ScheduledTask -TaskName "nghls Host Agent"</pre>
+  <p class="small muted">Der Windows-Agent liest <code>nghls-token.txt</code> und
+    <code>nghls-endpunkt.txt</code> - nicht die Linux-Datei
+    <code>/etc/nghls-ingest-env</code>. Beide enthalten nur den Wert, keine
+    Schlüsselnamen.</p>
+
+  <p class="small muted">Auf der Agenten-Seite steht danach „zuletzt genutzt", sobald sich das
+    Gerät mit diesem Token gemeldet hat.</p>
+
+  <p><a href="/agent">← zurück zu den Agenten</a></p>
+</section>
+
+</main>
+{% include "_footer.html" %}
+</body>
+</html>

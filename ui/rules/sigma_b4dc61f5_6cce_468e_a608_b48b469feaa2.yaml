@@ -1,0 +1,26 @@
+id: sigma_b4dc61f5_6cce_468e_a608_b48b469feaa2
+familie: extern
+title: DirLister Execution
+level: low
+weight: 5
+mitre:
+- T1083
+type: match
+source: host
+query: ((file_name_original:(DirLister.exe) OR process:(*\DirLister.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b4dc61f5-6cce-468e-a608-b48b469feaa2
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect the usage of "DirLister.exe" a utility for quickly listing folder or drive contents. It was seen used by BlackCat ransomware to create a list of accessible directories and files.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1083/T1083.md
+- https://news.sophos.com/en-us/2022/07/14/blackcat-ransomware-attacks-not-merely-a-byproduct-of-bad-luck/

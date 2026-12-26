@@ -1,0 +1,26 @@
+id: sigma_b5b78988_486d_4a80_b991_930eff3ff8bf
+familie: extern
+title: PowerShell Profile Modification
+level: medium
+weight: 12
+mitre:
+- T1546.013
+type: match
+source: host
+query: ((target_filename:(*\Microsoft.PowerShell_profile.ps1) OR target_filename:(*\PowerShell\profile.ps1) OR target_filename:(*\Program Files\PowerShell\7-preview\profile.ps1) OR target_filename:(*\Program Files\PowerShell\7\profile.ps1) OR target_filename:(*\Windows\System32\WindowsPowerShell\v1.0\profile.ps1) OR target_filename:(*\WindowsPowerShell\profile.ps1)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b5b78988-486d-4a80-b991-930eff3ff8bf
+sigma_commit: 97a340d
+author: HieuTT35, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation or modification of a powershell profile which could indicate suspicious activity as the profile can be used as a mean of persistence
+references:
+- https://www.welivesecurity.com/2019/05/29/turla-powershell-usage/
+- https://persistence-info.github.io/Data/powershellprofile.html

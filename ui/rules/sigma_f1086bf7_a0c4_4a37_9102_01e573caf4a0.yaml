@@ -1,0 +1,26 @@
+id: sigma_f1086bf7_a0c4_4a37_9102_01e573caf4a0
+familie: extern
+title: Renamed Whoami Execution
+level: high
+weight: 25
+mitre:
+- T1033
+type: match
+source: host
+query: (file_name_original:(whoami.exe)) AND NOT (process:(*\whoami.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f1086bf7-a0c4-4a37-9102-01e573caf4a0
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of whoami that has been renamed to a different name to avoid detection
+references:
+- https://brica.de/alerts/alert/public/1247926/agent-tesla-keylogger-delivered-inside-a-power-iso-daa-archive/
+- https://app.any.run/tasks/7eaba74e-c1ea-400f-9c17-5e30eee89906/

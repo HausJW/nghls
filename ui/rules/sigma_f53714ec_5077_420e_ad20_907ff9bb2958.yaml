@@ -1,0 +1,25 @@
+id: sigma_f53714ec_5077_420e_ad20_907ff9bb2958
+familie: extern
+title: Forfiles.EXE Child Process Masquerading
+level: high
+weight: 20
+mitre:
+- T1036
+type: match
+source: host
+query: ((parent_command_line:(*.exe) OR parent_command_line:(*.exe")) AND process:(*\cmd.exe) AND command_line:(/c echo "*)) AND NOT (((parent_process:(*:\Windows\System32\*) OR parent_process:(*:\Windows\SysWOW64\*)) AND parent_process:(*\forfiles.exe) AND (process:(*:\Windows\System32\*) OR process:(*:\Windows\SysWOW64\*)) AND process:(*\cmd.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f53714ec-5077-420e-ad20-907ff9bb2958
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Anish Bogati
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "forfiles" from a non-default location, in order to potentially spawn a custom "cmd.exe" from the current working directory.
+references:
+- https://www.hexacorn.com/blog/2023/12/31/1-little-known-secret-of-forfiles-exe/

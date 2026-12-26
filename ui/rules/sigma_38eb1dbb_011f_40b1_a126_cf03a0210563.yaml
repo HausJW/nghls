@@ -1,0 +1,28 @@
+id: sigma_38eb1dbb_011f_40b1_a126_cf03a0210563
+familie: extern
+title: ESXi Syslog Configuration Change Via ESXCLI
+level: medium
+weight: 12
+mitre:
+- T1059.012
+- T1685
+- T1690
+type: match
+source: host
+query: (process:(*/esxcli) AND (command_line:(*system*) AND command_line:(*syslog*) AND command_line:(*config*)) AND command_line:(* set*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 38eb1dbb-011f-40b1-a126-cf03a0210563
+sigma_commit: 97a340d
+author: Cedric Maurugeon
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changes to the ESXi syslog configuration via "esxcli"
+references:
+- https://support.solarwinds.com/SuccessCenter/s/article/Configure-ESXi-Syslog-to-LEM?language=en_US
+- https://developer.broadcom.com/xapis/esxcli-command-reference/7.0.0/namespace/esxcli_system.html

@@ -1,0 +1,26 @@
+id: sigma_b9aeac14_2ffd_4ad3_b967_1354a4e628c3
+familie: extern
+title: PowerShell Get-Clipboard Cmdlet Via CLI
+level: medium
+weight: 12
+mitre:
+- T1115
+type: match
+source: host
+query: (command_line:(*Get-Clipboard*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b9aeac14-2ffd-4ad3-b967-1354a4e628c3
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the 'Get-Clipboard' cmdlet via CLI
+references:
+- https://github.com/OTRF/detection-hackathon-apt29/issues/16
+- https://github.com/OTRF/ThreatHunter-Playbook/blob/2d4257f630f4c9770f78d0c1df059f891ffc3fec/docs/evals/apt29/detections/3.B.2_C36B49B5-DF58-4A34-9FE9-56189B9DEFEA.md

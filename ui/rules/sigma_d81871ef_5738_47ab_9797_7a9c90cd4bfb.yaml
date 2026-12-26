@@ -1,0 +1,27 @@
+id: sigma_d81871ef_5738_47ab_9797_7a9c90cd4bfb
+familie: extern
+title: Php Inline Command Execution
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\php.exe) OR file_name_original:(php.exe))) AND (command_line:(* -r*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d81871ef-5738-47ab-9797-7a9c90cd4bfb
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of php using the "-r" flag. This is could be used as a way to launch a reverse shell or execute live php code.
+references:
+- https://www.php.net/manual/en/features.commandline.php
+- https://www.revshells.com/
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet

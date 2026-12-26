@@ -1,0 +1,27 @@
+id: sigma_2d22a514_e024_4428_9dba_41505bd63a5b
+familie: extern
+title: Indirect Command Execution From Script File Via Bash.EXE
+level: medium
+weight: 12
+mitre:
+- T1202
+type: match
+source: host
+query: (((process:(*:\Windows\System32\bash.exe) OR process:(*:\Windows\SysWOW64\bash.exe)) OR file_name_original:(Bash.exe))) AND NOT (((command_line:(*bash.exe -*) OR command_line:(*bash -*))) OR (command_line:(None)) OR (command_line:()) OR ((command_line:(bash.exe) OR command_line:(bash))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2d22a514-e024-4428-9dba-41505bd63a5b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of Microsoft bash launcher without any flags to execute the content of a bash script directly. This can be used to potentially bypass defenses and execute Linux or Windows-based binaries directly via bash.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Bash/
+- https://linux.die.net/man/1/bash
+- Internal Research

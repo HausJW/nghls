@@ -1,0 +1,26 @@
+id: sigma_9c14c9fa_1a63_4a64_8e57_d19280559490
+familie: extern
+title: Invoke-Obfuscation Via Stdin
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: (command_line:/(?i)(?:set).*&&\s?set.*(?:environment|invoke|\$\{?input).*&&.*"/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9c14c9fa-1a63-4a64-8e57-d19280559490
+sigma_commit: 97a340d
+author: Nikita Nazarov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated Powershell via Stdin in Scripts
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

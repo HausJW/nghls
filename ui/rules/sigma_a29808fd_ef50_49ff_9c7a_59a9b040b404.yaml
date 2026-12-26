@@ -1,0 +1,26 @@
+id: sigma_a29808fd_ef50_49ff_9c7a_59a9b040b404
+familie: extern
+title: HackTool - Pypykatz Credentials Dumping Activity
+level: high
+weight: 20
+mitre:
+- T1003.002
+type: match
+source: host
+query: ((process:(*\pypykatz.exe) OR process:(*\python.exe)) AND (command_line:(*live*) AND command_line:(*registry*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a29808fd-ef50-49ff-9c7a-59a9b040b404
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of "pypykatz" to obtain stored credentials. Adversaries may attempt to extract credential material from the Security Account Manager (SAM) database through Windows registry where the SAM database is stored
+references:
+- https://github.com/skelsec/pypykatz
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1003.002/T1003.002.md#atomic-test-2---registry-parse-with-pypykatz

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.alerts') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% if request.query_params.get('action') %}
+<div class="warn-box {{ 'ok-box' if request.query_params.get('action') == 'ok' else '' }}">
+  {{ request.query_params.get('note') or (t('alerts.action.done') if request.query_params.get('action') == 'ok' else t('alerts.action.failed')) }}
+</div>
+{% endif %}
+
+{% if sel_alarm %}
+{# geöffneter Alarm - Kopf, Verlauf, Betroffene, Zusammenhang, Ereignisse. #}
+
+  <a class="back" href="/alerts">{{ t('alerts.all') }}</a>
+
+  <section class="card alarm-kopf">
+    <div class="alarm-titel">
+      <p class="alarm-regel">
+        {{ sel_alarm.rule_name|title_en }}
+        {% if sel_alarm.family_known %}· {{ sel_alarm.family }}{% endif %}
+        {% if sel_alarm.fremd_severity %}· Defender: {{ sel_alarm.fremd_severity }}{% endif %}
+      </p>
+      <div class="alarm-haupt">
+        <span class="sev-chip sev-chip-{{ sel_alarm.severity }}">
+          {{ t('sev.' ~ sel_alarm.severity, default=sel_alarm.severity_de) }}
+        </span>
+        <h2>{{ sel_alarm.ereignis_titel|title_en }}</h2>
+      </div>
+      <p class="alarm-meta">
+        <span>{{ sel_alarm.geraet_text }}</span>
+        <span>{{ sel_alarm.zeit_text }}</span>
+        <span>{{ sel_alarm.count_text }}</span>
+        {% if sel_alarm.score_max %}<span>{{ t('alerts.points', n=sel_alarm.score_max) }}</span>{% endif %}
+        <span class="badge">{{ t('common.unread') }}</span>
+      </p>
+      {% if sel_alarm.ereignis_kurz and sel_alarm.ereignis_kurz|text_en not in (sel_alarm.ereignis_titel|text_en, sel_alarm.rule_name|title_en) %}
+      <p class="hint">{{ sel_alarm.ereignis_kurz|text_en }}</p>
+      {% endif %}
+
+      {# Der Knopf war in der Aktionsreihe und ging optisch unter.
+
+         Jetzt eigener Block unter den Metadaten, mit Statusanzeige. #}
+      <div class="assist-block">
+        <button type="button" id="assist-knopf" class="assist-btn"
+          data-frage="Alarm &bdquo;{{ sel_alarm.rule_name|text_en }}&ldquo; ({{ sel_alarm.ereignis_titel|text_en }}), {{ sel_alarm.geraet_text }}, Stufe {{ sel_alarm.severity }}, {{ sel_alarm.zeit_text }}. Kennung: {{ sel_alarm.key }}. Warum kam der Alarm, was ist betroffen, ist er echt &mdash; und was soll ich tun?">
+          <span class="assist-ico">?</span> {{ t('alert_d.ask') }}
+        </button>
+        <div id="assist-antwort" class="assist-panel" hidden>
+          <div class="assist-panel-kopf">{{ t('alert_d.ask') }}</div>
+          <div id="assist-verlauf" class="assist-verlauf"></div>
+          <form id="assist-form" class="assist-form" hidden>
+            <input type="text" id="assist-frage" autocomplete="off"
+                   placeholder="{{ t('alert_d.followup') }}">
+            <button type="submit" class="btn-sm">{{ t('alert_d.send') }}</button>
+          </form>
+          <form method="post" action="/alerts/gruppe-aktion" id="assist-fp"
+                class="assist-fp" hidden>
+            <input type="hidden" name="ids"
+                   value="{% for a in sel_alarm.alerts %}{{ a._id }}{% if not loop.last %},{% endif %}{% endfor %}">
+            <input type="hidden" name="zurueck"
+                   value="/alerts?alarm={{ sel_alarm.key|urlencode }}">
+            <input type="hidden" name="aktion" value="fehlalarm">
+            <input type="hidden" name="grund" value="{{ t('alert_d.fp_reason') }}">
+            <button type="submit" class="btn-sm btn-rand">{{ t('alert_d.fp') }}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="alarm-aktionen">
+      {# Der Assistent gehoert an den geoeffneten Alarm - dieser
+
+         Pfad (?alarm=...) rendert alerts.html, nicht alert_detail.html. #}
+      <form method="post" action="/alerts/gruppe-aktion" class="alarm-form">
+        <input type="hidden" name="ids"
+               value="{% for a in sel_alarm.alerts %}{{ a._id }}{% if not loop.last %},{% endif %}{% endfor %}">
+        <input type="hidden" name="zurueck"
+               value="/alerts?alarm={{ sel_alarm.key|urlencode }}">
+        <label class="alarm-grund">
+          <span>{{ t('alerts.reason_placeholder') }}</span>
+          <input type="text" name="grund">
+        </label>
+        <div class="alarm-knoepfe">
+          <button type="submit" name="aktion" value="schliessen">{{ t('alerts.close') }}</button>
+          <button type="submit" name="aktion" value="fehlalarm" class="btn-rand">{{ t('common.false_positive') }}</button>
+        </div>
+      </form>
+      <div class="alarm-links">
+        <a href="/rules">{{ t('alerts.view_rule') }}</a>
+        <a href="/api/cases?case={{ sel_alarm.key|urlencode }}">{{ t('alerts.raw_json') }}</a>
+      </div>
+    </div>
+        <style>
+      .assist-block { margin-top: 14px; }
+      .assist-btn { display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 14px; font-size: 15px; font-weight: 600; cursor: pointer;
+        border-radius: 8px; border: 1px solid #8a8f98;
+        background: rgba(127,127,127,.16); color: inherit; }
+      .assist-btn:hover { background: rgba(127,127,127,.30); }
+      .assist-btn:disabled { opacity: .65; cursor: progress; }
+      .assist-ico { display: inline-flex; width: 20px; height: 20px;
+        border-radius: 50%; align-items: center; justify-content: center;
+        font-size: 13px; border: 1.5px solid currentColor; }
+      .assist-panel { margin-top: 10px; padding: 8px 0 8px 12px;
+        border-left: 3px solid #8a8f98; }
+      .assist-panel-kopf { font-weight: 600; margin-bottom: 4px; }
+      .assist-text { white-space: pre-wrap; }
+      .assist-verlauf { display: flex; flex-direction: column; gap: 10px; }
+      .assist-msg { padding-left: 10px; border-left: 3px solid #8a8f98; }
+      .assist-msg.ich { border-color: #4a5568; opacity: .9; }
+      .assist-wer { font-size: 12px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .04em; opacity: .7; }
+      .assist-form { display: flex; gap: 8px; margin-top: 12px; }
+      .assist-form input[type=text] { flex: 1; padding: 8px 10px; font-size: 15px;
+        border-radius: 8px; border: 1px solid #8a8f98; background: transparent;
+        color: inherit; }
+      .assist-fp { margin-top: 8px; }
+    </style>
+  </section>
+  <script>
+  (function () {
+    var b = document.getElementById('assist-knopf');
+    if (!b) return;
+    var panel = document.getElementById('assist-antwort');
+    var log = document.getElementById('assist-verlauf');
+    var form = document.getElementById('assist-form');
+    var feld = document.getElementById('assist-frage');
+    var fp = document.getElementById('assist-fp');
+    var kopf = panel.querySelector('.assist-panel-kopf');
+
+    function zeile(wer, text, art) {
+      var d = document.createElement('div');
+      d.className = 'assist-msg ' + (art || '');
+      var w = document.createElement('span');
+      w.className = 'assist-wer';
+      w.textContent = wer;
+      var t = document.createElement('div');
+      t.className = 'assist-text';
+      t.textContent = text;
+      d.appendChild(w);
+      d.appendChild(t);
+      log.appendChild(d);
+      d.scrollIntoView({block: 'nearest'});
+      return d;
+    }
+
+    function frage(text) {
+      var lauf = zeile('Du', text, 'ich');
+      var ant = zeile('Assistent', '', 'bot');
+      var txt = ant.querySelector('.assist-text');
+      var t0 = Date.now(), uhr = setInterval(function () {
+        kopf.textContent = 'Assistent arbeitet \u2026 ' +
+          Math.round((Date.now() - t0) / 1000) + ' s';
+      }, 500);
+      fetch('/api/assistant', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({frage: text})
+      }).then(function (r) { return r.json(); })
+        .then(function (d) { txt.textContent = d.antwort || d.fehler || 'Keine Antwort'; })
+        .catch(function (e) { txt.textContent = 'Fehler: ' + e; })
+        .finally(function () {
+          clearInterval(uhr);
+          kopf.textContent = 'Assistent';
+          form.hidden = false;
+          fp.hidden = false;
+          feld.focus();
+        });
+    }
+
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      panel.hidden = false;
+      frage(b.dataset.frage);
+    });
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var text = (feld.value || '').trim();
+      if (!text) return;
+      feld.value = '';
+      form.hidden = true;
+      frage(text);
+    });
+  })();
+  </script>
+
+    <section class="card">
+    <h2>{{ t('alerts.timeline') }}</h2>
+    {% for f in verlauf %}
+    <div class="verlauf-fenster">
+      <h3>{{ f.fenster }}</h3>
+      <ul class="verlauf-liste">
+        {% for e in f.eintraege %}
+        <li class="verlauf-eintrag">
+          {% if e.anzahl == 1 %}
+          <span class="verlauf-zeit">{{ e.erst }}</span>
+          {% endif %}
+          {% if e.asset_ip %}
+          <a href="/assets/{{ e.asset_ip }}">{{ e.geraet }}</a>
+          {% else %}{{ e.geraet }}{% endif %}
+          <span class="small">{{ e.text|text_en|truncate(160, True) }}</span>
+          <span class="sev sev-{{ e.severity }}">{{ t('sev.' ~ e.severity, default=e.severity_de) }}</span>
+          {% if e.anzahl > 1 %}
+          <span class="obs-badge">{{ t('alerts.repeat', n=e.anzahl, first=e.erst, last=e.letzt) }}</span>
+          {% endif %}
+          {% if e.rechnung and e.rechnung != e.text %}
+          <div class="small muted">{{ e.rechnung|text_en|truncate(160, True) }}</div>
+          {% endif %}
+          <div class="small muted"><span class="rule-tag">{{ e.regel }}</span></div>
+          {% if e.evidence %}
+          <details>
+            <summary class="hint">{{ t('alerts.evidence') }}</summary>
+            <pre class="small">{{ e.evidence|tojson(indent=2) }}</pre>
+          </details>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+  
+
+{% if sel_alarm.asset_count > 1 %}
+    <section class="card">
+    <h2>{{ t('alerts.affected_devices', n=sel_alarm.asset_count) }}</h2>
+    <div class="tab-scroll">
+    <table class="assets">
+      <thead>
+        <tr><th>{{ t('alerts.device') }}</th><th>{{ t('common.role') }}</th><th class="num">{{ t('common.events') }}</th>
+          <th>{{ t('common.first') }}</th><th>{{ t('common.last') }}</th><th>{{ t('common.severity') }}</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for d in sel_alarm.devices %}
+        <tr>
+          <td>{% if d.ip %}<a href="/assets/{{ d.ip }}">{{ d.name }}</a>
+              {% else %}{{ d.name }}{% endif %}</td>
+          <td class="muted small">{{ t_daten('rolle', d.role, d.role or '-') }}</td>
+          <td class="num">{{ d.count }}</td>
+          <td class="muted small">{{ d.first_display or '-' }}</td>
+          <td class="muted small">{{ d.last_display or '-' }}</td>
+          <td><span class="sev sev-{{ d.severity }}">{{ t('sev.' ~ d.severity, default=d.severity_de) }}</span></td>
+          <td>
+            <form method="post" action="/alerts/gruppe-aktion">
+              <input type="hidden" name="ids" value="{{ d.alert_ids|join(',') }}">
+              <input type="hidden" name="zurueck"
+                     value="/alerts?alarm={{ sel_alarm.key|urlencode }}">
+              <button type="submit" name="aktion" value="schliessen"
+                      class="btn-sm">{{ t('alerts.close_device') }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if verwandt.familie or verwandt.geraet %}
+  <section class="card">
+    <h2>{{ t('alerts.relations') }}</h2>
+    {% if verwandt.familie %}
+    <h3>{{ t('alerts.same_family') }}</h3>
+    <ul class="zusammenhang-liste">
+      {% for c in verwandt.familie %}
+      <li><a href="?alarm={{ c.key|urlencode }}">{{ c.rule_name|title_en }}</a>
+        <span class="muted small">{{ c.count_text }} ·
+          {{ t('alerts.device_many', n=c.asset_count) if c.asset_count != 1 else t('alerts.device_one', n=c.asset_count) }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if verwandt.geraet %}
+    <h3>{{ t('alerts.same_device') }}</h3>
+    <ul class="zusammenhang-liste">
+      {% for c in verwandt.geraet %}
+      <li><a href="?alarm={{ c.key|urlencode }}">{{ c.rule_name|title_en }}</a>
+        <span class="muted small">{% if c.family_known %}{{ c.family }} · {% endif %}{{ c.count_text }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+{% if alarm_seiten.gesamt > 1 %}
+    <section class="card">
+    <h2>{{ t('alerts.events_title', n=alarm_seiten.gesamt) }}</h2>
+    <div class="tab-scroll">
+    <table class="assets">
+      <thead>
+        <tr><th>{{ t('common.time') }}</th><th>{{ t('alerts.device') }}</th><th>{{ t('common.rule') }}</th><th>{{ t('common.severity') }}</th>
+          <th>{{ t('findings.text') }}</th><th>{{ t('common.action') }}</th></tr>
+      </thead>
+      <tbody>
+      {% for a in alarm_seiten.liste %}
+        <tr>
+          <td class="muted small">{{ a.time_display or '-' }}</td>
+          <td class="small">{% if a.asset_ip %}<a href="/assets/{{ a.asset_ip }}">{{ a.asset_name or a.asset_ip }}</a>
+              {% else %}{{ a.asset_name or '-' }}{% endif %}</td>
+          <td><span class="rule-tag">{{ a.rule_short or a.rule }}</span></td>
+          <td><span class="sev sev-{{ a.severity }}">{{ t('sev.' ~ a.severity, default=a.severity_de) }}</span></td>
+          <td class="small muted">{{ (a.text or a.title or a.domain or '-')|text_en|truncate(140, True) }}</td>
+          <td class="small">
+            {# Hinweise haben keine Alarm-ID - der Link zeigte auf
+
+               /alerts und damit auf dieselbe Seite. Zum Geraet fuehren. #}
+            {% if a._id %}<a href="/alerts/{{ a._id }}">{{ t('alerts.open') }}</a>
+            {% elif a.ref %}<a href="{{ a.ref }}">{{ t('alerts.to_device') }}</a>
+            {% elif a.asset_ip %}<a href="/assets/{{ a.asset_ip }}">{{ t('alerts.to_device') }}</a>
+            {% endif %}
+            {# Der Assistent gehoert auch in die Liste - dort wird
+
+               zuerst geschaut, nicht erst in der Detailseite. #}
+            <form method="post" action="/assistant" style="display:inline">
+              <input type="hidden" name="frage"
+                value="Alarm &bdquo;{{ (a.rule_name or a.rule)|text_en }}&ldquo; auf {{ a.asset_ip or 'unbekannt' }} ({{ a.asset_name or 'Ger&auml;t' }}), Stufe {{ a.severity }}, {{ a.time_display or '' }}. Warum kam der Alarm, was ist betroffen, ist er echt &mdash; und was soll ich tun?">
+              <button type="submit" class="btn-sm" title="Assistent zu diesem Alarm fragen">{{ t('alert_d.ask') }}</button>
+            </form>
+            {% if a.pbs_gast %}
+            {# direkt an der Mahnung sagen "okay fuer diese VM". #}
+
+            <form method="post" action="/pbs/ausnehmen" style="display:inline">
+              <input type="hidden" name="vmid" value="{{ a.pbs_gast }}">
+              <input type="hidden" name="name" value="{{ a.asset_name or '' }}">
+              <input type="hidden" name="zurueck" value="">
+              <button type="submit" class="btn-sm"
+                      title="Diese VM von der Sicherungsmahnung ausnehmen - dauerhaft">
+                okay für diese VM
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if alarm_seiten.gesamt %}
+    <p class="pager">
+      <span class="muted">{{ t('alerts.pager_range', from=alarm_seiten.von, to=alarm_seiten.bis, total=alarm_seiten.gesamt) }}</span>
+      {% if alarm_seiten.seite > 1 %}
+      <a href="?alarm={{ sel_alarm.key|urlencode }}&seite={{ alarm_seiten.seite - 1 }}">← {{ t('common.back') }}</a>
+      {% endif %}
+      <span>{{ t('alerts.pager_page', page=alarm_seiten.seite, pages=alarm_seiten.seiten) }}</span>
+      {% if alarm_seiten.seite < alarm_seiten.seiten %}
+      <a href="?alarm={{ sel_alarm.key|urlencode }}&seite={{ alarm_seiten.seite + 1 }}">{{ t('alerts.next') }} →</a>
+      {% endif %}
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+{% else %}
+{# Liste - ein Alarm ist eine Regel über Geräte hinweg. #}
+
+
+  {% macro th(feld, titel, nummer=False) -%}
+    {%- set vorgabe = 'desc' if feld in ('zeit', 'score', 'schwere', 'anzahl', 'geraete') else 'asc' -%}
+    {%- set neu = ('desc' if dir == 'asc' else 'asc') if sort == feld else vorgabe -%}
+    <th{% if nummer %} class="num"{% endif %}>
+      <a href="?{% if sel_severity %}severity={{ sel_severity }}&{% endif %}sort={{ feld }}&dir={{ neu }}"
+         title="{{ t('common.sort_by', field=titel) }}">{{ titel }}{% if sort == feld %}
+         {{ '▲' if dir == 'asc' else '▼' }}{% endif %}</a>
+    </th>
+  {%- endmacro %}
+
+  <section class="card">
+    <div class="kopf-zeile">
+      <h2>{{ t('nav.alerts') }}</h2>
+      <a class="btn-sm" href="/findings">{{ t('alerts.all_events') }}</a>
+      {% if hinweise %}
+      <a class="btn-sm" href="/alerts">{{ 'Nur Alarme' if sprache() == 'de' else 'Alarms only' }}</a>
+      {% else %}
+      <a class="btn-sm" href="/alerts?hinweise=1">{{ 'Hinweise anzeigen' if sprache() == 'de' else 'Show notices' }}</a>
+      {% endif %}
+    </div>
+    <p class="alarm-zahlen">
+      <span class="zahl">{{ r.case_count + (r.meldung_count or 0) }}</span> {{ t('alerts.open_count') }}
+      <span class="muted">· {{ t('alerts.from_events', total=r.total_alerts) }}</span>
+    </p>
+    <p class="hint">{{ t('alerts.hint') }}</p>
+
+    {# drei Zahlen - keine „von"-Rechnung mehr. #}
+
+    {% if r.reife and (r.reife.lernt or r.reife.ohne_zuordnung) %}
+    <div class="warn-box">
+      <strong>{{ t('alerts.lage_ready', bereit=r.reife.bereit) }}</strong>
+      {% if r.reife.lernt %}· {{ t('alerts.lage_learning', n=r.reife.lernt) }}{% endif %}
+      {% if r.reife.ohne_zuordnung %}· {{ t('alerts.lage_unassigned', n=r.reife.ohne_zuordnung) }}{% endif %}
+      <div class="small muted">{{ t('alerts.lage_hint') }}</div>
+    </div>
+    {% endif %}
+
+    <form method="get" class="filters">
+      <select name="severity">
+        <option value="">{{ t('alerts.filter_all_sev') }}</option>
+        {% for wert in ['critical', 'high', 'medium', 'low', 'info'] %}
+        <option value="{{ wert }}" {% if sel_severity == wert %}selected{% endif %}>{{ t('sev.' ~ wert) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">{{ t('common.apply') }}</button>
+      {% if sel_severity %}<a href="/alerts" class="reset">{{ t('common.reset') }}</a>{% endif %}
+    </form>
+
+    {% if r.cases %}
+    {% set mit_score = r.cases|selectattr('score_max')|list %}
+    <div class="tab-scroll">
+    <table class="assets">
+      <thead>
+        <tr>
+          {{ th('schwere', t('common.severity')) }}
+          {{ th('regel', t('common.rule')) }}
+          {{ th('geraete', t('alerts.devices_col'), true) }}
+          {{ th('anzahl', t('common.events'), true) }}
+          {{ th('zeit', t('common.last')) }}
+          {% if mit_score %}{{ th('score', t('common.score'), true) }}{% endif %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in r.cases %}
+        <tr class="alarm-zeile zeile-{{ c.severity }}">
+          <td><span class="sev sev-{{ c.severity }}">{{ t('sev.' ~ c.severity, default=c.severity_de) }}</span></td>
+          <td class="alarm-regel-zelle">
+            <a href="?alarm={{ c.key|urlencode }}">{{ c.rule_name|title_en }}</a>
+            <span class="neben">{{ c.rule_id }}{% if c.family_known %} · {{ c.family }}{% endif %}</span></td>
+          <td class="num">{{ c.asset_count }}</td>
+          <td class="num {{ 'viel' if c.count >= 100 }}">{{ c.count }}</td>
+          <td class="small muted zeit">{{ (c.last_display or '-')|replace(' (Europe/Berlin)', '') }}</td>
+          {% if mit_score %}<td class="num">{{ c.score_max or '-' }}</td>{% endif %}
+          <td class="small">
+            <a href="?alarm={{ c.key|urlencode }}">{{ t('alerts.open') }}</a>
+            {% if c.asset_count == 1 and c.alerts and c.alerts[0].pbs_gast %}
+            {# schon in der Liste "okay fuer diese VM" sagen. #}
+
+            <form method="post" action="/pbs/ausnehmen" style="display:inline">
+              <input type="hidden" name="vmid" value="{{ c.alerts[0].pbs_gast }}">
+              <input type="hidden" name="name" value="{{ c.alerts[0].asset_name or '' }}">
+              <input type="hidden" name="zurueck" value="">
+              <button type="submit" class="btn-sm"
+                      title="Diese VM dauerhaft von der Sicherungsmahnung ausnehmen">
+                okay für diese VM
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+      <p class="empty">{{ t('alerts.empty') }}</p>
+    {% endif %}
+
+    {% if r.truncated %}
+    <div class="warn-box">
+      {{ t('alerts.truncated', fetched=r.fetched, total=r.total_alerts) }}
+    </div>
+    {% endif %}
+    {% if r.hidden_by_whitelist %}
+    <p class="hint">{{ t('alerts.whitelist_hidden', n=r.hidden_by_whitelist) }}</p>
+    {% endif %}
+  </section>
+
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

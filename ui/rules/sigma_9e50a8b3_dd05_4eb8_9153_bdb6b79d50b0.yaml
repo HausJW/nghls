@@ -1,0 +1,26 @@
+id: sigma_9e50a8b3_dd05_4eb8_9153_bdb6b79d50b0
+familie: extern
+title: Msxsl.EXE Execution
+level: medium
+weight: 12
+mitre:
+- T1220
+type: match
+source: host
+query: (process:(*\msxsl.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9e50a8b3-dd05-4eb8-9153-bdb6b79d50b0
+sigma_commit: 97a340d
+author: Timur Zinniatullin, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the MSXSL utility. This can be used to execute Extensible Stylesheet Language (XSL) files. These files are commonly used to describe the processing and rendering of data within XML files. Adversaries can abuse this functionality to execute arbitrary files while potentially bypassing application whitelisting defenses.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1220/T1220.md
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Msxsl/

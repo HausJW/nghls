@@ -1,0 +1,23 @@
+id: sigma_8d01b53f_456f_48ee_90f6_bc28e67d4e35
+familie: extern
+title: Suspicious Obfuscated PowerShell Code
+level: high
+weight: 20
+type: match
+source: host
+query: ((command_line:(*IAAtAGIAeABvAHIAIAAwAHgA*) OR command_line:(*AALQBiAHgAbwByACAAMAB4A*) OR command_line:(*gAC0AYgB4AG8AcgAgADAAeA*) OR command_line:(*AC4ASQBuAHYAbwBrAGUAKAApACAAfAAg*) OR command_line:(*AuAEkAbgB2AG8AawBlACgAKQAgAHwAI*) OR command_line:(*ALgBJAG4AdgBvAGsAZQAoACkAIAB8AC*) OR command_line:(*AHsAMQB9AHsAMAB9ACIAIAAtAGYAI*) OR command_line:(*B7ADEAfQB7ADAAfQAiACAALQBmAC*) OR command_line:(*AewAxAH0AewAwAH0AIgAgAC0AZgAg*) OR command_line:(*AHsAMAB9AHsAMwB9ACIAIAAtAGYAI*) OR command_line:(*B7ADAAfQB7ADMAfQAiACAALQBmAC*) OR command_line:(*AewAwAH0AewAzAH0AIgAgAC0AZgAg*) OR command_line:(*AHsAMgB9AHsAMAB9ACIAIAAtAGYAI*) OR command_line:(*B7ADIAfQB7ADAAfQAiACAALQBmAC*) OR command_line:(*AewAyAH0AewAwAH0AIgAgAC0AZgAg*) OR command_line:(*AHsAMQB9AHsAMAB9ACcAIAAtAGYAI*) OR command_line:(*B7ADEAfQB7ADAAfQAnACAALQBmAC*) OR command_line:(*AewAxAH0AewAwAH0AJwAgAC0AZgAg*) OR command_line:(*AHsAMAB9AHsAMwB9ACcAIAAtAGYAI*) OR command_line:(*B7ADAAfQB7ADMAfQAnACAALQBmAC*) OR command_line:(*AewAwAH0AewAzAH0AJwAgAC0AZgAg*) OR command_line:(*AHsAMgB9AHsAMAB9ACcAIAAtAGYAI*) OR command_line:(*B7ADIAfQB7ADAAfQAnACAALQBmAC*) OR command_line:(*AewAyAH0AewAwAH0AJwAgAC0AZgAg*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8d01b53f-456f-48ee-90f6-bc28e67d4e35
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious UTF16 and base64 encoded and often obfuscated PowerShell code often used in command lines
+references:
+- https://app.any.run/tasks/fcadca91-3580-4ede-aff4-4d2bf809bf99/

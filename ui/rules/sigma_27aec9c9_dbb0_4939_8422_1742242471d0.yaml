@@ -1,0 +1,26 @@
+id: sigma_27aec9c9_dbb0_4939_8422_1742242471d0
+familie: extern
+title: Invoke-Obfuscation VAR+ Launcher
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: (command_line:/cmd.{0,5}(?:\/c|\/r)(?:\s|)\"set\s[a-zA-Z]{3,6}.*(?:\{\d\}){1,}\\\"\s+?\-f(?:.*\)){1,}.*\"/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 27aec9c9-dbb0-4939-8422-1742242471d0
+sigma_commit: 97a340d
+author: Jonathan Cheong, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated use of Environment Variables to execute PowerShell
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

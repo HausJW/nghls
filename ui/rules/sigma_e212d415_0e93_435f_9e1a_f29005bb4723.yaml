@@ -1,0 +1,28 @@
+id: sigma_e212d415_0e93_435f_9e1a_f29005bb4723
+familie: extern
+title: Suspicious Remote Child Process From Outlook
+level: high
+weight: 20
+mitre:
+- T1059
+- T1202
+type: match
+source: host
+query: (parent_process:(*\outlook.exe) AND process:(\\\\*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e212d415-0e93-435f-9e1a-f29005bb4723
+sigma_commit: 97a340d
+author: Markus Neis, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious child process spawning from Outlook where the image is located in a remote location (SMB/WebDav shares).
+references:
+- https://github.com/sensepost/ruler
+- https://www.fireeye.com/blog/threat-research/2018/12/overruled-containing-a-potentially-destructive-adversary.html
+- https://speakerdeck.com/heirhabarov/hunting-for-persistence-via-microsoft-exchange-server-or-outlook?slide=49

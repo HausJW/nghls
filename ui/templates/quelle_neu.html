@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nghls - Quelle hinzufügen</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<style>
+.n-main{margin-left:248px;padding:22px 26px 32px;min-width:0}
+.n-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.n-kopf h1{margin:0 0 4px;font-size:26px;font-weight:650;letter-spacing:-.01em}
+.n-kopf .sub{color:var(--muted);font-size:13px}
+.n-zurueck{font-size:13px;color:var(--muted);text-decoration:none}
+.n-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.n-karte{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;
+  display:flex;flex-direction:column;gap:10px}
+.n-karte header{display:flex;align-items:center;gap:12px}
+.n-logo{width:36px;height:36px;border-radius:9px;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;flex:none;padding:6px}
+.n-logo img{width:100%;height:100%;object-fit:contain}
+.n-logo b{font-size:15px}
+.n-name{font-weight:600;font-size:14.5px}
+.n-desc{font-size:12.5px;color:var(--muted);margin-top:1px}
+.n-braucht{font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:9px}
+.n-braucht b{color:var(--fg);font-weight:600}
+.n-tat{display:flex;gap:8px;margin-top:auto}
+.n-btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;
+  font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.n-btn.zweit{border:1px solid var(--border);background:var(--card);color:var(--fg)}
+.n-luecke{font-size:12px;color:var(--muted);grid-column:1/-1;padding:10px 2px}
+.n-form{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px}
+.n-form input{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;
+  padding:7px 10px;font:inherit;font-size:12.5px;color:var(--fg)}
+.n-hinweis{grid-column:1/-1;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;font-size:12.5px;color:var(--muted)}
+@media(max-width:860px){.n-main{margin-left:0;padding:16px}}
+</style>
+</head>
+<body>
+{% include "_nav.html" %}
+{% set LOGOS = {'udm':'unifi.svg','unifi':'unifi.svg','ha':'ha.svg','homeassistant':'ha.svg',
+  'proxmox':'proxmox.svg','pbs':'proxmox.svg','adguard':'adguard.svg','pihole':'pihole.svg',
+  'fritzbox':'fritzbox.svg','synology':'synology.svg','cloudflare':'cloudflare.svg'} %}
+
+<main class="n-main">
+  <div class="n-kopf">
+    <div>
+      <h1>Quelle hinzufügen</h1>
+      <div class="sub">Was möchtest du anbinden? Du brauchst nur die Zugangsdaten des Systems.</div>
+    </div>
+    <a class="n-zurueck" href="/sources">← Zurück zu den Quellen</a>
+  </div>
+
+  <div class="n-gitter">
+    {% for e in auswahl %}
+    <article class="n-karte" id="neu-{{ e.kind }}">
+      <header>
+        <span class="n-logo">
+          {% if e.kind in LOGOS %}<img src="/static/logos/{{ LOGOS[e.kind] }}" alt="">
+          {% else %}<b>{{ e.label[0]|upper }}</b>{% endif %}
+        </span>
+        <div>
+          <div class="n-name">{{ e.label }}</div>
+          <div class="n-desc">{{ e.kurz }}</div>
+        </div>
+      </header>
+      <div class="n-braucht"><b>Braucht:</b> {{ e.braucht }}</div>
+      <div class="n-tat">
+        <a class="n-btn" href="{{ e.ziel }}">{{ 'Einrichten' if not e.fertig else 'Bearbeiten' }}</a>
+        {% if e.detail %}<a class="n-btn zweit" href="{{ e.detail }}">Details</a>{% endif %}
+      </div>
+      {% if e.kind == 'cloudflare' %}
+      <details>
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">API-Token hinterlegen</summary>
+        <form class="n-form" method="post" action="/sources/cloudflare/speichern">
+          <input type="password" name="token" placeholder="API-Token" autocomplete="off" spellcheck="false" required>
+          <input name="account" placeholder="Account-ID (optional)">
+          <input name="zone" placeholder="Zone-ID (optional)">
+          <button class="n-btn" type="submit">Prüfen und speichern</button>
+        </form>
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <p class="n-hinweis" style="margin-top:16px">Zugangsdaten landen in <code>config/quellen.env</code> (Rechte 0640)
+    und werden nie im Klartext angezeigt. Syslog-Quellen brauchen nur eine Adresse; bei IPFIX schickt der Sender selbst an den Sammler.</p>
+</main>
+</body>
+</html>

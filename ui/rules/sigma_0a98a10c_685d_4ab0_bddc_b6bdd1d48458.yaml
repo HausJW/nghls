@@ -1,0 +1,26 @@
+id: sigma_0a98a10c_685d_4ab0_bddc_b6bdd1d48458
+familie: extern
+title: Uncommon Userinit Child Process
+level: high
+weight: 20
+mitre:
+- T1037.001
+type: match
+source: host
+query: (parent_process:(*\userinit.exe)) AND NOT ((process:(*:\WINDOWS\explorer.exe))) AND NOT (((command_line:(*netlogon.bat*) OR command_line:(*UsrLogon.cmd*))) OR (command_line:(PowerShell.exe)) OR ((process:(*:\Windows\System32\proquota.exe) OR process:(*:\Windows\SysWOW64\proquota.exe))) OR ((process:(*:\Program Files (x86)\Citrix\HDX\bin\cmstart.exe) OR process:(*:\Program Files (x86)\Citrix\HDX\bin\icast.exe) OR process:(*:\Program Files (x86)\Citrix\System32\icast.exe) OR process:(*:\Program Files\Citrix\HDX\bin\cmstart.exe) OR process:(*:\Program Files\Citrix\HDX\bin\icast.exe) OR process:(*:\Program Files\Citrix\System32\icast.exe))) OR (process:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0a98a10c-685d-4ab0-bddc-b6bdd1d48458
+sigma_commit: 97a340d
+author: Tom Ueltschi (@c_APT_ure), Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon "userinit.exe" child processes, which could be a sign of uncommon shells or login scripts used for persistence.
+references:
+- https://cocomelonc.github.io/persistence/2022/12/09/malware-pers-20.html
+- https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig#powershell-is-the-default-shell-on-server-core

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('reset.title') }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+</head>
+<body class="auth">
+{% include "_sprache.html" %}
+<main class="auth-wrap">
+  <img class="auth-logo" src="/static/frei-240.png" alt="NGHLS">
+  <section class="card auth-card">
+    <h2>{{ t('reset.heading') }}</h2>
+    {% if fehler %}<p class="auth-fehler">{{ fehler }}</p>{% endif %}
+
+    {% if lokal %}
+    <p class="hint">{{ t('reset.local_hint') }}</p>
+    <form method="post" action="/passwort-vergessen" class="auth-form">
+      <label>{{ t('reset.new') }}
+        <input type="password" name="passwort"
+               autocomplete="new-password" required autofocus>
+      </label>
+      <label>{{ t('reset.repeat') }}
+        <input type="password" name="passwort2"
+               autocomplete="new-password" required>
+      </label>
+      <button type="submit">{{ t('reset.submit') }}</button>
+    </form>
+    {% else %}
+    <p class="hint">{{ t('reset.remote_hint') }}</p>
+    <p class="small muted">{{ t('reset.code_help') }}</p>
+    {% if code_da %}
+    <form method="post" action="/passwort-vergessen" class="auth-form">
+      <label>{{ t('reset.code') }}
+        <input name="code" inputmode="numeric" pattern="[0-9]{8}"
+               maxlength="8" autocomplete="one-time-code" required autofocus>
+      </label>
+      <label>{{ t('reset.new') }}
+        <input type="password" name="passwort"
+               autocomplete="new-password" required>
+      </label>
+      <label>{{ t('reset.repeat') }}
+        <input type="password" name="passwort2"
+               autocomplete="new-password" required>
+      </label>
+      <button type="submit">{{ t('reset.submit') }}</button>
+    </form>
+    {% else %}
+    <p class="auth-fehler">{{ t('reset.no_code') }}</p>
+    {% endif %}
+    <p class="small muted">{{ t('reset.err_local_only') }}</p>
+    <p class="small muted">{{ t('reset.local_container') }}</p>
+    {% endif %}
+
+    <p class="auth-hint"><a href="/login">{{ t('login.submit') }}</a></p>
+  </section>
+  <p class="auth-version">v{{ nghls_version }}</p>
+</main>
+{% include "_footer.html" %}
+<script>
+(function () {
+  var gespeichert = null;
+  try { gespeichert = localStorage.getItem("ndr-theme"); } catch (e) {}
+  document.documentElement.setAttribute("data-theme", gespeichert ||
+    (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+})();
+</script>
+</body>
+</html>

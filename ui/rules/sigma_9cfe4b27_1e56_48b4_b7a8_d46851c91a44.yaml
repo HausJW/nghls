@@ -1,0 +1,29 @@
+id: sigma_9cfe4b27_1e56_48b4_b7a8_d46851c91a44
+familie: extern
+title: MMC Executing Files with Reversed Extensions Using RTLO Abuse
+level: high
+weight: 20
+mitre:
+- T1036.002
+- T1204.002
+- T1218.014
+type: match
+source: host
+query: (((process:(*\mmc.exe) OR file_name_original:(MMC.exe))) AND ((command_line:(*cod.msc*) OR command_line:(*fdp.msc*) OR command_line:(*ftr.msc*) OR command_line:(*lmth.msc*) OR command_line:(*slx.msc*) OR command_line:(*tdo.msc*) OR command_line:(*xcod.msc*) OR command_line:(*xslx.msc*) OR command_line:(*xtpp.msc*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9cfe4b27-1e56-48b4-b7a8-d46851c91a44
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects malicious behavior where the MMC utility (`mmc.exe`) executes files with reversed extensions caused by Right-to-Left Override (RLO) abuse, disguising them as document formats.
+references:
+- https://www.unicode.org/versions/Unicode5.2.0/ch02.pdf
+- https://en.wikipedia.org/wiki/Right-to-left_override
+- https://tria.ge/241015-l98snsyeje/behavioral2

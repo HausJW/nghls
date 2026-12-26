@@ -1,0 +1,27 @@
+id: sigma_a66bc059_c370_472c_a0d7_f8fd1bf9d583
+familie: extern
+title: Network Connection Initiated By Eqnedt32.EXE
+level: high
+weight: 20
+mitre:
+- T1203
+type: match
+source: host
+query: (process:(*\eqnedt32.exe))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a66bc059-c370-472c-a0d7-f8fd1bf9d583
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects network connections from the Equation Editor process "eqnedt32.exe".
+references:
+- https://twitter.com/forensicitguy/status/1513538712986079238
+- https://forensicitguy.github.io/xloader-formbook-velvetsweatshop-spreadsheet/
+- https://news.sophos.com/en-us/2019/07/18/a-new-equation-editor-exploit-goes-commercial-as-maldoc-attacks-using-it-spike/

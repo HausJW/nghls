@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assets - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<section class="card">
+  <h2>{{ t('assets.title_full', active=bestand.aktiv, asleep=bestand.schlaeft,
+       archived=bestand.archiv, total=bestand.gesamt) }}</h2>
+  {% if entfernt_text %}<p class="hint">{{ entfernt_text }}</p>{% endif %}
+  {% if hinweis %}<p class="hint">{{ t('assets.notice.' ~ hinweis) }}</p>
+  {% endif %}
+  <p class="hint">{{ t('assets.shown_hint', shown=shown, total=total,
+       scope=(t('assets.filtered') if q or sel_role or sel_network or sel_zustand != 'aktiv' else t('assets.all_active'))) }}</p>
+
+  {% if sel_neu %}<p class="hint">{{ t('assets.only_new', n=sel_neu) }} · <a href="/assets">{{ t('assets.all_active') }}</a></p>
+  {% elif neu7 %}{# der Weg in die gefilterte Liste, ohne Umweg über die Glocke. #}
+
+  <p class="hint"><a href="/assets?neu=168">{{ t('assets.new_n', n=neu7) }}</a> · <a href="/assets">{{ t('assets.all_active') }}</a></p>
+  {% endif %}
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="{{ t('assets.search') }}">
+
+    <select name="role">
+      <option value="">{{ t('assets.all_roles') }}</option>
+      {% for r, anzeige, c in roles %}
+      <option value="{{ r }}" {% if sel_role == r %}selected{% endif %}>{{ anzeige }} ({{ c }})</option>
+      {% endfor %}
+    </select>
+
+    <select name="network">
+      <option value="">{{ t('assets.all_networks') }}</option>
+      {% for n, c in networks %}
+      <option value="{{ n }}" {% if sel_network == n %}selected{% endif %}>{{ n }} ({{ c }})</option>
+      {% endfor %}
+      <option value="__none__" {% if sel_network == '__none__' %}selected{% endif %}>{{ t('assets.no_network', n=no_net) }}</option>
+    </select>
+
+    <select name="quelle">
+      <option value="">{{ t('assets.all_sources') }}</option>
+      {% for wert, anzeige in quellen_auswahl %}
+      <option value="{{ wert }}" {% if sel_quelle == wert %}selected{% endif %}>{{ anzeige }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="zustand">
+      <option value="aktiv" {% if sel_zustand == 'aktiv' %}selected{% endif %}>{{ t('common.active') }}</option>
+      <option value="schlaeft" {% if sel_zustand == 'schlaeft' %}selected{% endif %}>{{ t('common.asleep') }}</option>
+      <option value="archiv" {% if sel_zustand == 'archiv' %}selected{% endif %}>{{ t('common.archived') }}</option>
+    </select>
+
+    <select name="sort">
+      <option value="dns"  {% if sort == 'dns' %}selected{% endif %}>{{ t('assets.sort.dns') }}</option>
+      <option value="risiko" {% if sort == 'risiko' %}selected{% endif %}>{{ t('common.risk') }}</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>{{ t('common.name') }}</option>
+      <option value="ip"   {% if sort == 'ip' %}selected{% endif %}>{{ t('common.ip') }}</option>
+      <option value="role" {% if sort == 'role' %}selected{% endif %}>{{ t('common.role') }}</option>
+      <option value="praesenz" {% if sort == 'praesenz' %}selected{% endif %}>{{ t('common.presence') }}</option>
+      <option value="netz" {% if sort == 'netz' %}selected{% endif %}>{{ t('common.network') }}</option>
+    </select>
+
+    <button type="submit">{{ t('common.apply') }}</button>
+  {% if ohne_rolle %}
+  <p class="small"><a href="?rolle=offen">{{ t('assets.without_role', n=ohne_rolle) }}</a></p>
+  {% endif %}
+    {% if q or sel_role or sel_network or sel_quelle or sel_zustand != 'aktiv' %}<a href="/assets" class="reset">{{ t('common.reset') }}</a>{% endif %}
+  </form>
+
+  <p class="hint">
+    {{ t('assets.hint',
+         from=(dns_window.from[:19] if dns_window.from else '-'),
+         to=(dns_window.to[:19] if dns_window.to else '-')) }}
+  </p>
+
+  {% macro th(feld, titel, nummer=False) -%}
+    {%- set vorgabe = 'desc' if feld in ('dns', 'risiko') else 'asc' -%}
+    {%- set neu = ('desc' if dir == 'asc' else 'asc') if sort == feld else vorgabe -%}
+    <th{% if nummer %} class="num"{% endif %}>
+      <a href="?{% if qs_basis %}{{ qs_basis }}&{% endif %}sort={{ feld }}&dir={{ neu }}"
+         title="{{ t('common.sort_by', field=titel) }}">{{ titel }}{% if sort == feld %}
+         {{ '▲' if dir == 'asc' else '▼' }}{% endif %}</a>
+    </th>
+  {%- endmacro %}
+
+  {% if sel_zustand == 'aktiv' and archiv_aktiv and archiv_aktiv.n %}
+  <p class="warn-box" id="archiv-hinweis">
+    {{ t('assets.archived_still_sending_one') if archiv_aktiv.n == 1
+       else t('assets.archived_still_sending', n=archiv_aktiv.n) }}
+    <a href="/assets?zustand=archiv">{{ t('assets.look') }}</a>
+  </p>
+  {% endif %}
+
+  {% if sel_role == 'offen' %}
+  <form method="post" action="/assets/rollen" class="src-add" id="rollen-form">
+    <select name="role">
+      {% for r, anzeige, c in roles if r != 'offen' %}
+      <option value="{{ r }}">{{ anzeige }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-sm">{{ t('assets.set_role') }}</button>
+  </form>
+  {% endif %}
+
+  {% if assets %}
+  <table class="assets assetliste">
+    <thead>
+      <tr>
+        {{ th('name', t('common.name')) }}
+        {{ th('risiko', t('common.risk'), true) }}
+        {{ th('praesenz', t('common.presence')) }}
+        {{ th('role', t('common.role')) }}
+        {% if sel_role == 'offen' %}<th></th>{% endif %}
+        {{ th('netz', t('common.network')) }}
+        <th>{{ t('assets.sources_col') }}</th>
+        {{ th('dns', t('common.dns'), true) }}
+      </tr>
+    </thead>
+    <tbody>
+    {% for a in assets %}
+      <tr class="{{ 'archiviert' if a.archiviert else '' }}">
+        <td class="name-zelle">
+          <span class="name-zeile">
+            {% if a.ip %}<a href="/assets/{{ a.ip }}">{{ a.display_name }}</a>
+            {% elif a.key %}<a href="/assets/{{ a.key|urlencode }}/entfernen"
+               title="{{ t('asset.remove_device') }}">{{ a.display_name }}</a>
+            {% else %}{{ a.display_name }}{% endif %}
+            {% if a.ist_neu %}<span class="rule-tag">{{ t('assets.new_badge') }}</span>{% endif %}
+          </span>
+          <span class="name-neben">
+            {% if a.ip %}<a href="/assets/{{ a.ip }}"
+               {% if a.ip_alt %}title="{{ t('assets.previous') }} {{ a.ip_alt if a.ip_alt is string else a.ip_alt|join(', ') }}"{% endif %}>{{ a.ip }}</a>{% endif %}
+            {% if a.vendor %}<span class="muted" title="{{ a.vendor }}">· {{ a.vendor }}</span>{% endif %}
+          </span>
+        </td>
+        <td class="num">
+          {% if a.risiko and a.risiko.punkte is not none %}
+            <span class="risk risk-{{ a.risiko.stufe }}"
+                  title="{{ t('level.' ~ a.risiko.stufe, default=a.risiko.stufe) }}">{% set p = a.risiko.punkte|float %}{{ ('%.0f'|format(p)) if a.risiko.gedeckelt else ('%.1f'|format(p)).replace('.0', '').replace('.', ',') }}{{ '+' if a.risiko.gedeckelt else '' }}</span>
+          {% else %}<span class="muted">-</span>{% endif %}
+        </td>
+        <td class="small">
+          {% if a.archiviert %}
+            <span class="muted">{{ t('common.archived') }}</span>
+            {% if a.archiv_text %}
+            <br><span class="small muted">{{ t('assets.archived_at', when=a.archiv_text) }}</span>
+            {% endif %}
+            {% if a.archiv_herkunft and a.archiv_herkunft != 'oberflaeche' %}
+            <br><span class="sev sev-low">{{ t('assets.unknown_origin') }}</span>
+            {% endif %}
+            <form method="post" action="/assets/{{ a.ip }}/wiederherstellen" class="inline">
+              <button type="submit" class="small">{{ t('assets.restore') }}</button>
+            </form>
+          {% elif a.praesenz and a.praesenz.zustand == 'schlaeft' %}
+            <span class="dot warn">●</span>
+            {{ t('assets.since_day', n=a.praesenz.tage_seit_sichtung) if a.praesenz.tage_seit_sichtung == 1 else t('assets.since_days', n=a.praesenz.tage_seit_sichtung) }}
+          {% elif a.praesenz and a.praesenz.online %}
+            <span class="dot ok">●</span> {{ t('common.online') }}
+          {% elif a.praesenz %}
+            <span class="dot down">●</span> {{ t('common.offline') }}
+          {% else %}<span class="muted">-</span>{% endif %}
+          {% if a.agent %}
+          <br><span class="dot {{ 'ok' if a.agent.zustand == 'gruen' else ('down' if a.agent.zustand == 'rot' else 'muted') }}">●</span>
+          <span class="small muted">{{ a.agent.kurz }}</span>
+          {% endif %}
+        </td>
+        {# Gruppe und Feinrolle zusammen - "IoT · light". Kein
+
+           Informationsverlust, aber im Filter steht nur die Gruppe. #}
+        <td>
+          {% if a.rolle_offen %}
+          <span class="muted">-</span>
+          <span class="small muted">{{ t('assets.role_open') }}</span>
+          {% else %}<span class="role">{{ a.rolle_text or a.role }}</span>{% endif %}
+        </td>
+        {% if sel_role == 'offen' %}
+        <td><input type="checkbox" form="rollen-form" name="ziel"
+                   value="{{ a.ip }}" aria-label="{{ a.display_name }}"></td>
+        {% endif %}
+        {# GEMESSEN - die Spalte las `a.network`, das aus UniFi
+
+           kommt und nicht immer gefuellt ist. Jetzt `netz` (aus dem
+           Netznamen abgeleitet), sonst `network`. Fehlt beides, steht
+           "keine Angabe" - nicht "unbekannt", nicht leer. #}
+        <td class="muted">{{ a.netz or a.network or a.netz_grund or t('common.no_value') }}</td>
+        <td class="small">
+          {% for q in a.quellen_liste %}<span class="rule-tag">{{ q.label }}</span> {% endfor %}
+          {% if a.nur_dns %}<span class="rule-tag">{{ t('assets.only_dns_view') }}</span>{% endif %}
+          {% if not a.quellen_liste %}<span class="sev sev-high">{{ t('assets.source_missing') }}</span>{% endif %}
+        </td>
+        <td class="num dns-zelle">{{ "{:,}".format(a.dns_queries).replace(",", ".") if a.dns_queries else '-' }}
+          {% if a.dns_blocked %}<span class="klein-muted">· {{ "{:,}".format(a.dns_blocked).replace(",", ".") }} {{ t('common.blocked_short') }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('assets.empty') }}</p>
+  {% endif %}
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

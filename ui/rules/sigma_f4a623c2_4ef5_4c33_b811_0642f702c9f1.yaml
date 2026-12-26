@@ -1,0 +1,27 @@
+id: sigma_f4a623c2_4ef5_4c33_b811_0642f702c9f1
+familie: extern
+title: Visual Studio Code Tunnel Shell Execution
+level: medium
+weight: 12
+mitre:
+- T1071.001
+type: match
+source: host
+query: (parent_process:(*\servers\Stable-*) AND parent_process:(*\server\node.exe) AND parent_command_line:(*.vscode-server*)) AND (((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND command_line:(*\terminal\browser\media\shellIntegration.ps1*)) OR ((process:(*\wsl.exe) OR process:(*\bash.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f4a623c2-4ef5-4c33-b811-0642f702c9f1
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a shell (powershell, bash, wsl...) via Visual Studio Code tunnel. Attackers can abuse this functionality to establish a C2 channel and execute arbitrary commands on the system.
+references:
+- https://ipfyx.fr/post/visual-studio-code-tunnel/
+- https://badoption.eu/blog/2023/01/31/code_c2.html
+- https://code.visualstudio.com/docs/remote/tunnels

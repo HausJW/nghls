@@ -1,0 +1,26 @@
+id: sigma_b3ad3c0f_c949_47a1_a30e_b0491ccae876
+familie: extern
+title: Uncommon Connection to Active Directory Web Services
+level: medium
+weight: 12
+mitre:
+- T1087
+type: match
+source: host
+query: (initiated:(True) AND dst_port:(9389)) AND NOT ((process:(C:\Windows\system32\dsac.exe)) OR (process:(C:\Program Files\Microsoft Monitoring Agent\*)) OR ((process:(C:\Program Files\PowerShell\7-preview\pwsh.exe) OR process:(C:\Program Files\PowerShell\7\pwsh.exe) OR process:(C:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe) OR process:(C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe) OR process:(C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell_ise.exe) OR process:(C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe))) OR ((process:(*C:\Program Files\WindowsApps\Microsoft.PowerShellPreview*) OR process:(*\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShellPreview*)) AND process:(*\pwsh.exe)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b3ad3c0f-c949-47a1-a30e-b0491ccae876
+sigma_commit: 97a340d
+author: '@kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon network connections to the Active Directory Web Services (ADWS) from processes not typically associated with ADWS management.
+references:
+- https://medium.com/falconforce/soaphound-tool-to-collect-active-directory-data-via-adws-165aca78288c
+- https://github.com/FalconForceTeam/FalconFriday/blob/a9219dfcfd89836f34660223f47d766982bdce46/Discovery/ADWS_Connection_from_Unexpected_Binary-Win.md

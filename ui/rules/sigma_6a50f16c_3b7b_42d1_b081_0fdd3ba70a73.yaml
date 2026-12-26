@@ -1,0 +1,24 @@
+id: sigma_6a50f16c_3b7b_42d1_b081_0fdd3ba70a73
+familie: extern
+title: User Added To Root/Sudoers Group Using Usermod
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*/usermod) AND (command_line:(*-aG root*) OR command_line:(*-aG sudoers*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6a50f16c-3b7b-42d1-b081-0fdd3ba70a73
+sigma_commit: 97a340d
+author: TuanLe (GTSC)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "usermod" binary to add users add users to the root or suoders groups
+references:
+- https://pberba.github.io/security/2021/11/23/linux-threat-hunting-for-persistence-account-creation-manipulation/
+- https://www.configserverfirewall.com/ubuntu-linux/ubuntu-add-user-to-root-group/

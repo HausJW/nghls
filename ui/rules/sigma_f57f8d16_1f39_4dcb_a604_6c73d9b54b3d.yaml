@@ -1,0 +1,27 @@
+id: sigma_f57f8d16_1f39_4dcb_a604_6c73d9b54b3d
+familie: extern
+title: Sensitive File Access Via Volume Shadow Copy Backup
+level: high
+weight: 20
+mitre:
+- T1490
+type: match
+source: host
+query: ((command_line:(*\\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy*)) AND ((command_line:(*\\NTDS.dit*) OR command_line:(*\\SYSTEM*) OR command_line:(*\\SECURITY*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f57f8d16-1f39-4dcb-a604-6c73d9b54b3d
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems), Tobias Michalski (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a command that accesses the VolumeShadowCopy in order to extract sensitive files such as the Security or SAM registry hives or the AD database (ntds.dit)
+references:
+- https://twitter.com/vxunderground/status/1423336151860002816?s=20
+- https://www.virustotal.com/gui/file/03e9b8c2e86d6db450e5eceec057d7e369ee2389b9daecaf06331a95410aa5f8/detection
+- https://pentestlab.blog/2018/07/04/dumping-domain-password-hashes/

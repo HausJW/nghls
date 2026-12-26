@@ -1,0 +1,24 @@
+id: sigma_a383dec4_deec_4e6e_913b_ed9249670848
+familie: extern
+title: Potential Signing Bypass Via Windows Developer Features
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\SystemSettingsAdminFlows.exe) OR file_name_original:(SystemSettingsAdminFlows.EXE))) AND (command_line:(*TurnOnDeveloperFeatures*)) AND ((command_line:(*DeveloperUnlock*) OR command_line:(*EnableSideloading*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a383dec4-deec-4e6e-913b-ed9249670848
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a user enable developer features such as "Developer Mode" or "Application Sideloading". Which allows the user to install untrusted packages.
+references:
+- Internal Research
+- https://www.sentinelone.com/labs/inside-malicious-windows-apps-for-malware-deployment/

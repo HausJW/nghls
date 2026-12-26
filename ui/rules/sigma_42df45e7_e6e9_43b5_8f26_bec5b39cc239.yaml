@@ -1,0 +1,25 @@
+id: sigma_42df45e7_e6e9_43b5_8f26_bec5b39cc239
+familie: extern
+title: System Information Discovery
+level: info
+weight: 3
+mitre:
+- T1082
+type: match
+source: host
+query: ((process:(*/uname) OR process:(*/hostname) OR process:(*/uptime) OR process:(*/lspci) OR process:(*/dmidecode) OR process:(*/lscpu) OR process:(*/lsmod)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 42df45e7-e6e9-43b5-8f26-bec5b39cc239
+sigma_commit: 97a340d
+author: Ömer Günal, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects system information discovery commands
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1082/T1082.md

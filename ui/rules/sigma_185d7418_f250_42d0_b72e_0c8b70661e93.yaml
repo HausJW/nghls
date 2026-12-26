@@ -1,0 +1,25 @@
+id: sigma_185d7418_f250_42d0_b72e_0c8b70661e93
+familie: extern
+title: Suspicious Diantz Download and Compress Into a CAB File
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: ((command_line:(*diantz.exe*) AND command_line:(* \\\\*) AND command_line:(*.cab*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 185d7418-f250-42d0-b72e-0c8b70661e93
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Download and compress a remote file and store it in a cab file on local machine.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Diantz/

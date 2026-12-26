@@ -1,0 +1,27 @@
+id: sigma_6c8fbee5_dee8_49bc_851d_c3142d02aa47
+familie: extern
+title: Allow Service Access Using Security Descriptor Tampering Via Sc.EXE
+level: high
+weight: 20
+mitre:
+- T1543.003
+type: match
+source: host
+query: (((process:(*\sc.exe) OR file_name_original:(sc.exe))) AND ((command_line:(*sdset*) AND command_line:(*A;*))) AND ((command_line:(*;IU*) OR command_line:(*;SU*) OR command_line:(*;BA*) OR command_line:(*;SY*) OR command_line:(*;WD*)))) AND NOT ((parent_process:(C:\Hexnode\Hexnode Agent\Current\HexnodeAgent.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6c8fbee5-dee8-49bc-851d-c3142d02aa47
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious DACL modifications to allow access to a service from a suspicious trustee. This can be used to override access restrictions set by previous ACLs.
+references:
+- https://twitter.com/0gtweet/status/1628720819537936386
+- https://itconnect.uw.edu/tools-services-support/it-systems-infrastructure/msinf/other-help/understanding-sddl-syntax/
+- https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings

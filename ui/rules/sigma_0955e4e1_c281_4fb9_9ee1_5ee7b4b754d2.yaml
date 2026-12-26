@@ -1,0 +1,26 @@
+id: sigma_0955e4e1_c281_4fb9_9ee1_5ee7b4b754d2
+familie: extern
+title: Use of Pcalua For Execution
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (process:(*\pcalua.exe) AND command_line:(* -a*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0955e4e1-c281-4fb9-9ee1-5ee7b4b754d2
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execition of commands and binaries from the context of The program compatibility assistant (Pcalua.exe). This can be used as a LOLBIN in order to bypass application whitelisting.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Pcalua/
+- https://pentestlab.blog/2020/07/06/indirect-command-execution/

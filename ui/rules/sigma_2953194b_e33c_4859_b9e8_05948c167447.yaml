@@ -1,0 +1,25 @@
+id: sigma_2953194b_e33c_4859_b9e8_05948c167447
+familie: extern
+title: DD File Overwrite
+level: low
+weight: 5
+mitre:
+- T1485
+type: match
+source: host
+query: (((process:(/bin/dd) OR process:(/usr/bin/dd))) AND (command_line:(*of=*)) AND ((command_line:(*if=/dev/zero*) OR command_line:(*if=/dev/null*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2953194b-e33c-4859-b9e8-05948c167447
+sigma_commit: 97a340d
+author: Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential overwriting and deletion of a file using DD.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1485/T1485.md#atomic-test-2---macoslinux---overwrite-file-with-dd

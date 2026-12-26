@@ -1,0 +1,27 @@
+id: sigma_6f0947a4_1c5e_4e0d_8ac7_53159b8f23ca
+familie: extern
+title: Potentially Suspicious Child Process Of Regsvr32
+level: high
+weight: 20
+mitre:
+- T1218.010
+type: match
+source: host
+query: (parent_process:(*\regsvr32.exe) AND (process:(*\calc.exe) OR process:(*\cscript.exe) OR process:(*\explorer.exe) OR process:(*\mshta.exe) OR process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\nltest.exe) OR process:(*\notepad.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe) OR process:(*\schtasks.exe) OR process:(*\werfault.exe) OR process:(*\wscript.exe))) AND NOT ((process:(*\werfault.exe) AND command_line:(* -u -p *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca
+sigma_commit: 97a340d
+author: elhoim, Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of "regsvr32.exe".
+references:
+- https://redcanary.com/blog/intelligence-insights-april-2022/
+- https://www.echotrail.io/insights/search/regsvr32.exe
+- https://www.ired.team/offensive-security/code-execution/t1117-regsvr32-aka-squiblydoo

@@ -1,0 +1,24 @@
+id: sigma_e3845023_ca9a_4024_b2b2_5422156d5527
+familie: extern
+title: PowerShell Module File Created By Non-PowerShell Process
+level: medium
+weight: 12
+type: match
+source: host
+query: ((target_filename:(*\WindowsPowerShell\Modules\*) OR target_filename:(*\PowerShell\7\Modules\*))) AND NOT (((process:(*:\Program Files\PowerShell\7-preview\pwsh.exe) OR process:(*:\Program Files\PowerShell\7\pwsh.exe) OR process:(*:\Windows\System32\poqexec.exe) OR process:(*:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe) OR process:(*:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe) OR process:(*:\Windows\SysWOW64\poqexec.exe) OR process:(*:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell_ise.exe) OR process:(*:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe))) OR ((process:(C:\Windows\System32\msiexec.exe) OR process:(C:\Windows\SysWOW64\msiexec.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e3845023-ca9a-4024-b2b2-5422156d5527
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new PowerShell module ".psm1", ".psd1", ".dll", ".ps1", etc. by a non-PowerShell process
+references:
+- Internal Research
+- https://learn.microsoft.com/en-us/powershell/scripting/developer/module/understanding-a-windows-powershell-module?view=powershell-7.3

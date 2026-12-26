@@ -1,0 +1,26 @@
+id: sigma_60f16a96_db70_42eb_8f76_16763e333590
+familie: extern
+title: New Capture Session Launched Via DXCap.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\DXCap.exe) OR file_name_original:(DXCap.exe))) AND (command_line:(* -c *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 60f16a96-db70-42eb-8f76-16763e333590
+sigma_commit: 97a340d
+author: Beyu Denis, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "DXCap.EXE" with the "-c" flag, which allows a user to launch any arbitrary binary or windows package through DXCap itself. This can be abused to potentially bypass application whitelisting.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Dxcap/
+- https://twitter.com/harr0ey/status/992008180904419328

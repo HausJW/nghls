@@ -1,0 +1,27 @@
+id: sigma_efec536f_72e8_4656_8960_5e85d091345b
+familie: extern
+title: Set Suspicious Files as System Files Using Attrib.EXE
+level: high
+weight: 20
+mitre:
+- T1564.001
+type: match
+source: host
+query: (((process:(*\attrib.exe) OR file_name_original:(ATTRIB.EXE))) AND (command_line:(* +s*)) AND ((command_line:(* %*) OR command_line:(*\Users\Public\*) OR command_line:(*\AppData\Local\*) OR command_line:(*\ProgramData\*) OR command_line:(*\Downloads\*) OR command_line:(*\Windows\Temp\*))) AND ((command_line:(*.bat*) OR command_line:(*.dll*) OR command_line:(*.exe*) OR command_line:(*.hta*) OR command_line:(*.ps1*) OR command_line:(*.vbe*) OR command_line:(*.vbs*)))) AND NOT (((command_line:(*\Windows\TEMP\*) AND command_line:(*.exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: efec536f-72e8-4656-8960-5e85d091345b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of attrib with the "+s" option to set scripts or executables located in suspicious locations as system files to hide them from users and make them unable to be deleted with simple rights. The rule limits the search to specific extensions and directories to avoid FPs
+references:
+- https://app.any.run/tasks/c28cabc8-a19f-40f3-a78b-cae506a5c0d4
+- https://app.any.run/tasks/cfc8870b-ccd7-4210-88cf-a8087476a6d0
+- https://unit42.paloaltonetworks.com/unit42-sure-ill-take-new-combojack-malware-alters-clipboards-steal-cryptocurrency/

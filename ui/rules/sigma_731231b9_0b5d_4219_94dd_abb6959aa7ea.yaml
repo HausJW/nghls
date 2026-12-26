@@ -1,0 +1,25 @@
+id: sigma_731231b9_0b5d_4219_94dd_abb6959aa7ea
+familie: extern
+title: Suspicious Rundll32 Activity Invoking Sys File
+level: high
+weight: 20
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((command_line:(*rundll32.exe*)) AND ((command_line:(*.sys,*) OR command_line:(*.sys *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 731231b9-0b5d-4219-94dd-abb6959aa7ea
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious process related to rundll32 based on command line that includes a *.sys file as seen being used by UNC2452
+references:
+- https://www.microsoft.com/security/blog/2021/03/04/goldmax-goldfinder-sibot-analyzing-nobelium-malware/

@@ -1,0 +1,25 @@
+id: sigma_b2815d0d_7481_4bf0_9b6c_a4c48a94b349
+familie: extern
+title: PowerShell Get-Process LSASS
+level: high
+weight: 20
+mitre:
+- T1552.004
+type: match
+source: host
+query: ((command_line:(*Get-Process lsas*) OR command_line:(*ps lsas*) OR command_line:(*gps lsas*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b2815d0d-7481-4bf0-9b6c-a4c48a94b349
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a "Get-Process" cmdlet and it's aliases on lsass process, which is in almost all cases a sign of malicious activity
+references:
+- https://web.archive.org/web/20220205033028/https://twitter.com/PythonResponder/status/1385064506049630211

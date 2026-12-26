@@ -1,0 +1,25 @@
+id: sigma_43d91656_a9b2_4541_b7e2_6a9bd3a13f4e
+familie: extern
+title: DSInternals Suspicious PowerShell Cmdlets
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*Add-ADDBSidHistory*) OR command_line:(*Add-ADNgcKey*) OR command_line:(*Add-ADReplNgcKey*) OR command_line:(*ConvertFrom-ADManagedPasswordBlob*) OR command_line:(*ConvertFrom-GPPrefPassword*) OR command_line:(*ConvertFrom-ManagedPasswordBlob*) OR command_line:(*ConvertFrom-UnattendXmlPassword*) OR command_line:(*ConvertFrom-UnicodePassword*) OR command_line:(*ConvertTo-AADHash*) OR command_line:(*ConvertTo-GPPrefPassword*) OR command_line:(*ConvertTo-KerberosKey*) OR command_line:(*ConvertTo-LMHash*) OR command_line:(*ConvertTo-MsoPasswordHash*) OR command_line:(*ConvertTo-NTHash*) OR command_line:(*ConvertTo-OrgIdHash*) OR command_line:(*ConvertTo-UnicodePassword*) OR command_line:(*Disable-ADDBAccount*) OR command_line:(*Enable-ADDBAccount*) OR command_line:(*Get-ADDBAccount*) OR command_line:(*Get-ADDBBackupKey*) OR command_line:(*Get-ADDBDomainController*) OR command_line:(*Get-ADDBGroupManagedServiceAccount*) OR command_line:(*Get-ADDBKdsRootKey*) OR command_line:(*Get-ADDBSchemaAttribute*) OR command_line:(*Get-ADDBServiceAccount*) OR command_line:(*Get-ADDefaultPasswordPolicy*) OR command_line:(*Get-ADKeyCredential*) OR command_line:(*Get-ADPasswordPolicy*) OR command_line:(*Get-ADReplAccount*) OR command_line:(*Get-ADReplBackupKey*) OR command_line:(*Get-ADReplicationAccount*) OR command_line:(*Get-ADSIAccount*) OR command_line:(*Get-AzureADUserEx*) OR command_line:(*Get-BootKey*) OR command_line:(*Get-KeyCredential*) OR command_line:(*Get-LsaBackupKey*) OR command_line:(*Get-LsaPolicy*) OR command_line:(*Get-SamPasswordPolicy*) OR command_line:(*Get-SysKey*) OR command_line:(*Get-SystemKey*) OR command_line:(*New-ADDBRestoreFromMediaScript*) OR command_line:(*New-ADKeyCredential*) OR command_line:(*New-ADNgcKey*) OR command_line:(*New-NTHashSet*) OR command_line:(*Remove-ADDBObject*) OR command_line:(*Save-DPAPIBlob*) OR command_line:(*Set-ADAccountPasswordHash*) OR command_line:(*Set-ADDBAccountPassword*) OR command_line:(*Set-ADDBBootKey*) OR command_line:(*Set-ADDBDomainController*) OR command_line:(*Set-ADDBPrimaryGroup*) OR command_line:(*Set-ADDBSysKey*) OR command_line:(*Set-AzureADUserEx*) OR command_line:(*Set-LsaPolicy*) OR command_line:(*Set-SamAccountPasswordHash*) OR command_line:(*Set-WinUserPasswordHash*) OR command_line:(*Test-ADDBPasswordQuality*) OR command_line:(*Test-ADPasswordQuality*) OR command_line:(*Test-ADReplPasswordQuality*) OR command_line:(*Test-PasswordQuality*) OR command_line:(*Unlock-ADDBAccount*) OR command_line:(*Write-ADNgcKey*) OR command_line:(*Write-ADReplNgcKey*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 43d91656-a9b2-4541-b7e2-6a9bd3a13f4e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Nounou Mbeiri
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution and usage of the DSInternals PowerShell module. Which can be used to perform what might be considered as suspicious activity such as dumping DPAPI backup keys or manipulating NTDS.DIT files. The DSInternals PowerShell Module exposes several internal features of Active Directory and Azure Active Directory. These include FIDO2 and NGC key auditing, offline ntds.dit file manipulatio
+references:
+- https://github.com/MichaelGrafnetter/DSInternals/blob/39ee8a69bbdc1cfd12c9afdd7513b4788c4895d4/Src/DSInternals.PowerShell/DSInternals.psd1

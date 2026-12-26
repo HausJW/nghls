@@ -1,0 +1,25 @@
+id: sigma_e84d89c4_f544_41ca_a6af_4b92fd38b023
+familie: extern
+title: Arbitrary File Download Via MSEDGE_PROXY.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\msedge_proxy.exe) OR file_name_original:(msedge_proxy.exe))) AND ((command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e84d89c4-f544-41ca-a6af-4b92fd38b023
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "msedge_proxy.exe" to download arbitrary files
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/msedge_proxy/

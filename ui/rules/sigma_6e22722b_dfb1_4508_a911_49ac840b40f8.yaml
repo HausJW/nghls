@@ -1,0 +1,26 @@
+id: sigma_6e22722b_dfb1_4508_a911_49ac840b40f8
+familie: extern
+title: Suspicious Mstsc.EXE Execution With Local RDP File
+level: high
+weight: 20
+mitre:
+- T1219.002
+type: match
+source: host
+query: (((process:(*\mstsc.exe) OR file_name_original:(mstsc.exe))) AND ((command_line:(*.rdp) OR command_line:(*.rdp ) OR command_line:(*.rdp") OR command_line:(*.rdp" ))) AND ((command_line:(*:\Users\Public\*) OR command_line:(*:\Windows\System32\spool\drivers\color*) OR command_line:(*:\Windows\System32\Tasks_Migrated *) OR command_line:(*:\Windows\Tasks\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*:\Windows\Tracing\*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*\Downloads\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6e22722b-dfb1-4508-a911-49ac840b40f8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential RDP connection via Mstsc using a local ".rdp" file located in suspicious locations.
+references:
+- https://www.blackhillsinfosec.com/rogue-rdp-revisiting-initial-access-methods/
+- https://web.archive.org/web/20230726144748/https://blog.thickmints.dev/mintsights/detecting-rogue-rdp/

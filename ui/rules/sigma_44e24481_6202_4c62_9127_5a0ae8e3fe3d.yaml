@@ -1,0 +1,27 @@
+id: sigma_44e24481_6202_4c62_9127_5a0ae8e3fe3d
+familie: extern
+title: Obfuscated PowerShell OneLiner Execution
+level: high
+weight: 20
+mitre:
+- T1059.001
+- T1685
+type: match
+source: host
+query: (process:(*\powershell.exe) AND (command_line:(*http://127.0.0.1*) AND command_line:(*%{(IRM $_)}*) AND command_line:(*Invoke*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 44e24481-6202-4c62-9127-5a0ae8e3fe3d
+sigma_commit: 97a340d
+author: '@Kostastsale, TheDFIRReport'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a specific OneLiner to download and execute powershell modules in memory.
+references:
+- https://thedfirreport.com/2022/05/09/seo-poisoning-a-gootloader-story/
+- https://gist.github.com/mgeeky/3b11169ab77a7de354f4111aa2f0df38

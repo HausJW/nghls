@@ -1,0 +1,25 @@
+id: sigma_80e1f67a_4596_4351_98f5_a9c3efabac95
+familie: extern
+title: Suspicious Scheduled Task Write to System32 Tasks
+level: high
+weight: 20
+mitre:
+- T1053
+type: match
+source: host
+query: (target_filename:(*\Windows\System32\Tasks*) AND (process:(*\AppData\*) OR process:(*C:\PerfLogs*) OR process:(*\Windows\System32\config\systemprofile*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 80e1f67a-4596-4351-98f5-a9c3efabac95
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of tasks from processes executed from suspicious locations
+references:
+- Internal Research

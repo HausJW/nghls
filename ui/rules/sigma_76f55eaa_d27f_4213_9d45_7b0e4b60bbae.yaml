@@ -1,0 +1,27 @@
+id: sigma_76f55eaa_d27f_4213_9d45_7b0e4b60bbae
+familie: extern
+title: Service Reconnaissance Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+type: match
+source: host
+query: (((process:(*\WMIC.exe) OR file_name_original:(wmic.exe))) AND (command_line:(*service*))) AND NOT (((command_line:(*stopservice*) OR command_line:(*startservice*))) OR ((command_line:(*Change*) OR command_line:(*Create*) OR command_line:(*Delete*) OR command_line:(*PauseService*) OR command_line:(*ResumeService*) OR command_line:(*SetSecurityDescriptor*) OR command_line:(*StartService*) OR command_line:(*StopService*) OR command_line:(*UserControlService*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 76f55eaa-d27f-4213-9d45-7b0e4b60bbae
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: 'An adversary might use WMI to check if a certain remote service is running on a remote device. When the test completes, a service information will be displayed on the screen if it exists. A common feedback message is that "No instance(s) Available" if the service queried is not running. A common error message is "Node - (provided IP or default) ERROR Description =The RPC server is unavailable" if '
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1047/T1047.md
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic
+- https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-service

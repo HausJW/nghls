@@ -1,0 +1,25 @@
+id: sigma_39019a4e_317f_4ce3_ae63_309a8c6b53c5
+familie: extern
+title: Suspicious Scheduled Task Creation Involving Temp Folder
+level: high
+weight: 20
+mitre:
+- T1053.005
+type: match
+source: host
+query: (process:(*\schtasks.exe) AND (command_line:(* /create *) AND command_line:(* /sc once *) AND command_line:(*\Temp\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 39019a4e-317f-4ce3-ae63-309a8c6b53c5
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of scheduled tasks that involves a temporary folder and runs only once
+references:
+- https://discuss.elastic.co/t/detection-and-response-for-hafnium-activity/266289/3

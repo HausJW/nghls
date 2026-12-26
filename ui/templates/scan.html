@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.scan') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_tabs_schwach.html" %}
+
+{% if s.ziel_liste_warnung %}<div class="warn-box"><strong>Ziel-Erlaubnisliste</strong> {{ s.ziel_liste_warnung }}</div>
+{% endif %}
+{% if s.scanner_warnung %}
+<div class="warn-box"><strong>{{ t('scan.no_scanner') }}</strong> {{ s.scanner_warnung }}</div>
+{% endif %}
+{% if s.fehler %}
+<div class="warn-box"><strong>{{ t('scan.not_started') }}</strong> {{ s.fehler }}</div>
+{% endif %}
+
+<section class="card">
+  <div class="kopf-zeile">
+    <h2>{{ t('scan.config_heading') }}</h2>
+    <a class="btn-sm" href="/scan/ziele">{{ t('scan.release_link') }}</a>
+  </div>
+  <p class="hint">{{ t('scan.config_hint') }}</p>
+
+  {% set v = s.vorlage %}
+  {% set f = s.form or {} %}
+  {% set z_mod = f.get('ziele_modus') or ('auswahl' if s.ziel else (v.ziele_modus if v else 'auswahl')) %}
+  {% set pr = f.get('profil') or (v.profil if v and v.profil else 'standard') %}
+  {% set p_mod = f.get('ports_modus') or (v.ports_modus if v else 'profil') %}
+  {% set t_mod = f.get('tiefe') or (v.tiefe if v else 'normal') %}
+  <form method="post" action="/scan/start" class="scan-form" id="scanform">
+    <fieldset>
+      <legend>{{ t('scan.targets') }}</legend>
+      <label><input type="radio" name="ziele_modus" value="alle"
+        {{ 'checked' if z_mod == 'alle' else '' }}> {{ t('scan.targets_all') }}</label>
+      <label><input type="radio" name="ziele_modus" value="auswahl"
+        {{ 'checked' if z_mod == 'auswahl' else '' }}> {{ t('scan.targets_selected') }}</label>
+      <input type="text" name="ziele"
+             value="{{ f.get('ziele') if f.get('ziele') is not none else (s.ziel if s.ziel else (v.ziele if v else '')) }}"
+             placeholder="{{ t('scan.targets_placeholder') }}" oninput="vorschau()">
+      <label><input type="radio" name="ziele_modus" value="bereich"
+        {{ 'checked' if z_mod == 'bereich' else '' }}> {{ t('scan.targets_range') }}</label>
+      <input type="text" name="bereich"
+             value="{{ f.get('bereich') if f.get('bereich') is not none else (v.bereich if v else '') }}"
+             placeholder="{{ t('scan.range_placeholder') }}" oninput="vorschau()">
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ t('scan.profile') }}</legend>
+      <label><input type="radio" name="profil" value="schnell"
+        {{ 'checked' if pr == 'schnell' else '' }}> {{ t('scan.profile.schnell') }}</label>
+      <label><input type="radio" name="profil" value="standard"
+        {{ 'checked' if pr == 'standard' else '' }}> {{ t('scan.profile.standard') }}</label>
+      <label><input type="radio" name="profil" value="gruendlich"
+        {{ 'checked' if pr == 'gruendlich' else '' }}> {{ t('scan.profile.gruendlich') }}</label>
+    </fieldset>
+
+    <label>{{ t('scan.name') }}
+      <input type="text" name="name" maxlength="80"
+             value="{{ f.get('name') or (v.scan_name if v and v.scan_name else '') }}"
+             placeholder="{{ t('scan.name_placeholder') }}">
+    </label>
+
+    <input type="hidden" name="manuell" id="scan-manuell"
+           value="{{ '1' if f.get('manuell') in ('1', 1, true) else '0' }}">
+
+    <details class="mehr-optionen" id="mehr-optionen"{% if f.get('ports_eigen') or f.get('ssh_user') or f.get('takt_s') not in (None, '', '0') %} open{% endif %}>
+      <summary>{{ t('scan.more_options') }}</summary>
+
+      <fieldset>
+        <legend>{{ t('scan.ports') }}</legend>
+        <label><input type="radio" name="ports_modus" value="profil"
+          {{ 'checked' if p_mod == 'profil' else '' }}>
+          {{ t('scan.ports_profile') }}</label>
+        <label><input type="radio" name="ports_modus" value="top100"
+          {{ 'checked' if p_mod == 'top100' else '' }}> Top 100</label>
+        <label><input type="radio" name="ports_modus" value="eigene"
+          {{ 'checked' if p_mod == 'eigene' else '' }}> {{ t('scan.ports_custom') }}</label>
+        <input type="text" name="ports_eigen" value="{{ f.get('ports_eigen') or (v.ports_eigen if v else '') }}"
+               placeholder="{{ t('scan.ports_placeholder') }}" oninput="vorschau()">
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ t('scan.depth') }}</legend>
+        <label><input type="radio" name="tiefe" value="leicht"
+          {{ 'checked' if t_mod == 'leicht' else '' }}>
+          {{ t('scan.depth.light') }} &nbsp;<span class="muted small">-sV --version-light</span></label>
+        <label><input type="radio" name="tiefe" value="normal"
+          {{ 'checked' if t_mod == 'normal' else '' }}>
+          {{ t('scan.depth.normal') }} &nbsp;<span class="muted small">-sV</span></label>
+        <label><input type="radio" name="tiefe" value="gruendlich"
+          {{ 'checked' if t_mod == 'gruendlich' else '' }}>
+          {{ t('scan.depth.thorough') }} &nbsp;<span class="muted small">-sV --version-all</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ t('scan.limits') }}</legend>
+        <label>{{ t('scan.rate') }} <input type="number" name="rate"
+          value="{{ f.get('rate') or (v.rate if v else 200) }}"
+          min="1" max="1000"> {{ t('scan.packets') }}</label>
+        <label>Timeout <input type="number" name="timeout"
+          value="{{ f.get('timeout') or (v.timeout if v else 120) }}"
+          min="1" max="600"> {{ t('scan.per_host') }}</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ t('scan.ssh_heading') }}</legend>
+        <label>{{ t('scan.ssh_user') }} <input type="text" name="ssh_user"
+          value="{{ f.get('ssh_user') or '' }}"
+          placeholder="root / docker" autocomplete="off"></label>
+        <label>{{ t('scan.ssh_port') }} <input type="number" name="ssh_port"
+          value="{{ f.get('ssh_port') or 22 }}" min="1" max="65535"></label>
+        <label>{{ t('scan.ssh_key') }} <input type="text" name="ssh_key"
+          value="{{ f.get('ssh_key') or '' }}"
+          placeholder="/app/data/ssh/id_ed25519"></label>
+        <label>{{ t('scan.ssh_pass') }} <input type="password" name="ssh_pass" value=""
+          autocomplete="new-password"></label>
+        <label class="checkbox"><input type="checkbox" name="ssh_root" value="1"
+          {{ 'checked' if f.get('ssh_root') in ('1', 1, true) else '' }}>
+          {{ t('scan.ssh_root') }}</label>
+        <label>{{ t('scan.interval') }} <input type="number" name="takt_s"
+          value="{{ f.get('takt_s') if f.get('takt_s') is not none else 0 }}"
+          min="0" max="168"> <span class="muted small">{{ t('scan.interval_hint') }}</span></label>
+      </fieldset>
+    </details>
+
+    <fieldset>
+      <legend>{{ t('scan.warning') }}</legend>
+      <label class="checkbox">
+        <input type="checkbox" name="iot_ok" value="1" {{ 'checked' if s.ziel_ist_iot or f.get('iot_ok') in ('1', 1, true) else '' }}>
+        {{ t('scan.iot_warning', netz=s.iot_netz_hinweis) }}
+      </label>
+    </fieldset>
+
+    {% if s.freigabe_noetig %}
+    <div class="warn-box">
+      <strong>{{ t('scan.not_released_title') }}</strong>
+      {{ t('scan.not_released', ziele=s.freigabe_noetig|join(', ')) }}
+      <label class="checkbox">
+        <input type="checkbox" name="bestaetigt" value="1" required>
+        {{ t('scan.confirm_target') }}
+      </label>
+      <button type="submit" name="aktion" value="freigeben">{{ t('scan.release_and_scan') }}</button>
+    </div>
+    {% endif %}
+
+    <p class="hint" id="vorschau">{{ t('scan.preview') }}</p>
+    <button type="submit" name="aktion" value="start">{{ t('scan.start') }}</button>
+
+    <div class="scan-vorlage">
+      <label>{{ t('scan.save_template') }}
+        <input type="text" name="vorlage_name" value="{{ f.get('vorlage_name') or '' }}"
+               placeholder="{{ t('scan.template_placeholder') }}">
+      </label>
+      <button type="submit" formaction="/scan/vorlage" formmethod="post"
+              name="aktion" value="vorlage" class="btn-sm">{{ t('scan.save_template_btn') }}</button>
+    </div>
+  </form>
+
+  {% if s.vorlagen %}
+  <p class="hint">{{ t('scan.templates') }}
+    {% for n in s.vorlagen %}
+      <a href="/scan/konfigurieren?vorlage={{ n|urlencode }}">{{ n }}</a>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+</section>
+
+{% if s.job %}
+<section class="card" id="jobcard">
+  <h2>{{ s.job.name or t('scan.run', id=s.job.job_id) }}</h2>
+  <p>
+    {{ t('scan.status') }}: <strong id="jstatus">{{ t('scan.abandoned') if s.job.verwaist else t('status.' ~ s.job.status, default=s.job.status) }}</strong> ·
+    <span id="jfortschritt">
+      {{ s.job.fortschritt.fertig if s.job.fortschritt else 0 }} /
+      {{ s.job.fortschritt.gesamt if s.job.fortschritt else s.job.ziele|length }}
+    </span>
+    {% if s.job.dauer_s %}· {{ s.job.dauer_s }} s{% endif %}
+  </p>
+  <div class="progress"><div class="pbar" id="jbar" style="width:0%"></div></div>
+  <p class="small muted">
+    {{ t('scan.current') }}: <span id="jaktuell">-</span> · {{ t('scan.started') }} {{ s.job.zeitpunkt[:16] }} ·
+    {{ t('scan.targets') }} {{ s.job.ziele|length }}, {{ t('scan.ports') }} {{ s.job.ports|length }}, {{ t('scan.depth') }} {{ t('scan.depth.' ~ s.job.tiefe, default=s.job.tiefe) }}
+  </p>
+  {% if s.job.status in ['wartend', 'laeuft'] %}
+  <form method="post" action="/scan/{{ s.job.job_id }}/abbrechen">
+    <button type="submit" class="btn-sm">{{ t('scan.cancel') }}</button>
+    <span class="muted small">{{ t('scan.cancel_hint') }}</span>
+  </form>
+  {% endif %}
+  {% if s.job.ergebnis %}
+  <h3>{{ t('scan.result') }}</h3>
+  <p class="small">
+    {% for k, v in s.job.ergebnis.items() %}{{ k }}: <strong>{{ v }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+  {% if s.job.fehler %}
+  <div class="warn-box">{% for f in s.job.fehler %}{{ f }}<br>{% endfor %}</div>
+  {% endif %}
+</section>
+<script>
+const JOB = {{ s.job.job_id|tojson }};
+(function () {
+  const aktiv = ["wartend", "laeuft"].includes({{ s.job.status|tojson }});
+  if (!aktiv) return;
+  const STATUS = {
+    wartend: {{ t('status.wartend')|tojson }},
+    laeuft: {{ t('status.laeuft')|tojson }},
+    fertig: {{ t('status.fertig')|tojson }},
+    ok: {{ t('status.ok')|tojson }}
+  };
+  function tick() {
+    fetch("/api/scan/status?job_id=" + encodeURIComponent(JOB))
+      .then(r => r.json())
+      .then(d => {
+        if (!d || d.error) return;
+        const f = d.fortschritt || {};
+        const g = f.gesamt || {{ s.job.ziele|length }};
+        const p = g ? Math.round((f.fertig || 0) * 100 / g) : 0;
+        document.getElementById("jstatus").textContent = STATUS[d.status] || d.status;
+        document.getElementById("jfortschritt").textContent = (f.fertig || 0) + " / " + g;
+        document.getElementById("jaktuell").textContent = f.aktuell || "-";
+        document.getElementById("jbar").style.width = p + "%";
+        if (d.status === "wartend" || d.status === "laeuft") setTimeout(tick, 3000);
+        else location.reload();
+      })
+      .catch(() => setTimeout(tick, 5000));
+  }
+  setTimeout(tick, 1500);
+})();
+</script>
+{% endif %}
+
+<p class="hint"><a href="/scan">{{ t('scan.last_runs') }} →</a></p>
+
+</main>
+
+{% include "_footer.html" %}
+
+<script>
+function vorschau() {
+  const f = document.getElementById("scanform");
+  if (!f) return;
+  const p = new URLSearchParams(new FormData(f));
+  fetch("/api/scan/vorschau?" + p.toString())
+    .then(r => r.json())
+    .then(d => {
+      const min = Math.max(1, Math.round((d.schaetzung_s || 0) / 60));
+      const el = document.getElementById("vorschau");
+      if (!el) return;
+      el.textContent =
+        {{ t('scan.preview_js', targets='{targets}', ports='{ports}', min='{min}')|tojson }}
+          .replace("{targets}", d.ziele)
+          .replace("{ports}", d.ports)
+          .replace("{min}", min);
+    })
+    .catch(() => {});
+}
+(function () {
+  const form = document.getElementById("scanform");
+  if (!form) return;
+  const man = document.getElementById("scan-manuell");
+  form.querySelectorAll('input[name="ports_modus"], input[name="ports_eigen"], input[name="tiefe"]')
+    .forEach(function (el) {
+      el.addEventListener("change", function () { if (man) man.value = "1"; });
+    });
+  form.querySelectorAll('input[name="profil"]').forEach(function (el) {
+    el.addEventListener("change", function () { if (man) man.value = "0"; });
+  });
+  vorschau();
+  form.addEventListener("change", vorschau);
+})();
+</script>
+
+</body>
+</html>

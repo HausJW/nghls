@@ -1,0 +1,25 @@
+id: sigma_38a1ac5f_9c74_47d2_a345_dd6f5eb4e7c8
+familie: extern
+title: HKTL - SharpSuccessor Privilege Escalation Tool Execution
+level: high
+weight: 20
+mitre:
+- T1068
+type: match
+source: host
+query: ((process:(*\SharpSuccessor.exe) OR file_name_original:(SharpSuccessor.exe) OR command_line:(*SharpSuccessor*) OR (command_line:(* add *) AND command_line:(* /impersonate*) AND command_line:(* /path*) AND command_line:(* /account*) AND command_line:(* /name*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 38a1ac5f-9c74-47d2-a345-dd6f5eb4e7c8
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of SharpSuccessor, a tool used to exploit the BadSuccessor attack for privilege escalation in WinServer 2025 Active Directory environments. Successful usage of this tool can let the attackers gain the domain admin privileges by exploiting the BadSuccessor vulnerability.
+references:
+- https://github.com/logangoins/SharpSuccessor

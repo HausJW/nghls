@@ -1,0 +1,32 @@
+id: sigma_9a132afa_654e_11eb_ae93_0242ac130002
+familie: extern
+title: PUA - AdFind Suspicious Execution
+level: high
+weight: 20
+mitre:
+- T1018
+- T1069.002
+- T1087.002
+- T1482
+type: match
+source: host
+query: ((command_line:(*domainlist*) OR command_line:(*trustdmp*) OR command_line:(*dcmodes*) OR command_line:(*adinfo*) OR command_line:(*-sc dclist*) OR command_line:(*computer_pwdnotreqd*) OR command_line:(*objectcategory=*) OR command_line:(*-subnets -f*) OR command_line:(*name="Domain Admins"*) OR command_line:(*-sc u:*) OR command_line:(*domainncs*) OR command_line:(*dompol*) OR command_line:(* oudmp *) OR command_line:(*subnetdmp*) OR command_line:(*gpodmp*) OR command_line:(*fspdmp*) OR command_line:(*users_noexpire*) OR command_line:(*computers_active*) OR command_line:(*computers_pwdnotreqd*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9a132afa-654e-11eb-ae93-0242ac130002
+sigma_commit: 97a340d
+author: Janantha Marasinghe (https://github.com/blueteam0ps), FPT.EagleEye Team, omkar72, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects AdFind execution with common flags seen used during attacks
+references:
+- https://www.joeware.net/freetools/tools/adfind/
+- https://thedfirreport.com/2020/05/08/adfind-recon/
+- https://thedfirreport.com/2021/01/11/trickbot-still-alive-and-well/
+- https://www.microsoft.com/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/
+- https://social.technet.microsoft.com/wiki/contents/articles/7535.adfind-command-examples.aspx

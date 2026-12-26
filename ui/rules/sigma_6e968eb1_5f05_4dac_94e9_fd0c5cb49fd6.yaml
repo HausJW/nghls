@@ -1,0 +1,25 @@
+id: sigma_6e968eb1_5f05_4dac_94e9_fd0c5cb49fd6
+familie: extern
+title: Uncommon Link.EXE Parent Process
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\link.exe) AND command_line:(*LINK /*)) AND NOT (((parent_process:(C:\Program Files\Microsoft Visual Studio\*) OR parent_process:(C:\Program Files (x86)\Microsoft Visual Studio\*)) AND (parent_process:(*\VC\bin\*) OR parent_process:(*\VC\Tools\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6e968eb1-5f05-4dac-94e9-fd0c5cb49fd6
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: 'Detects an uncommon parent process of "LINK.EXE". Link.EXE in Microsoft incremental linker. Its a utility usually bundled with Visual Studio installation. Multiple utilities often found in the same folder (editbin.exe, dumpbin.exe, lib.exe, etc) have a hardcode call to the "LINK.EXE" binary without checking its validity. This would allow an attacker to sideload any binary with the name "link.exe" '
+references:
+- https://twitter.com/0gtweet/status/1560732860935729152

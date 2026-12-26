@@ -1,0 +1,26 @@
+id: sigma_8d7e392e_9b28_49e1_831d_5949c6281228
+familie: extern
+title: Network Connection Initiated By IMEWDBLD.EXE
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: (initiated:(true) AND process:(*\IMEWDBLD.exe))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8d7e392e-9b28-49e1-831d-5949c6281228
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a network connection initiated by IMEWDBLD.EXE. This might indicate potential abuse of the utility as a LOLBIN in order to download arbitrary files or additional payloads.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1105/T1105.md#atomic-test-10---windows---powershell-download
+- https://lolbas-project.github.io/lolbas/Binaries/IMEWDBLD/

@@ -1,0 +1,27 @@
+id: sigma_3e102cd9_a70d_4a7a_9508_403963092f31
+familie: extern
+title: Linux Network Service Scanning Tools Execution
+level: low
+weight: 5
+mitre:
+- T1046
+type: match
+source: host
+query: (((process:(*/nc) OR process:(*/ncat) OR process:(*/netcat) OR process:(*/socat))) AND NOT ((command_line:(* --listen *) OR command_line:(* -l *)))) OR ((process:(*/autorecon) OR process:(*/hping) OR process:(*/hping2) OR process:(*/hping3) OR process:(*/naabu) OR process:(*/nmap) OR process:(*/nping) OR process:(*/telnet) OR process:(*/zenmap)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3e102cd9-a70d-4a7a-9508-403963092f31
+sigma_commit: 97a340d
+author: Alejandro Ortuno, oscd.community, Georg Lauenstein (sure[secure])
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of network scanning and reconnaissance tools. These tools can be used for the enumeration of local or remote network services for example.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1046/T1046.md
+- https://github.com/projectdiscovery/naabu
+- https://github.com/Tib3rius/AutoRecon

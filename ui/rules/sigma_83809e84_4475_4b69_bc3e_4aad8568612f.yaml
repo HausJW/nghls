@@ -1,0 +1,25 @@
+id: sigma_83809e84_4475_4b69_bc3e_4aad8568612f
+familie: extern
+title: MSExchange Transport Agent Installation
+level: medium
+weight: 12
+mitre:
+- T1505.002
+type: match
+source: host
+query: (command_line:(*Install-TransportAgent*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 83809e84-4475-4b69-bc3e-4aad8568612f
+sigma_commit: 97a340d
+author: Tobias Michalski (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the Installation of a Exchange Transport Agent
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-persistence-via-microsoft-exchange-server-or-outlook?slide=7

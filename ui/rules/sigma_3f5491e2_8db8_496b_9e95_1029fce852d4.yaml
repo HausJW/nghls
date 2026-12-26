@@ -1,0 +1,27 @@
+id: sigma_3f5491e2_8db8_496b_9e95_1029fce852d4
+familie: extern
+title: Driver/DLL Installation Via Odbcconf.EXE
+level: medium
+weight: 12
+mitre:
+- T1218.008
+type: match
+source: host
+query: (((process:(*\odbcconf.exe) OR file_name_original:(odbcconf.exe))) AND ((command_line:(*INSTALLDRIVER *) AND command_line:(*.dll*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3f5491e2-8db8-496b-9e95-1029fce852d4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "odbcconf" with "INSTALLDRIVER" which installs a new ODBC driver. Attackers abuse this to install and run malicious DLLs.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Odbcconf/
+- https://web.archive.org/web/20191023232753/https://twitter.com/Hexacorn/status/1187143326673330176
+- https://www.hexacorn.com/blog/2020/08/23/odbcconf-lolbin-trifecta/

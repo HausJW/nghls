@@ -1,0 +1,25 @@
+id: sigma_e9142d84_fbe0_401d_ac50_3e519fb00c89
+familie: extern
+title: WhoAmI as Parameter
+level: high
+weight: 20
+mitre:
+- T1033
+type: match
+source: host
+query: (command_line:(*.exe whoami*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e9142d84-fbe0-401d-ac50-3e519fb00c89
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious process command line that uses whoami as first parameter (as e.g. used by EfsPotato)
+references:
+- https://twitter.com/blackarrowsec/status/1463805700602224645?s=12

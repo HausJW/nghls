@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('fund.detail_title', cve=f.cve or f.asset_id) }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+{% from "_beheben.html" import block as beheben_block %}
+
+<main>
+
+<a class="back" href="/schwachstellen?ansicht=funde">← {{ t('fund.back') }}</a>
+
+<section class="card">
+  <h2>{{ f.cve or t('vuln.without_cve_label') }}
+    {% if f.behoben %}<span class="rule-tag">{{ t('fund.status.resolved') }}</span>
+    {% else %}<span class="rule-tag">{{ t('fund.status.open') }}</span>{% endif %}
+  </h2>
+  {% if geraet.ip %}
+  <p class="hint">
+    <a href="/assets/{{ geraet.ip }}"><strong>{{ geraet.name }}</strong></a>
+    · <code>{{ geraet.ip }}</code>
+    {% if geraet.os %}· {{ geraet.os }}{% endif %}
+  </p>
+  {% endif %}
+  <p class="hint">
+    {{ f.produkt or '-' }}{% if f.version %} · {{ f.version }}{% endif %}
+    {% if f.quelle %} · {{ t('fund.source', q=f.quelle) }}{% endif %}
+  </p>
+  <div class="kpis">
+    <div class="kpi"><div class="label">{{ t('fund.level') }}</div>
+      <div class="value"{% if f.stufe == '-' %} title="{{ t('fund.no_cvss') }}"{% endif %}>{{ t('fund.level.' ~ f.stufe, default=f.stufe) }}</div>
+      <div class="sub">CVSS {{ f.cvss if f.cvss is not none else '-' }}</div></div>
+    <div class="kpi"><div class="label">{{ t('asset.points') }}</div>
+      <div class="value">{{ f.punkte if f.punkte is not none else '-' }}</div></div>
+    <div class="kpi"><div class="label">{{ t('common.state') }}</div>
+      <div class="value">{{ f.status_text }}</div>
+      {% if f.behoben_grund %}<div class="sub">{{ f.behoben_grund }}</div>{% endif %}</div>
+  </div>
+</section>
+
+{# offen, nicht eingeklappt - wer diese Seite oeffnet, will
+
+   wissen, was zu tun ist. #}
+<section class="card">
+  {{ beheben_block(beheben, offen=True) }}
+</section>
+
+<section class="card">
+  <h2>{{ t('fund.history') }}</h2>
+  <ul class="feed">
+    <li><strong>{{ t('fund.event.detected') }}</strong>
+      {{ f.erkannt }}
+      {% if f.lauf %}· <span title="{{ f.lauf.voll }}">{{ t('fund.run', run=f.lauf.kurz) }}</span>{% endif %}</li>
+    {% if f.zuletzt != '-' %}
+    <li><strong>{{ t('fund.event.seen') }}</strong>
+      {{ f.zuletzt }}</li>
+    {% endif %}
+    {% if f.behoben_am != '-' %}
+    <li><strong>{{ t('fund.event.resolved') }}</strong>
+      {{ f.behoben_am }}
+      {% if f.behoben_lauf %}· <span title="{{ f.behoben_lauf.voll }}">{{ t('fund.run', run=f.behoben_lauf.kurz) }}</span>{% endif %}</li>
+    {% endif %}
+    {% if f.wieder_offen != '-' %}
+    <li><strong>{{ t('fund.event.reopened') }}</strong>
+      {{ f.wieder_offen }}</li>
+    {% endif %}
+  </ul>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+<script src="/static/kopieren.js" defer></script>
+</body>
+</html>

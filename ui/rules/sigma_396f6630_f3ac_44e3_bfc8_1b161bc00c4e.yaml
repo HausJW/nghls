@@ -1,0 +1,28 @@
+id: sigma_396f6630_f3ac_44e3_bfc8_1b161bc00c4e
+familie: extern
+title: Suspicious Child Process Of Wermgr.EXE
+level: high
+weight: 20
+mitre:
+- T1036
+- T1055
+type: match
+source: host
+query: (parent_process:(*\wermgr.exe) AND (process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\ipconfig.exe) OR process:(*\mshta.exe) OR process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\netstat.exe) OR process:(*\nslookup.exe) OR process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\systeminfo.exe) OR process:(*\whoami.exe) OR process:(*\wscript.exe))) AND NOT ((process:(*\rundll32.exe) AND (command_line:(*C:\Windows\system32\WerConCpl.dll*) AND command_line:(*LaunchErcApp *)) AND (command_line:(*-queuereporting*) OR command_line:(*-responsepester*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 396f6630-f3ac-44e3-bfc8-1b161bc00c4e
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Windows Error Reporting manager (wermgr.exe) child process
+references:
+- https://www.trendmicro.com/en_us/research/22/j/black-basta-infiltrates-networks-via-qakbot-brute-ratel-and-coba.html
+- https://www.echotrail.io/insights/search/wermgr.exe
+- https://github.com/binderlabs/DirCreate2System

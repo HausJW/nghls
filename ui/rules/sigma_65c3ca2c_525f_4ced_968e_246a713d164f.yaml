@@ -1,0 +1,26 @@
+id: sigma_65c3ca2c_525f_4ced_968e_246a713d164f
+familie: extern
+title: Visual Studio NodejsTools PressAnyKey Renamed Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (file_name_original:(Microsoft.NodejsTools.PressAnyKey.exe)) AND NOT ((process:(*\Microsoft.NodejsTools.PressAnyKey.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 65c3ca2c-525f-4ced-968e-246a713d164f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects renamed execution of "Microsoft.NodejsTools.PressAnyKey.exe", which can be abused as a LOLBIN to execute arbitrary binaries
+references:
+- https://twitter.com/mrd0x/status/1463526834918854661
+- https://gist.github.com/nasbench/a989ce64cefa8081bd50cf6ad8c491b5

@@ -1,0 +1,26 @@
+id: sigma_2e65275c_8288_4ab4_aeb7_6274f58b6b20
+familie: extern
+title: Procdump Execution
+level: medium
+weight: 12
+mitre:
+- T1003.001
+- T1036
+type: match
+source: host
+query: ((process:(*\procdump.exe) OR process:(*\procdump64.exe) OR process:(*\procdump64a.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2e65275c-8288-4ab4-aeb7-6274f58b6b20
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the SysInternals Procdump utility
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/procdump

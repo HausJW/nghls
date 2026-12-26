@@ -1,0 +1,26 @@
+id: sigma_b57ba453_b384_4ab9_9f40_1038086b4e53
+familie: extern
+title: VeeamBackup Database Credentials Dump Via Sqlcmd.EXE
+level: high
+weight: 20
+mitre:
+- T1005
+type: match
+source: host
+query: ((process:(*\sqlcmd.exe)) AND ((command_line:(*SELECT*) AND command_line:(*TOP*) AND command_line:(*[VeeamBackup].[dbo].[Credentials]*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b57ba453-b384-4ab9-9f40-1038086b4e53
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects dump of credentials in VeeamBackup dbo
+references:
+- https://thedfirreport.com/2021/12/13/diavol-ransomware/
+- https://forums.veeam.com/veeam-backup-replication-f2/recover-esxi-password-in-veeam-t34630.html

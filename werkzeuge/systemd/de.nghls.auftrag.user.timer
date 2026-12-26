@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Benutzer-Timer, alle 30 s.
+
+[Unit]
+Description=NGHLS Auftragsabholer alle 30 s
+
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=30s
+Unit=de.nghls.auftrag.service
+
+[Install]
+WantedBy=timers.target

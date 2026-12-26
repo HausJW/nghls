@@ -1,0 +1,23 @@
+id: sigma_059c5af9_5131_4d8d_92b2_de4ad6146712
+familie: extern
+title: LiveKD Driver Creation By Uncommon Process
+level: high
+weight: 20
+type: match
+source: host
+query: (target_filename:(C:\Windows\System32\drivers\LiveKdD.SYS)) AND NOT (((process:(*\livekd.exe) OR process:(*\livek64.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 059c5af9-5131-4d8d-92b2-de4ad6146712
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of the LiveKD driver by a process image other than "livekd.exe".
+references:
+- Internal Research

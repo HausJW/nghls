@@ -1,0 +1,29 @@
+id: sigma_f41dada5_3f56_4232_8503_3fb7f9cf2d60
+familie: extern
+title: ESXi Storage Information Discovery Via ESXCLI
+level: medium
+weight: 12
+mitre:
+- T1007
+- T1033
+- T1059.012
+type: match
+source: host
+query: ((process:(*/esxcli) AND command_line:(*storage*)) AND ((command_line:(* get*) OR command_line:(* list*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f41dada5-3f56-4232-8503-3fb7f9cf2d60
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Cedric Maurugeon
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "esxcli" command with the "storage" flag in order to retrieve information about the storage status and other related information. Seen used by malware such as DarkSide and LockBit.
+references:
+- https://www.trendmicro.com/en_us/research/21/e/darkside-linux-vms-targeted.html
+- https://www.trendmicro.com/en_us/research/22/a/analysis-and-Impact-of-lockbit-ransomwares-first-linux-and-vmware-esxi-variant.html
+- https://developer.broadcom.com/xapis/esxcli-command-reference/7.0.0/namespace/esxcli_storage.html

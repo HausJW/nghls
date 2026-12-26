@@ -1,0 +1,28 @@
+id: sigma_6f535e01_ca1f_40be_ab8d_45b19c0c8b7f
+familie: extern
+title: Import LDAP Data Interchange Format File Via Ldifde.EXE
+level: medium
+weight: 12
+mitre:
+- T1105
+- T1218
+type: match
+source: host
+query: (((process:(*\ldifde.exe) OR file_name_original:(ldifde.exe))) AND ((command_line:(*-i*) AND command_line:(*-f*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6f535e01-ca1f-40be-ab8d-45b19c0c8b7f
+sigma_commit: 97a340d
+author: '@gott_cyber'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "Ldifde.exe" with the import flag "-i". The can be abused to include HTTP-based arguments which will allow the arbitrary download of files from a remote server.
+references:
+- https://twitter.com/0gtweet/status/1564968845726580736
+- https://strontic.github.io/xcyclopedia/library/ldifde.exe-979DE101F5059CEC1D2C56967CA2BAC0.html
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731033(v=ws.11)

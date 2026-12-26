@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.assistant') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<section class="card">
+  <div class="assistent-kopf">
+    <img src="/static/frei-240.png" alt="" width="64" height="64" class="assistent-bild">
+    <h2>{{ t('nav.assistant') }}</h2>
+  </div>
+
+  {% if status.cloud_erlaubt %}
+  <div class="warn-box">{{ t('assistant.cloud') }}</div>
+  {% endif %}
+
+  <p class="hint">{{ t('assistant.hint') }}</p>
+
+  <p class="small muted">
+    {{ t('assistant.model') }}: <code>{{ status.modell or '-' }}</code>
+    {% if status.nutzbar %}<span class="lvl lvl-ok">{{ t('assistant.active') }}</span>
+    {% else %}<span class="lvl lvl-warn">{{ t('assistant.rule_mode') }}</span> - {{ status.grund }}{% endif %}
+    {% if status.base %}· {{ t('assistant.available_on', base=status.base,
+      models=(status.verfuegbar|join(', ') if status.verfuegbar else '-')) }}{% endif %}
+  </p>
+
+  <form method="post" action="/assistant" class="assist-form">
+    <input type="text" name="frage" value="{{ frage or '' }}" autofocus
+           placeholder="{{ t('assistant.placeholder') }}">
+    <button type="submit">{{ t('assistant.ask') }}</button>
+  </form>
+
+  <div class="assist-examples">
+    <form method="post" action="/assistant"><input type="hidden" name="frage" value="Was ist heute neu?"><button type="submit" class="btn-sm">{{ t('assistant.examples.new') }}</button></form>
+    <form method="post" action="/assistant"><input type="hidden" name="frage" value="Warum dieser Alarm? 192.0.2.20"><button type="submit" class="btn-sm">{{ t('assistant.examples.why') }}</button></form>
+    <form method="post" action="/assistant"><input type="hidden" name="frage" value="Was macht 192.0.2.20 nachts?"><button type="submit" class="btn-sm">{{ t('assistant.examples.night') }}</button></form>
+  </div>
+</section>
+
+{% if r %}
+<section class="card">
+  <h2>{{ t('assistant.answer') }}</h2>
+  <p class="answer">{{ r.antwort }}</p>
+  <p class="hint">
+    {{ t('assistant.question', q=r.frage, seconds=r.dauer_s) }} ·
+    {% if r.modus == 'modell' %}{{ t('assistant.mode.model') }} <code>{{ r.modell }}</code>{% else %}{{ t('assistant.mode.rules') }}{% endif %}
+    {% if r.grund %}· {{ r.grund }}{% endif %}
+  </p>
+
+  <h3>{{ t('assistant.evidence') }}</h3>
+  {% if r.belege %}
+  <table class="compact belege">
+    <thead><tr><th>{{ t('assistant.col.tool') }}</th><th>{{ t('assistant.col.params') }}</th><th>{{ t('assistant.col.query') }}</th><th>{{ t('assistant.col.result') }}</th></tr></thead>
+    <tbody>
+    {% for b in r.belege %}
+      <tr>
+        <td><span class="rule-tag">{{ b.werkzeug }}</span></td>
+        <td class="small muted">
+          {% for k, v in b.parameter.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}
+        </td>
+        <td class="small"><code>{{ b.abfrage }}</code></td>
+        <td class="small">{{ b.ergebnis }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('assistant.no_evidence') }}</p>
+  {% endif %}
+
+  {% if r.datenlage %}
+  <h3>{{ t('assistant.data_state') }}</h3>
+  <ul class="small datenlage">
+    {% for z in r.datenlage %}<li>{{ z }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if verlauf %}
+<section class="card">
+  <h2>{{ t('assistant.session_history') }}</h2>
+  <ul class="feed">
+    {% for v in verlauf %}
+    <li>
+      <span class="muted small">{{ v.ts }}</span>
+      <span>{{ v.frage }}</span>
+      <span class="feed-time">{{ t('assistant.history_mode.model') if v.modus == 'modell' else t('assistant.history_mode.rules') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint">{{ t('assistant.storage_hint') }}</p>
+</section>
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

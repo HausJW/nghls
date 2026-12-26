@@ -1,0 +1,26 @@
+id: sigma_03f4ca17_de95_428d_a75a_4ee78b047256
+familie: extern
+title: HackTool - Impacket File Indicators
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (target_filename:/\\sessionresume_[a-zA-Z]{8}$/)
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 03f4ca17-de95-428d-a75a-4ee78b047256
+sigma_commit: 97a340d
+author: The DFIR Report, IrishDeath
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file creation events with filename patterns used by Impacket.
+references:
+- https://thedfirreport.com/2025/05/19/another-confluence-bites-the-dust-falling-to-elpaco-team-ransomware/
+- https://github.com/fortra/impacket

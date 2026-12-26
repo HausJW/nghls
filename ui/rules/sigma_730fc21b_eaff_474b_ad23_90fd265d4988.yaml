@@ -1,0 +1,26 @@
+id: sigma_730fc21b_eaff_474b_ad23_90fd265d4988
+familie: extern
+title: Psexec Execution
+level: medium
+weight: 12
+mitre:
+- T1021
+- T1569
+type: match
+source: host
+query: ((process:(*\psexec.exe) OR file_name_original:(psexec.c)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 730fc21b-eaff-474b-ad23-90fd265d4988
+sigma_commit: 97a340d
+author: omkar72
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects user accept agreement execution in psexec commandline
+references:
+- https://www.fireeye.com/blog/threat-research/2020/10/kegtap-and-singlemalt-with-a-ransomware-chaser.html

@@ -1,0 +1,26 @@
+id: sigma_0e4164da_94bc_450d_a7be_a4b176179f1f
+familie: extern
+title: Firewall Configuration Discovery Via Netsh.EXE
+level: low
+weight: 5
+mitre:
+- T1016
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND ((command_line:(*netsh*) AND command_line:(*show *) AND command_line:(*firewall *)) AND (command_line:(*config *) OR command_line:(*state *) OR command_line:(*rule *) OR command_line:(*name=all*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0e4164da-94bc-450d-a7be-a4b176179f1f
+sigma_commit: 97a340d
+author: frack113, Christopher Peacock '@securepeacock', SCYTHE '@scythe_io'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may look for details about the network configuration and settings of systems they access or through information discovery of remote systems
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1016/T1016.md#atomic-test-2---list-windows-firewall-rules
+- https://ss64.com/nt/netsh.html

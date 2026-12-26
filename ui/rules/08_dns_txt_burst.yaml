@@ -1,0 +1,14 @@
+id: dns_txt_burst
+familie: netz
+title: Viele TXT-Abfragen
+level: info
+weight: 5
+type: threshold
+mitre: [T1071.004]
+source: dns
+window: 5m
+count_min: 20
+group_by: [asset_id]
+when:
+  qtype: TXT
+text: "{n} TXT-Abfragen von {asset} in {window} - meist Telemetrie, manchmal ein Auslesekanal"

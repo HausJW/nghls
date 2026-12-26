@@ -1,0 +1,16 @@
+id: new_domain
+familie: netz
+title: Erstmaliger Aufruf einer Domain
+level: info
+weight: 3
+type: threshold
+mitre: [T1071.004]
+source: dns
+window: 15m
+count_min: 1
+group_by: [asset_id, domain]
+when:
+  first_seen_days: 7
+text: "{asset} fragt {domain} zum ersten Mal seit 7 Tagen an"
+# Allowlist: grosse Anbieter und CDNs werden nicht gemeldet - deren
+# Domains wechseln taeglich. Liste in findings._ERLAUBTE_ENDUNGEN.

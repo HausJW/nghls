@@ -1,0 +1,27 @@
+id: sigma_95022b85_ff2a_49fa_939a_d7b8f56eeb9b
+familie: extern
+title: HackTool - RedMimicry Winnti Playbook Execution
+level: high
+weight: 20
+mitre:
+- T1059.003
+- T1106
+- T1218.011
+type: match
+source: host
+query: ((process:(*\rundll32.exe) OR process:(*\cmd.exe)) AND (command_line:(*gthread-3.6.dll*) OR command_line:(*\Windows\Temp\tmp.bat*) OR command_line:(*sigcmm-2.4.dll*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 95022b85-ff2a-49fa-939a-d7b8f56eeb9b
+sigma_commit: 97a340d
+author: Alexander Rausch
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects actions caused by the RedMimicry Winnti playbook a automated breach emulations utility
+references:
+- https://web.archive.org/web/20240222070028/https://redmimicry.com/posts/redmimicry-winnti/

@@ -1,0 +1,23 @@
+id: sigma_40aa399c_7b02_4715_8e5f_73572b493f33
+familie: extern
+title: Suspicious File Download From IP Via Wget.EXE - Paths
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\wget.exe) OR file_name_original:(wget.exe))) AND (command_line:/:\/\/[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/) AND (command_line:(*http*)) AND ((command_line:/\s-O\s/ OR command_line:(*--output-document*))) AND (((command_line:(*:\PerfLogs\*) OR command_line:(*:\Temp\*) OR command_line:(*:\Users\Public\*) OR command_line:(*:\Windows\Help\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*\Temporary Internet*)) OR (command_line:(*:\Users\*) AND command_line:(*\Favorites\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Favourites\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Contacts\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Pictures\*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 40aa399c-7b02-4715-8e5f-73572b493f33
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious file downloads directly from IP addresses and stored in suspicious locations using Wget.exe
+references:
+- https://www.gnu.org/software/wget/manual/wget.html

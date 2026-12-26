@@ -1,0 +1,28 @@
+id: sigma_78a80655_a51e_4669_bc6b_e9d206a462ee
+familie: extern
+title: Install Root Certificate
+level: low
+weight: 5
+mitre:
+- T1553.004
+type: match
+source: host
+query: ((command_line:(*/update-ca-certificates*) OR command_line:(*/update-ca-trust*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 78a80655-a51e-4669-bc6b-e9d206a462ee
+sigma_commit: 97a340d
+author: Ömer Günal, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects installation of new certificate on the system which attackers may use to avoid warnings when connecting to controlled web servers or C2s
+references:
+- https://web.archive.org/web/20211206180016/https://blog.trendmicro.com/trendlabs-security-intelligence/finding-holes-operation-emmental/
+- https://www.kaspersky.com/blog/lenovo-pc-with-adware-superfish-preinstalled/
+- https://www.cisa.gov/news-events/alerts/2015/02/20/lenovo-superfish-adware-vulnerable-https-spoofing
+- https://capec.mitre.org/data/definitions/479.html

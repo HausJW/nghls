@@ -1,0 +1,26 @@
+id: sigma_75d0a94e_6252_448d_a7be_d953dff527bb
+familie: extern
+title: Remote XSL Execution Via Msxsl.EXE
+level: high
+weight: 20
+mitre:
+- T1220
+type: match
+source: host
+query: (process:(*\msxsl.exe) AND command_line:(*http*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 75d0a94e-6252-448d-a7be-d953dff527bb
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the "msxsl" binary with an "http" keyword in the command line. This might indicate a potential remote execution of XSL files.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1220/T1220.md
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Msxsl/

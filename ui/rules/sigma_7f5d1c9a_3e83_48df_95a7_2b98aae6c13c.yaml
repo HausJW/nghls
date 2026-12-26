@@ -1,0 +1,26 @@
+id: sigma_7f5d1c9a_3e83_48df_95a7_2b98aae6c13c
+familie: extern
+title: Potential Provlaunch.EXE Binary Proxy Execution Abuse
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (parent_process:(*\provlaunch.exe)) AND NOT ((((process:(*\calc.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\notepad.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)) OR (process:(*:\PerfLogs\*) OR process:(*:\Temp\*) OR process:(*:\Users\Public\*) OR process:(*\AppData\Temp\*) OR process:(*\Windows\System32\Tasks\*) OR process:(*\Windows\Tasks\*) OR process:(*\Windows\Temp\*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7f5d1c9a-3e83-48df-95a7-2b98aae6c13c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects child processes of "provlaunch.exe" which might indicate potential abuse to proxy execution.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Provlaunch/
+- https://twitter.com/0gtweet/status/1674399582162153472

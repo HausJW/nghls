@@ -1,0 +1,25 @@
+id: sigma_92a974db_ab84_457f_9ec0_55db83d7a825
+familie: extern
+title: Potential AMSI Bypass Using NULL Bits
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: ((command_line:(*if(0){{{0}}}' -f $(0 -as [char]) +*) OR command_line:(*#<NULL>*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 92a974db-ab84-457f-9ec0-55db83d7a825
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of special strings/null bits in order to potentially bypass AMSI functionalities
+references:
+- https://github.com/r00t-3xp10it/hacking-material-books/blob/43cb1e1932c16ff1f58b755bc9ab6b096046853f/obfuscation/simple_obfuscation.md#amsi-bypass-using-null-bits-satoshi

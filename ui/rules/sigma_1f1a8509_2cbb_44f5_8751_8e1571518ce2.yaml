@@ -1,0 +1,25 @@
+id: sigma_1f1a8509_2cbb_44f5_8751_8e1571518ce2
+familie: extern
+title: Suspicious Splwow64 Without Params
+level: high
+weight: 20
+mitre:
+- T1202
+type: match
+source: host
+query: (process:(*\splwow64.exe) AND command_line:(*splwow64.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1f1a8509-2cbb-44f5-8751-8e1571518ce2
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Splwow64.exe process without any command line parameters
+references:
+- https://twitter.com/sbousseaden/status/1429401053229891590?s=12

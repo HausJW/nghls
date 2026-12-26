@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ fall.title }} - {{ t('nav.cases') }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+</head>
+<body>
+{% include "_nav.html" %}
+<main>
+  <p><a href="/faelle" class="back">{{ t('case.back') }}</a></p>
+
+  <section class="card">
+    <h2>
+      <span class="sev sev-{{ fall.severity }}">{{ t('sev.' ~ fall.severity, default=fall.severity) }}</span>
+      {{ fall.title }}
+    </h2>
+    <p class="hint">
+      {{ fall.asset_count }} {{ t('nav.assets') }} ·
+      {{ fall.count }} {{ t('nav.alerts') }} ·
+      {{ t('case.status.' ~ fall.status, default=fall.status) }}
+      {% if fall.owner %} · {{ fall.owner }}{% endif %}
+    </p>
+    <table class="kv">
+      <tr><th>{{ t('case.first_seen') }}</th><td>{{ (fall.first_seen or '')[:16] | replace('T', ' ') }}</td></tr>
+      <tr><th>{{ t('case.last_seen') }}</th><td>{{ (fall.last_seen or '')[:16] | replace('T', ' ') }}</td></tr>
+      {% if fall.family %}<tr><th>{{ t('case.family') }}</th><td>{{ fall.family }}</td></tr>{% endif %}
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>{{ t('case.work') }}</h2>
+    <form method="post" action="/faelle/{{ fall.fall_id }}/status" class="actions">
+      <select name="status">
+        {% for s in statuswahl %}
+        <option value="{{ s }}" {{ 'selected' if fall.status == s else '' }}>{{ t('case.status.' ~ s, default=s) }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="owner" value="{{ fall.owner or '' }}" placeholder="{{ t('case.owner') }}">
+      <input type="text" name="conclusion" value="{{ fall.conclusion or '' }}" placeholder="{{ t('case.conclusion') }}">
+      <button type="submit" class="btn-sm">{{ t('common.save') }}</button>
+    </form>
+    {% if fall.conclusion %}
+    <p class="hint"><strong>{{ t('case.conclusion') }}:</strong> {{ fall.conclusion }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{{ t('case.notes') }}</h2>
+    <form method="post" action="/faelle/{{ fall.fall_id }}/note" class="actions">
+      <input type="text" name="text" placeholder="{{ t('case.note_ph') }}" required>
+      <button type="submit" class="btn-sm">{{ t('case.add_note') }}</button>
+    </form>
+    {% if fall.notes %}
+    <ul class="small">
+      {% for n in fall.notes %}
+      <li><span class="muted">{{ n.ts }} · {{ n.von }}</span> - {{ n.text }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">{{ t('case.no_notes') }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{{ t('nav.alerts') }}</h2>
+    {% if alarm_gesamt and alarm_gesamt > alarme|length %}
+    {# Die Kuerzung ist sichtbar, nicht still. #}
+
+    <p class="hint">{{ alarme|length }} von {{ alarm_gesamt }} Alarmen
+      (gekürzt).</p>
+    {% endif %}
+    {% if alarme %}
+    <table class="compact">
+      <thead><tr><th>{{ t('common.time') }}</th><th>{{ t('common.asset') }}</th><th>{{ t('alert_d.event') }}</th><th></th></tr></thead>
+      <tbody>
+      {% for a in alarme %}
+        <tr>
+          <td class="small muted">{{ (a['@timestamp'] or '')[:16] | replace('T', ' ') }}</td>
+          <td><a href="/assets/{{ a.asset_ip }}">{{ a.asset_name or a.asset_ip }}</a></td>
+          <td class="small">{{ (a.title or a.text or '')|text_en }}</td>
+          <td><a class="btn-sm" href="/alerts/{{ a._id }}">{{ t('case.open') }}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">{{ t('case.no_alerts') }}</p>
+    {% endif %}
+  </section>
+</main>
+{% include "_footer.html" %}
+</body>
+</html>

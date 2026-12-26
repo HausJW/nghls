@@ -1,0 +1,27 @@
+id: sigma_74a2b202_73e0_4693_9a3a_9d36146d0775
+familie: extern
+title: Remote Access Tool - MeshAgent Command Execution via MeshCentral
+level: medium
+weight: 12
+mitre:
+- T1219.002
+type: match
+source: host
+query: (parent_process:(*\meshagent.exe) AND (process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 74a2b202-73e0-4693-9a3a-9d36146d0775
+sigma_commit: 97a340d
+author: '@Kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of MeshAgent to execute commands on the target host, particularly when threat actors might abuse it to execute commands directly. MeshAgent can execute commands on the target host by leveraging win-console to obscure their activities and win-dispatcher to run malicious code through IPC with child processes.
+references:
+- https://github.com/Ylianst/MeshAgent
+- https://github.com/Ylianst/MeshAgent/blob/52cf129ca43d64743181fbaf940e0b4ddb542a37/modules/win-dispatcher.js#L173
+- https://github.com/Ylianst/MeshAgent/blob/52cf129ca43d64743181fbaf940e0b4ddb542a37/modules/win-info.js#L55

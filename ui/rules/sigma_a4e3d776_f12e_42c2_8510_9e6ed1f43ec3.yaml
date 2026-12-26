@@ -1,0 +1,25 @@
+id: sigma_a4e3d776_f12e_42c2_8510_9e6ed1f43ec3
+familie: extern
+title: Unusual Child Process of dns.exe
+level: high
+weight: 20
+mitre:
+- T1133
+type: match
+source: host
+query: (parent_process:(*\dns.exe)) AND NOT (process:(*\conhost.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a4e3d776-f12e-42c2-8510-9e6ed1f43ec3
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an unexpected process spawning from dns.exe which may indicate activity related to remote code execution or other forms of exploitation as seen in CVE-2020-1350 (SigRed)
+references:
+- https://www.elastic.co/guide/en/security/current/unusual-child-process-of-dns-exe.html

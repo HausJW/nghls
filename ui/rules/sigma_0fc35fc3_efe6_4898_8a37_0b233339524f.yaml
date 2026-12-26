@@ -1,0 +1,26 @@
+id: sigma_0fc35fc3_efe6_4898_8a37_0b233339524f
+familie: extern
+title: Suspicious ScreenSave Change by Reg.exe
+level: medium
+weight: 12
+mitre:
+- T1546.002
+type: match
+source: host
+query: (process:(*\reg.exe) AND (command_line:(*HKEY_CURRENT_USER\Control Panel\Desktop*) OR command_line:(*HKCU\Control Panel\Desktop*))) AND (((command_line:(*/v ScreenSaveActive*) AND command_line:(*/t REG_SZ*) AND command_line:(*/d 1*) AND command_line:(*/f*))) OR ((command_line:(*/v ScreenSaveTimeout*) AND command_line:(*/t REG_SZ*) AND command_line:(*/d *) AND command_line:(*/f*))) OR ((command_line:(*/v ScreenSaverIsSecure*) AND command_line:(*/t REG_SZ*) AND command_line:(*/d 0*) AND command_line:(*/f*))) OR ((command_line:(*/v SCRNSAVE.EXE*) AND command_line:(*/t REG_SZ*) AND command_line:(*/d *) AND command_line:(*.scr*) AND command_line:(*/f*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0fc35fc3-efe6-4898-8a37-0b233339524f
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may establish persistence by executing malicious content triggered by user inactivity. Screensavers are programs that execute after a configurable time of user inactivity and consist of Portable Executable (PE) files with a .scr file extension
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1546.002/T1546.002.md
+- https://www.welivesecurity.com/wp-content/uploads/2017/08/eset-gazer.pdf

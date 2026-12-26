@@ -1,0 +1,30 @@
+id: sigma_8a582fe2_0882_4b89_a82a_da6b2dc32937
+familie: extern
+title: Suspicious WmiPrvSE Child Process
+level: high
+weight: 20
+mitre:
+- T1047
+- T1204.002
+- T1218.010
+type: match
+source: host
+query: (parent_process:(*\wbem\WmiPrvSE.exe)) AND (((process:(*\certutil.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\msiexec.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\verclsid.exe) OR process:(*\wscript.exe))) OR (process:(*\cmd.exe) AND (command_line:(*cscript*) OR command_line:(*mshta*) OR command_line:(*powershell*) OR command_line:(*pwsh*) OR command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*wscript*)))) AND NOT ((process:(*\WerFault.exe)) OR (process:(*\WmiPrvSE.exe)) OR (process:(*\msiexec.exe) AND command_line:(*/i *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8a582fe2-0882-4b89-a82a-da6b2dc32937
+sigma_commit: 97a340d
+author: Vadim Khrykov (ThreatIntel), Cyb3rEng, Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious and uncommon child processes of WmiPrvSE
+references:
+- https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/
+- https://github.com/vadim-hunter/Detection-Ideas-Rules/blob/02bcbfc2bfb8b4da601bb30de0344ae453aa1afe/Threat%20Intelligence/The%20DFIR%20Report/20210329_Sodinokibi_(aka_REvil)_Ransomware.yaml
+- https://blog.osarmor.com/319/onenote-attachment-delivers-asyncrat-malware/
+- https://twitter.com/ForensicITGuy/status/1334734244120309760

@@ -1,0 +1,8 @@
+data/
+*.db
+.env
+ui-old/
+ui.bak*/
+__pycache__/
+*.pyc
+.git/

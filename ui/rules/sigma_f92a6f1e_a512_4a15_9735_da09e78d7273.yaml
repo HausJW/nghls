@@ -1,0 +1,24 @@
+id: sigma_f92a6f1e_a512_4a15_9735_da09e78d7273
+familie: extern
+title: GatherNetworkInfo.VBS Reconnaissance Script Output
+level: medium
+weight: 12
+type: match
+source: host
+query: (target_filename:(C:\Windows\System32\config*) AND (target_filename:(*\Hotfixinfo.txt) OR target_filename:(*\netiostate.txt) OR target_filename:(*\sysportslog.txt) OR target_filename:(*\VmSwitchLog.evtx)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f92a6f1e-a512-4a15-9735-da09e78d7273
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of files which are the results of executing the built-in reconnaissance script "C:\Windows\System32\gatherNetworkInfo.vbs".
+references:
+- https://posts.slayerlabs.com/living-off-the-land/#gathernetworkinfovbs
+- https://www.mandiant.com/resources/blog/trojanized-windows-installers-ukrainian-government

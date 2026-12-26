@@ -1,0 +1,27 @@
+id: sigma_455b9d50_15a1_4b99_853f_8d37655a4c1b
+familie: extern
+title: PUA - Suspicious ActiveDirectory Enumeration Via AdFind.EXE
+level: high
+weight: 20
+mitre:
+- T1087.002
+type: match
+source: host
+query: (((command_line:(*lockoutduration*) OR command_line:(*lockoutthreshold*) OR command_line:(*lockoutobservationwindow*) OR command_line:(*maxpwdage*) OR command_line:(*minpwdage*) OR command_line:(*minpwdlength*) OR command_line:(*pwdhistorylength*) OR command_line:(*pwdproperties*))) OR (command_line:(*-sc admincountdmp*)) OR (command_line:(*-sc exchaddresses*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 455b9d50-15a1-4b99-853f-8d37655a4c1b
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects active directory enumeration activity using known AdFind CLI flags
+references:
+- https://www.joeware.net/freetools/tools/adfind/
+- https://social.technet.microsoft.com/wiki/contents/articles/7535.adfind-command-examples.aspx
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1087.002/T1087.002.md

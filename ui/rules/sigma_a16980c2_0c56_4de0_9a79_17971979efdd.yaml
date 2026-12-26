@@ -1,0 +1,26 @@
+id: sigma_a16980c2_0c56_4de0_9a79_17971979efdd
+familie: extern
+title: Cmd.EXE Missing Space Characters Execution Anomaly
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: (((command_line:(*cmd.exe/c*) OR command_line:(*\cmd/c*) OR command_line:(*"cmd/c*) OR command_line:(*cmd.exe/k*) OR command_line:(*\cmd/k*) OR command_line:(*"cmd/k*) OR command_line:(*cmd.exe/r*) OR command_line:(*\cmd/r*) OR command_line:(*"cmd/r*))) OR ((command_line:(*/cwhoami*) OR command_line:(*/cpowershell*) OR command_line:(*/cschtasks*) OR command_line:(*/cbitsadmin*) OR command_line:(*/ccertutil*) OR command_line:(*/kwhoami*) OR command_line:(*/kpowershell*) OR command_line:(*/kschtasks*) OR command_line:(*/kbitsadmin*) OR command_line:(*/kcertutil*))) OR ((command_line:(*cmd.exe /c*) OR command_line:(*cmd /c*) OR command_line:(*cmd.exe /k*) OR command_line:(*cmd /k*) OR command_line:(*cmd.exe /r*) OR command_line:(*cmd /r*)))) AND NOT (((command_line:(*cmd.exe /c *) OR command_line:(*cmd /c *) OR command_line:(*cmd.exe /k *) OR command_line:(*cmd /k *) OR command_line:(*cmd.exe /r *) OR command_line:(*cmd /r *))) OR ((command_line:(*AppData\Local\Programs\Microsoft VS Code\resources\app\node_modules*) OR command_line:(*cmd.exe/c .) OR command_line:(cmd.exe /c) OR command_line:(cmd /c))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a16980c2-0c56-4de0-9a79-17971979efdd
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Windows command lines that miss a space before or after the /c flag when running a command using the cmd.exe. This could be a sign of obfuscation of a fat finger problem (typo by the developer).
+references:
+- https://twitter.com/cyb3rops/status/1562072617552678912
+- https://ss64.com/nt/cmd.html

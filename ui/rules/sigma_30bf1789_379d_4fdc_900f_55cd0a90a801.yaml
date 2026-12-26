@@ -1,0 +1,27 @@
+id: sigma_30bf1789_379d_4fdc_900f_55cd0a90a801
+familie: extern
+title: Visual Studio Code Tunnel Service Installation
+level: medium
+weight: 12
+mitre:
+- T1071.001
+type: match
+source: host
+query: ((command_line:(*tunnel *) AND command_line:(*service*) AND command_line:(*internal-run*) AND command_line:(*tunnel-service.log*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 30bf1789-379d-4fdc-900f-55cd0a90a801
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the installation of VsCode tunnel (code-tunnel) as a service.
+references:
+- https://ipfyx.fr/post/visual-studio-code-tunnel/
+- https://badoption.eu/blog/2023/01/31/code_c2.html
+- https://code.visualstudio.com/docs/remote/tunnels

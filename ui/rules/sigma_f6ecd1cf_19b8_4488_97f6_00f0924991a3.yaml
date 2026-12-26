@@ -1,0 +1,26 @@
+id: sigma_f6ecd1cf_19b8_4488_97f6_00f0924991a3
+familie: extern
+title: PUA - Nmap/Zenmap Execution
+level: medium
+weight: 12
+mitre:
+- T1046
+type: match
+source: host
+query: (((process:(*\nmap.exe) OR process:(*\zenmap.exe)) OR (file_name_original:(nmap.exe) OR file_name_original:(zenmap.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f6ecd1cf-19b8-4488-97f6-00f0924991a3
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of nmap/zenmap. Adversaries may attempt to get a listing of services running on remote hosts, including those that may be vulnerable to remote software exploitation
+references:
+- https://nmap.org/
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1046/T1046.md#atomic-test-3---port-scan-nmap-for-windows

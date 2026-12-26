@@ -1,0 +1,25 @@
+id: sigma_f0f7be61_9cf5_43be_9836_99d6ef448a18
+familie: extern
+title: Uninstall Crowdstrike Falcon Sensor
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((command_line:(*\WindowsSensor.exe*) AND command_line:(* /uninstall*) AND command_line:(* /quiet*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f0f7be61-9cf5-43be-9836-99d6ef448a18
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may disable security tools to avoid possible detection of their tools and activities by uninstalling Crowdstrike Falcon
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.001/T1562.001.md

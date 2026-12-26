@@ -1,0 +1,25 @@
+id: sigma_3d48c9d3_1aa6_418d_98d3_8fd3c01a564e
+familie: extern
+title: Potential Mftrace.EXE Abuse
+level: medium
+weight: 12
+mitre:
+- T1127
+type: match
+source: host
+query: (parent_process:(*\mftrace.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3d48c9d3-1aa6-418d-98d3-8fd3c01a564e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects child processes of the "Trace log generation tool for Media Foundation Tools" (Mftrace.exe) which can abused to execute arbitrary binaries.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Mftrace/

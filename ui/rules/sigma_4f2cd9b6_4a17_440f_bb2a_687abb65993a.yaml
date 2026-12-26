@@ -1,0 +1,25 @@
+id: sigma_4f2cd9b6_4a17_440f_bb2a_687abb65993a
+familie: extern
+title: Uncommon AddinUtil.EXE CommandLine Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\addinutil.exe) OR file_name_original:(AddInUtil.exe))) AND ((command_line:(*-AddInRoot:*) OR command_line:(*-PipelineRoot:*)))) AND NOT (((command_line:(*-AddInRoot:"C:\Program Files (x86)\Common Files\Microsoft Shared\VSTA*) OR command_line:(*-AddInRoot:C:\Program Files (x86)\Common Files\Microsoft Shared\VSTA*) OR command_line:(*-PipelineRoot:"C:\Program Files (x86)\Common Files\Microsoft Shared\VSTA*) OR command_line:(*-PipelineRoot:C:\Program Files (x86)\Common Files\Microsoft Shared\VSTA*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4f2cd9b6-4a17-440f-bb2a-687abb65993a
+sigma_commit: 97a340d
+author: Michael McKinley (@McKinleyMike), Tony Latteri (@TheLatteri)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the Add-In deployment cache updating utility (AddInutil.exe) with uncommon Addinroot or Pipelineroot paths. An adversary may execute AddinUtil.exe with uncommon Addinroot/Pipelineroot paths that point to the adversaries Addins.Store payload.
+references:
+- https://www.blue-prints.blog/content/blog/posts/lolbin/addinutil-lolbas.html

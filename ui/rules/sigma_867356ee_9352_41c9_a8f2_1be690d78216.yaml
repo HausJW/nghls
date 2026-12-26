@@ -1,0 +1,27 @@
+id: sigma_867356ee_9352_41c9_a8f2_1be690d78216
+familie: extern
+title: Potentially Suspicious Regsvr32 HTTP/FTP Pattern
+level: medium
+weight: 12
+mitre:
+- T1218.010
+type: match
+source: host
+query: (((process:(*\regsvr32.exe) OR file_name_original:(REGSVR32.EXE))) AND ((command_line:(* /i*) OR command_line:(* -i*))) AND ((command_line:(*ftp*) OR command_line:(*http*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 867356ee-9352-41c9-a8f2-1be690d78216
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects regsvr32 execution to download/install/register new DLLs that are hosted on Web or FTP servers.
+references:
+- https://twitter.com/mrd0x/status/1461041276514623491
+- https://twitter.com/tccontre18/status/1480950986650832903
+- https://lolbas-project.github.io/lolbas/Binaries/Regsvr32/

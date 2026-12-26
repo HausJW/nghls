@@ -1,0 +1,27 @@
+id: sigma_fb843269_508c_4b76_8b8d_88679db22ce7
+familie: extern
+title: Suspicious Execution of Powershell with Base64
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(* -e *) OR command_line:(* -en *) OR command_line:(* -enc *) OR command_line:(* -enco*) OR command_line:(* -ec *))) AND NOT ((command_line:(* -Encoding *)) OR ((parent_process:(*C:\Packages\Plugins\Microsoft.GuestConfiguration.ConfigurationforWindows\*) OR parent_process:(*\gc_worker.exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fb843269-508c-4b76-8b8d-88679db22ce7
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Commandline to launch powershell with a base64 payload
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1059.001/T1059.001.md#atomic-test-20---powershell-invoke-known-malicious-cmdlets
+- https://unit42.paloaltonetworks.com/unit42-pulling-back-the-curtains-on-encodedcommand-powershell-attacks/
+- https://mikefrobbins.com/2017/06/15/simple-obfuscation-with-powershell-using-base64-encoding/

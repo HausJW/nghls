@@ -1,0 +1,17 @@
+id: neues_geraet_aussen
+familie: netz
+title: Neues Gerät spricht sofort nach außen
+level: medium
+weight: 12
+type: threshold
+source: syslog
+window: 24h
+mitre: [T1071, T1200]
+# Die Reihenfolge ist der Punkt: erst der erste DHCP-Lease fuer diese MAC,
+# dann binnen 30 Minuten ein Ziel ausserhalb, das im Netz noch nie gesehen
+# wurde. Ein neues Telefon, das mit Apple spricht, faellt damit nicht auf.
+when:
+  within_minutes: 30
+  count_min: 1
+max_per_day: 1
+text: "{asset} ist neu im Netz ({domain}) und hat sofort {dst_ip}:{dst_port} angesprochen - dieses Ziel war hier noch nie zu sehen"

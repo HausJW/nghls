@@ -1,0 +1,28 @@
+id: sigma_4ac47ed3_44c2_4b1f_9d51_bf46e8914126
+familie: extern
+title: TrustedPath UAC Bypass Pattern
+level: high
+weight: 25
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((process:(*C:\Windows \System32\*) OR process:(*C:\Windows \SysWOW64\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4ac47ed3-44c2-4b1f-9d51-bf46e8914126
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects indicators of a UAC bypass method by mocking directories
+references:
+- https://medium.com/tenable-techblog/uac-bypass-by-mocking-trusted-directories-24a96675f6e
+- https://www.wietzebeukema.nl/blog/hijacking-dlls-in-windows
+- https://github.com/netero1010/TrustedPath-UACBypass-BOF
+- https://x.com/Wietze/status/1933495426952421843

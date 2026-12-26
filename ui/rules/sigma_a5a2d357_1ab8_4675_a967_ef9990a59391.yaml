@@ -1,0 +1,29 @@
+id: sigma_a5a2d357_1ab8_4675_a967_ef9990a59391
+familie: extern
+title: LSASS Process Memory Dump Files
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (((target_filename:(*\Andrew.dmp) OR target_filename:(*\Coredump.dmp) OR target_filename:(*\lsass.dmp) OR target_filename:(*\lsass.rar) OR target_filename:(*\lsass.zip) OR target_filename:(*\NotLSASS.zip) OR target_filename:(*\PPLBlade.dmp) OR target_filename:(*\rustive.dmp))) OR ((target_filename:(*\lsass_2*) OR target_filename:(*\lsassdmp*) OR target_filename:(*\lsassdump*))) OR ((target_filename:(*\lsass*) AND target_filename:(*.dmp*))) OR (target_filename:(*SQLDmpr*) AND target_filename:(*.mdmp)) OR ((target_filename:(*\nanodump*) OR target_filename:(*\proc_*)) AND target_filename:(*.dmp)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a5a2d357-1ab8-4675-a967-ef9990a59391
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of files with names used by different memory dumping tools to create a memory dump of the LSASS process memory, which contains user credentials.
+references:
+- https://www.google.com/search?q=procdump+lsass
+- https://medium.com/@markmotig/some-ways-to-dump-lsass-exe-c4a75fdc49bf
+- https://github.com/elastic/detection-rules/blob/c76a39796972ecde44cb1da6df47f1b6562c9770/rules/windows/credential_access_lsass_memdump_file_created.toml
+- https://web.archive.org/web/20240825073514/https://www.whiteoaksecurity.com/blog/attacks-defenses-dumping-lsass-no-mimikatz/
+- https://github.com/helpsystems/nanodump

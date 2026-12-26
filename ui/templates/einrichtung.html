@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einrichtung - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  /* Der Sprung zum Anker fuehrt sonst an der Meldung vorbei;
+     ein abgelehnter Login sieht dann aus wie "nichts passiert". */
+  .meldung-anker { position: sticky; top: 8px; z-index: 30; }
+  .meldung-anker .ok-box, .meldung-anker .warn-box {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  }
+</style>
+<link rel="icon" href="/static/affe.ico" sizes="any">
+{% if fenster|default(false) or request.query_params.get('fenster') == '1' %}
+<script>
+/* : Im Fenster fehlt die Navigation - und mit ihr das Theme-Skript.
+
+   Ohne das hier waere das Fenster immer dunkel. */
+(function () {
+  var g = null;
+  try { g = localStorage.getItem("ndr-theme"); } catch (e) {}
+  var t = g || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+{% endif %}
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+</head>
+{% set _fenster = request.query_params.get('fenster') == '1' %}
+<body class="{{ 'im-fenster' if _fenster else '' }}">
+
+{% if not _fenster %}{% include "_nav.html" %}{% endif %}
+{% if _fenster %}<style>
+  .im-fenster .sidebar{display:none}
+  .im-fenster main{margin-left:0;padding:14px}
+</style>{% endif %}
+
+<main>
+
+<section class="card" id="kopf">
+  <h1>Einrichtung</h1>
+  <p class="hint">Fünf Schritte, jeden kannst du überspringen. Nichts wird
+    gespeichert, ohne vorher geprüft zu sein.</p>
+  {% if msg_ok or msg_fehler %}
+  <div class="meldung-anker">
+    {% if msg_ok %}<div class="ok-box">{{ msg_ok }}</div>{% endif %}
+    {% if msg_fehler %}<div class="warn-box">{{ msg_fehler }}</div>{% endif %}
+  </div>
+  {% endif %}
+  <p><a class="btn-sm" href="/">Später - zur Übersicht</a></p>
+</section>
+
+<section class="card" id="willkommen">
+  <h2>1 · Willkommen</h2>
+  <p>NGHLS sammelt Syslog, Flows und DNS aus deinem Netz, bewertet sie und
+    zeigt dir, was zusammengehört. Alles läuft lokal; nichts geht nach aussen.</p>
+  <ul class="status-punkte">
+    <li class="{{ 'gut' if status.ui else 'schlecht' }}">
+      {{ '✓' if status.ui else '×' }} Oberfläche läuft (dieser Container)</li>
+    <li class="{{ 'gut' if status.os else 'schlecht' }}">
+      {{ '✓' if status.os else '×' }} OpenSearch antwortet</li>
+    <li class="{{ 'gut' if status.index else 'schlecht' }}">
+      {{ '✓' if status.index else '×' }} Index <code>ndr-assets</code> angelegt
+      <span class="muted small">(entsteht mit der ersten Discovery)</span></li>
+  </ul>
+  {% set m = modell_block %}
+  <div class="modell-block" id="modell">
+    {% if m.bereit %}
+    <p><strong>Assistent bereit:</strong> {{ m.status.modell }}
+      ({{ m.provider_label }})</p>
+    <p><a class="btn-sm" href="/einrichtung/assistent">Mit Assistent einrichten</a></p>
+    <details {% if m.aktion or m.modelle %}open{% endif %}>
+      <summary class="hint">Modell ändern</summary>
+    {% else %}
+    <p class="hint">Noch kein Modell verknüpft - das Formular führt dich auch
+      ohne durch.</p>
+    <h3>Einrichtung mit dem Assistenten</h3>
+    <p class="hint">Der Assistent führt dich durch die fünf Schritte und
+      beantwortet Fragen zu deinem Netz. Dafür braucht er ein Modell. Ohne
+      Modell macht das Formular dasselbe - nur ohne Rückfragen.</p>
+    <p><em>Für die Einrichtung mit dem Assistenten bitte hier ein Modell
+      verknüpfen.</em></p>
+    {% endif %}
+    {% if m.fehler %}<div class="warn-box">{{ m.fehler }}</div>{% endif %}
+    {% if m.modelle %}<div class="ok-box">geladen: {{ m.modelle|length }} Modelle.</div>{% endif %}
+    <form method="post" action="/einrichtung/modell" class="assistent-form">
+      <input type="hidden" name="token" value="{{ m.token }}">
+      <label>Anbieter
+        <select name="anbieter" id="einr-anbieter">
+          <option value="">wählen</option>
+          <option value="ollama" {% if m.provider == 'ollama' %}selected{% endif %}>Ollama (eigenes Netz)</option>
+          <option value="openai" {% if m.provider == 'openai' %}selected{% endif %}>OpenAI</option>
+          <option value="anthropic" {% if m.provider == 'anthropic' %}selected{% endif %}>Anthropic</option>
+          <option value="eigener" {% if m.provider == 'eigener' %}selected{% endif %}>Eigener / kompatibler Server</option>
+        </select>
+      </label>
+      <label>Adresse
+        <input name="basis" id="einr-basis" value="{{ m.basis }}"
+               placeholder="http://192.0.2.10:11434/v1">
+        <span class="small muted">Beispiel: http://192.0.2.10:11434/v1 -
+          im Container ist <code>localhost</code> der Container selbst,
+          dort also die Adresse des Rechners eintragen.</span>
+      </label>
+      <label>Modell
+        {% if m.modelle %}
+        <select name="modell_auswahl">
+          <option value="">aus der Liste</option>
+          {% for x in m.modelle %}
+          <option value="{{ x }}" {% if x == m.modell %}selected{% endif %}>{{ x }}</option>
+          {% endfor %}
+        </select>
+        <input name="modell_frei" placeholder="oder Name von Hand" value="">
+        {% else %}
+        <input name="modell_frei" value="{{ m.modell }}" placeholder="Modellname">
+        {% endif %}
+      </label>
+      <label>Schlüssel
+        <input type="password" name="api_key" autocomplete="off"
+               placeholder="{{ 'eingegeben - wird beim Verknüpfen gespeichert' if m.key_gemerkt else ('gesetzt - leer lassen zum Behalten' if m.key_gesetzt else 'optional, nur bei OpenAI oder Anthropic') }}">
+      </label>
+      <label class="assistent-check">
+        <input type="checkbox" name="erlauben" value="1" id="einr-cloud"
+               {% if m.erlaubt %}checked{% endif %}>
+        Cloud-Modelle erlauben
+      </label>
+      <div class="knopfreihe">
+        <button type="submit" name="aktion" value="modelle" class="btn-rand" formnovalidate>Modelle laden</button>
+        <button type="submit" name="aktion" value="verknuepfen"
+                class="btn-primary" {% if not m.modelle %}disabled{% endif %}>Modell verknüpfen</button>
+      </div>
+      <p class="hint" id="einr-cloud-hinweis" {% if not m.cloud %}hidden{% endif %}>
+        Diese Adresse liegt ausserhalb deines Netzes - jede Frage verlässt das
+        Haus.</p>
+      {% if not m.modelle %}
+      <p class="hint">erst Verbindung prüfen („Modelle laden“) - danach lässt
+        sich das Modell verknüpfen.</p>
+      {% endif %}
+    </form>
+    {% if m.bereit %}</details>{% endif %}
+  </div>
+  {% if status.os %}
+  <form method="post" action="/einrichtung/schritt/willkommen">
+    <button type="submit" class="btn-primary">Weiter zu den Quellen</button>
+  </form>
+  {% else %}
+  <div class="warn-box"><strong>OpenSearch antwortet nicht.</strong>
+    Ohne Speicher geht es nicht weiter. Der erste Start dauert 2-3 Minuten.</div>
+  {% endif %}
+</section>
+
+<section id="quellen">
+  <section class="card" id="quellen-kopf">
+    <h2>2 · Datenquellen</h2>
+    <p class="hint">Alle optional. Die Zugangsdaten liegen danach in
+      <code>config/quellen.env</code> (Rechte 0640) und werden hier nur als
+      „gesetzt“ angezeigt - nie im Klartext.</p>
+  </section>
+
+  {% set karten = [
+    ('adguard', 'AdGuard Home', [('url','Adresse','https://adguard.example:443'), ('user','Benutzer','')], 'pass', 'Passwort'),
+    ('pihole', 'Pi-hole (v6)', [('url','Adresse','http://192.0.2.19')], 'pass', 'Passwort'),
+    ('proxmox', 'Proxmox (optional)', [('url','Adresse','https://pve.example:8006')], 'token', 'API-Token'),
+    ('ha', 'Home Assistant (optional)', [('url','Adresse','http://homeassistant:8123')], 'token', 'Token'),
+    ('fritzbox', 'FRITZ!Box', [('url','Adresse','http://fritz.box'), ('user','Benutzer','')], 'pass', 'Passwort'),
+    ('unifi', 'UniFi Controller', [('url','Adresse','https://unifi.local:8443'), ('user','Benutzer',''), ('site','Site','default')], 'pass', 'Passwort'),
+    ('pbs', 'Proxmox Backup Server', [('url','Adresse','https://pbs.local:8007'),
+                                          ('ausnahmen','Absichtlich ohne Sicherung (VMIDs)','z. B. 113, 114')], 'token', 'API-Token'),
+    ('synology', 'Synology NAS', [('url','Adresse','https://dsm.local:5001'),
+                                  ('user','Benutzer','nghls')], 'pass', 'Passwort')
+  ] %}
+  {% for name, titel, felder, geheim, geheim_titel in karten %}
+  <section class="card" id="quelle-{{ name }}">
+    <h2>{{ titel }}
+      {% if q[name].gesetzt %}<span class="wizard-badge">eingerichtet</span>{% endif %}</h2>
+    {% if name in ('adguard', 'pihole', 'proxmox') %}
+    {# je Quellenart eine Liste statt eines Feldpaars. #}
+
+    <form method="post" action="/einrichtung/quelle/{{ name }}" class="quelle-form">
+      <input type="hidden" name="formular" value="1">
+      <div class="instanz-liste">
+        {% for z in q[name].instanzen %}
+        <div class="instanz-zeile">
+          <div class="instanz-kopf">{{ t('einrichtung.instanz', n=z.nr) }}</div>
+          <div class="instanz-felder">
+            {% for feld, label, platzhalter in felder %}
+            <label>{{ label }}
+              <input name="{{ feld }}_{{ z.nr }}" value="{{ z[feld] or '' }}"
+                     placeholder="{{ platzhalter }}">
+            </label>
+            {% endfor %}
+            {% set geheim_gesetzt = z.pass_gesetzt if geheim == 'pass' else z.key_gesetzt %}
+            <label>{{ geheim_titel }}
+              <input type="password" name="{{ geheim }}_{{ z.nr }}" autocomplete="off"
+                     placeholder="{{ 'gesetzt - leer lassen zum Behalten' if geheim_gesetzt else geheim_titel }}">
+            </label>
+          </div>
+          {% if z.fehler %}<p class="warn-box instanz-msg">{{ z.fehler }}</p>
+          {% elif z.ok_satz %}<p class="ok-box instanz-msg">{{ z.ok_satz }}</p>{% endif %}
+          <div class="knopfreihe instanz-knoepfe">
+            <button type="submit" name="aktion" value="pruefen_{{ z.nr }}" class="btn-sm">{{ t('einrichtung.instanz_pruefen') }}</button>
+            <button type="submit" name="aktion" value="entfernen_{{ z.nr }}" class="btn-sm">{{ t('einrichtung.instanz_entfernen') }}</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="knopfreihe">
+        {% if q[name].kann_hinzufuegen %}
+        <button type="submit" name="aktion" value="hinzufuegen" class="btn-sm">+ {{ t('einrichtung.instanz_hinzufuegen') }}</button>
+        {% endif %}
+        <button type="submit" name="aktion" value="speichern" class="btn-primary">{{ t('common.save') }}</button>
+      </div>
+    </form>
+    {% else %}
+    <form method="post" action="/einrichtung/quelle/{{ name }}" class="quelle-form">
+      <input type="hidden" name="formular" value="1">
+      {% for feld, label, platzhalter in felder %}
+      <label>{{ label }}
+        <input name="{{ feld }}" value="{{ q[name][feld] or '' }}"
+               placeholder="{{ platzhalter }}">
+      </label>
+      {% endfor %}
+      <label>{{ geheim_titel }}
+        <input type="password" name="{{ geheim }}" autocomplete="off"
+               placeholder="{{ 'gesetzt - leer lassen zum Behalten' if q[name].gesetzt else geheim_titel }}">
+      </label>
+
+      <div class="knopfreihe">
+        <button type="submit" name="aktion" value="pruefen" class="btn-sm">Verbindung prüfen</button>
+        <button type="submit" name="aktion" value="speichern" class="btn-primary">Speichern</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {# SSH-Zugang für Geräte ohne Agent. #}
+
+  <section class="card" id="quelle-ssh">
+    <h2>SSH-Zugang (Geräte ohne Agent)
+      {% if q['ssh'].gesetzt %}<span class="wizard-badge">eingerichtet</span>{% endif %}</h2>
+    <p class="hint">Host, Port, Benutzer und entweder Schlüsseldatei (bevorzugt)
+      oder Kennwort. Das Kennwort wird nie im Klartext angezeigt. Root-Freigabe
+      nur für <code>mitigations</code> und <code>sshd_config</code>.</p>
+    <form method="post" action="/einrichtung/quelle/ssh" class="quelle-form">
+      <input type="hidden" name="formular" value="1">
+      <label>Host
+        <input name="url" value="{{ q['ssh'].url or '' }}" placeholder="192.0.2.10"
+               autocomplete="off" spellcheck="false">
+      </label>
+      <label>Port
+        <input name="port" value="{{ q['ssh'].port or '22' }}" placeholder="22"
+               inputmode="numeric">
+      </label>
+      <label>Benutzer
+        <input name="user" value="{{ q['ssh'].user or '' }}" placeholder="z. B. pihole"
+               autocomplete="off" spellcheck="false">
+      </label>
+      <label>Schlüsseldatei (bevorzugt)
+        <input name="key" value="{{ q['ssh'].key or '' }}"
+               placeholder="/pfad/zum/schluessel" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Kennwort
+        <input type="password" name="pass" value="" autocomplete="new-password"
+               placeholder="{{ 'gesetzt - leer lassen zum Behalten' if q['ssh'].pass_gesetzt else 'nur wenn kein Schlüssel' }}">
+      </label>
+      <label>Root-Freigabe
+        <select name="root">
+          <option value="nein" {% if (q['ssh'].root or 'nein') != 'ja' %}selected{% endif %}>nein</option>
+          <option value="ja" {% if q['ssh'].root == 'ja' %}selected{% endif %}>ja (nur mitigations/sshd_config)</option>
+        </select>
+      </label>
+      <div class="knopfreihe">
+        <button type="submit" name="aktion" value="speichern" class="btn-primary">Speichern</button>
+      </div>
+    </form>
+  </section>
+
+  <form method="post" action="/einrichtung/schritt/quellen">
+    <button type="submit" class="btn-sm">Ohne Quellen fortfahren</button>
+  </form>
+</section>
+
+<section class="card" id="netze">
+  <h2>3 · Netze und Scanner</h2>
+  <p class="hint">Welche Netze gehören dir? Vorschlag aus den bisher erkannten
+    Geräten, änderbar (eine Zeile je Netz).</p>
+  <form method="post" action="/einrichtung/netze">
+    <input type="hidden" name="formular" value="1">
+    <label class="feld">Netze
+      <textarea name="netze" rows="5">{{ e.netze_text }}</textarea>
+    </label>
+    {# B5: Beim ersten Start ist `ndr-assets` leer, also gibt es
+
+       keine Vorschlaege. Wer sein Netz kennt, tippt es ein. #}
+    <label class="feld">IoT-Netz
+      {% if iot_auswahl %}
+      <select name="iot">
+        <option value="">keines</option>
+        {% for n in iot_auswahl %}
+        <option value="{{ n }}" {% if e.iot == n %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+      {% else %}
+      <input type="text" name="iot" value="{{ e.iot or '' }}"
+             placeholder="z. B. 192.0.2.0/24">
+      <span class="hint">Noch keine Geräte im Bestand - daher keine
+        Vorschläge. Netz von Hand eintragen oder „keines" wählen.</span>
+      {% endif %}
+    </label>
+    <p class="hint">
+      <strong>Ohne Eintrag scannt NGHLS nichts.</strong> Aktuell für den Scanner
+      erlaubt: {{ erlaubnis.allow|length }} Einträge; gesperrt:
+      {{ erlaubnis.deny|length }} (gateway/NAS). Gesperrte Netze werden nicht
+      hinzugefügt.
+    </p>
+    <button type="submit" class="btn-primary">Netze speichern</button>
+  </form>
+</section>
+
+<section id="geraet">
+  <h2 class="abschnitt">4 · Ein Gerät anbinden</h2>
+  <div class="wizard-grid">
+    <section class="card">
+      <h3>Agent (empfohlen)</h3>
+      {% if befehl.verfuegbar %}
+      <p class="hint">Installieren:</p>
+      <pre class="befehl">{{ befehl.linux_install }}</pre>
+      <p class="hint">Danach Token und Adresse eintragen:</p>
+      <pre class="befehl">{{ befehl.linux }}</pre>
+      <p class="hint">Windows: Token in
+        <code>C:\ProgramData\nghls\ghls-token.txt</code>, dann das Paket
+        installieren.</p>
+      <pre class="befehl">{{ befehl.windows }}</pre>
+      <p><a class="btn-sm" href="{{ befehl.download }}">Windows-Paket herunterladen</a></p>
+      <p class="hint">macOS:</p>
+      <pre class="befehl">{{ befehl.macos_install }}</pre>
+      <p><a class="btn-sm" href="{{ befehl.macos_download }}">macOS-Paket herunterladen</a></p>
+      {% else %}
+      <p class="empty">{{ befehl.grund }}</p>
+      {% endif %}
+      <form method="post" action="/einrichtung/geraet">
+        <button type="submit" class="btn-sm">Status prüfen</button>
+      </form>
+      <p class="hint">
+        {% if agent.anzahl %}
+        <strong>{{ agent.anzahl }} Geräte</strong> melden sich mit Agent{% if agent.geraete %}:
+        {{ agent.geraete|join(', ') }}{% endif %}.
+        {% else %}Noch kein Gerät gemeldet.{% endif %}
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>Syslog / NetFlow</h3>
+      <p class="hint">Wenn du keine Software installieren willst:</p>
+      <p class="befehl-zeile"><strong>Syslog:</strong> UDP 5514</p>
+      <p class="befehl-zeile"><strong>NetFlow / IPFIX:</strong> UDP 2055</p>
+      <p class="hint">Testzeile von einem Linux-Rechner:</p>
+      <pre class="befehl">logger -n {{ request.url.hostname }} -P 5514 -d "nghls test"</pre>
+      <p class="hint">Die Zeile erscheint in <code>ndr-syslog</code> und in der
+        Übersicht unter den Ereignissen.</p>
+    </section>
+  </div>
+</section>
+
+<section class="card" id="fertig">
+  <h2>5 · Fertig</h2>
+  <ul class="status-punkte">
+    <li>Quellen: <strong>{{ zusammenfassung.quellen|join(', ') or 'keine' }}</strong></li>
+    <li>Netze: <strong>{{ zusammenfassung.netze|join(', ') or 'keine' }}</strong>
+      {% if zusammenfassung.iot %}· IoT: <strong>{{ zusammenfassung.iot }}</strong>{% endif %}</li>
+    <li>Geräte mit Agent: <strong>{{ zusammenfassung.geraete }}</strong></li>
+  </ul>
+  <div class="knopfreihe">
+    <form method="post" action="/einrichtung/fertig">
+      <button type="submit" class="btn-primary">Zur Übersicht</button>
+    </form>
+    <form method="post" action="/einrichtung/discovery">
+      <button type="submit" class="btn-sm">Discovery jetzt starten</button>
+    </form>
+    <form method="post" action="/einrichtung/erneut">
+      <button type="submit" class="btn-sm">Nochmal von vorn</button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+
+<script>
+(function () {
+  const presets = {
+    ollama: "http://localhost:11434/v1",
+    openai: "https://api.openai.com/v1",
+    anthropic: "https://api.anthropic.com/v1",
+    eigener: ""
+  };
+  const sel = document.getElementById("einr-anbieter");
+  const basis = document.getElementById("einr-basis");
+  const cloud = document.getElementById("einr-cloud");
+  const hinweis = document.getElementById("einr-cloud-hinweis");
+  if (!sel || !basis) return;
+  function privat(v) {
+    try {
+      const h = new URL(v).hostname;
+      if (h === "localhost" || h === "127.0.0.1" || h === "::1") return true;
+      if (/^10\./.test(h) || /^192\.168\./.test(h) || /^127\./.test(h)) return true;
+      if (/^172\.(1[6-9]|2[0-9]|3[01])\./.test(h)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function erkenne(mitHinweis) {
+    const v = basis.value.trim().replace(/\/+$/, "");
+    let treffer = null;
+    if (v && v.indexOf(":11434") >= 0) treffer = "ollama";
+    if (!treffer) {
+      treffer = Object.keys(presets).find(function (k) {
+        return presets[k] && presets[k] === v;
+      }) || null;
+    }
+    sel.value = v ? (treffer || "eigener") : "";
+    if (hinweis && mitHinweis) {
+      hinweis.hidden = !v || privat(v) || (cloud && cloud.checked);
+    }
+  }
+  sel.addEventListener("change", function () {
+    if (sel.value && presets[sel.value]) basis.value = presets[sel.value];
+    erkenne(true);
+  });
+  basis.addEventListener("input", function () { erkenne(true); });
+  if (cloud) cloud.addEventListener("change", function () { erkenne(true); });
+  erkenne(false);
+})();
+</script>
+
+</body>
+</html>

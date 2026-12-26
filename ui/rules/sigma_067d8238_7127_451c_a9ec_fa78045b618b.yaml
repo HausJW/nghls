@@ -1,0 +1,26 @@
+id: sigma_067d8238_7127_451c_a9ec_fa78045b618b
+familie: extern
+title: Linux Doas Tool Execution
+level: low
+weight: 5
+mitre:
+- T1548
+type: match
+source: host
+query: (process:(*/doas))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 067d8238-7127-451c-a9ec-fa78045b618b
+sigma_commit: 97a340d
+author: Sittikorn S, Teoderick Contreras
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the doas tool execution in linux host platform. This utility tool allow standard users to perform tasks as root, the same way sudo does.
+references:
+- https://research.splunk.com/endpoint/d5a62490-6e09-11ec-884e-acde48001122/
+- https://www.makeuseof.com/how-to-install-and-use-doas/

@@ -1,0 +1,37 @@
+<div class="kpis kpis-7">
+  <a class="kpi" href="/assets">
+    <span class="label">{{ t('index.kpi.assets') }}</span>
+    <span class="value">{{ ueberblick.assets_text }}</span>
+    <span class="sub">{{ t('index.kpi.assets_sub_full', asleep=ueberblick.assets_schlaeft_text, archived=ueberblick.assets_archiv_text, total=ueberblick.assets_gesamt_text) }}</span>
+  </a>
+  <a class="kpi" href="/system">
+    <span class="label">{{ t('index.kpi.events') }}</span>
+    <span class="value">{{ ueberblick.events_text }}</span>
+    <span class="sub">Syslog · Flow · DNS · Host</span>
+  </a>
+  <a class="kpi" href="/findings">
+    <span class="label">{{ t('index.kpi.rule_events') }}</span>
+    <span class="value">{{ ueberblick.findings_24h_text }}</span>
+    <span class="sub">{{ t('index.kpi.findings_open_of', n=ueberblick.findings_offen_text, total=ueberblick.findings_gesamt_text) }}</span>
+  </a>
+  <a class="kpi" href="/alerts">
+    <span class="label">{{ t('index.kpi.alerts') }}</span>
+    <span class="value">{{ ueberblick.cases_text }}</span>
+    <span class="sub">{{ t('index.kpi.alerts_sub', n=ueberblick.alerts_offen_text) }}</span>
+  </a>
+  <a class="kpi" href="/agent">
+    <span class="label">{{ t('index.kpi.agents') }}</span>
+    <span class="value">{{ ueberblick.agents_mit_text }}</span>
+    <span class="sub">{{ t('index.kpi.agents_sub', n=ueberblick.agents_ohne_text) }}</span>
+  </a>
+  <a class="kpi" href="/alerts">
+    <span class="label">{{ t('index.kpi.events_in_alerts') }}</span>
+    <span class="value">{{ ueberblick.alerts_offen_text }}</span>
+    <span class="sub">{% if ueberblick.alerts.critical %}{{ t('index.kpi.sev', high=ueberblick.alerts.high, critical=ueberblick.alerts.critical) }}{% else %}{{ t('index.kpi.sev_high', n=ueberblick.alerts.high) }}{% endif %}</span>
+  </a>
+  <a class="kpi" href="/system">
+    <span class="label">{{ t('index.kpi.sources_down') }}</span>
+    <span class="value">{{ ueberblick.sources_gestoert }}</span>
+    <span class="sub">{{ t('index.kpi.sources_sub', ok=ueberblick.sources.healthy, total=ueberblick.sources.total) }}</span>
+  </a>
+</div>

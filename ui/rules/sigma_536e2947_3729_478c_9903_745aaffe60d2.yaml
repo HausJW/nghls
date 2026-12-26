@@ -1,0 +1,23 @@
+id: sigma_536e2947_3729_478c_9903_745aaffe60d2
+familie: extern
+title: Suspicious PowerShell Invocations - Specific - ProcessCreation
+level: medium
+weight: 12
+type: match
+source: host
+query: (((command_line:(*-nop*) AND command_line:(* -w *) AND command_line:(*hidden*) AND command_line:(* -c *) AND command_line:(*[Convert]::FromBase64String*))) OR ((command_line:(* -w *) AND command_line:(*hidden*) AND command_line:(*-noni*) AND command_line:(*-nop*) AND command_line:(* -c *) AND command_line:(*iex*) AND command_line:(*New-Object*))) OR ((command_line:(* -w *) AND command_line:(*hidden*) AND command_line:(*-ep*) AND command_line:(*bypass*) AND command_line:(*-Enc*))) OR ((command_line:(*powershell*) AND command_line:(*reg*) AND command_line:(*add*) AND command_line:(*\software\*))) OR ((command_line:(*bypass*) AND command_line:(*-noprofile*) AND command_line:(*-windowstyle*) AND command_line:(*hidden*) AND command_line:(*new-object*) AND command_line:(*system.net.webclient*) AND command_line:(*.download*))) OR ((command_line:(*iex*) AND command_line:(*New-Object*) AND command_line:(*Net.WebClient*) AND command_line:(*.Download*)))) AND NOT (((command_line:(*(New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1*) OR command_line:(*Write-ChocolateyWarning*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 536e2947-3729-478c-9903-745aaffe60d2
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious PowerShell invocation command parameters
+references:
+- Internal Research

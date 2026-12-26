@@ -1,0 +1,25 @@
+id: sigma_21d856f9_9281_4ded_9377_51a1a6e2a432
+familie: extern
+title: Potential Persistence Via Logon Scripts - CommandLine
+level: high
+weight: 20
+mitre:
+- T1037.001
+type: match
+source: host
+query: (command_line:(*UserInitMprLogonScript*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 21d856f9-9281-4ded-9377-51a1a6e2a432
+sigma_commit: 97a340d
+author: Tom Ueltschi (@c_APT_ure)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the addition of a new LogonScript to the registry value "UserInitMprLogonScript" for potential persistence
+references:
+- https://cocomelonc.github.io/persistence/2022/12/09/malware-pers-20.html

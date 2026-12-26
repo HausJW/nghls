@@ -1,0 +1,25 @@
+id: sigma_f64e5c19_879c_4bae_b471_6d84c8339677
+familie: extern
+title: Webshell Tool Reconnaissance Activity
+level: high
+weight: 20
+mitre:
+- T1505.003
+type: match
+source: host
+query: (((parent_process:(*\caddy.exe) OR parent_process:(*\httpd.exe) OR parent_process:(*\nginx.exe) OR parent_process:(*\php-cgi.exe) OR parent_process:(*\w3wp.exe) OR parent_process:(*\ws_tomcatservice.exe))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (parent_process:(*-tomcat-*) OR parent_process:(*\tomcat*))) OR ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND (command_line:(*CATALINA_HOME*) OR command_line:(*catalina.jar*)))) AND ((command_line:(*perl --help*) OR command_line:(*perl -h*) OR command_line:(*python --help*) OR command_line:(*python -h*) OR command_line:(*python3 --help*) OR command_line:(*python3 -h*) OR command_line:(*wget --help*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f64e5c19-879c-4bae-b471-6d84c8339677
+sigma_commit: 97a340d
+author: Cian Heasley, Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects processes spawned from web servers (PHP, Tomcat, IIS, etc.) that perform reconnaissance looking for the existence of popular scripting tools (perl, python, wget) on the system via the help commands
+references:
+- https://ragged-lab.blogspot.com/2020/07/webshells-automating-reconnaissance.html

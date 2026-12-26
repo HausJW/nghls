@@ -1,0 +1,30 @@
+id: sigma_f3d39c45_de1a_4486_a687_ab126124f744
+familie: extern
+title: Sdiagnhost Calling Suspicious Child Process
+level: high
+weight: 20
+mitre:
+- T1036
+- T1218
+type: match
+source: host
+query: (parent_process:(*\sdiagnhost.exe) AND (process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\cmd.exe) OR process:(*\mshta.exe) OR process:(*\cscript.exe) OR process:(*\wscript.exe) OR process:(*\taskkill.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\calc.exe))) AND NOT ((process:(*\cmd.exe) AND command_line:(*bits*)) OR (process:(*\powershell.exe) AND (command_line:(*-noprofile -) OR command_line:(*-noprofile))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f3d39c45-de1a-4486-a687-ab126124f744
+sigma_commit: 97a340d
+author: Nextron Systems, @Kostastsale
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects sdiagnhost.exe calling a suspicious child process (e.g. used in exploits for Follina / CVE-2022-30190)
+references:
+- https://twitter.com/nao_sec/status/1530196847679401984
+- https://doublepulsar.com/follina-a-microsoft-office-code-execution-vulnerability-1a47fce5629e
+- https://app.any.run/tasks/713f05d2-fe78-4b9d-a744-f7c133e3fafb/
+- https://app.any.run/tasks/f420d295-0457-4e9b-9b9e-6732be227583/
+- https://app.any.run/tasks/c4117d9a-f463-461a-b90f-4cd258746798/

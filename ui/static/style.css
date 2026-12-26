@@ -1,0 +1,1755 @@
+:root{
+  --bg:#0c0f13; --card:#181d26; --border:#2b3240; --fg:#e8eaee;
+  --muted:#8b929e; --ok:#10b981; --warn:#f59e0b; --down:#dc2626;
+  --accent:#3b82f6;
+  --surface-2:#12141a; --hover:#1b1f27; --line:#1d212a;
+  --chip:#1f2530; --active:#1e2430;
+}
+
+:root[data-theme="light"]{
+  --bg:#f5f6f8; --card:#ffffff; --border:#dfe3ea; --fg:#151a21; --muted:#5b6472;
+  --surface-2:#eceff4; --hover:#eef1f6; --line:#e6e9ef; --chip:#e8ecf2;
+  --active:#dbe5f6; --ok:#0f9d63; --warn:#b7791f; --down:#c0392b; --accent:#2563eb;
+}
+/* Einzelne Bausteine, die im dunklen Entwurf helle Schrift auf dunklem Grund
+   haben, brauchen im hellen Modus eigene Werte - sonst ist der Text unsichtbar. */
+:root[data-theme="light"] .num{color:#39414e}
+:root[data-theme="light"] .bar.empty{background:#e4e8ee}
+:root[data-theme="light"] .role{background:#e6edf9; color:#3d5b84}
+:root[data-theme="light"] .rule-tag{background:#eef1f6; color:#48525f}
+:root[data-theme="light"] details.raw pre{color:#2a313a}
+:root[data-theme="light"] .warn-box{background:#fdf6e7; color:#7a5a12}
+:root[data-theme="light"] .ok-box{background:#eaf7f0; color:#1d6b48}
+:root[data-theme="light"] .why-box{background:#eef4fd}
+:root[data-theme="light"] .sources-pill.all-ok{border-color:#b9e4cd}
+:root[data-theme="light"] .sources-pill.degraded{border-color:#eed9b0}
+:root[data-theme="light"] .track-DNS{background:#e6eef8; color:#3b5f88}
+:root[data-theme="light"] .track-Flow{background:#e6f6ee; color:#1d6b48}
+:root[data-theme="light"] .track-Syslog{background:#efeaf7; color:#5b4782}
+/* Schwere-Plaketten: im dunklen Entwurf helle Schrift auf dunklem Grund,
+   im hellen Modus andersherum. */
+:root[data-theme="light"] .sev-high{background:#fbe3e3; color:#a92b23}
+:root[data-theme="light"] .sev-medium{background:#fbf0da; color:#8a5a12}
+:root[data-theme="light"] .sev-low{background:#f4f4d8; color:#6f6b1f}
+:root[data-theme="light"] .sev-info{background:#e3eefb; color:#2f5d8c}
+:root[data-theme="light"] .conf-none{background:#fbe3e3; color:#a92b23}
+:root[data-theme="light"] .conf-low{background:#fbf0da; color:#8a5a12}
+:root[data-theme="light"] .conf-medium{background:#e3eefb; color:#2f5d8c}
+:root[data-theme="light"] .conf-high{background:#e2f6ea; color:#1d6b48}
+:root[data-theme="light"] .conf-vorlaeufig{background:#ececf2; color:#5a5a6e}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+/* --- Gerüst: Seitenleiste links --- */
+.sidebar{
+  position:fixed; top:0; bottom:0; left:0; width:248px; z-index:10;
+  background:var(--surface-2); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; padding:16px 12px;
+}
+.brand{
+  display:flex; align-items:center; gap:8px; text-decoration:none;
+  color:var(--fg); font-weight:600; font-size:15px; letter-spacing:.2px;
+  padding:2px 8px;
+}
+.brand-sub{color:var(--muted); font-weight:400; font-size:12px}
+/* : Affe 120 px oben in der Seitenleiste; in der Topbar 40 px. */
+
+.brand .affe-kopf{display:block; width:120px; height:auto; margin:0 auto 14px;
+  border-radius:14px}
+.brand .brand-word{display:none}
+@media(max-width:860px){
+  .brand{display:flex; align-items:center; gap:10px; width:auto}
+  .brand .affe-kopf{width:40px; margin:0}
+  .brand .brand-word{display:inline; font-weight:600; letter-spacing:.08em}
+}
+.logo{color:var(--accent)}
+.brand .logo{display:block;width:100%;max-width:208px;height:auto;margin:0 auto 14px}
+.side-nav{display:flex; flex-direction:column; gap:2px; margin-top:16px}
+.side-nav a{
+  color:var(--muted); text-decoration:none; padding:8px 10px; border-radius:7px;
+  font-size:13px; border-left:2px solid transparent;
+}
+.side-nav a:hover{background:var(--hover); color:var(--fg)}
+.side-nav a.active{background:var(--active); color:#fff; border-left-color:var(--accent)}
+.side-foot{
+  margin-top:auto; display:flex; flex-direction:column; gap:8px;
+  padding:12px 8px 4px; border-top:1px solid var(--border);
+}
+.theme-toggle{
+  display:flex; align-items:center; gap:7px; width:100%;
+  background:var(--chip); color:var(--muted); border:1px solid var(--border);
+  padding:6px 10px; border-radius:7px; font-size:12px; cursor:pointer;
+  font-family:inherit;
+}
+.theme-toggle:hover{color:var(--fg); border-color:var(--accent)}
+.theme-icon{font-size:14px}
+/* : Sprachumschalter unten links, direkt über Hell/Dunkel. Der aktive
+
+   Teil ist fett; der Wechsel ist ein normaler Link auf dieselbe Seite. */
+.lang-switch{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--chip); border:1px solid var(--border);
+  border-radius:7px; padding:6px 10px; font-size:12px;
+}
+.lang-switch a{color:var(--muted); text-decoration:none; padding:1px 3px; border-radius:4px}
+.lang-switch a:hover{color:var(--fg)}
+.lang-switch a.active{color:var(--fg); font-weight:700}
+.lang-sep{color:var(--border)}
+/* Auf den Anmeldeseiten gibt es keine Seitenleiste - dort bleibt der
+   Umschalter oben rechts. */
+body.auth .lang-switch{
+  position:fixed; top:10px; right:14px; z-index:30;
+  border-radius:99px; padding:4px 10px;
+}
+.sources-pill{
+  font-size:12px; padding:4px 10px; border-radius:99px;
+  border:1px solid var(--border); color:var(--muted);
+}
+.sources-pill.all-ok{color:var(--ok); border-color:#1c3a2e}
+.sources-pill.degraded{color:var(--warn); border-color:#3a2f1c}
+
+main{margin-left:248px; padding:24px}
+/* Der Inhalt nutzt die ganze Restbreite. Vorher war er bei 1400 px gedeckelt -
+   auf breiten Monitoren blieb links und rechts eine leere Fläche. */
+.layout{max-width:none; margin:0}
+
+@media(max-width:760px){
+  .nav-pfeil{display:block}
+  .sidebar{
+    position:static; width:auto; flex-direction:row; align-items:center; gap:14px;
+    overflow-x:auto; border-right:none; border-bottom:1px solid var(--border);
+    padding:10px 12px;
+  }
+  .sidebar{flex-wrap:wrap; row-gap:8px}
+  .brand{width:100%}
+  .side-nav{flex-direction:row; flex-wrap:wrap; margin:0; gap:4px 10px}
+  .side-nav a{white-space:nowrap; border-left:none; border-bottom:2px solid transparent}
+  .side-nav a.active{border-left:none; border-bottom-color:var(--accent)}
+  /* Fuß der Seitenleiste bleibt auch auf schmalen Schirmen sichtbar - sonst
+     wären Sprache und Hell/Dunkel dort nicht erreichbar. */
+  .side-foot{
+    display:flex; flex-direction:row; flex-wrap:wrap; align-items:center;
+    gap:8px; width:100%; margin:0; padding:8px 0 0;
+  }
+  .side-foot .lang-switch, .side-foot .theme-toggle{width:auto}
+  .side-foot .lang-switch{margin-left:auto}
+  main{margin-left:0; padding:16px}
+}
+.card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:10px; padding:16px 18px; margin-bottom:16px;
+}
+h2{
+  margin:0 0 14px; font-size:13px; font-weight:600;
+  text-transform:uppercase; letter-spacing:.6px; color:var(--muted);
+}
+
+table.sources{width:100%; border-collapse:collapse}
+table.sources th{
+  text-align:left; font-size:11px; font-weight:500; color:var(--muted);
+  padding:0 0 8px; border-bottom:1px solid var(--border);
+}
+table.sources td{padding:9px 0; border-bottom:1px solid var(--line)}
+table.sources tr:last-child td{border-bottom:none}
+.name{font-weight:500}
+.num{font-variant-numeric:tabular-nums; color:#c9ced6}
+.dot{font-size:10px; margin-right:4px}
+.dot.ok{color:var(--ok)} .dot.warn{color:var(--warn)} .dot.down{color:var(--down)}
+tr.st-down .num{color:var(--muted)}
+.dash{color:#4a5058}
+
+.chart{height:200px; display:flex; align-items:flex-end; margin:8px 0 10px}
+.bars{display:flex; align-items:flex-end; gap:2px; width:100%; height:100%}
+.bar{
+  flex:1; background:var(--accent); border-radius:2px 2px 0 0;
+  min-height:2px; opacity:.85; transition:opacity .15s;
+}
+.bar:hover{opacity:1}
+.bar.empty{background:#252a34}
+
+.hint{font-size:11px; color:var(--muted); margin:6px 0 0}
+footer{
+  text-align:center; padding:20px; font-size:11px; color:#5a616c;
+  border-top:1px solid var(--border); margin-top:10px;
+}
+
+/* --- Kennzahlen oben (Übersicht) --- */
+.kpis{display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px}
+.kpi{
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px;
+}
+.kpi .label{
+  font-size:11px; text-transform:uppercase; letter-spacing:.6px;
+  color:var(--muted); display:block; margin-bottom:6px;
+}
+.kpi .value{font-size:30px; font-weight:600; line-height:1.1}
+.kpi .sub{font-size:11px; color:var(--muted)}
+.kpi a{color:inherit; text-decoration:none}
+/* Ganze Kachel anklickbar: die Zahl fuehrt zur Liste, aus der sie kommt. */
+a.kpi{display:block; color:inherit; text-decoration:none; transition:border-color .12s, background .12s}
+a.kpi:hover{border-color:var(--accent); background:var(--hover)}
+a.kpi:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2, 1fr)}}
+@media(max-width:640px){.kpis{grid-template-columns:1fr}}
+
+/* --- Filter --- */
+.filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.filters input[type=text]{
+  flex:2; min-width:180px; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--fg); padding:7px 10px; border-radius:6px; font-size:13px;
+}
+.filters select{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--fg);
+  padding:7px 10px; border-radius:6px; font-size:13px;
+}
+.filters button{
+  background:var(--accent); color:#fff; border:none; padding:7px 16px;
+  border-radius:6px; font-size:13px; cursor:pointer;
+}
+.filters button:hover{opacity:.9}
+.reset{font-size:12px; color:var(--muted); align-self:center}
+.reset:hover{color:var(--fg)}
+
+/* --- Tabellen --- */
+table.assets{width:100%; border-collapse:collapse; font-size:13px}
+table.assets th{
+  text-align:left; font-size:11px; font-weight:500; color:var(--muted);
+  padding:0 8px 8px 0; border-bottom:1px solid var(--border);
+}
+table.assets td{padding:7px 8px 7px 0; border-bottom:1px solid var(--line)}
+table.assets tr:hover{background:var(--hover)}
+table.assets tr.zeile-klick{cursor:pointer}
+table.assets a{color:var(--accent); text-decoration:none}
+table.assets a:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+.role{
+  font-size:11px; padding:2px 7px; border-radius:4px;
+  background:var(--active); color:#9db4d6;
+}
+
+table.kv{width:100%; border-collapse:collapse; font-size:13px}
+table.kv th{
+  text-align:left; font-weight:500; color:var(--muted);
+  padding:6px 16px 6px 0; width:160px;
+}
+table.kv td{padding:6px 0}
+
+table.compact{width:100%; border-collapse:collapse; font-size:13px}
+table.compact td{padding:5px 8px 5px 0; border-bottom:1px solid var(--line)}
+table.compact td a{color:var(--accent); text-decoration:none}
+
+h3{font-size:12px; font-weight:600; color:var(--muted); margin:16px 0 8px;
+   text-transform:uppercase; letter-spacing:.5px}
+
+.empty{color:var(--muted); font-style:italic; padding:16px 0}
+.back{color:var(--muted); text-decoration:none; font-size:13px}
+.back:hover{color:var(--fg)}
+
+/* --- Baseline-Konfidenz --- */
+.conf{
+  font-size:10px; padding:1px 6px; border-radius:4px; margin-left:8px;
+  text-transform:none; letter-spacing:0; vertical-align:middle;
+}
+.conf-none{background:#3a1c1c; color:#e88}
+.conf-low{background:#3a2f1c; color:#e5b567}
+.conf-medium{background:#1e2f3a; color:#7db4d8}
+.conf-high{background:#1c3a2e; color:#6cd9a0}
+.conf-vorlaeufig{background:#33333a; color:#b9b9c6}
+.warn-box{
+  background:#2a2113; border-left:3px solid var(--warn);
+  padding:8px 12px; margin:10px 0; font-size:12px; color:#e5c07b;
+  border-radius:0 4px 4px 0;
+}
+
+/* --- Schweregrade --- */
+.sev{font-size:11px; padding:2px 7px; border-radius:4px; font-weight:500}
+.sev-high{background:#3a1c1c; color:#ef6b6b}
+.sev-medium{background:#3a2f1c; color:#e5b567}
+.sev-low{background:#3a3a1c; color:#d4d46b}
+.sev-info{background:#1e2f3a; color:#7db4d8}
+.small{font-size:11px}
+
+/* --- Regel-Tag --- */
+.rule-tag{
+  font-size:11px; padding:2px 7px; border-radius:4px;
+  background:var(--chip); color:#a8b8cc; white-space:nowrap;
+}
+.rule-line{
+  font-size:15px; color:#c9d4e2; margin:6px 0 10px;
+  font-family:ui-monospace,monospace;
+}
+.why-box{
+  background:#16202b; border-left:3px solid var(--accent);
+  padding:10px 14px; margin:14px 0; font-size:13px; line-height:1.6;
+  border-radius:0 6px 6px 0;
+}
+
+/* --- Whitelist --- */
+.wl-form{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.wl-form label{display:flex; flex-direction:column; font-size:12px; color:var(--muted)}
+.wl-form input{
+  margin-top:4px; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--fg); padding:7px 10px; border-radius:6px; font-size:13px;
+}
+.wl-form button{
+  grid-column:1/-1; background:var(--accent); color:#fff; border:none;
+  padding:9px 16px; border-radius:6px; font-size:13px; cursor:pointer; justify-self:start;
+}
+.btn-sm{
+  background:var(--chip); color:#a8b8cc; border:1px solid var(--border);
+  padding:3px 9px; border-radius:4px; font-size:11px; cursor:pointer;
+}
+.btn-sm:hover{color:#ef6b6b; border-color:#4a2020}
+/* : Herkunft einer Regel - Netz, Agent, System, Extern */
+
+.fam{display:inline-block; font-size:10px; line-height:1.4; padding:1px 6px;
+     border-radius:3px; border:1px solid var(--border); text-transform:uppercase;
+     letter-spacing:.4px; color:var(--muted)}
+.fam-netz{color:#7fb3ff; border-color:#2a4a7a}
+.fam-agent{color:#7fd6a1; border-color:#2a5a3e}
+.fam-system{color:#b9c2cf; border-color:#3a4250}
+.fam-extern{color:#c9a4ff; border-color:#4b3570}
+.fam-unbekannt{color:var(--muted)}
+.btn-aktiv{background:var(--chip); color:var(--fg); border-color:var(--accent)}
+/* : dieselben drei Begriffe auf /alerts und /cases */
+
+.begriffe{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;
+          margin:0 0 12px}
+.begriff{background:var(--card); border:1px solid var(--border);
+         border-radius:8px; padding:9px 12px}
+.begriff strong{display:block; font-size:11px; text-transform:uppercase;
+                letter-spacing:.5px; color:var(--muted); margin-bottom:3px}
+.begriff span{font-size:13px; line-height:1.35}
+@media(max-width:900px){.begriffe{grid-template-columns:1fr}}
+
+/* : Fehlalarm/erledigt direkt in der Alarmzeile */
+
+.row-action form{display:flex; gap:4px; align-items:center; flex-wrap:wrap}
+.row-action input[type=text]{
+  width:110px; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--fg); padding:4px 6px; border-radius:5px; font-size:12px}
+.row-muted{opacity:.5}
+.obs-badge{font-size:11px;color:var(--muted);margin-left:8px}
+
+/* --- Assistent --- */
+
+.assist-form{display:flex; gap:8px; margin:12px 0 10px}
+.assist-form input{
+  flex:1; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--fg); padding:9px 12px; border-radius:7px; font-size:14px;
+  font-family:inherit;
+}
+.assist-form button{
+  background:var(--accent); color:#fff; border:none; padding:9px 18px;
+  border-radius:7px; font-size:13px; cursor:pointer;
+}
+.assist-examples{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.assist-examples form{margin:0}
+.answer{font-size:15px; line-height:1.65}
+table.belege td{vertical-align:top}
+table.belege code{word-break:break-all; font-size:11px}
+
+/* --- Aktionen am Alarm --- */
+
+.actions{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+.actions form{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.actions input{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--fg);
+  padding:5px 8px; border-radius:5px; font-size:12px; font-family:inherit;
+}
+.actions input[name="reason"]{flex:0 1 300px; min-width:200px}
+.actions input[type="number"]{width:72px}
+
+/* --- Zeitachse --- */
+
+.track{font-size:10px; padding:1px 6px; border-radius:3px; white-space:nowrap}
+.track-DNS{background:#1e2f3a; color:#7db4d8}
+.track-Flow{background:#1c3a2e; color:#6cd9a0}
+.track-Syslog{background:#2b2733; color:#b9a8d8}
+details.raw summary{cursor:pointer; font-size:13px; color:var(--muted)}
+details.raw summary:hover{color:var(--fg)}
+details.raw pre{
+  background:var(--bg); border:1px solid var(--border); border-radius:6px;
+  padding:10px; font-size:11px; overflow-x:auto; color:#c9ced6;
+}
+
+/* --- Einstellungen --- */
+
+.lvl{font-size:11px; padding:2px 8px; border-radius:4px; margin-right:6px; display:inline-block}
+.lvl-ok{background:#1c3a2e; color:#6cd9a0}
+.lvl-warn{background:#3a2f1c; color:#e5b567}
+.lvl-bad{background:#3a1c1c; color:#ef6b6b}
+.origin{font-size:11px; padding:2px 7px; border-radius:4px; background:var(--chip); color:#a8b8cc}
+.origin-env{background:#1e2f3a; color:#7db4d8}
+table.settings td{vertical-align:top}
+table.settings .val{font-family:ui-monospace,monospace; font-size:12px; word-break:break-all}
+.check-bad{color:#ef6b6b}
+.check-warn{color:#e5b567}
+/* Eingabe und Knopf untereinander: nebeneinander wird die Spalte zu eng,
+   und bei langen Werten rutscht der Knopf aus dem Feld. */
+.setform{display:flex; flex-direction:column; gap:6px; margin-top:6px}
+.setform input{
+  width:100%; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--fg); padding:5px 8px; border-radius:5px; font-size:12px;
+  font-family:ui-monospace,monospace;
+}
+.setform button{width:100%}
+table.settings td.val{width:260px; min-width:260px}
+table.settings td.val .cur{
+  font-family:ui-monospace,monospace; font-size:12px; color:var(--muted);
+  word-break:break-all;
+}
+.setform button{
+  background:var(--chip); color:#a8b8cc; border:1px solid var(--border);
+  padding:4px 10px; border-radius:5px; font-size:12px; cursor:pointer;
+}
+.setform button:hover{color:var(--fg); border-color:var(--accent)}
+.cur{margin-bottom:2px}
+.ok-box{background:#16261f; border-left-color:var(--ok); color:#8fd3b4}
+.restart-form{margin-top:12px; display:flex; align-items:center; gap:10px}
+.restart-form button{
+  background:var(--warn); color:#1a1408; border:none; padding:7px 14px;
+  border-radius:6px; font-size:13px; cursor:pointer; font-weight:600;
+}
+
+/* --- Gerüst der Übersicht: Inhalt + rechte Spalte --- */
+.layout{display:grid; grid-template-columns:minmax(0, 1fr) 310px; gap:16px; align-items:start}
+.col-main{min-width:0}
+.rail{display:flex; flex-direction:column; gap:16px}
+@media(max-width:1250px){
+  .layout{grid-template-columns:1fr}
+  .rail{flex-direction:row; flex-wrap:wrap}
+  .rail .card{flex:1; min-width:260px}
+}
+.rail-list{list-style:none; margin:0; padding:0}
+.rail-list li{
+  display:flex; align-items:center; gap:8px; padding:6px 0;
+  border-bottom:1px solid var(--line); font-size:13px;
+}
+.rail-list li:last-child{border-bottom:none}
+.rail-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rail-num{margin-left:auto; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px}
+
+/* --- Doppeltes Balkendiagramm: Alarme und Fälle --- */
+.xaxis{
+  display:flex; justify-content:space-between; margin-top:6px;
+  font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums;
+}
+.duo-bars{display:flex; align-items:flex-end; gap:3px; width:100%; height:100%}
+.duo{flex:1; display:flex; align-items:flex-end; gap:1px; height:100%}
+.duo .bar{flex:1; background:var(--down); border-radius:2px 2px 0 0; min-height:2px; opacity:.9}
+.duo .bar.case{background:var(--warn)}
+.legend{display:inline-block; width:9px; height:9px; border-radius:2px;
+  margin-right:5px; vertical-align:middle}
+.legend-alert{background:var(--down)}
+.legend-case{background:var(--warn)}
+
+/* --- Zwei Listen unter dem Diagramm --- */
+.split{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.feed{list-style:none; margin:0; padding:0}
+.feed li{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:8px;
+  padding:7px 0; border-bottom:1px solid var(--line); font-size:13px;
+}
+.feed a{
+  min-width:0; max-width:62%; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap;
+}
+.feed .small{min-width:0; max-width:38%; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap}
+.feed li:last-child{border-bottom:none}
+.feed a{color:var(--accent); text-decoration:none}
+.feed a:hover{text-decoration:underline}
+.feed-time{margin-left:auto; color:var(--muted); font-size:11px; white-space:nowrap}
+.feed .small{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* --- WAN-Zeile --- */
+
+.wan-line{margin:0; font-size:15px}
+.wan-line strong{margin-right:4px}
+
+/* --- Systemseite --- */
+
+.sub{display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:2px}
+.note{display:block; font-size:11px; font-weight:400; color:#6d7480; margin-top:1px}
+.warn-box a{color:var(--warn)}
+table.kv a{color:var(--accent); text-decoration:none}
+table.kv a:hover{text-decoration:underline}
+table.kv th{width:180px; vertical-align:top}
+table.kv td{vertical-align:top}
+
+/* --- Quellen-Katalog (Vorbild Rapid7 Event Sources) --- */
+.catalog{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px}
+.src-card{
+  border:1px solid var(--border); border-radius:9px; padding:12px 14px;
+  background:var(--surface-2); display:flex; flex-direction:column; gap:8px;
+}
+.src-head{display:flex; flex-direction:column; gap:2px}
+.src-head strong{font-size:13px}
+.src-art{font-size:11px; color:var(--muted)}
+.src-card p{margin:0; font-size:12px; line-height:1.5}
+.src-card .lvl{font-size:10px; padding:1px 7px}
+.src-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto}
+.src-foot .btn-sm{text-decoration:none; margin-left:auto}
+
+/* --- Quelle anlegen --- */
+.src-add{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-start; margin:10px 0}
+.src-add select, .src-add textarea{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--fg);
+  padding:7px 10px; border-radius:6px; font-size:13px; font-family:inherit;
+}
+.src-add select{min-width:230px}
+.src-add textarea{flex:1; min-width:240px; font-family:ui-monospace,monospace; font-size:12px}
+.src-add button{
+  background:var(--accent); color:#fff; border:none; padding:8px 16px;
+  border-radius:6px; font-size:13px; cursor:pointer;
+}
+.src-addrs{display:flex; flex-direction:column; gap:2px}
+.addr{display:flex; align-items:center; gap:6px; margin:0}
+.addr code{font-size:11px; color:var(--muted)}
+.addr button{padding:0 6px; line-height:1.4}
+
+/* --- Scan-Seite --- */
+
+.scan-form fieldset{border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin:0 0 12px}
+.scan-form legend{font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); padding:0 6px}
+.scan-form label{display:block; margin:4px 0; font-size:13px}
+.scan-form label.checkbox{display:flex; gap:8px; align-items:flex-start; color:var(--warn)}
+.scan-form input[type=text], .scan-form input[type=number]{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--fg);
+  padding:5px 8px; border-radius:5px; font-size:13px; font-family:inherit; margin:2px 0 6px;
+}
+.scan-form input[type=number]{width:80px}
+.scan-form input[type=text]{width:100%; max-width:420px}
+.scan-form button{
+  background:var(--accent); color:#fff; border:none; padding:9px 18px;
+  border-radius:7px; font-size:13px; cursor:pointer; margin-top:6px;
+}
+.progress{height:8px; background:var(--chip); border-radius:99px; overflow:hidden; margin:8px 0}
+.progress .pbar{height:100%; background:var(--accent); width:0; transition:width .3s}
+
+/* --- Quellen: Geräte und Einstellungen je Karte --- */
+
+.src-devices summary{cursor:pointer; font-size:11px; color:var(--muted)}
+.src-devices summary:hover{color:var(--fg)}
+.src-devices table{width:100%; margin-top:6px}
+.meta-form{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+.meta-form label{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:var(--muted)}
+.meta-form input, .meta-form select{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--fg);
+  padding:3px 6px; border-radius:4px; font-size:11px; font-family:inherit; width:130px;
+}
+.meta-form button{align-self:flex-start}
+
+/* --- Agentenseite: Reiter und Befehlsblöcke --- */
+
+.tabs{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 16px}
+.tab{padding:7px 14px; border:1px solid var(--line); border-radius:7px;
+     background:transparent; color:var(--muted); font:inherit; font-size:13px;
+     cursor:pointer}
+.tab:hover{background:var(--hover); color:var(--fg)}
+.tab.active{border-color:var(--accent); background:var(--hover); color:var(--fg)}
+.pane.hidden{display:none}
+.agent-step h3{margin:16px 0 6px; font-size:13px}
+.agent-step h3:first-child{margin-top:0}
+pre.befehl{background:var(--hover); border:1px solid var(--line); border-radius:7px;
+           padding:10px 12px; overflow-x:auto; font-size:12px; line-height:1.5;
+           margin:6px 0}
+.token{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;
+       word-break:break-all; margin-left:8px}
+
+/* --- Inventar am Asset: Paketfilter und scrollbare Liste --- */
+
+.paket-filter{background:var(--surface-2); border:1px solid var(--border);
+              color:var(--fg); padding:6px 10px; border-radius:6px; font:inherit;
+              font-size:13px; width:min(320px, 100%)}
+.paket-liste{max-height:60vh; overflow:auto; border-top:1px solid var(--line)}
+.paket-liste table.assets th{position:sticky; top:0; background:var(--card);
+                             z-index:1}
+/* : „wiederherstellen" steht in der Zeile, nicht unter der Tabelle. */
+
+form.inline{display:inline; margin:0}
+form.inline button{padding:1px 8px; font-size:12px}
+
+/* --- Übersicht: sieben Kennzahlen, Schwere-Zeile, Assets nach Risiko --- */
+.kpis-7{grid-template-columns:repeat(7, 1fr)}
+.kpis-8{grid-template-columns:repeat(8, 1fr)}
+@media(max-width:1600px){.kpis-7,.kpis-8{grid-template-columns:repeat(4, 1fr)}}
+@media(max-width:900px){.kpis-7,.kpis-8{grid-template-columns:repeat(2, 1fr)}}
+@media(max-width:640px){.kpis-7,.kpis-8{grid-template-columns:1fr}}
+.prio-card{margin-bottom:16px}
+/* Karte läuft über die volle Breite: Titel und Stufen stehen mittig, damit die
+   Zeile nicht links in der Ecke klebt. */
+.prio-head{display:flex; justify-content:center; align-items:baseline;
+           gap:14px; flex-wrap:wrap; text-align:center}
+.prio-head h2{font-size:15px}
+.prio{display:flex; justify-content:center; align-items:center;
+      gap:clamp(24px, 5vw, 72px); flex-wrap:wrap; margin-top:10px}
+.prio-item{display:flex; align-items:center; gap:9px; font-size:15px}
+.prio-item strong{font-size:22px; line-height:1; font-variant-numeric:tabular-nums}
+.prio-item .sev{font-size:12px; padding:3px 9px}
+/* Die Stufen sind Links auf /alerts mit Filter - ohne Unterstrich, mit Rand beim
+   Darüberfahren, damit man sieht, dass sie anklickbar sind. */
+a.prio-item{color:inherit; text-decoration:none; border:1px solid transparent;
+            border-radius:6px; padding:6px 12px}
+a.prio-item:hover{background:var(--surface-2); border-color:var(--border)}
+.prio-head h2 a{color:inherit; text-decoration:none}
+.prio-head h2 a:hover{text-decoration:underline}
+.overview-split{display:grid; grid-template-columns:1.05fr 1fr; gap:16px;
+                margin-bottom:16px}
+@media(max-width:1100px){.overview-split{grid-template-columns:1fr}}
+.risk-list{list-style:none; margin:0; padding:0}
+.risk-list li{display:grid; grid-template-columns:22px 1fr; gap:8px;
+              padding:8px 0; border-bottom:1px solid var(--line)}
+.risk-list li:last-child{border-bottom:none}
+.risk-rank{color:var(--muted); font-size:11px; text-align:right;
+           font-variant-numeric:tabular-nums}
+.risk-main{display:flex; flex-wrap:wrap; align-items:baseline; gap:7px}
+.risk-main .hint{flex-basis:100%; margin:0}
+.risk-points{margin-left:auto; font-weight:600;
+             font-variant-numeric:tabular-nums}
+.ziel-list{list-style:none; margin:0; padding:0}
+.ziel-list li{padding:6px 0}
+.ziel-head{display:flex; align-items:baseline; gap:8px}
+.ziel-name{font-size:13px; overflow:hidden; text-overflow:ellipsis;
+           white-space:nowrap}
+.ziel-num{margin-left:auto; color:var(--muted); font-size:12px;
+          font-variant-numeric:tabular-nums}
+.ziel-bar{height:6px; background:var(--hover); border-radius:3px; margin-top:4px;
+          overflow:hidden}
+.ziel-bar span{display:block; height:100%; background:var(--accent);
+               border-radius:3px}
+
+.btn-primary{
+  background:var(--accent); color:#0b1017; border:1px solid var(--accent);
+  padding:6px 14px; border-radius:4px; font-size:12px; font-weight:600; cursor:pointer;
+}
+.btn-primary:hover{opacity:.88}
+
+/* --- : Namensstift, Präsenz, Archiv --- */
+
+.name-edit{display:inline-flex; gap:6px; align-items:center}
+.name-edit input{background:var(--surface-2); border:1px solid var(--border);
+                 color:var(--fg); padding:4px 8px; border-radius:5px;
+                 font:inherit; font-size:13px; max-width:260px}
+tr.archiviert{opacity:.55}
+
+/* --- : Navigation in Gruppen, Brotkrone --- */
+
+.nav-group{margin-top:2px}
+.nav-group-toggle{display:flex; align-items:center; justify-content:space-between;
+                  width:100%; background:none; border:0; border-left:3px solid transparent;
+                  color:var(--muted); font:inherit; font-size:13px; padding:8px 10px;
+                  border-radius:7px; cursor:pointer; text-align:left}
+.nav-group-toggle:hover{background:var(--hover); color:var(--fg)}
+.nav-group.aktiv > .nav-group-toggle{color:var(--fg); border-left-color:var(--accent)}
+.nav-caret{font-size:10px; opacity:.7}
+.nav-sub{display:flex; flex-direction:column; gap:2px; margin:2px 0 4px 12px;
+         padding-left:8px; border-left:1px solid var(--line)}
+.nav-sub a{font-size:12px; padding:5px 8px 5px 19px; border-left:none}
+.nav-sub a.active{background:var(--active); color:#fff}
+.breadcrumb{margin-left:248px; padding:14px 24px 0; font-size:12px;
+            color:var(--muted)}
+.breadcrumb span{opacity:.6; margin:0 4px}
+@media(max-width:760px){
+  .breadcrumb{margin-left:0; padding:10px 16px 0}
+  .nav-group{display:flex; flex-direction:column}
+  .nav-group.offen{flex-basis:100%}
+  .nav-group .nav-sub{display:none; flex-direction:row; flex-wrap:wrap;
+                      gap:4px 10px; border-left:none; margin:4px 0 0;
+                      padding:0 0 0 8px}
+  .nav-group.offen .nav-sub{display:flex}
+}
+
+/* --- : Blättern in der Schwachstellenliste --- */
+
+.pager{display:flex; gap:14px; align-items:baseline; flex-wrap:wrap;
+       margin-top:10px; font-size:12px}
+.pager a{color:var(--accent); text-decoration:none}
+.pager a:hover{text-decoration:underline}
+
+/* : Formular fuer externe Quellen mit Zugangsdaten */
+
+.cf-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  align-items: center;
+  margin: .8rem 0 .4rem;
+}
+.cf-form input { width: 100%; }
+.cf-form input[name="token"] { grid-column: 1 / -1; }
+.cf-form .cf-aktionen { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; }
+@media (max-width: 760px) { .cf-form { grid-template-columns: 1fr; } }
+
+/* : Kopf der Asset-Seite - Wert, Datenlage, ein Satz, Belege */
+
+.riskhead { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; margin: .2rem 0 .4rem; }
+.riskhead code { font-size: 13px; color: var(--muted); }
+.risikosatz { font-size: 16px; line-height: 1.45; margin: .2rem 0 .6rem; max-width: 78ch; }
+details.belege { margin: .2rem 0 .4rem; }
+details.belege summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+details.belege summary:hover { color: var(--fg); }
+details.belege table { margin-top: .4rem; }
+details.belege td.num { white-space: nowrap; }
+
+/* : die drei Bloecke - je hoechstens fuenf Zeilen, ohne Klick */
+
+.bloecke { display: grid; grid-template-columns: 1fr; gap: .6rem; margin: .9rem 0 .2rem; }
+@media (min-width: 980px) { .bloecke { grid-template-columns: repeat(3, 1fr); } }
+.block { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .65rem; min-width: 0; }
+.block h3 { font-size: 12px; font-weight: 600; margin: 0 0 .35rem; color: var(--muted); }
+.block table.compact { width: 100%; }
+.block td { vertical-align: top; }
+.block td:last-child { overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+.nowrap { white-space: nowrap; }
+.badge { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 3px;
+         border: 1px solid var(--border); color: var(--muted); }
+.badge-kev { color: #ffb4a2; border-color: #7a3b32; background: #2a1512; }
+:root[data-theme="light"] .badge-kev { color: #8a2d1c; border-color: #e0b4aa; background: #fbeae6; }
+
+/* Nachtrag: Agent-Ampel - gruen meldet sich, grau Geraet aus, rot pruefen */
+
+.agentline { margin: -.1rem 0 .5rem; }
+.dot.muted { color: var(--muted); }
+
+/* Schritt 4: Datenlage - "?" statt einer gruenen Null */
+
+.badge-unklar { color: var(--warn); border-color: var(--border); font-weight: 600; }
+
+/* Schritt 5: Reiter - die Seite zeigt drei Antworten, der Rest wartet */
+
+.tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin: .2rem 0 .8rem;
+        border-bottom: 1px solid var(--border); }
+.tabs a { padding: .35rem .7rem; font-size: 13px; color: var(--muted);
+          text-decoration: none; border: 1px solid transparent;
+          border-bottom: none; border-radius: 6px 6px 0 0; }
+.tabs a:hover { color: var(--fg); background: var(--hover); }
+.tabs a.active { color: var(--fg); background: var(--card); border-color: var(--border);
+                 margin-bottom: -1px; }
+
+/* Im dunklen Modus verschwinden die dunklen Teile des freigestellten Logos.
+   Ein sehr weicher Lichtschein dahinter trennt sie, ohne wie ein Kasten zu wirken. */
+:root:not([data-theme="light"]) .brand{
+  background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.11), rgba(255,255,255,0) 68%);
+  border-radius:20px;
+}
+
+/* Scan-Verlauf: Saeulen ohne JavaScript */
+.verlauf{width:100%; height:110px; display:block; margin:6px 0 4px}
+.verlauf .balken{fill:var(--accent); opacity:.85}
+.verlauf .balken.leer{fill:var(--border); opacity:.5}
+.verlauf-achse{display:flex; justify-content:space-between; font-size:11px; color:var(--muted)}
+
+/* --- : Übersicht als Kacheln (12-Spalten-Raster, Größe S/M/L) --- */
+
+.dash-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+              margin-bottom:12px}
+.dash-toolbar select, .dash-toolbar input, .dash-toolbar button{
+  background:var(--surface-2); color:var(--fg); border:1px solid var(--border);
+  border-radius:6px; padding:5px 9px; font:inherit; font-size:13px}
+.dash-toolbar button{cursor:pointer}
+.dash-status.fehler, #dash-status.fehler{color:#e06c62}
+.dash-neu{display:flex; gap:8px; flex-wrap:wrap; margin:-4px 0 12px}
+.dash-neu[hidden]{display:none}
+.dash-neu input{background:var(--surface-2); color:var(--fg);
+                border:1px solid var(--border); border-radius:6px;
+                padding:5px 9px; font:inherit; font-size:13px}
+.dash-neu button{background:var(--surface-2); color:var(--fg);
+                 border:1px solid var(--border); border-radius:6px;
+                 padding:5px 9px; font:inherit; font-size:13px; cursor:pointer}
+/* --- : Übersicht als freies Raster (GridStack, lokal mitgeliefert) --- */
+
+.dash-grid{display:block}          /* ohne JavaScript: Kacheln untereinander */
+.grid-stack{margin-bottom:8px}
+.grid-stack .card{margin-bottom:0}
+.grid-stack > .grid-stack-item > .grid-stack-item-content{overflow-x:hidden}
+/* Im Bearbeiten-Modus: Spaltenraster als Hilfe und Rahmen um jede Kachel. */
+.grid-stack.edit{
+  background-image:linear-gradient(to right, var(--line) 0 1px, transparent 1px);
+  background-size:calc(100% / 12) 100%;
+  border-radius:12px}
+.grid-stack.edit > .grid-stack-item > .grid-stack-item-content{
+  border-radius:10px; outline:1px dashed var(--border); outline-offset:-1px}
+.grid-stack.edit > .grid-stack-item:hover > .grid-stack-item-content{
+  outline-color:var(--muted)}
+/* Die Fläche, in die man fallen lässt: deutlich sichtbar. */
+.grid-stack .grid-stack-placeholder > .placeholder-content{
+  background:var(--surface-2); border:2px dashed var(--accent);
+  border-radius:10px; box-shadow:inset 0 0 0 4px var(--card)}
+/* Griff an der Ecke unten rechts - ein Doppelpfeil, immer sichtbar. */
+.grid-stack > .grid-stack-item > .ui-resizable-se{
+  width:22px; height:22px; right:2px; bottom:2px; opacity:.75}
+.grid-stack > .grid-stack-item:hover > .ui-resizable-se{opacity:1}
+.grid-stack-static > .grid-stack-item > .ui-resizable-handle{display:none}
+/* Werkzeuge nur im Bearbeiten-Modus */
+.widget-tools{display:flex; gap:6px; align-items:center; justify-content:flex-end;
+              margin-bottom:6px; flex-wrap:wrap}
+.widget-tools button, .widget-tools select{
+  background:var(--surface-2); color:var(--muted); border:1px solid var(--border);
+  border-radius:5px; padding:3px 9px; font:inherit; font-size:12px; cursor:pointer}
+.widget-tools .drag{cursor:grab; touch-action:none; font-size:14px; padding:2px 10px;
+                    background:var(--surface-2); color:var(--muted);
+                    border:1px solid var(--border); border-radius:5px;
+                    line-height:1.4}
+.widget-tools .drag:focus{outline:1px solid var(--accent)}
+/* Ausgeblendete Kacheln liegen als Leiste über dem Raster, bis man sie zurückholt. */
+.dash-ausgeblendet{display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+                   margin:-4px 0 12px}
+.dash-ausgeblendet button{
+  background:var(--surface-2); color:var(--fg); border:1px solid var(--border);
+  border-radius:6px; padding:3px 9px; font:inherit; font-size:12px; cursor:pointer}
+/* Kennzahlen passen sich der Kachelbreite an (1, 2 oder mehr Spalten). */
+.grid-stack .kpis-7{grid-template-columns:repeat(auto-fit, minmax(150px, 1fr))}
+
+/* --- : Anmeldung und Einrichtung --- */
+
+.auth{display:flex; align-items:center; justify-content:center; min-height:100vh}
+.auth-wrap{width:min(380px, 92vw); margin:0; padding:0}
+.auth-logo{display:block; width:180px; margin:0 auto 18px}
+.auth-card{padding:22px}
+.auth-card h2{font-size:15px}
+.auth-form{display:flex; flex-direction:column; gap:12px}
+.auth-form label{display:flex; flex-direction:column; gap:5px; font-size:12px;
+                 color:var(--muted)}
+.auth-form input{background:var(--surface-2); color:var(--fg);
+                 border:1px solid var(--border); border-radius:6px;
+                 padding:8px 10px; font:inherit; font-size:14px}
+.auth-form button{background:var(--accent); color:#fff; border:none;
+                  border-radius:6px; padding:9px 12px; font:inherit;
+                  font-size:14px; cursor:pointer}
+.auth-fehler{color:#e06c62; font-size:13px; margin:0 0 8px}
+.side-user{display:flex; align-items:center; justify-content:space-between;
+           gap:8px; margin:8px 0 4px; padding:0 2px}
+.side-user button{background:var(--surface-2); color:var(--fg);
+                  border:1px solid var(--border); border-radius:6px;
+                  padding:4px 9px; font:inherit; font-size:12px; cursor:pointer}
+.dev-hinweis{margin:8px 0 4px; padding:6px 8px; border:1px solid var(--warn);
+             border-radius:6px; color:var(--warn); font-size:12px}
+
+/* --- : Einrichtungsassistent --- */
+
+.status-punkte{list-style:none; margin:8px 0; padding:0; font-size:13px}
+.status-punkte li{margin:4px 0}
+.status-punkte .gut{color:var(--ok)}
+.status-punkte .schlecht{color:var(--down)}
+.wizard-badge{display:inline-block; font-size:10px; text-transform:uppercase;
+              letter-spacing:.5px; padding:2px 7px; border-radius:4px;
+              background:var(--surface-2); color:var(--ok);
+              border:1px solid var(--border); vertical-align:middle}
+.wizard-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media(max-width:1000px){.wizard-grid{grid-template-columns:1fr}}
+.abschnitt{font-size:13px; text-transform:uppercase; letter-spacing:.6px;
+           color:var(--muted); margin:18px 0 8px}
+.quelle-form{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+             gap:10px}
+@media(max-width:800px){.quelle-form{grid-template-columns:1fr}}
+.quelle-form label, .feld{display:flex; flex-direction:column; gap:4px;
+                          font-size:12px; color:var(--muted)}
+.quelle-form input, .quelle-form select, .feld textarea, .feld select{
+  background:var(--surface-2); color:var(--fg); border:1px solid var(--border);
+  border-radius:6px; padding:7px 9px; font:inherit; font-size:13px}
+.feld{margin:10px 0}
+.feld textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.knopfreihe{display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+            margin-top:10px}
+.quelle-form .knopfreihe{grid-column:1 / -1; margin-top:4px}
+/* : mehrzeilige Quellenkarte (AdGuard, Pi-hole, Proxmox) */
+
+.instanz-liste{grid-column:1 / -1; display:flex; flex-direction:column; gap:12px}
+.instanz-zeile{border-top:1px solid var(--line); padding-top:10px}
+.instanz-zeile:first-child{border-top:none; padding-top:0}
+.instanz-kopf{font-size:11px; text-transform:uppercase; letter-spacing:.5px;
+              color:var(--muted); margin-bottom:6px}
+.instanz-felder{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+                gap:10px}
+@media(max-width:800px){.instanz-felder{grid-template-columns:1fr}}
+.instanz-felder label{display:flex; flex-direction:column; gap:4px;
+                      font-size:12px; color:var(--muted)}
+.instanz-felder input{background:var(--surface-2); color:var(--fg);
+  border:1px solid var(--border); border-radius:6px; padding:7px 9px;
+  font:inherit; font-size:13px}
+.instanz-msg{grid-column:1 / -1; margin:8px 0 0}
+.instanz-knoepfe{margin-top:8px}
+.befehl-zeile{font-size:13px; margin:4px 0}
+
+/* --- : geführte Einrichtung --- */
+
+.frage{font-size:16px; line-height:1.5; margin:12px 0 14px}
+.antwort-form{display:flex; flex-direction:column; gap:8px; align-items:flex-start}
+.antwort-form textarea{width:100%; box-sizing:border-box; background:var(--surface-2);
+  color:var(--fg); border:1px solid var(--border); border-radius:6px;
+  padding:8px 10px; font:inherit; font-size:14px}
+.wizard-badge.schlecht{color:var(--down)}
+
+/* : Schlüssel-Station */
+
+.schluessel-zeile{border-top:1px solid var(--line); padding:10px 0}
+.schluessel-zeile:first-of-type{border-top:none; padding-top:0}
+.schluessel-kopf{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap;
+                 margin-bottom:6px}
+.schluessel-form{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.schluessel-form input{flex:1 1 240px; background:var(--surface-2); color:var(--fg);
+  border:1px solid var(--border); border-radius:6px; padding:7px 9px;
+  font:inherit; font-size:13px}
+
+/* --- : Assistent in den Einstellungen --- */
+
+.assistent-form{display:grid; grid-template-columns:minmax(0, 1fr);
+                gap:12px; align-items:end; margin-top:10px; max-width:560px}
+.assistent-form label{display:flex; flex-direction:column; gap:4px;
+                      font-size:12px; color:var(--muted)}
+.assistent-form input, .assistent-form select{
+  background:var(--surface-2); color:var(--fg); border:1px solid var(--border);
+  border-radius:6px; padding:7px 9px; font:inherit; font-size:13px}
+.assistent-form .assistent-check{flex-direction:row; align-items:center;
+                                 gap:6px; color:var(--fg)}
+.assistent-form .knopfreihe{grid-column:1 / -1; margin-top:4px}
+/* : Laden gehoert in die Zeile der Adresse, nicht darunter. */
+
+.feld-kopf{display:flex; align-items:center; justify-content:space-between;
+           gap:8px; margin-bottom:6px}
+.btn-klein{padding:3px 10px; font-size:.85rem; line-height:1.4}
+@media(max-width:800px){.assistent-form{grid-template-columns:1fr}}
+
+/* --- : Normalverhalten auf der Geräteseite --- */
+
+.baseline-stats{display:flex; flex-wrap:wrap; gap:14px 28px; align-items:flex-end;
+                margin-top:6px}
+.baseline-stats > div{min-width:0}
+.baseline-stats .label{display:block; font-size:10px; text-transform:uppercase;
+                       letter-spacing:.5px; color:var(--muted); margin-bottom:2px}
+.baseline-fortschritt{flex:1 1 260px; min-width:min(260px, 100%)}
+.baseline-bar{height:6px; background:var(--line); border-radius:3px;
+              overflow:hidden; margin:6px 0 5px}
+.baseline-bar span{display:block; height:100%; background:var(--accent)}
+@media(max-width:600px){
+  .baseline-stats{gap:10px 18px}
+  .baseline-fortschritt{flex-basis:100%}
+}
+
+/* : Modell im Willkommen-Schritt */
+
+.modell-block{margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
+.modell-block h3{font-size:13px; text-transform:uppercase; letter-spacing:.6px;
+                 color:var(--muted); margin:12px 0 6px}
+.modell-block details summary{cursor:pointer}
+
+/* /: Kopfzeile mit Link, Ereignis-Liste im Alarm */
+
+.kopf-zeile{display:flex; justify-content:space-between; align-items:baseline;
+            gap:12px; flex-wrap:wrap}
+
+/* --- /: Alarmseite (Kopf, Verlauf, Betroffene, Zusammenhang) --- */
+
+.alarm-kopf{display:flex; justify-content:space-between; align-items:flex-start;
+            gap:16px; flex-wrap:wrap}
+.alarm-titel{min-width:0}
+.alarm-kopf h2{font-size:18px; text-transform:none; letter-spacing:0;
+               color:var(--fg); margin:0 0 8px}
+.alarm-kopf .hint{margin:0}
+.alarm-aktionen{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.verlauf-fenster{margin-top:12px}
+.verlauf-fenster h3{font-size:12px; color:var(--muted); margin:10px 0 4px;
+                    font-weight:600}
+.verlauf-liste{list-style:none; margin:0; padding:0;
+               border-left:2px solid var(--line)}
+.verlauf-eintrag{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;
+                 padding:8px 0 8px 12px; border-bottom:1px solid var(--line)}
+.verlauf-eintrag:last-child{border-bottom:none}
+.verlauf-zeit{font-variant-numeric:tabular-nums; color:var(--muted);
+              font-size:12px; min-width:44px}
+.verlauf-eintrag details{flex-basis:100%; margin:4px 0 0 0}
+.verlauf-eintrag details summary{cursor:pointer}
+.zusammenhang-liste{list-style:none; margin:4px 0 12px; padding:0}
+.zusammenhang-liste li{padding:4px 0; border-bottom:1px solid var(--line)}
+.zusammenhang-liste li:last-child{border-bottom:none}
+.tab-scroll{overflow-x:auto}
+/* : Auf dem Telefon scrollen Tabellen in sich, nicht die ganze Seite.
+
+   Die Regel gilt zusätzlich zu .tab-scroll, damit auch Vorlagen ohne Wrapper
+   den Rahmen nicht sprengen. */
+@media(max-width:760px){
+  main table{
+    display:block; width:100%; max-width:100%;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+  main table.assets, main table.compact{white-space:nowrap}
+  main .btn-sm, main .filters button, main .pager a,
+  main .tabs a, main .detail-tabs a{
+    min-height:44px; display:inline-flex; align-items:center;
+  }
+}
+@media(max-width:600px){
+  .alarm-kopf{flex-direction:column}
+  .alarm-titel, .alarm-aktionen{width:100%}
+}
+
+/* : Aktionen im Alarmkopf */
+
+.alarm-aktionen{justify-content:flex-end}
+.alarm-form{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.alarm-form input[type=text]{background:var(--surface-2); color:var(--fg);
+  border:1px solid var(--border); border-radius:6px; padding:5px 8px;
+  font:inherit; font-size:12px; width:min(220px, 100%)}
+
+/* : Schwachstellen - ein Thema je CVE */
+
+.cve-kopf{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+.cve-titel{min-width:0}
+.cve-kopf h2{font-size:18px; text-transform:none; letter-spacing:0;
+  color:var(--fg); display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.cve-kopf .hint{margin:6px 0 0}
+.update-liste{list-style:none; margin:0; padding:0}
+.update-liste li{padding:8px 0; border-bottom:1px solid var(--line)}
+.update-liste li:last-child{border-bottom:none}
+@media(max-width:640px){
+  .cve-kopf{align-items:stretch}
+}
+
+/* : CVSS-Herkunft und Kopfzahlen der CVE-Seite */
+
+.quelle{display:inline-block; font-size:10px; line-height:1.4; padding:0 4px;
+  margin-left:4px; border:1px solid var(--border); border-radius:4px;
+  color:var(--muted); vertical-align:1px}
+.quelle.cisa{background:var(--surface-2); color:var(--fg)}
+.cve-zahlen{display:flex; gap:10px; flex-wrap:wrap}
+.cve-zahlen .kpi{min-width:92px; background:var(--surface-2);
+  border:1px solid var(--border); border-radius:8px; padding:8px 12px;
+  margin:0}
+.cve-zahlen .kpi .value{font-size:22px; line-height:1.2}
+@media(max-width:640px){.cve-zahlen .kpi{flex:1}}
+
+/* /: Abschnittsreiter der CVE-Seite */
+
+.detail-tabs{display:flex; gap:2px; flex-wrap:wrap; margin:0 0 14px;
+  border-bottom:1px solid var(--border)}
+.detail-tabs a{font-size:12px; padding:8px 14px; border:1px solid transparent;
+  border-bottom:none; border-radius:6px 6px 0 0; color:var(--muted);
+  text-decoration:none; margin-bottom:-1px}
+.detail-tabs a:hover{color:var(--fg)}
+.detail-tabs a.aktiv{background:var(--card); border-color:var(--border);
+  color:var(--fg)}
+@media(max-width:640px){.detail-tabs a{padding:7px 10px}}
+
+/* : Regel als kleines Etikett über dem Ereignistitel */
+
+.alarm-regel{font-size:11px; color:var(--muted); text-transform:uppercase;
+  letter-spacing:.5px; margin:0 0 3px}
+
+/* : Lösung je Betriebssystem */
+
+.loesung-block{padding:4px 0 12px; border-bottom:1px solid var(--line);
+  margin-bottom:8px}
+.loesung-block:last-of-type{border-bottom:none}
+.loesung-block h3{font-size:14px; margin:6px 0 4px}
+.loesung-block code{word-break:break-all}
+
+/* Download ist die Hauptsache auf dieser Seite, nicht ein Nebenknopf. */
+.btn-download{
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--accent); color:#0b1017; border:1px solid var(--accent);
+  border-radius:5px; padding:8px 14px; font-size:13px; font-weight:700;
+  text-decoration:none; cursor:pointer;
+}
+.btn-download:hover{opacity:.9}
+.btn-download .pfeil{font-size:15px; line-height:1}
+.btn-download + .muted{display:block; margin-top:6px}
+
+/* Anmeldung und Einrichtung: Karte mittig, Version darunter - nicht daneben. */
+body.auth{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100vh; box-sizing:border-box; padding:24px 16px;
+}
+body.auth footer{display:none}
+.auth-version{
+  margin-top:14px; text-align:center; font-size:11px; color:var(--muted);
+  letter-spacing:.3px;
+}
+
+
+/* Navigation mit Symbolen */
+
+.side-nav a,
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.side-nav .ic {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+.side-nav a.active .ic {
+  opacity: 1;
+  color: inherit;
+}
+.side-nav a span,
+.nav-group-toggle span:not(.nav-caret) {
+  flex: 1 1 auto;
+}
+.nav-group-toggle .nav-caret {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.nav-group .ic {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+.nav-group.aktiv > .nav-group-toggle .ic {
+  opacity: 1;
+  color: var(--accent, #e5761f);
+}
+
+/* Reiterleiste in den Einstellungen */
+
+.tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid var(--line, #2a2f36);
+}
+.tabbar .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+  font-size: .92rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  opacity: .72;
+}
+.tabbar .tab:hover { opacity: 1; }
+.tabbar .tab.aktiv {
+  opacity: 1;
+  font-weight: 600;
+  border-bottom-color: var(--accent, #e5761f);
+}
+.tabbar .ic {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabbar .tab.aktiv .ic { color: var(--accent, #e5761f); }
+
+
+/* Kopfzeile der Gruppen: Text ist ein Link, der Pfeil klappt auf */
+
+.nav-kopf { display: flex; align-items: center; gap: 2px; }
+.nav-kopf .nav-haupt { flex: 1 1 auto; min-width: 0; }
+.nav-pfeil {
+  display: none;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 30px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  border-radius: 4px;
+  transition: transform .15s ease;
+}
+.nav-pfeil:hover { color: var(--fg); background: var(--hover); }
+.nav-group.offen .nav-pfeil { transform: rotate(180deg); }
+
+
+/* Seitenkopf mit Hauptknopf */
+
+.seitenkopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+}
+.seitenkopf-text h2 { margin: 0 0 4px; }
+.seitenkopf-text .hint { margin: 0; }
+.seitenkopf .btn-primary {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-block;
+}
+html { scroll-behavior: smooth; }
+#installieren { scroll-margin-top: 18px; }
+
+
+/* Schublade von rechts */
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: min(540px, 94vw);
+  background: var(--bg, #14181f);
+  border-left: 1px solid var(--line, #2a2f36);
+  box-shadow: -20px 0 48px rgba(0, 0, 0, .45);
+  transform: translateX(102%);
+  transition: transform .22s ease;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+}
+.drawer.offen { transform: none; }
+.drawer-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line, #2a2f36);
+}
+.drawer-kopf h2 { margin: 0; font-size: 1rem; }
+.drawer-zu {
+  background: none;
+  border: 0;
+  color: var(--muted, #8b949e);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.drawer-zu:hover { color: var(--fg, #e6edf3); background: var(--hover, #1f242c); }
+.drawer-inhalt { padding: 16px 20px 28px; overflow: auto; flex: 1 1 auto; }
+.drawer-schleier {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+  z-index: 55;
+}
+.drawer-schleier.offen { opacity: 1; pointer-events: auto; }
+
+.drawer-inhalt .card {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line, #2a2f36);
+  border-radius: 0;
+  padding: 16px 0 0;
+  margin: 18px 0 0;
+}
+.drawer-inhalt .card:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+
+.drawer-inhalt .schritt {
+  margin: 4px 0 10px;
+  font-size: .95rem;
+  letter-spacing: .02em;
+}
+details.klapp {
+  margin-top: 18px;
+  border-top: 1px solid var(--line, #2a2f36);
+  padding-top: 12px;
+}
+details.klapp > summary {
+  cursor: pointer;
+  color: var(--muted, #8b949e);
+  font-size: .88rem;
+}
+details.klapp > summary:hover { color: var(--fg, #e6edf3); }
+details.klapp[open] > summary { margin-bottom: 8px; }
+
+/* : Block „So beheben“ */
+
+details.beheben{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);margin:8px 0}
+details.beheben>summary{cursor:pointer;padding:10px 12px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center;list-style-position:inside}
+details.beheben[open]>summary{border-bottom:1px solid var(--line)}
+.beheben-inhalt{padding:10px 12px 12px}
+.beheben-daten{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0 0 10px}
+.beheben-daten dt{color:var(--muted);font-size:12px}
+.beheben-daten dd{margin:0;font-size:13px}
+.befehl{margin:10px 0}
+.befehl-zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.befehl-zeile code{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
+@media (max-width:760px){.beheben-daten{grid-template-columns:1fr}.beheben-daten dt{margin-top:6px}}
+button.kopieren{color:var(--fg);border-color:var(--border)}
+button.kopieren:hover{color:var(--accent);border-color:var(--accent)}
+
+/* : Verlauf als Grafik */
+
+.verlauf-chart{margin:8px auto 4px; max-width:1000px}
+/* : der datenlose Teil vor der Erstaufnahme - sichtbar, nicht null. */
+
+.chart-luecke{opacity:.55}
+/* : Der SVG hat ein festes Verhaeltnis (800x135). Ueber die
+
+   ganze Breite gestreckt wurde er auf breiten Schirmen riesig -
+   samt Achsenbeschriftung. Bei 1000 px bleibt er bei 169 px Hoehe. */
+#verlauf{overflow:hidden}
+.verlauf-svg{width:100%;height:auto;display:block}
+.chart-grid{stroke:var(--line);stroke-width:1}
+.chart-text{fill:var(--muted);font-size:11px}
+.chart-offen{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.chart-flaeche{fill:var(--accent);opacity:.10}
+.chart-punkt{fill:var(--accent)}
+.chart-wert{fill:var(--fg);font-size:12px;font-weight:600}
+.chart-neu{fill:var(--accent);opacity:.45}
+.chart-behoben{fill:var(--ok);opacity:.8}
+.chart-legende{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin:6px 0}
+.chart-legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.chart-legende .lg-offen{background:var(--accent)}
+.chart-legende .lg-neu{background:var(--accent);opacity:.45}
+.chart-legende .lg-behoben{background:var(--ok)}
+.chart-zeitraum{display:flex;gap:8px;margin:4px 0 8px}
+.chart-zeitraum a{font-size:12px;color:var(--muted);text-decoration:none;padding:3px 9px;border:1px solid var(--border);border-radius:6px}
+.chart-zeitraum a.aktiv{color:var(--fg);background:var(--chip);border-color:var(--accent)}
+.verlauf-tabelle{margin-top:10px}
+.verlauf-tabelle>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}
+
+/* : Plan als Tabelle */
+
+.plan-suche{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.plan-suche input[type=search]{background:var(--bg);border:1px solid var(--border);color:var(--fg);border-radius:6px;padding:6px 8px;font-size:13px;min-width:220px}
+table.plan-tabelle td{vertical-align:top;padding:5px 8px 5px 0}
+.plan-tabelle td code{white-space:normal;overflow-wrap:anywhere}
+.plan-aktion{min-width:320px}
+.plan-aktion .befehl-zeile{display:flex;gap:8px;align-items:center}
+.plan-aktion .befehl-kurz{flex:1 1 auto;min-width:0;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px}
+.befehl-lang code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;margin-top:4px}
+.mehr{margin-top:2px}
+.mehr>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.plan-gruppe td{background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:600}
+.badge{display:inline-block;background:var(--chip);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:11px}
+
+/* : Aktionen im Geraetekopf */
+
+.geraet-aktionen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.geraet-aktionen .btn-primary[disabled]{opacity:.5;cursor:not-allowed}
+.drawer-inhalt #plan{padding-top:2px}
+
+/* : Plantabelle in der schmalen Schublade - feste Spalten, Befehl mit Ellipse */
+
+.drawer-inhalt table.plan-tabelle{table-layout:fixed;width:100%}
+.drawer-inhalt table.plan-tabelle th:nth-child(1){width:36%}
+.drawer-inhalt table.plan-tabelle th:nth-child(2){width:12%}
+.drawer-inhalt table.plan-tabelle th:nth-child(3){width:52%}
+.drawer-inhalt .plan-aktion{min-width:0}
+.drawer-inhalt table.plan-tabelle td{overflow-wrap:break-word;padding:6px 6px 6px 0}
+.drawer-inhalt .plan-tabelle .small.muted{font-size:11px}
+
+/* : Erstaufnahme als Stufe, Satz statt Grafik */
+
+.chart-erstaufnahme{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.chart-sprung{stroke:var(--warn);stroke-width:1;stroke-dasharray:2 4;opacity:.8}
+/* : Bildunterschrift unter der Grafik - kleiner und gedämpft. */
+
+.verlauf-satz{font-size:12px;margin:6px 0 2px;color:var(--muted)}
+.chart-kpis{margin:8px 0 2px}
+
+/* : Der Befehl ist der Zweck der Schublade - vollstaendig, kein Ellipsenabschnitt */
+
+.plan-aktion .befehl-kurz{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+
+/* : Fassung unten links in der Seitenleiste */
+
+.side-version{color:var(--muted);font-size:11px;padding:0 8px 2px;line-height:1.3}
+footer:empty{display:none}
+@media(max-width:760px){
+  .side-version{width:100%;padding:4px 0 0;font-size:11px;overflow-wrap:anywhere}
+}
+
+/* --- : Glocke oben rechts - Mitteilungen, keine Alarme --- */
+
+.glocke{position:relative; flex:0 0 auto; z-index:80}
+/* : Die Glocke sitzt in einer Kopfzeile ueber dem Inhalt,
+
+   nicht schwebend darueber. Vorher lag sie ueber der ersten Karte. */
+/* : Die Kopfzeile bleibt beim Scrollen oben stehen - die Glocke
+
+   damit immer erreichbar. Der Hintergrund ist Pflicht, sonst scrollt der
+   Inhalt sichtbar durch die Zeile. z-index 60: über den Karten (bis 30),
+   unter dem Glocken-Panel (80). */
+.kopfzeile{position:sticky; top:0; z-index:60; background:var(--bg);
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin-left:248px; padding:14px 24px 0}
+.kopfzeile .breadcrumb{margin:0; padding:0}
+.kopfzeile .glocke{margin-left:auto}
+@media(max-width:760px){
+  .kopfzeile{margin-left:0; padding:10px 16px 0}
+}
+.glocke-knopf{position:relative; width:36px; height:36px; display:flex;
+  align-items:center; justify-content:center; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--border);
+  color:var(--muted); border-radius:8px}
+.glocke-knopf:hover{color:var(--fg); border-color:var(--muted)}
+.glocke-knopf:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.glocke-zahl{position:absolute; top:-6px; right:-6px; min-width:18px; height:18px;
+  padding:0 4px; background:var(--accent); color:#fff; border-radius:9px;
+  font-size:11px; line-height:18px; text-align:center; font-weight:600}
+.glocke-panel{position:absolute; top:44px; right:0; width:360px;
+  max-width:calc(100vw - 24px); background:var(--card);
+  border:1px solid var(--border); border-radius:10px;
+  box-shadow:0 8px 30px rgba(0,0,0,.35); overflow:hidden}
+.glocke-kopf{display:flex; justify-content:space-between; align-items:center;
+  gap:12px; padding:10px 12px; border-bottom:1px solid var(--line)}
+.glocke-alle{background:none; border:none; color:var(--accent); font:inherit;
+  font-size:12px; cursor:pointer; padding:2px}
+.glocke-alle:disabled{color:var(--muted); cursor:default}
+.glocke-liste{list-style:none; margin:0; padding:0; max-height:60vh; overflow:auto}
+.glocke-zeile{border-bottom:1px solid var(--line)}
+.glocke-zeile:last-child{border-bottom:none}
+.glocke-link{display:block; padding:10px 12px; color:inherit; text-decoration:none}
+.glocke-link:hover{background:var(--hover)}
+.glocke-zeit{display:block; font-size:11px; color:var(--muted)}
+.glocke-titel{display:block; font-size:13px}
+.glocke-text{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  overflow:hidden; font-size:12px; color:var(--muted)}
+.glocke-anzahl{display:inline-block; margin-top:4px; font-size:11px;
+  color:var(--muted); background:var(--chip); border-radius:4px; padding:1px 6px}
+.glocke-zeile.ungelesen .glocke-titel::before{content:"●"; font-size:9px;
+  margin-right:6px; vertical-align:middle; color:var(--muted)}
+.glocke-zeile.ungelesen.glocke-hinweis .glocke-titel::before{color:var(--accent)}
+.glocke-zeile.ungelesen.glocke-warnung .glocke-titel::before{color:var(--warn)}
+.glocke-zeile.gelesen{opacity:.55}
+.glocke-leer{margin:0; padding:16px 12px; color:var(--muted); font-size:13px}
+
+/* --- : Version, Update-Knoepfe, Logzeilen --- */
+
+.kv-line{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px}
+.update-log{max-height:220px; overflow:auto; background:var(--surface-2);
+  border:1px solid var(--border); border-radius:6px; padding:8px 10px;
+  font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--muted); white-space:pre-wrap; margin:8px 0 0}
+.update-dialog{background:var(--card); color:var(--fg); border:1px solid var(--border);
+  border-radius:10px; padding:18px 20px; max-width:460px; width:calc(100vw - 32px)}
+.update-dialog::backdrop{background:rgba(0,0,0,.55)}
+.update-dialog h3{margin:0 0 10px; font-size:15px; text-transform:none;
+  letter-spacing:0; color:var(--fg)}
+.update-dialog p{margin:8px 0; font-size:13px}
+.update-dialog-buttons{display:flex; justify-content:flex-end; gap:8px; margin-top:14px}
+.update-dialog-buttons button{background:var(--surface-2); color:var(--fg);
+  border:1px solid var(--border); padding:6px 12px; border-radius:4px;
+  font:inherit; font-size:12px; cursor:pointer}
+.update-dialog-buttons .btn-primary{background:var(--accent); color:#0b1017;
+  border-color:var(--accent)}
+
+/* : Regelseite - Suche, MITRE-Kurzkennung, Datenquellen-Marken */
+
+.filters input[type=search]{flex:2; min-width:180px; background:var(--surface-2);
+  border:1px solid var(--border); color:var(--fg); padding:7px 10px;
+  border-radius:6px; font-size:13px}
+.mitre{display:inline-block; font-size:10px; line-height:1.4; padding:1px 6px;
+  margin-left:6px; border-radius:3px; border:1px solid var(--border);
+  color:var(--muted); font-variant-numeric:tabular-nums}
+.fam-dns{color:#7fb3ff; border-color:#2a4a7a}
+.fam-flow{color:#6fd0d6; border-color:#24545a}
+.fam-syslog{color:#e5b567; border-color:#5a4a24}
+.fam-host{color:#7fd6a1; border-color:#2a5a3e}
+.fam-assets{color:#b9c2cf; border-color:#3a4250}
+.fam-schwachstellen{color:#ef8f8f; border-color:#5a2a2a}
+.fam-ohne{color:var(--muted)}
+
+/* : Zeilen ohne Agent und ohne Kontakt seit 30 Tagen. */
+
+.orphan{color:var(--warn); font-size:12px; margin-right:8px;}
+
+/* : Neu gesehen - eine Zeile je Absender. */
+
+.neu-zeile{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid rgba(127,127,127,.2);}
+
+/* Fortsetzung: Quellen-Detailseite (Bildvorgabe 05.12.). */
+
+.qdetail .breadcrumb{margin:10px 0 6px}
+.qdetail .breadcrumb a{color:var(--muted); text-decoration:none}
+.qkopf{display:flex; gap:16px; align-items:flex-start}
+.qicon{width:56px; height:56px; border-radius:14px; display:flex;
+  align-items:center; justify-content:center; font-size:26px; font-weight:700;
+  background:rgba(59,130,246,.14); color:#60a5fa; flex:0 0 auto}
+.qkopf-text h1{margin:0 0 4px; font-size:24px}
+.qstatus{margin-left:auto; text-align:right}
+.qpill{display:inline-block; padding:4px 12px; border-radius:999px;
+  font-size:13px; background:rgba(127,127,127,.14)}
+.qpill.ok{color:var(--ok); background:rgba(34,197,94,.14)}
+.qpill.warn{color:var(--warn); background:rgba(234,179,8,.14)}
+.qtabs{display:flex; gap:22px; border-bottom:1px solid rgba(127,127,127,.25);
+  margin:14px 0 16px}
+.qtabs a{padding:9px 2px; color:var(--muted); text-decoration:none; font-size:15px}
+.qtabs a.active{color:inherit; border-bottom:2px solid #3b82f6}
+.qkopf-zeile{display:flex; justify-content:space-between; gap:12px;
+  align-items:flex-start; flex-wrap:wrap}
+.qadd{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.qtable{width:100%; border-collapse:collapse}
+.qtable th{text-align:left; font-size:12px; letter-spacing:.04em; color:var(--muted);
+  padding:8px 6px; border-bottom:1px solid rgba(127,127,127,.2)}
+.qtable td{padding:10px 6px; border-bottom:1px solid rgba(127,127,127,.12)}
+.qstatus-table{width:100%}
+.qstatus-table td{padding:8px 4px; border-bottom:1px solid rgba(127,127,127,.12)}
+.qgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media(max-width:760px){.qgrid{grid-template-columns:1fr}}
+.qswitch{display:flex; justify-content:space-between; align-items:center;
+  gap:12px; padding:10px 0; border-top:1px solid rgba(127,127,127,.12)}
+.switch{border-radius:999px; padding:4px 14px;
+  border:1px solid rgba(127,127,127,.35); background:transparent; cursor:pointer}
+.switch.on{background:var(--ok); color:#05130d; border-color:var(--ok)}
+.qopen{margin-left:auto}
+
+/* : Sprungliste ueber den Einstellungsgruppen - NVD, AlienVault und
+
+   VirusTotal standen in einer langen Tabelle und waren nicht zu finden. */
+.sprungkarte{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0 4px}
+.sprungkarte .chip{display:inline-flex; gap:6px; align-items:center;
+  padding:4px 10px; border-radius:999px; font-size:.85rem;
+  border:1px solid rgba(127,127,127,.35); text-decoration:none; color:inherit}
+.sprungkarte .chip:hover{border-color:var(--ok)}
+.sprungkarte .chip .muted{opacity:.6; font-size:.78rem}
+
+/* : Einstellungsgruppen aufklappbar. Die Karte behaelt ihr Polster,
+
+   der Kopf ist die Zusammenfassung - kein zweites Polster. */
+details.gruppe{padding:0}
+details.gruppe>summary{cursor:pointer; list-style:none; display:flex; gap:10px;
+  align-items:center; padding:14px 18px}
+details.gruppe>summary::-webkit-details-marker{display:none}
+details.gruppe>summary::before{content:"▸"; display:inline-block; width:1em;
+  transition:transform .15s; opacity:.6}
+details.gruppe[open]>summary::before{transform:rotate(90deg)}
+details.gruppe>summary .gtitel{font-weight:600; font-size:1.05rem}
+details.gruppe[open]>summary{border-bottom:1px solid var(--border)}
+details.gruppe>summary:hover{background:rgba(127,127,127,.06)}
+details.gruppe>table,details.gruppe>form,details.gruppe>p{margin:0 18px}
+details.gruppe>table{margin-top:10px; margin-bottom:12px}
+
+/* : zweitrangiger Knopf mit sichtbarem Rahmen - nicht wie gesperrt. */
+
+.btn-rand{border:1px solid rgba(127,127,127,.45); background:transparent;
+  color:inherit;}
+.btn-rand:disabled{opacity:.55;}
+
+/* Quellen-Uebersicht: Kopf, Chips, eine Liste (Vorlagen-Ideen, unsere Tokens). */
+.src-toolbar{display:flex; justify-content:space-between; align-items:center;
+  gap:12px; flex-wrap:wrap; margin-bottom:6px}
+.src-toolbar h2{margin:0}
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{appearance:none; border:1px solid var(--border); background:transparent;
+  color:var(--text); border-radius:999px; padding:5px 12px; font-size:13px;
+  cursor:pointer; display:inline-flex; align-items:center; gap:6px}
+.chip:hover{background:var(--hover)}
+.chip.aktiv{background:var(--accent); border-color:var(--accent); color:#fff}
+.chip-zahl{opacity:.7; font-size:11px}
+.src-scroll{overflow-x:auto}
+.src-table tbody tr:hover{background:var(--hover)}
+@media(max-width:640px){.src-toolbar{align-items:flex-start; flex-direction:column}
+  .chip{font-size:12px; padding:5px 10px}}
+
+/* : Serverzahlen in Einstellungen > Allgemein */
+
+.srv .card h2, .srv h2{margin-bottom:12px}
+.srv-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(168px, 1fr));
+          gap:12px; min-width:0}
+.srv-kachel{display:flex; flex-direction:column; gap:3px;
+            background:var(--surface-2); border-radius:12px; padding:13px 15px}
+.srv-titel{font-size:11.5px; letter-spacing:.06em; text-transform:uppercase;
+           color:var(--muted); font-weight:600}
+.srv-gross{font-size:20px; font-weight:650; letter-spacing:-.01em;
+           font-variant-numeric:tabular-nums; white-space:nowrap;
+           overflow:hidden; text-overflow:ellipsis}
+.srv-klein{font-size:12px; color:var(--muted); white-space:nowrap;
+           overflow:hidden; text-overflow:ellipsis}
+.srv-kachel .srv-bar{margin-top:7px}
+.srv-bar{display:block; height:5px; border-radius:99px; background:var(--border); overflow:hidden}
+.srv-bar i{display:block; height:100%; background:var(--ok); border-radius:99px}
+.srv-bar.warn i{background:var(--warn)}
+.srv-bar.bad i{background:var(--down)}
+.srv-fuss{size:.95em; margin:11px 2px 0; color:var(--muted); font-size:12px}
+
+/* : KPI-Karten führen zu der Stelle, aus der die Zahl kommt. */
+
+.ue-kpi{position:relative}
+.kpi-link{position:absolute; inset:0; border-radius:inherit; z-index:1}
+.ue-kpi:hover{border-color:var(--muted)}
+.ue-kpi:focus-within{outline:2px solid var(--accent); outline-offset:2px}
+
+/* : Auch die unteren Karten führen zur Herkunft der Zahl. */
+
+.h2link{color:inherit; text-decoration:none}
+.h2link:hover{text-decoration:underline}
+a.ue-sev{color:inherit; text-decoration:none; border-radius:8px}
+a.ue-sev:hover{background:var(--surface-2)}
+.ue-list a.zeile{display:flex; align-items:center; gap:10px; width:100%;
+                 color:inherit; text-decoration:none}
+.ue-list a.zeile:hover{opacity:.85}
+
+/* : Assets-Tabelle auf sieben Spalten, eine Zeile pro Gerät. */
+
+.assets td{vertical-align:middle}
+.assets .name-zelle{min-width:220px}
+.assets .name-zeile{display:inline-flex; align-items:baseline; gap:6px}
+.assets .name-neben{display:block; margin-top:2px; font-size:12px; color:var(--muted);
+                    max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.assets .name-neben a{color:var(--muted); text-decoration:none}
+.assets td.small, .assets .rule-tag{white-space:nowrap}
+.assets .risk{font-weight:700; display:inline-block; min-width:26px; text-align:right}
+.assets .risk-hoch{color:var(--down)}
+.assets .risk-mittel{color:var(--warn)}
+.assets .risk-niedrig{color:var(--ok)}
+.assets .klein-muted{font-size:12px; color:var(--muted); margin-left:2px}
+.assets .dns-zelle{white-space:nowrap; font-variant-numeric:tabular-nums}
+.assets .risk{font-variant-numeric:tabular-nums}
+.assets thead th{position:sticky; top:0; background:var(--surface); z-index:1}
+
+/* : feste Spaltenbreiten - die Tabelle bleibt in der Karte. */
+
+table.assets.assetliste{table-layout:fixed; width:100%}
+table.assets.assetliste th:nth-child(1), table.assets.assetliste td:nth-child(1){width:25%}
+table.assets.assetliste th:nth-child(2), table.assets.assetliste td:nth-child(2){width:6%}
+table.assets.assetliste th:nth-child(3), table.assets.assetliste td:nth-child(3){width:15%}
+table.assets.assetliste th:nth-child(4), table.assets.assetliste td:nth-child(4){width:15%}
+table.assets.assetliste th:nth-child(5), table.assets.assetliste td:nth-child(5){width:11%}
+table.assets.assetliste th:nth-child(6), table.assets.assetliste td:nth-child(6){width:13%}
+table.assets.assetliste th:nth-child(7), table.assets.assetliste td:nth-child(7){width:15%}
+table.assets.assetliste td{overflow:hidden; text-overflow:ellipsis}
+table.assets.assetliste td .rule-tag{max-width:100%; overflow:hidden; text-overflow:ellipsis; display:inline-block;
+                     vertical-align:bottom}
+table.assets.assetliste .name-neben{max-width:100%}
+
+/* : Asset-Kopf und Überblick ruhiger. */
+
+.kopfzeile{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px}
+.kopf-rechts{display:flex; align-items:center; gap:10px}
+.btn-gefahr{font-size:12.5px; color:var(--down); text-decoration:none; border:1px solid var(--line);
+            border-radius:8px; padding:4px 9px}
+.btn-gefahr:hover{border-color:var(--down)}
+.riskhead{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px}
+.ak-risk{display:inline-flex; align-items:baseline; gap:8px; padding:6px 12px; border-radius:12px;
+         border:1px solid var(--line); background:var(--surface-2)}
+.ak-zahl{font-size:24px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
+.ak-stufe{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.ak-risk-hoch{border-color:var(--down)} .ak-risk-hoch .ak-zahl{color:var(--down)}
+.ak-risk-warn{border-color:var(--warn)} .ak-risk-warn .ak-zahl{color:var(--warn)}
+.ak-risk-achtung .ak-zahl{color:var(--accent)}
+.ak-risk-ruhig .ak-zahl{color:var(--ok)}
+.bloecke{grid-template-columns:1.25fr 1fr 1fr !important; align-items:start}
+.bloecke .block{min-width:0}
+.bloecke table.compact th{font-size:11px; text-transform:uppercase; color:var(--muted); font-weight:600;
+                          text-align:left; padding:2px 6px 4px 0}
+
+/* : Stammdaten als Raster statt breiter Tabelle. */
+
+.kv2{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+     gap:0 28px; margin:6px 0 4px}
+.kv2>div{display:grid; grid-template-columns:120px 1fr; gap:10px; align-items:baseline;
+         padding:7px 0; border-bottom:1px solid var(--line)}
+.kv2 dt{font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted)}
+.kv2 dd{margin:0; min-width:0}
+.korrektur-zeile{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.korrektur-zeile select{min-width:180px}
+.korrektur-zeile input[type=text]{flex:1 1 220px; min-width:180px}
+h3.abschnitt{font-size:11.5px; letter-spacing:.04em; text-transform:uppercase;
+             color:var(--muted); margin:20px 0 8px}
+.merge-block{margin-top:16px}
+.merge-block summary{cursor:pointer; color:var(--muted); font-size:13px}
+
+/* : Alarmliste als Inbox - Schwere links, Zeiten kurz. */
+
+.alarm-zahlen{margin:6px 0 2px; font-size:14px}
+.alarm-zahlen .zahl{font-size:22px; font-weight:700; margin-right:4px}
+.alarm-zeile td{border-top:1px solid var(--line)}
+.alarm-zeile td:first-child{border-left:3px solid transparent; padding-left:8px}
+.alarm-zeile.zeile-critical td:first-child{border-left-color:var(--down)}
+.alarm-zeile.zeile-high td:first-child{border-left-color:var(--down)}
+.alarm-zeile.zeile-medium td:first-child{border-left-color:var(--warn)}
+.alarm-zeile.zeile-low td:first-child{border-left-color:var(--accent)}
+.alarm-zeile:hover{background:var(--surface-2)}
+.alarm-regel-zelle a{font-weight:600; text-decoration:none}
+.alarm-regel-zelle .neben{display:block; font-size:12px; color:var(--muted); margin-top:1px}
+.alarm-zeile .zeit{white-space:nowrap}
+.alarm-zeile .num.viel{font-weight:700}
+
+/* : Alarm-Detail - Schwere als Chip, Meta als ruhige Zeile. */
+
+.alarm-regel{margin:0 0 8px; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:var(--muted)}
+.alarm-haupt{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.alarm-haupt h2{margin:0}
+.sev-chip{font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+          padding:4px 9px; border-radius:8px; border:1px solid var(--line); white-space:nowrap}
+.sev-chip-critical, .sev-chip-high{color:var(--down); border-color:var(--down);
+                                    background:color-mix(in srgb, var(--down) 10%, transparent)}
+.sev-chip-medium{color:var(--warn); border-color:var(--warn);
+                 background:color-mix(in srgb, var(--warn) 12%, transparent)}
+.sev-chip-low{color:var(--accent); border-color:var(--accent);
+              background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.sev-chip-info{color:var(--muted)}
+.alarm-meta{display:flex; flex-wrap:wrap; gap:6px 16px; margin:10px 0 0; font-size:13px;
+            color:var(--muted)}
+.alarm-aktionen{display:flex; flex-direction:column; gap:10px; min-width:250px}
+.alarm-form{display:flex; flex-direction:column; gap:8px; margin:0}
+.alarm-grund{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted)}
+.alarm-grund input{width:100%}
+.alarm-knoepfe{display:flex; gap:8px; flex-wrap:wrap}
+.alarm-knoepfe button{flex:1 1 auto}
+.alarm-links{display:flex; gap:14px; font-size:13px}
+.btn-rand{background:transparent; color:var(--text); border:1px solid var(--line)}
+.btn-rand:hover{border-color:var(--muted)}
+
+/* : Schwachstellen - Filter gruppiert, KPI-Ausreisser markiert. */
+
+.kpi-alarm{border-color:var(--down)}
+.kpi-alarm .value{color:var(--down)}
+.filter-gruppe{display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+               padding:6px 12px; border:1px solid var(--line); border-radius:10px}
+.filter-titel{font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted)}
+.produkt-zelle{max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.produkt-zelle .neben{display:block; font-size:12px; color:var(--muted)}
+
+/* : Gerätekopf der Schwachstellen. */
+
+.geraet-meta{display:flex; gap:14px; align-items:baseline; margin:4px 0 0; font-size:13px; color:var(--muted)}
+.geraet-meta code{font-size:13px}
+#geraet-kopf .kpis{margin-top:14px}
+
+/* : Regeldetail. */
+
+.rule-kicker{display:flex; gap:10px; align-items:center; margin:0 0 6px;
+             font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted)}
+.rule-schalter{display:flex; flex-direction:column; gap:6px; align-items:flex-end}
+.rule-text{max-width:78ch; line-height:1.55}
+.zwei-spalten{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+.zwei-spalten .card{margin:0}
+@media (max-width: 900px){.zwei-spalten{grid-template-columns:1fr}}
+.mitre-liste{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+.mitre-gross{font-size:13px; padding:5px 10px; text-decoration:none}
+.rule-quellen{margin:6px 0 0; padding-left:18px}
+.rule-quellen li{margin:3px 0; font-size:13px; word-break:break-all}
+.rule-yaml{background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+           padding:12px; overflow:auto; font-size:12px; line-height:1.5; max-height:520px}
+.kv2-eng>div{grid-template-columns:110px 1fr}
+
+/* : lange Kennungen brechen um, statt die Seite zu schieben. */
+
+.kv2 dd, .rule-text{overflow-wrap:anywhere}
+.rule-kopf code{overflow-wrap:anywhere}
+.mitre-gross{border:1px solid var(--line); border-radius:8px}
+.mitre-gross:hover{border-color:var(--accent); color:var(--accent)}

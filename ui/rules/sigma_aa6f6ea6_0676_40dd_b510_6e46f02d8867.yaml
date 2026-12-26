@@ -1,0 +1,23 @@
+id: sigma_aa6f6ea6_0676_40dd_b510_6e46f02d8867
+familie: extern
+title: Local File Read Using Curl.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND (command_line:(*file:///*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aa6f6ea6-0676-40dd-b510-6e46f02d8867
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "curl.exe" with the "file://" protocol handler in order to read local files.
+references:
+- https://curl.se/docs/manpage.html

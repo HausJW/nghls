@@ -1,0 +1,28 @@
+id: sigma_aaf46cdc_934e_4284_b329_34aa701e3771
+familie: extern
+title: Uncommon Child Process Of BgInfo.EXE
+level: medium
+weight: 12
+mitre:
+- T1059.005
+- T1202
+- T1218
+type: match
+source: host
+query: ((parent_process:(*\bginfo.exe) OR parent_process:(*\bginfo64.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aaf46cdc-934e-4284-b329-34aa701e3771
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Beyu Denis, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon child processes of "BgInfo.exe" which could be a sign of potential abuse of the binary to proxy execution via external VBScript
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Bginfo/
+- https://oddvar.moe/2017/05/18/bypassing-application-whitelisting-with-bginfo/

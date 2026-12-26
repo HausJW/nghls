@@ -1,0 +1,26 @@
+id: sigma_2f7979ae_f82b_45af_ac1d_2b10e93b0baa
+familie: extern
+title: Potential DCOM InternetExplorer.Application DLL Hijack
+level: high
+weight: 25
+mitre:
+- T1021.002
+- T1021.003
+type: match
+source: host
+query: (process:(System) AND target_filename:(*\Internet Explorer\iertutil.dll))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2f7979ae-f82b-45af-ac1d-2b10e93b0baa
+sigma_commit: 97a340d
+author: Roberto Rodriguez @Cyb3rWard0g, Open Threat Research (OTR), wagga
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential DLL hijack of "iertutil.dll" found in the DCOM InternetExplorer.Application Class over the network
+references:
+- https://threathunterplaybook.com/hunts/windows/201009-RemoteDCOMIErtUtilDLLHijack/notebook.html

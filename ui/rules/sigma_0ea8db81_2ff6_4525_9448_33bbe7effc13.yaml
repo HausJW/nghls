@@ -1,0 +1,26 @@
+id: sigma_0ea8db81_2ff6_4525_9448_33bbe7effc13
+familie: extern
+title: New DMSA Service Account Created in Specific OUs
+level: medium
+weight: 12
+mitre:
+- T1078.002
+- T1098
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\powershell_ise.exe)) OR (file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll) OR file_name_original:(powershell_ise.exe)))) AND ((command_line:(*New-ADServiceAccount*) AND command_line:(*-CreateDelegatedServiceAccount*) AND command_line:(*-path*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0ea8db81-2ff6-4525-9448-33bbe7effc13
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a dMSASvc account using the New-ADServiceAccount cmdlet in certain OUs. The fact that the Cmdlet is used to create a dMSASvc account in a specific OU is highly suspicious. It is a pattern trying to exploit the BadSuccessor privilege escalation vulnerability in Windows Server 2025. On top of that, if the user that is creating the dMSASvc account is not a legitimate administr
+references:
+- https://www.akamai.com/blog/security-research/abusing-bad-successor-for-privilege-escalation-in-active-directory

@@ -1,0 +1,26 @@
+id: sigma_a2910908_e86f_4687_aeba_76a5f996e652
+familie: extern
+title: DLL Execution Via Register-cimprovider.exe
+level: medium
+weight: 12
+mitre:
+- T1574
+type: match
+source: host
+query: (process:(*\register-cimprovider.exe) AND (command_line:(*-path*) AND command_line:(*dll*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a2910908-e86f-4687-aeba-76a5f996e652
+sigma_commit: 97a340d
+author: Ivan Dyachkov, Yulia Fomina, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects using register-cimprovider.exe to execute arbitrary dll file.
+references:
+- https://twitter.com/PhilipTsukerman/status/992021361106268161
+- https://lolbas-project.github.io/lolbas/Binaries/Register-cimprovider/

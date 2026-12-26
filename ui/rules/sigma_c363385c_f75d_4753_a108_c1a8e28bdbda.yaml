@@ -1,0 +1,29 @@
+id: sigma_c363385c_f75d_4753_a108_c1a8e28bdbda
+familie: extern
+title: Potential Manage-bde.wsf Abuse To Proxy Execution
+level: high
+weight: 20
+mitre:
+- T1216
+type: match
+source: host
+query: (((process:(*\wscript.exe) OR file_name_original:(wscript.exe))) AND (command_line:(*manage-bde.wsf*))) OR (((parent_process:(*\cscript.exe) OR parent_process:(*\wscript.exe)) AND parent_command_line:(*manage-bde.wsf*)) AND NOT (process:(*\cmd.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c363385c-f75d-4753-a108-c1a8e28bdbda
+sigma_commit: 97a340d
+author: oscd.community, Natalia Shornikova, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential abuse of the "manage-bde.wsf" script as a LOLBIN to proxy execution
+references:
+- https://lolbas-project.github.io/lolbas/Scripts/Manage-bde/
+- https://gist.github.com/bohops/735edb7494fe1bd1010d67823842b712
+- https://twitter.com/bohops/status/980659399495741441
+- https://twitter.com/JohnLaTwC/status/1223292479270600706
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1216/T1216.md

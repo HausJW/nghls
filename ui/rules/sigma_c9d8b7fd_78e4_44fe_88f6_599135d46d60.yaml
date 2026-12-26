@@ -1,0 +1,25 @@
+id: sigma_c9d8b7fd_78e4_44fe_88f6_599135d46d60
+familie: extern
+title: Security Software Discovery - Linux
+level: low
+weight: 5
+mitre:
+- T1518.001
+type: match
+source: host
+query: ((process:(*/grep) OR process:(*/egrep)) AND (command_line:(*nessusd*) OR command_line:(*td-agent*) OR command_line:(*packetbeat*) OR command_line:(*filebeat*) OR command_line:(*auditbeat*) OR command_line:(*osqueryd*) OR command_line:(*cbagentd*) OR command_line:(*falcond*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c9d8b7fd-78e4-44fe-88f6-599135d46d60
+sigma_commit: 97a340d
+author: Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of system utilities (only grep and egrep for now) to discover security software discovery
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1518.001/T1518.001.md

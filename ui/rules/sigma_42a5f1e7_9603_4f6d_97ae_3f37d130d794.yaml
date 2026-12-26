@@ -1,0 +1,30 @@
+id: sigma_42a5f1e7_9603_4f6d_97ae_3f37d130d794
+familie: extern
+title: Suspicious File Downloaded From File-Sharing Website Via Certutil.EXE
+level: high
+weight: 20
+mitre:
+- T1027
+- T1105
+type: match
+source: host
+query: (((process:(*\certutil.exe) OR file_name_original:(CertUtil.exe))) AND ((command_line:(*urlcache *) OR command_line:(*verifyctl *) OR command_line:(*URL *))) AND ((command_line:(*.githubusercontent.com*) OR command_line:(*0x0.st*) OR command_line:(*anonfiles.com*) OR command_line:(*bashupload.com*) OR command_line:(*cdn.discordapp.com*) OR command_line:(*chunk.io*) OR command_line:(*ddns.net*) OR command_line:(*dl.dropboxusercontent.com*) OR command_line:(*ghostbin.co*) OR command_line:(*github.com*) OR command_line:(*glitch.me*) OR command_line:(*gofile.io*) OR command_line:(*hastebin.com*) OR command_line:(*mediafire.com*) OR command_line:(*mega.nz*) OR command_line:(*onrender.com*) OR command_line:(*pages.dev*) OR command_line:(*paste.ee*) OR command_line:(*pastebin.com*) OR command_line:(*pastebin.pl*) OR command_line:(*pastetext.net*) OR command_line:(*privatlab.com*) OR command_line:(*privatlab.net*) OR command_line:(*send.exploit.in*) OR command_line:(*sendspace.com*) OR command_line:(*storage.googleapis.com*) OR command_line:(*storjshare.io*) OR command_line:(*supabase.co*) OR command_line:(*temp.sh*) OR command_line:(*transfer.sh*) OR command_line:(*trycloudflare.com*) OR command_line:(*ufile.io*) OR command_line:(*w3spaces.com*) OR command_line:(*workers.dev*) OR command_line:(*x0.at*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 42a5f1e7-9603-4f6d-97ae-3f37d130d794
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of certutil with certain flags that allow the utility to download files from file-sharing websites.
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil
+- https://forensicitguy.github.io/agenttesla-vba-certutil-download/
+- https://news.sophos.com/en-us/2021/04/13/compromised-exchange-server-hosting-cryptojacker-targeting-other-exchange-servers/
+- https://twitter.com/egre55/status/1087685529016193025
+- https://lolbas-project.github.io/lolbas/Binaries/Certutil/

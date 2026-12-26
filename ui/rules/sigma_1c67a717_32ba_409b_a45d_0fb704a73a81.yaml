@@ -1,0 +1,25 @@
+id: sigma_1c67a717_32ba_409b_a45d_0fb704a73a81
+familie: extern
+title: System Network Connections Discovery Via Net.EXE
+level: low
+weight: 5
+mitre:
+- T1049
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND (((command_line:(* use) OR command_line:(* sessions)) OR (command_line:(* use *) OR command_line:(* sessions *)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1c67a717-32ba-409b-a45d-0fb704a73a81
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may attempt to get a listing of network connections to or from the compromised system they are currently accessing or from remote systems by querying for information over the network.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1049/T1049.md#atomic-test-1---system-network-connections-discovery

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.scan') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+<style>
+/* : Neuen Scan anlegen - oben rechts, auf schmalen Screens volle Breite. */
+
+.scan-kopf-zeile{display:flex; justify-content:space-between; align-items:center;
+  gap:12px; flex-wrap:wrap}
+.scan-kopf-zeile h2{margin:0}
+.scan-neu{display:inline-block; text-decoration:none; white-space:nowrap}
+.scan-leer{text-align:center; padding:18px 0 6px}
+.scan-leer .scan-neu{margin-top:10px}
+@media(max-width:480px){
+  .scan-neu{display:block; width:100%; box-sizing:border-box; text-align:center}
+  .scan-leer .scan-neu{display:block; width:100%}
+}
+</style>
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_tabs_schwach.html" %}
+
+{# B3: Fehlermeldung vom Scan-Start. Alte Links zeigen noch auf
+
+   /scan?fehler=… - die Meldung darf nicht verloren gehen, auch wenn die
+   Weiterleitung jetzt auf /scan/konfigurieren zeigt. #}
+{% if s.fehler %}
+<div class="warn-box"><strong>{{ t('scan.not_started') }}</strong> {{ s.fehler }}
+  <a href="/scan/konfigurieren">Ziel freigeben</a>
+</div>
+{% endif %}
+
+{% if s.ziel_liste_warnung %}<div class="warn-box"><strong>Ziel-Erlaubnisliste</strong> {{ s.ziel_liste_warnung }}</div>
+{% endif %}
+{% if s.scanner_warnung %}
+<div class="warn-box"><strong>{{ t('scan.no_scanner') }}</strong> {{ s.scanner_warnung }}</div>
+{% endif %}
+
+<section class="card">
+  <div class="kopf-zeile scan-kopf-zeile">
+    <h2>{{ t('scan.history_heading') }} <span class="muted">{{ t('scan.history_max') }}</span></h2>
+    {% if s.laeufe %}
+    <a class="btn btn-primary scan-neu" href="/scan/konfigurieren">{{ t('scan.new_scan') }}</a>
+    {% endif %}
+  </div>
+  <p class="hint">{{ t('scan.history_hint') }}
+    {{ t('scan.history_findings') }} <a href="/schwachstellen">{{ t('nav.vulnerabilities') }}</a>.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">{{ t('scan.kpi.scans') }}</div><div class="value">{{ s.verlauf.scans }}</div>
+      <div class="sub">{{ t('scan.kpi.in_30_days') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('scan.kpi.services') }}</div><div class="value">{{ s.verlauf.dienste }}</div>
+      <div class="sub">{{ t('scan.kpi.found') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('scan.kpi.last') }}</div>
+      <div class="value" style="font-size:17px">{{ s.verlauf.letzter or "-" }}</div>
+      <div class="sub">{{ s.verlauf.letzter_status or t('scan.kpi.none_yet') }}</div></div>
+    <div class="kpi"><div class="label">{{ t('scan.kpi.targets') }}</div>
+      <div class="value">{{ s.liste.allow|length }}</div>
+      <div class="sub">{{ t('scan.kpi.allowed_locked', n=s.liste.deny|length) }}</div></div>
+  </div>
+
+  {% if s.verlauf.scans %}
+  <svg class="verlauf" viewBox="0 0 {{ s.verlauf.chart_breite }} {{ s.verlauf.chart_hoehe }}"
+       preserveAspectRatio="none" role="img" aria-label="{{ t('scan.chart.aria') }}">
+    {% for b in s.verlauf.chart %}
+    <rect x="{{ b.x }}" y="{{ s.verlauf.chart_hoehe - b.h_scans }}" width="{{ b.breite }}"
+          height="{{ b.h_scans }}" rx="2" class="balken{{ ' leer' if b.leer else '' }}">
+      <title>{{ t('scan.chart.tooltip', tag=b.tag, scans=b.scans, services=b.dienste) }}</title>
+    </rect>
+    {% endfor %}
+  </svg>
+  <div class="verlauf-achse">
+    <span>{{ s.verlauf.tage[0].tag }}</span>
+    <span class="muted">{{ t('scan.chart.legend') }}</span>
+    <span>{{ s.verlauf.tage[-1].tag }}</span>
+  </div>
+  <p class="hint">
+    {{ t('scan.period', from=s.verlauf.von, to=s.verlauf.bis,
+         days=s.verlauf.tage_gesehen,
+         without=(t('scan.period_without', n=s.verlauf.tage_ohne) if s.verlauf.tage_ohne else '')) }}
+  </p>
+  {% else %}
+  <p class="empty">{{ t('scan.history_empty') }}</p>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>{{ t('scan.runs') }}</h2>
+  {% if s.laeufe %}
+  <table class="assets">
+    <thead><tr><th>{{ t('scan.col.run') }}</th><th>{{ t('scan.col.time') }}</th><th>{{ t('scan.status') }}</th><th class="num">{{ t('scan.col.targets') }}</th>
+        <th class="num">{{ t('scan.col.duration') }}</th><th>{{ t('scan.col.result') }}</th></tr></thead>
+    <tbody>
+    {% for j in s.laeufe %}
+      <tr>
+        <td><a href="/scan/lauf/{{ j.job_id }}">{{ j.name or j.job_id }}</a>
+          {% if j.name %}<div class="small muted"><code>{{ j.job_id }}</code></div>{% endif %}</td>
+        <td class="small muted">{{ j.zeitpunkt[:16] }}</td>
+        <td>{% if j.nicht_abgeholt %}<span class="dot down">●</span> {{ t('scan.not_picked_up') }}
+            {% elif j.verwaist %}<span class="dot down">●</span> {{ t('scan.abandoned') }}
+            {% elif j.status in ('ok', 'fertig') %}<span class="dot ok">●</span> {{ t('status.' ~ j.status, default=j.status) }}
+            {% elif j.status == 'laeuft' %}<span class="dot warn">●</span> {{ t('status.' ~ j.status, default=j.status) }}
+            {% else %}<span class="dot down">●</span> {{ t('status.' ~ j.status, default=j.status) }}{% endif %}</td>
+        <td class="num">{{ j.ziele|length }}</td>
+        <td class="num">{{ j.dauer_s if j.dauer_s is not none else '-' }}</td>
+        <td class="small muted">
+          {% if j.ergebnis %}{% for k, v in j.ergebnis.items() %}{{ k }}: {{ v }} {% endfor %}{% else %}-{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="scan-leer">
+    <p class="empty">{{ t('scan.no_run') }}</p>
+    <a class="btn btn-primary scan-neu" href="/scan/konfigurieren">{{ t('scan.new_scan') }}</a>
+  </div>
+  {% endif %}
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

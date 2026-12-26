@@ -1,0 +1,26 @@
+id: sigma_df1f26d3_bea7_4700_9ea2_ad3e990cf90e
+familie: extern
+title: Node Process Executions
+level: medium
+weight: 12
+mitre:
+- T1059.007
+- T1127
+type: match
+source: host
+query: (process:(*\Adobe Creative Cloud Experience\libs\node.exe)) AND NOT (command_line:(*Adobe Creative Cloud Experience\js*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: df1f26d3-bea7-4700-9ea2-ad3e990cf90e
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of other scripts using the Node executable packaged with Adobe Creative Cloud
+references:
+- https://web.archive.org/web/20220406203641/https://twitter.com/mttaggart/status/1511804863293784064

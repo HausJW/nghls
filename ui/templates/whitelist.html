@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.whitelist') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_tabs_regeln.html" %}
+
+<section class="card">
+  <h2>{{ t('whitelist.title', active=active, total=total) }}</h2>
+  <p class="hint">{{ t('whitelist.hint') }}</p>
+
+  {% if entries %}
+  <table class="assets">
+    <thead>
+      <tr>
+        <th>{{ t('whitelist.valid_until') }}</th><th>{{ t('common.rule') }}</th><th>{{ t('common.asset') }}</th><th>{{ t('common.domain') }}</th>
+        <th>{{ t('whitelist.reason') }}</th><th>{{ t('whitelist.created') }}</th><th>{{ t('common.state') }}</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for e in entries %}
+      <tr class="{% if e.deleted_at or e.is_expired %}row-muted{% endif %}">
+        <td class="muted">{{ e.expires_fmt or t('whitelist.no_expiry') }}</td>
+        <td>{{ e.rule or '*' }}</td>
+        <td class="muted">{{ e.asset_ip or '-' }}</td>
+        <td><code>{{ e.domain_pattern or '-' }}</code></td>
+        <td class="muted small">{{ e.reason }}</td>
+        <td class="muted small">{{ e.created_fmt }}</td>
+        <td>
+          {% if e.deleted_at %}<span class="sev sev-info">{{ t('common.archived') }}</span>
+          {% elif e.is_expired %}<span class="sev sev-low">{{ t('whitelist.expired') }}</span>
+          {% else %}<span class="sev sev-high">{{ t('common.active') }}</span>{% endif %}
+        </td>
+        <td>
+          {% if not e.deleted_at %}
+          <button class="btn-sm" onclick="archiveEntry('{{ e.id }}')">{{ t('whitelist.archive') }}</button>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('whitelist.empty') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('whitelist.new') }}</h2>
+  <p class="hint">{{ t('whitelist.new_hint') }}</p>
+
+  <form id="wl-form" class="wl-form">
+    <label>{{ t('whitelist.rule') }}
+      <input type="text" name="rule" placeholder="{{ t('whitelist.rule_placeholder') }}">
+    </label>
+    <label>{{ t('whitelist.asset_ip') }}
+      <input type="text" name="asset_ip" placeholder="192.0.2.50" required>
+    </label>
+    <label>{{ t('whitelist.domain_pattern') }}
+      <input type="text" name="domain_pattern" placeholder="*.xiaomi.com" required>
+    </label>
+    <label>{{ t('whitelist.bind_until') }}
+      <input type="date" name="expires_at" required>
+    </label>
+    <label>{{ t('whitelist.reason_required') }}
+      <input type="text" name="reason" placeholder="{{ t('whitelist.reason_placeholder') }}" required>
+    </label>
+    <button type="submit">{{ t('whitelist.add') }}</button>
+  </form>
+  <p id="wl-msg" class="hint"></p>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+
+<script>
+async function archiveEntry(id) {
+  if (!confirm({{ t('whitelist.confirm_archive')|tojson }})) return;
+  const r = await fetch('/api/whitelist/' + id, {method: 'DELETE'});
+  if (r.ok) location.reload();
+  else alert({{ t('whitelist.archive_error')|tojson }});
+}
+
+document.getElementById('wl-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const fd = new FormData(ev.target);
+  const body = Object.fromEntries(fd.entries());
+  if (!body.rule) delete body.rule;
+  const r = await fetch('/api/whitelist', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  const d = await r.json();
+  const msg = document.getElementById('wl-msg');
+  if (r.ok) {
+    await fetch('/api/whitelist/apply', {method: 'POST'});
+    location.reload();
+  } else {
+    msg.textContent = {{ t('whitelist.error', error='{error}')|tojson }}
+      .replace('{error}', d.error || {{ t('common.unknown')|tojson }});
+    msg.style.color = '#ef6b6b';
+  }
+});
+</script>
+
+</body>
+</html>

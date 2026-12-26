@@ -1,0 +1,27 @@
+id: sigma_f89b08d0_77ad_4728_817b_9b16c5a69c7a
+familie: extern
+title: HackTool - SharpImpersonation Execution
+level: high
+weight: 20
+mitre:
+- T1134.001
+- T1134.003
+type: match
+source: host
+query: (((process:(*\SharpImpersonation.exe) OR file_name_original:(SharpImpersonation.exe))) OR (((command_line:(* user:*) AND command_line:(* binary:*)) OR (command_line:(* user:*) AND command_line:(* shellcode:*)) OR (command_line:(* technique:CreateProcessAsUserW*) OR command_line:(* technique:ImpersonateLoggedOnuser*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f89b08d0-77ad-4728-817b-9b16c5a69c7a
+sigma_commit: 97a340d
+author: Sai Prashanth Pulisetti @pulisettis, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the SharpImpersonation tool. Which can be used to manipulate tokens on a Windows computers remotely (PsExec/WmiExec) or interactively
+references:
+- https://s3cur3th1ssh1t.github.io/SharpImpersonation-Introduction/
+- https://github.com/S3cur3Th1sSh1t/SharpImpersonation

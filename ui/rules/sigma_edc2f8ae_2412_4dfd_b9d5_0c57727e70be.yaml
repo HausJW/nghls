@@ -1,0 +1,27 @@
+id: sigma_edc2f8ae_2412_4dfd_b9d5_0c57727e70be
+familie: extern
+title: Potential Powershell ReverseShell Connection
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((((file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)) OR (process:(*\powershell.exe) OR process:(*\pwsh.exe)))) AND ((command_line:(* Net.Sockets.TCPClient*) AND command_line:(*.GetStream(*) AND command_line:(*.Write(*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: edc2f8ae-2412-4dfd-b9d5-0c57727e70be
+sigma_commit: 97a340d
+author: FPT.EagleEye, wagga, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "TcpClient" class. Which can be abused to establish remote connections and reverse-shells. As seen used by the Nishang "Invoke-PowerShellTcpOneLine" reverse shell and other.
+references:
+- https://www.volexity.com/blog/2021/03/02/active-exploitation-of-microsoft-exchange-zero-day-vulnerabilities/
+- https://www.microsoft.com/security/blog/2021/03/02/hafnium-targeting-exchange-servers/
+- https://github.com/samratashok/nishang/blob/414ee1104526d7057f9adaeee196d91ae447283e/Shells/Invoke-PowerShellTcpOneLine.ps1

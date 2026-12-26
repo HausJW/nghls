@@ -1,0 +1,25 @@
+id: sigma_28a452f3_786c_4fd8_b8f2_bddbe9d616d1
+familie: extern
+title: Creation of WerFault.exe/Wer.dll in Unusual Folder
+level: medium
+weight: 12
+mitre:
+- T1574.001
+type: match
+source: host
+query: ((target_filename:(*\WerFault.exe) OR target_filename:(*\wer.dll))) AND NOT (((target_filename:(C:\Windows\SoftwareDistribution\*) OR target_filename:(C:\Windows\System32\*) OR target_filename:(C:\Windows\SysWOW64\*) OR target_filename:(C:\Windows\WinSxS\*) OR target_filename:(C:\Windows\UUS\*))) OR (process:(*\wuaucltcore.exe)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 28a452f3-786c-4fd8-b8f2-bddbe9d616d1
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file named "WerFault.exe" or "wer.dll" in an uncommon folder, which could be a sign of WerFault DLL hijacking.
+references:
+- https://www.bleepingcomputer.com/news/security/hackers-are-now-hiding-malware-in-windows-event-logs/

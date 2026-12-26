@@ -1,0 +1,14 @@
+id: horizontal_scan
+familie: netz
+title: Scan über viele Ziele (ein Port)
+level: medium
+weight: 15
+type: distinct
+mitre: [T1046]
+source: flow
+window: 5m
+count_min: 20
+group_by: [asset_id, dst_port]
+when:
+  field: dst_ip
+text: "{n} verschiedene Ziele auf Port {dst_port} in {window} - das ist ein Rundlauf, kein Dienst"

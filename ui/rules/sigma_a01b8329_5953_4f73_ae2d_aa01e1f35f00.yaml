@@ -1,0 +1,26 @@
+id: sigma_a01b8329_5953_4f73_ae2d_aa01e1f35f00
+familie: extern
+title: AspNetCompiler Execution
+level: medium
+weight: 12
+mitre:
+- T1127
+type: match
+source: host
+query: ((process:(*:\Windows\Microsoft.NET\Framework\*) OR process:(*:\Windows\Microsoft.NET\Framework64\*) OR process:(*:\Windows\Microsoft.NET\FrameworkArm\*) OR process:(*:\Windows\Microsoft.NET\FrameworkArm64\*)) AND process:(*\aspnet_compiler.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a01b8329-5953-4f73-ae2d-aa01e1f35f00
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "aspnet_compiler.exe" which can be abused to compile and execute C# code.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Aspnet_Compiler/
+- https://ijustwannared.team/2020/08/01/the-curious-case-of-aspnet_compiler-exe/

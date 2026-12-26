@@ -1,0 +1,26 @@
+id: sigma_ce7cf472_6fcc_490a_9481_3786840b5d9b
+familie: extern
+title: InfDefaultInstall.exe .inf Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((command_line:(*InfDefaultInstall.exe *) AND command_line:(*.inf*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ce7cf472-6fcc-490a-9481-3786840b5d9b
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Executes SCT script using scrobj.dll from a command in entered into a specially prepared INF file.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1218/T1218.md#atomic-test-4---infdefaultinstallexe-inf-execution
+- https://lolbas-project.github.io/lolbas/Binaries/Infdefaultinstall/

@@ -1,0 +1,27 @@
+id: sigma_a746c9b8_a2fb_4ee5_a428_92bee9e99060
+familie: extern
+title: SQL Client Tools PowerShell Session Detection
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1127
+type: match
+source: host
+query: ((process:(*\sqltoolsps.exe) OR parent_process:(*\sqltoolsps.exe) OR file_name_original:(sqltoolsps.exe))) AND NOT (parent_process:(*\smss.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a746c9b8-a2fb-4ee5-a428-92bee9e99060
+sigma_commit: 97a340d
+author: Agro (@agro_sev) oscd.communitly
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: This rule detects execution of a PowerShell code through the sqltoolsps.exe utility, which is included in the standard set of utilities supplied with the Microsoft SQL Server Management studio. Script blocks are not logged in this case, so this utility helps to bypass protection mechanisms based on the analysis of these logs.
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/blob/8283d8d91552213ded165fd36deb6cb9534cb443/yml/OtherMSBinaries/Sqltoolsps.yml
+- https://twitter.com/pabraeken/status/993298228840992768

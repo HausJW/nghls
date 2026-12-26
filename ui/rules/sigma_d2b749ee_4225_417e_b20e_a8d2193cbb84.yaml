@@ -1,0 +1,30 @@
+id: sigma_d2b749ee_4225_417e_b20e_a8d2193cbb84
+familie: extern
+title: PUA - AdvancedRun Execution
+level: medium
+weight: 12
+mitre:
+- T1059.003
+- T1134.002
+- T1564.003
+type: match
+source: host
+query: ((file_name_original:(AdvancedRun.exe) OR (command_line:(* /EXEFilename *) AND command_line:(* /Run*)) OR (command_line:(* /WindowState 0*) AND command_line:(* /RunAs *) AND command_line:(* /CommandLine *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d2b749ee-4225-417e-b20e-a8d2193cbb84
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of AdvancedRun utility
+references:
+- https://twitter.com/splinter_code/status/1483815103279603714
+- https://medium.com/s2wblog/analysis-of-destructive-malware-whispergate-targeting-ukraine-9d5d158f19f3
+- https://www.elastic.co/security-labs/operation-bleeding-bear
+- https://www.winhelponline.com/blog/run-program-as-system-localsystem-account-windows/

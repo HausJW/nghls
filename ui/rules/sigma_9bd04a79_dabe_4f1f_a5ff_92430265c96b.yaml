@@ -1,0 +1,25 @@
+id: sigma_9bd04a79_dabe_4f1f_a5ff_92430265c96b
+familie: extern
+title: Privilege Escalation via Named Pipe Impersonation
+level: high
+weight: 20
+mitre:
+- T1021
+type: match
+source: host
+query: ((((process:(*\cmd.exe) OR process:(*\powershell.exe)) OR (file_name_original:(Cmd.Exe) OR file_name_original:(PowerShell.EXE)))) AND ((command_line:(*echo*) AND command_line:(*>*) AND command_line:(*\\\\.\\pipe\\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9bd04a79-dabe-4f1f-a5ff-92430265c96b
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a remote file copy attempt to a hidden network share. This may indicate lateral movement or data staging activity.
+references:
+- https://www.elastic.co/guide/en/security/current/privilege-escalation-via-named-pipe-impersonation.html

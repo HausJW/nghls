@@ -1,0 +1,27 @@
+id: sigma_760e75d8_c3b5_409b_a9bf_6130b4c4603f
+familie: extern
+title: Self Extraction Directive File Created In Potentially Suspicious Location
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((target_filename:(*:\ProgramData\*) OR target_filename:(*:\Temp\*) OR target_filename:(*:\Windows\System32\Tasks\*) OR target_filename:(*:\Windows\Tasks\*) OR target_filename:(*:\Windows\Temp\*) OR target_filename:(*\AppData\Local\Temp\*)) AND target_filename:(*.sed))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 760e75d8-c3b5-409b-a9bf-6130b4c4603f
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of Self Extraction Directive files (.sed) in a potentially suspicious location. These files are used by the "iexpress.exe" utility in order to create self extracting packages. Attackers were seen abusing this utility and creating PE files with embedded ".sed" entries.
+references:
+- https://strontic.github.io/xcyclopedia/library/iexpress.exe-D594B2A33EFAFD0EABF09E3FDC05FCEA.html
+- https://en.wikipedia.org/wiki/IExpress
+- https://www.virustotal.com/gui/file/602f4ae507fa8de57ada079adff25a6c2a899bd25cd092d0af7e62cdb619c93c/behavior

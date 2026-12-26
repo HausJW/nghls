@@ -1,0 +1,27 @@
+id: sigma_33339be3_148b_4e16_af56_ad16ec6c7e7b
+familie: extern
+title: Findstr Launching .lnk File
+level: medium
+weight: 12
+mitre:
+- T1027.003
+- T1036
+- T1202
+type: match
+source: host
+query: ((((process:(*\find.exe) OR process:(*\findstr.exe)) OR (file_name_original:(FIND.EXE) OR file_name_original:(FINDSTR.EXE)))) AND ((command_line:(*.lnk) OR command_line:(*.lnk") OR command_line:(*.lnk'))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 33339be3-148b-4e16-af56-ad16ec6c7e7b
+sigma_commit: 97a340d
+author: Trent Liffick
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of findstr to identify and execute a lnk file as seen within the HHS redirect attack
+references:
+- https://www.bleepingcomputer.com/news/security/hhsgov-open-redirect-used-by-coronavirus-phishing-to-spread-malware/

@@ -1,0 +1,15 @@
+id: konto_angelegt
+familie: agent
+title: Neues Konto auf einem Host
+level: high
+weight: 20
+type: threshold
+mitre: [T1136]
+source: host
+window: 1h
+count_min: 1
+group_by: [asset_id, user]
+indicator: "{user}|{day}"
+when:
+  action: konto_neu
+text: "{asset}: Konto {user} wurde angelegt"

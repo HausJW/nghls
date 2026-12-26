@@ -1,0 +1,25 @@
+id: sigma_0afecb6e_6223_4a82_99fb_bf5b981e92a5
+familie: extern
+title: Remote Access Tool - ScreenConnect Temporary File
+level: low
+weight: 5
+mitre:
+- T1059.003
+type: match
+source: host
+query: (process:(*\ScreenConnect.WindowsClient.exe) AND target_filename:(*\Documents\ConnectWiseControl\Temp\*))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0afecb6e-6223-4a82-99fb-bf5b981e92a5
+sigma_commit: 97a340d
+author: Ali Alwashali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files in a specific location by ScreenConnect RMM. ScreenConnect has feature to remotely execute binaries on a target machine. These binaries will be dropped to ":\Users\<username>\Documents\ConnectWiseControl\Temp\" before execution.
+references:
+- https://github.com/SigmaHQ/sigma/pull/4467

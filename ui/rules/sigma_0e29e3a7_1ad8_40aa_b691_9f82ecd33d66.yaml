@@ -1,0 +1,26 @@
+id: sigma_0e29e3a7_1ad8_40aa_b691_9f82ecd33d66
+familie: extern
+title: Office Macro File Download
+level: low
+weight: 5
+mitre:
+- T1566.001
+type: match
+source: host
+query: (((process:(*\RuntimeBroker.exe) OR process:(*\outlook.exe) OR process:(*\thunderbird.exe) OR process:(*\brave.exe) OR process:(*\chrome.exe) OR process:(*\firefox.exe) OR process:(*\iexplore.exe) OR process:(*\maxthon.exe) OR process:(*\MicrosoftEdge.exe) OR process:(*\msedge.exe) OR process:(*\msedgewebview2.exe) OR process:(*\opera.exe) OR process:(*\safari.exe) OR process:(*\seamonkey.exe) OR process:(*\vivaldi.exe) OR process:(*\whale.exe))) AND (((target_filename:(*.docm) OR target_filename:(*.dotm) OR target_filename:(*.xlsm) OR target_filename:(*.xltm) OR target_filename:(*.potm) OR target_filename:(*.pptm)) OR (target_filename:(*.docm:Zone*) OR target_filename:(*.dotm:Zone*) OR target_filename:(*.xlsm:Zone*) OR target_filename:(*.xltm:Zone*) OR target_filename:(*.potm:Zone*) OR target_filename:(*.pptm:Zone*)))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0e29e3a7-1ad8-40aa-b691-9f82ecd33d66
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new office macro files on the system via an application (browser, mail client). This can help identify potential malicious activity, such as the download of macro-enabled documents that could be used for exploitation.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1566.001/T1566.001.md
+- https://learn.microsoft.com/en-us/deployoffice/compat/office-file-format-reference

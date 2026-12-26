@@ -1,0 +1,26 @@
+id: sigma_d937b75f_a665_4480_88a5_2f20e9f9b22a
+familie: extern
+title: Possible Privilege Escalation via Weak Service Permissions
+level: high
+weight: 20
+mitre:
+- T1574.011
+type: match
+source: host
+query: (process:(*\sc.exe) AND (integrity:(Medium) OR integrity:(S-1-16-8192))) AND (((command_line:(*config*) AND command_line:(*binPath*))) OR ((command_line:(*failure*) AND command_line:(*command*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d937b75f-a665-4480-88a5-2f20e9f9b22a
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detection of sc.exe utility spawning by user with Medium integrity level to change service ImagePath or FailureCommand
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-privilege-escalation-in-windows-environment
+- https://pentestlab.blog/2017/03/30/weak-service-permissions/

@@ -1,0 +1,26 @@
+id: sigma_43fa5350_db63_4b8f_9a01_789a427074e1
+familie: extern
+title: Potential Obfuscated Ordinal Call Via Rundll32
+level: medium
+weight: 12
+mitre:
+- T1027.010
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE) OR command_line:(*rundll32*))) AND ((command_line:(*#+*) OR command_line:(*#-*) OR command_line:(*#0*) OR command_line:(*#655*) OR command_line:(*#656*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 43fa5350-db63-4b8f-9a01-789a427074e1
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "rundll32" with potential obfuscated ordinal calls
+references:
+- Internal Research
+- https://www.youtube.com/watch?v=52tAmVLg1KM&t=2070s

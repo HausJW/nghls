@@ -1,0 +1,25 @@
+id: sigma_85ff530b_261d_48c6_a441_facaa2e81e48
+familie: extern
+title: New Service Creation Using Sc.EXE
+level: low
+weight: 5
+mitre:
+- T1543.003
+type: match
+source: host
+query: (process:(*\sc.exe) AND (command_line:(*create*) AND command_line:(*binPath*))) AND NOT (((parent_process:(C:\Program Files (x86)\Dropbox\Client\*) OR parent_process:(C:\Program Files\Dropbox\Client\*)) AND parent_process:(*\Dropbox.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 85ff530b-261d-48c6-a441-facaa2e81e48
+sigma_commit: 97a340d
+author: Timur Zinniatullin, Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new service using the "sc.exe" utility.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1543.003/T1543.003.md

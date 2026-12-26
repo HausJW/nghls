@@ -1,0 +1,26 @@
+id: sigma_f0507c0f_a3a2_40f5_acc6_7f543c334993
+familie: extern
+title: Suspicious File Execution From Internet Hosted WebDav Share
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: (((process:(*\cmd.exe*) OR file_name_original:(Cmd.EXE))) AND ((command_line:(* net use http*) AND command_line:(*& start /b *) AND command_line:(*\DavWWWRoot\*))) AND ((command_line:(*.exe *) OR command_line:(*.dll *) OR command_line:(*.bat *) OR command_line:(*.vbs *) OR command_line:(*.ps1 *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f0507c0f-a3a2-40f5-acc6-7f543c334993
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the "net use" command to mount a WebDAV server and then immediately execute some content in it. As seen being used in malicious LNK files
+references:
+- https://twitter.com/ShadowChasing1/status/1552595370961944576
+- https://www.virustotal.com/gui/file/a63376ee1dba76361df73338928e528ca5b20171ea74c24581605366dcaa0104/behavior

@@ -1,0 +1,28 @@
+id: sigma_87a476dc_0079_4583_a985_dee7a20a03de
+familie: extern
+title: Enumeration for 3rd Party Creds From CLI
+level: medium
+weight: 12
+mitre:
+- T1552.002
+type: match
+source: host
+query: ((command_line:(*\Software\Aerofox\Foxmail\V3.1*) OR command_line:(*\Software\Aerofox\FoxmailPreview*) OR command_line:(*\Software\DownloadManager\Passwords*) OR command_line:(*\Software\FTPWare\COREFTP\Sites*) OR command_line:(*\Software\IncrediMail\Identities*) OR command_line:(*\Software\Martin Prikryl\WinSCP 2\Sessions*) OR command_line:(*\Software\Mobatek\MobaXterm\*) OR command_line:(*\Software\OpenSSH\Agent\Keys*) OR command_line:(*\Software\OpenVPN-GUI\configs*) OR command_line:(*\Software\ORL\WinVNC3\Password*) OR command_line:(*\Software\Qualcomm\Eudora\CommandLine*) OR command_line:(*\Software\RealVNC\WinVNC4*) OR command_line:(*\Software\RimArts\B2\Settings*) OR command_line:(*\Software\SimonTatham\PuTTY\Sessions*) OR command_line:(*\Software\SimonTatham\PuTTY\SshHostKeys\*) OR command_line:(*\Software\Sota\FFFTP*) OR command_line:(*\Software\TightVNC\Server*) OR command_line:(*\Software\WOW6432Node\Radmin\v3.0\Server\Parameters\Radmin*))) AND NOT ((process:(*\reg.exe) AND (command_line:(*export*) OR command_line:(*save*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 87a476dc-0079-4583-a985-dee7a20a03de
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects processes that query known 3rd party registry keys that holds credentials via commandline
+references:
+- https://isc.sans.edu/diary/More+Data+Exfiltration/25698
+- https://github.com/synacktiv/Radmin3-Password-Cracker/blob/acfc87393e4b7c06353973a14a6c7126a51f36ac/regkey.txt
+- https://github.com/HyperSine/how-does-MobaXterm-encrypt-password
+- https://book.hacktricks.xyz/windows-hardening/windows-local-privilege-escalation#inside-the-registry

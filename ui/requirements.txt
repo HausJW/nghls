@@ -1,0 +1,11 @@
+# gepinnt auf die tatsaechlich gebaute Version.
+
+# Quelle: `docker exec ndr-ui pip freeze` am 04.12.2026.
+# Ohne Pin ist weder das Dokument noch der Bau reproduzierbar.
+fastapi==0.115.14
+uvicorn==0.32.1
+jinja2==3.1.6
+opensearch-py==3.2.0
+requests==2.34.2
+python-multipart==0.0.34
+httpx==0.29.0

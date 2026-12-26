@@ -1,0 +1,25 @@
+id: sigma_ed5d72a6_f8f4_479d_ba79_02f6a80d7471
+familie: extern
+title: Potential LethalHTA Technique Execution
+level: high
+weight: 20
+mitre:
+- T1218.005
+type: match
+source: host
+query: (parent_process:(*\svchost.exe) AND process:(*\mshta.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ed5d72a6-f8f4-479d-ba79-02f6a80d7471
+sigma_commit: 97a340d
+author: Markus Neis
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential LethalHTA technique where the "mshta.exe" is spawned by an "svchost.exe" process
+references:
+- https://codewhitesec.blogspot.com/2018/07/lethalhta.html

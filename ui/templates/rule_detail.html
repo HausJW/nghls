@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ r.title }} - {{ t('nav.rules') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<p><a href="/rules" class="back">← {{ t('rule.back') }}</a></p>
+
+<section class="card rule-kopf">
+  <div class="kopf-zeile">
+    <div>
+      <p class="rule-kicker">
+        <span class="fam fam-{{ r.familie }}">{{ t('familie.' ~ r.familie, default=r.familie) }}</span>
+        <span>{{ r.quelle }}</span>
+        <span>{{ r.type }}</span>
+      </p>
+      <h2>{{ r.title }}</h2>
+      <p class="alarm-meta">
+        <code>{{ r.id }}</code>
+        {% if r.level %}<span class="sev sev-{{ r.level }}">{{ t('sev.' ~ r.level, default=r.level_de) }}</span>{% endif %}
+        {% if r.status == 'kaputt' %}<span class="sev sev-high">{{ t('rules.status.broken') }}</span>{% endif %}
+        {% if not r.ausgewertet %}<span class="obs-badge">{{ t('rules.not_evaluated') }}</span>{% endif %}
+      </p>
+    </div>
+    <div class="rule-schalter">
+      <span class="small {{ 'ok' if r.aktiv else 'muted' }}">{{ t('rule.state') }}:
+        {{ t('rule.on') if r.aktiv else t('rule.off') }}</span>
+      <span class="muted small">{{ t('rule.origin') }}: {{ t('rules.origin.' ~ r.herkunft|lower, default=r.herkunft) }}</span>
+      <form method="post" action="/rules/toggle">
+        <input type="hidden" name="rule_id" value="{{ r.id }}">
+        <input type="hidden" name="enabled" value="{{ '0' if r.aktiv else '1' }}">
+        <button type="submit" class="{{ 'btn-rand' if r.aktiv else 'btn-primary' }} btn-sm">
+          {{ t('rules.toggle_off') if r.aktiv else t('rules.toggle_on') }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <h3 class="abschnitt">{{ t('rule.description') }}</h3>
+  {% if r.text %}
+  <p class="rule-text">{{ r.text }}</p>
+  {% else %}
+  <p class="muted">{{ t('rule.no_description') }}</p>
+  {% endif %}
+</section>
+
+<div class="zwei-spalten">
+  <section class="card">
+    <h2>{{ t('rule.mitre') }}</h2>
+    {% if r.mitre %}
+    <p class="hint">{{ t('rule.mitre_hint') }}</p>
+    <div class="mitre-liste">
+      {% for m in r.mitre %}
+      <a class="mitre mitre-gross" href="https://attack.mitre.org/techniques/{{ m.replace('.', '/') }}/"
+         target="_blank" rel="noopener noreferrer">{{ m }}</a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">{{ t('rule.no_mitre') }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{{ t('rule.facts') }}</h2>
+    <dl class="kv2 kv2-eng">
+      {% if r.weight is defined and r.weight is not none %}
+      <div><dt>{{ t('rules.col.weight') }}</dt><dd title="{{ t('rules.weight_hilfe') }}">{{ r.weight }}</dd></div>
+      {% endif %}
+      {% if r.window is defined and r.window is not none %}
+      <div><dt>{{ t('rules.col.window') }}</dt><dd>{{ r.window }}</dd></div>
+      {% endif %}
+      {% if r.count_min is defined and r.count_min is not none %}
+      <div><dt>{{ t('rule.count_min') }}</dt><dd>{{ r.count_min }}</dd></div>
+      {% endif %}
+      {% if r.max_per_day is defined and r.max_per_day is not none %}
+      <div><dt>{{ t('rule.max_per_day') }}</dt><dd>{{ r.max_per_day }}</dd></div>
+      {% endif %}
+      {% if r.group_by %}
+      <div><dt>{{ t('rule.group_by') }}</dt><dd>{{ r.group_by|join(', ') }}</dd></div>
+      {% endif %}
+      <div><dt>{{ t('rule.source_file') }}</dt><dd><code>{{ r.datei }}</code></dd></div>
+      {% if r.sigma_id %}
+      <div><dt>{{ t('rule.sigma') }}</dt><dd><code>{{ r.sigma_id }}</code></dd></div>
+      {% endif %}
+      {% if r.author %}
+      <div><dt>{{ t('rule.author') }}</dt><dd>{{ r.author }}</dd></div>
+      {% endif %}
+      {% if r.license %}
+      <div><dt>{{ t('rule.license') }}</dt><dd>{{ r.license }}</dd></div>
+      {% endif %}
+    </dl>
+  </section>
+</div>
+
+{% if r.references %}
+<section class="card">
+  <h2>{{ t('rule.references') }}</h2>
+  <ul class="rule-quellen">
+    {% for q in r.references %}
+    <li><a href="{{ q }}" target="_blank" rel="noopener noreferrer">{{ q }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if r.datei_text %}
+<section class="card">
+  <details>
+    <summary>{{ t('rule.raw') }}</summary>
+    <pre class="rule-yaml">{{ r.datei_text }}</pre>
+  </details>
+</section>
+{% endif %}
+
+</main>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

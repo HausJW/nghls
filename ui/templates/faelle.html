@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.cases') }} - NGHLS</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+</head>
+<body>
+{% include "_nav.html" %}
+<main>
+  <h1>{{ t('nav.cases') }}</h1>
+  <p class="hint">{{ t('case.intro') }}</p>
+
+  <form method="get" action="/faelle" class="actions">
+    <select name="status">
+      <option value="">{{ t('case.all_open') }}</option>
+      {% for s in statuswahl %}
+      <option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ t('case.status.' ~ s, default=s) }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="owner" value="{{ owner }}" placeholder="{{ t('case.owner') }}">
+    <button type="submit" class="btn-sm">{{ t('common.filter') }}</button>
+  </form>
+
+  {% if faelle %}
+  <table class="compact">
+    <thead>
+      <tr>
+        <th>{{ t('common.state') }}</th>
+        <th>{{ t('common.severity') }}</th>
+        <th>{{ t('case.case') }}</th>
+        <th>{{ t('nav.assets') }}</th>
+        <th>{{ t('nav.alerts') }}</th>
+        <th>{{ t('case.last_seen') }}</th>
+        <th>{{ t('case.owner') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for f in faelle %}
+      <tr>
+        <td><span class="badge">{{ t('case.status.' ~ f.status, default=f.status) }}</span></td>
+        <td><span class="sev sev-{{ f.severity }}">{{ t('sev.' ~ f.severity, default=f.severity) }}</span></td>
+        <td><a href="/faelle/{{ f.fall_id }}">{{ f.title }}</a>
+            {% if f.family %}<span class="muted small">· {{ f.family }}</span>{% endif %}</td>
+        <td>{{ f.asset_count }}</td>
+        <td>{{ f.count }}</td>
+        <td class="small muted">{{ (f.last_seen or '')[:16] | replace('T', ' ') }}</td>
+        <td class="small">{{ f.owner or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('case.none') }}</p>
+  {% endif %}
+</main>
+{% include "_footer.html" %}
+</body>
+</html>

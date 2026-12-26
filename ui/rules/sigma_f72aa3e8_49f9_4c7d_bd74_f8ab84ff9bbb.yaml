@@ -1,0 +1,28 @@
+id: sigma_f72aa3e8_49f9_4c7d_bd74_f8ab84ff9bbb
+familie: extern
+title: Suspicious RDP Redirect Using TSCON
+level: high
+weight: 20
+mitre:
+- T1021.001
+- T1563.002
+type: match
+source: host
+query: (command_line:(* /dest:rdp-tcp#*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f72aa3e8-49f9-4c7d-bd74-f8ab84ff9bbb
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious RDP session redirect using tscon.exe
+references:
+- http://www.korznikov.com/2017/03/0-day-or-feature-privilege-escalation.html
+- https://medium.com/@networksecurity/rdp-hijacking-how-to-hijack-rds-and-remoteapp-sessions-transparently-to-move-through-an-da2a1e73a5f6
+- https://www.hackingarticles.in/rdp-session-hijacking-with-tscon/

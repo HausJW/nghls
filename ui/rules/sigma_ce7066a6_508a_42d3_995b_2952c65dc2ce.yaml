@@ -1,0 +1,23 @@
+id: sigma_ce7066a6_508a_42d3_995b_2952c65dc2ce
+familie: extern
+title: Drop Binaries Into Spool Drivers Color Folder
+level: medium
+weight: 12
+type: match
+source: host
+query: (target_filename:(C:\Windows\System32\spool\drivers\color\*) AND (target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.sys)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ce7066a6-508a-42d3-995b-2952c65dc2ce
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of suspcious binary files inside the "\windows\system32\spool\drivers\color\" as seen in the blog referenced below
+references:
+- https://www.microsoft.com/security/blog/2022/07/27/untangling-knotweed-european-private-sector-offensive-actor-using-0-day-exploits/

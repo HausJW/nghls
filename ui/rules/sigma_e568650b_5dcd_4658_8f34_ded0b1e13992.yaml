@@ -1,0 +1,28 @@
+id: sigma_e568650b_5dcd_4658_8f34_ded0b1e13992
+familie: extern
+title: Potential Product Class Reconnaissance Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1082
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*AntiVirusProduct*) OR command_line:(*AntiSpywareProduct*) OR command_line:(*FirewallProduct*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e568650b-5dcd-4658-8f34-ded0b1e13992
+sigma_commit: 97a340d
+author: Michael Haag, Florian Roth (Nextron Systems), juju4, oscd.community, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of WMIC in order to get a list of firewall, antivirus and antispywware products. Adversaries often enumerate security products installed on a system to identify security controls and potential ways to evade detection or disable protection mechanisms. This information helps them plan their next attack steps and choose appropriate techniques to bypass security measures.
+references:
+- https://github.com/albertzsigovits/malware-notes/blob/c820c7fea76cf76a861b28ebc77e06100e20ec29/Ransomware/Maze.md
+- https://www.hybrid-analysis.com/sample/4be06ecd234e2110bd615649fe4a6fa95403979acf889d7e45a78985eb50acf9?environmentId=1
+- https://www.trendmicro.com/en_us/research/25/c/socgholishs-intrusion-techniques-facilitate-distribution-of-rans.html

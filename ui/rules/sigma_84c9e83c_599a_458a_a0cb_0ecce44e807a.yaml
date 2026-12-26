@@ -1,0 +1,27 @@
+id: sigma_84c9e83c_599a_458a_a0cb_0ecce44e807a
+familie: extern
+title: UFW Disable Attempt
+level: medium
+weight: 12
+mitre:
+- T1686
+type: match
+source: host
+query: ((process:(*/ufw-init) AND (command_line:(* force-stop*) OR command_line:(* stop*) OR command_line:(* flush*))) OR ((command_line:(*ufw *) AND command_line:(*disable*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 84c9e83c-599a-458a-a0cb-0ecce44e807a
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to disable the Uncomplicated Firewall (UFW) on Linux systems. UFW is a popular firewall management tool that provides an easy-to-use interface for configuring firewall rules. Disabling UFW can leave a system vulnerable to attacks, as it may allow unauthorized access to network services and resources.
+references:
+- https://twitter.com/Joseliyo_Jstnk/status/1620131033474822144
+- https://manpages.debian.org/unstable/ufw/ufw-framework.8.en.html
+- https://www.cyberciti.biz/faq/linux-disable-firewall-command/

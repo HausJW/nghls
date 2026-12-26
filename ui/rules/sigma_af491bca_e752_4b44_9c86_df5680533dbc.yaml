@@ -1,0 +1,27 @@
+id: sigma_af491bca_e752_4b44_9c86_df5680533dbc
+familie: extern
+title: Finger.EXE Execution
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: ((file_name_original:(finger.exe) OR process:(*\finger.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: af491bca-e752-4b44-9c86-df5680533dbc
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), omkar72, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "finger.exe" utility. Finger.EXE or "TCPIP Finger Command" is an old utility that is still present on modern Windows installation. It Displays information about users on a specified remote computer (typically a UNIX computer) that is running the finger service or daemon. Due to the old nature of this utility and the rareness of machines having the finger service. Any execu
+references:
+- https://twitter.com/bigmacjpg/status/1349727699863011328?s=12
+- https://app.any.run/tasks/40115012-a919-4208-bfed-41e82cb3dadf/
+- http://hyp3rlinx.altervista.org/advisories/Windows_TCPIP_Finger_Command_C2_Channel_and_Bypassing_Security_Software.txt

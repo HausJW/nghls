@@ -1,0 +1,25 @@
+id: sigma_782d6f3e_4c5d_4b8c_92a3_1d05fed72e63
+familie: extern
+title: RDP Port Forwarding Rule Added Via Netsh.EXE
+level: high
+weight: 20
+mitre:
+- T1090
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND ((command_line:(* i*) AND command_line:(* p*) AND command_line:(*=3389*) AND command_line:(* c*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 782d6f3e-4c5d-4b8c-92a3-1d05fed72e63
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of netsh to configure a port forwarding of port 3389 (RDP) rule
+references:
+- https://www.fireeye.com/blog/threat-research/2019/01/bypassing-network-restrictions-through-rdp-tunneling.html

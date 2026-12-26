@@ -1,0 +1,26 @@
+id: sigma_762bb580_79b4_40f4_8b9e_9349ce1710f4
+familie: extern
+title: Indirect Command Execution via SFTP ProxyCommand
+level: medium
+weight: 12
+mitre:
+- T1202
+type: match
+source: host
+query: (process:(*\sftp.exe) AND command_line:(*ProxyCommand=*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 762bb580-79b4-40f4-8b9e-9349ce1710f4
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of SFTP.exe to execute commands indirectly via ProxyCommand parameter. Threat actors were seen leveraging this legitimate Windows binary to bypass security controls and execute arbitrary commands while evading detection.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Sftp/
+- https://news.sophos.com/en-us/2025/05/09/lumma-stealer-coming-and-going/

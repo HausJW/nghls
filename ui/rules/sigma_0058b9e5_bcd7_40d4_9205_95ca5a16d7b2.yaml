@@ -1,0 +1,25 @@
+id: sigma_0058b9e5_bcd7_40d4_9205_95ca5a16d7b2
+familie: extern
+title: UAC Bypass Using Windows Media Player - Process
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((process:(C:\Program Files\Windows Media Player\osk.exe)) OR (process:(C:\Windows\System32\cmd.exe) AND parent_command_line:("C:\Windows\system32\mmc.exe" "C:\Windows\system32\eventvwr.msc" /s))) AND ((integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0058b9e5-bcd7-40d4-9205-95ca5a16d7b2
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using Windows Media Player osksupport.dll (UACMe 32)
+references:
+- https://github.com/hfiref0x/UACME

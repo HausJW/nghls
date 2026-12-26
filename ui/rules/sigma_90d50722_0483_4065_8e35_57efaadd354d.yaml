@@ -1,0 +1,26 @@
+id: sigma_90d50722_0483_4065_8e35_57efaadd354d
+familie: extern
+title: Arbitrary MSI Download Via Devinit.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((command_line:(* -t msi-install *) AND command_line:(* -i http*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 90d50722-0483-4065-8e35-57efaadd354d
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a certain command line flag combination used by "devinit.exe", which can be abused as a LOLBIN to download arbitrary MSI packages on a Windows system
+references:
+- https://twitter.com/mrd0x/status/1460815932402679809
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Devinit/

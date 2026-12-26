@@ -1,0 +1,26 @@
+id: sigma_6225c53a_a96e_4235_b28f_8d7997cd96eb
+familie: extern
+title: Hypervisor-protected Code Integrity (HVCI) Related Registry Tampering Via CommandLine
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\reg.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(reg.exe)))) AND ((command_line:(*add *) OR command_line:(*New-ItemProperty *) OR command_line:(*Set-ItemProperty *) OR command_line:(*si *))) AND (command_line:(*\DeviceGuard*)) AND ((command_line:(*EnableVirtualizationBasedSecurity*) OR command_line:(*HypervisorEnforcedCodeIntegrity*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6225c53a-a96e-4235-b28f-8d7997cd96eb
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the tampering of Hypervisor-protected Code Integrity (HVCI) related registry values via command line tool reg.exe. HVCI uses virtualization-based security to protect code integrity by ensuring that only trusted code can run in kernel mode. Adversaries may tamper with HVCI to load malicious or unsigned drivers, which can be used to escalate privileges, maintain persistence, or evade securit
+references:
+- https://www.sophos.com/en-us/blog/sharpening-the-knife-gold-blades-strategic-evolution
+- https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity

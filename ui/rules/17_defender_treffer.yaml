@@ -1,0 +1,19 @@
+id: defender_treffer
+familie: agent
+title: Defender-Fund
+level: high
+weight: 35
+type: threshold
+source: host
+window: 1h
+count_min: 1
+group_by: [asset_id]
+when:
+  source: defender
+  actions: [malware_detected, malware_action, realtime_disabled]
+# `config_changed` (EventID 5007, 1028 Zeilen in sieben Tagen) ist
+# Signatur-Rauschen und gehört nicht hierher.
+sofort: true
+# Gewicht: 35 für Malware (Sofortalarm, Schwelle 35), 25 für
+# abgeschalteten Echtzeitschutz (im Code).
+text: "{asset}: {action} - {message}"

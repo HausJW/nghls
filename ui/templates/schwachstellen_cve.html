@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('cve.title', cve=c.cve) }}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<a class="back" href="{{ zurueck }}">{{ zurueck_text or t('cve.back') }}</a>
+
+<section class="card cve-kopf">
+  <div class="cve-titel">
+    <h2>{{ c.cve }}
+      {% if c.kev %}<span class="sev sev-high">KEV</span>
+      {% elif c.ausnutzung == 'active' %}<span class="sev sev-high">{{ t('cve.active_exploited') }}</span>
+      {% elif c.ausnutzung == 'poc' %}<span class="rule-tag">{{ t('cve.poc_known') }}</span>
+      {% elif c.ausnutzung == 'epss' %}<span class="rule-tag">{{ t('cve.exploitable') }}</span>
+      {% endif %}
+    </h2>
+    <p class="hint">
+      {{ c.titel or c.produkt }}
+      {% if c.titel and c.produkt %}· {{ c.produkt }}{% endif %}
+      {% if c.fix %}· {{ t('cve.fix', v=c.fix) }}{% endif %}
+    </p>
+  </div>
+</section>
+
+{% if filter_hinweis %}
+<p class="hint">{{ filter_hinweis }} -
+  <a href="{{ filter_reset }}">alle zeigen</a></p>
+{% endif %}
+
+{# 1) Hintergrund #}
+<section class="card" id="hintergrund">
+  <h2>{{ t('cve.tab.background') }}</h2>
+  {% if c.beschreibung %}<p>{{ c.beschreibung }}</p>{% endif %}
+  <table class="kv">
+    <tr><th>CVSS</th><td>{{ c.cvss_text }}
+      {% if c.stufe and c.stufe != '-' %}<span class="sev sev-{{ {'kritisch': 'critical', 'hoch': 'high', 'mittel': 'medium', 'niedrig': 'low'}.get(c.stufe, 'info') }}">{{ t('fund.level.' ~ c.stufe, default=c.stufe) }}</span>{% endif %}
+      {% if c.cvss_quelle %}<span class="quelle {{ 'cisa' if c.cvss_quelle == 'CISA' else '' }}">{{ c.cvss_quelle }}</span>{% endif %}</td></tr>
+    <tr><th>KEV / CISA</th><td>{% if c.kev %}{{ t('cve.kev_heading') }}{% if c.kev_seit != '-' %} · seit {{ c.kev_seit }}{% endif %}{% if c.kev_faellig != '-' %} · {{ t('cve.kev_due', due=c.kev_faellig) }}{% endif %}{% if c.kev_ransomware %} · <span class="rule-tag">Ransomware</span>{% endif %}{% else %}{{ t('cve.exploitation.none') }}{% endif %}</td></tr>
+    {% if c.ssvc.exploitation %}
+    <tr><th>SSVC</th><td>{{ t('cve.ssvc_exploitation', v=c.ssvc.exploitation_text) }}
+      {% if c.ssvc.automatable_text != '-' %}{{ t('cve.ssvc_automatable', v=c.ssvc.automatable_text) }}{% endif %}
+      {% if c.ssvc.impact_text != '-' %}{{ t('cve.ssvc_impact', v=c.ssvc.impact_text) }}{% endif %}</td></tr>
+    {% endif %}
+    <tr><th>EPSS</th><td>{{ c.epss_text }} <span class="small muted">{% if c.ausnutzbar %}{{ t('cve.epss_exploitable') }}{% else %}{{ t('cve.epss_low') }}{% endif %}</span></td></tr>
+    {% if c.quellen %}<tr><th>{{ t('cve.sources_label') }}</th><td>{{ c.quellen|join(', ') }}</td></tr>{% endif %}
+    {% if c.stand %}<tr><th>{{ t('cve.stand_label') }}</th><td>{{ c.stand }}</td></tr>{% endif %}
+  </table>
+</section>
+
+{# 2) Exploits + KEV-Details/CISA/Referenzen #}
+<section class="card" id="exploits">
+  <h2>{{ t('exploit.heading') }}</h2>
+  {% if c.exploits %}
+  <div class="tab-scroll">
+  <table class="assets exploit-tabelle">
+    <thead><tr>
+      <th>{{ t('exploit.col.name') }}</th>
+      <th>{{ t('exploit.col.source') }}</th>
+      <th>{{ t('exploit.col.description') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for e in c.exploits %}
+      <tr>
+        <td class="small">
+          {% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.name }}</a>{% else %}{{ e.name }}{% endif %}
+          {% if e.typ or e.plattform %}<div class="small muted">{{ e.typ }}{% if e.plattform %} · {{ e.plattform }}{% endif %}</div>{% endif %}
+        </td>
+        <td class="small"><span class="rule-tag">{{ t('exploit.quelle.' ~ e.quelle, default=e.quelle or '-') }}</span>
+          {% if e.quelle == 'metasploit' %}<div class="small muted">Metasploit</div>{% endif %}
+        </td>
+        <td class="small">{{ e.beschreibung or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if c.quelle_stand %}<p class="small muted">{{ t('exploit.source_state') }}: {{ c.quelle_stand }}</p>{% endif %}
+  {% else %}
+  <p class="hint">{{ t('exploit.none') }}</p>
+  {% endif %}
+
+  {% if c.kev %}
+  <div id="kev">
+    <h3>{{ t('cve.kev_heading') }}</h3>
+    <p class="hint">
+      {{ t('cve.kev_hint', since=c.kev_seit) }}
+      {% if c.kev_faellig != '-' %}{{ t('cve.kev_due', due=c.kev_faellig) }}{% endif %}
+      {% if c.kev_ransomware %}· <span class="rule-tag">Ransomware</span>{% endif %}
+    </p>
+    {% if c.kev_detail.name %}
+    <p class="small muted">{{ c.kev_detail.name }}
+      {% if c.kev_detail.product %}· {{ c.kev_detail.product }}{% endif %}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if c.cisa_da %}
+  <div id="cisa">
+    <h3>{{ t('cve.cisa_heading') }}</h3>
+    {% if c.ssvc.exploitation %}
+    <p class="hint">
+      {{ t('cve.ssvc_exploitation', v=c.ssvc.exploitation_text) }}
+      {% if c.ssvc.automatable_text != '-' %}{{ t('cve.ssvc_automatable', v=c.ssvc.automatable_text) }}{% endif %}
+      {% if c.ssvc.impact_text != '-' %}{{ t('cve.ssvc_impact', v=c.ssvc.impact_text) }}{% endif %}
+    </p>
+    {% endif %}
+    {% if c.cvss_quelle == 'CISA' %}
+    <p><strong>CVSS:</strong> {{ c.cvss_text }} <span class="quelle cisa">CISA</span>
+      <span class="small muted">{{ t('cve.cvss_cisa') }}</span></p>
+    {% endif %}
+    {% if c.cwe %}<p><strong>CWE:</strong> {{ c.cwe|join(", ") }}</p>{% endif %}
+    {% if c.cpe_cisa %}<p><strong>CPE (CISA):</strong>
+      {% for cpe in c.cpe_cisa %}<code>{{ cpe }}</code>{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
+    <p class="small muted">{{ t('cve.source', q='') }}<a href="https://github.com/cisagov/vulnrichment" target="_blank" rel="noopener">CISA Vulnrichment</a></p>
+  </div>
+  {% endif %}
+
+  <div id="referenzen">
+    <h3>{{ t('cve.references') }}</h3>
+    <p class="small">
+      <a href="https://nvd.nist.gov/vuln/detail/{{ c.cve }}" target="_blank" rel="noopener">NVD</a> ·
+      <a href="https://www.cve.org/CVERecord?id={{ c.cve }}" target="_blank" rel="noopener">CVE.org</a>
+      {% if c.kev %} · <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV</a>{% endif %}
+    </p>
+  </div>
+</section>
+
+{# 3) Betroffene Geräte #}
+<section class="card" id="geraete">
+  <h2>{{ t('cve.devices_heading', n=c.geraete) }}</h2>
+  <p class="hint">{{ t('cve.devices_hint') }}</p>
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead>
+      <tr><th>{{ t('cve.col.device') }}</th><th>{{ t('common.ip') }}</th><th class="num">{{ t('cve.col.findings') }}</th>
+        <th>{{ t('cve.col.versions') }}</th><th>{{ t('cve.col.ports') }}</th><th>{{ t('cve.col.last_seen') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for g in c.geraete_zeilen %}
+      <tr>
+        <td>{% if g.ip and g.ip != '-' %}
+            <a href="/assets/{{ g.ip }}">{{ g.name }}</a>
+            {% else %}{{ g.name }}{% endif %}</td>
+        <td class="small muted">{{ g.ip }}</td>
+        <td class="num">{{ g.funde }}</td>
+        <td class="small">{{ g.versionen_text }}</td>
+        <td class="small muted">{{ g.ports_text }}</td>
+        <td class="small muted">{{ g.last_seen }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{# 4) Lösung #}
+<section class="card" id="loesung">
+  <h2>{{ t('cve.tab.solution') }}</h2>
+  {% if c.loesungen %}
+    {% for g in c.loesungen %}
+    <div class="loesung-block">
+      <h3>{{ g.name }}
+        <span class="muted">· {{ g.os_name }} · {{ t('cve.installed', v=g.installiert) }}</span>
+        {% if g.nicht_bestaetigt %}<span class="rule-tag">{{ t('cve.not_confirmed') }}</span>{% endif %}
+      </h3>
+      {% if g.befehle %}
+      <ul class="update-liste">
+        {% for cmd in g.befehle %}
+        <li>
+          {% if cmd.befehl %}<code>{{ cmd.befehl }}</code>{% endif %}
+          {% if cmd.hinweis %}<span class="small muted">({{ cmd.hinweis }})</span>{% endif %}
+          {% if cmd.quelle %}<div class="small muted">{{ t('cve.source', q=cmd.quelle) }}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% if g.nicht_bestaetigt %}
+      <p class="ok-box">{{ t('cve.fixed_ok') }}</p>
+      {% else %}
+      <p class="hint">{{ t('cve.no_fixed') }}</p>
+      {% if c.schritt %}<p class="hint">{{ c.schritt }}</p>{% endif %}
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if c.ohne_stand %}
+    <div class="loesung-block">
+      <h3>{{ t('cve.without_state') }}</h3>
+      <p class="hint">{{ t('cve.without_state_hint') }}</p>
+      <ul class="update-liste">
+        {% for o in c.ohne_stand %}
+        <li>{{ o.name }} <span class="muted small">· {{ o.os or '-' }} ·
+          installiert {{ o.installiert }}</span>
+          {% if o.nicht_bestaetigt %}
+          <span class="lvl lvl-ok">{{ t('cve.fixed_badge') }}</span>
+          {% else %}
+          <span class="lvl lvl-warn">{{ t('cve.check_source') }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if c.upstream %}<p class="small muted">{{ t('cve.upstream', v=c.upstream) }}</p>{% endif %}
+  {% else %}
+  <p class="hint">{{ t('cve.no_fixed') }}</p>
+  {% if c.schritt %}<p class="hint">{{ c.schritt }}</p>{% endif %}
+  {% if c.ohne_stand %}
+  <ul class="update-liste">
+    {% for o in c.ohne_stand %}
+    <li>{{ o.name }} <span class="muted small">· {{ o.os or '-' }} ·
+      installiert {{ o.installiert }}</span>
+      {% if o.nicht_bestaetigt %}
+      <span class="lvl lvl-ok">{{ t('cve.fixed_badge') }}</span>
+      {% else %}
+      <span class="lvl lvl-warn">{{ t('cve.check_source') }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if c.upstream %}<p class="small muted">{{ t('cve.upstream_short', v=c.upstream) }}</p>{% endif %}
+  <p class="hint">{{ t('cve.vendor_hint') }}
+    <a href="https://nvd.nist.gov/vuln/detail/{{ c.cve }}" target="_blank"
+       rel="noopener">{{ t('cve.nvd') }}</a></p>
+  {% endif %}
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

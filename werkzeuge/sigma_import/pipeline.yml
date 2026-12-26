@@ -1,0 +1,52 @@
+# Feldabbildung unser Schema -> Sigma/Sysmon.
+# Alles, was hier nicht steht, macht die Regel unbrauchbar - sie wird
+# aussortiert, nicht halb umgeschrieben.
+felder:
+  process: Image
+  command_line: CommandLine
+  user: User
+  parent_process: ParentImage
+  parent_command_line: ParentCommandLine
+  file_name_original: OriginalFileName
+  integrity: IntegrityLevel
+  file_path: TargetFilename
+  dns_query: QueryName
+  # Netz- und Dateiereignisse
+
+  dst_ip: DestinationIp
+  dst_port: DestinationPort
+  src_ip: SourceIp
+  src_port: SourcePort
+  target_filename: TargetFilename
+  # Felder, die in Netz- und Datei-Regeln vorkommen (gezaehlt
+
+  # 01.12. ueber 51 Netz- und 200+ Datei-Regeln aus SigmaHQ):
+  #   Initiated 41x, DestinationHostname 26x, Protocol 7x, SourcePort 3x
+  initiated: Initiated
+  dst_hostname: DestinationHostname
+  protocol: Protocol
+  # -6: file_path stand ZWEIMAL (oben und hier).
+
+  # Beim Einlesen gewinnt der letzte Eintrag - zwei Zeilen fuer
+  # denselben Schluessel sind eine Einladung zum Widerspruch.
+
+# Unterstützte Modifikatoren. `all` betrifft Listen, die übrigen die Suche.
+# `gt`, `lt`, `cidr`, `base64` usw. gibt es bei uns nicht - Regel fällt raus.
+modifikatoren: [endswith, startswith, contains, all, re]
+
+verzeichnisse:
+  - rules/windows/process_creation
+  - rules/linux/process_creation
+  - rules/windows/network_connection
+  # Dateiereignisse. Sysmon EventID 11 -> unser `file_create`.
+
+  # Ohne diesen Ordner bleiben 62.819 echte Dateiereignisse ungenutzt.
+  - rules/windows/file/file_event
+
+# Sigma-Schwere -> unsere Stufe und Gewicht.
+schwere:
+  critical: {level: high, weight: 25}
+  high:     {level: high, weight: 20}
+  medium:   {level: medium, weight: 12}
+  low:      {level: low, weight: 5}
+  informational: {level: info, weight: 3}

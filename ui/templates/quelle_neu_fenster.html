@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nghls - Quelle hinzufügen</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<script>
+/* Im Fenster fehlt die Navigation - und mit ihr das Theme-Skript. */
+(function () {
+  var g = null;
+  try { g = localStorage.getItem("ndr-theme"); } catch (e) {}
+  var t = g || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<style>
+  body.im-fenster .sidebar{display:none}
+  body.im-fenster main{margin-left:0;padding:14px 16px 18px}
+  .neu-kopf h1{margin:0 0 3px;font-size:18px;font-weight:650}
+  .neu-kopf p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+  .neu-wahl{width:100%;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--fg)}
+  .neu-form{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .neu-form[hidden]{display:none}
+  .neu-form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .neu-form input{background:var(--surface-2);border:1px solid var(--border);
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--fg)}
+  .neu-tat{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;
+    border-top:1px solid var(--border);padding-top:12px}
+  .neu-msg{margin:12px 0 0;padding:9px 11px;border-radius:8px;font-size:12.5px;
+    border:1px solid var(--border);background:var(--surface-2)}
+  .neu-msg.ok{border-color:var(--ok);color:var(--ok)}
+  .neu-msg.fehler{border-color:var(--down);color:var(--down)}
+  .neu-hinweis{margin-top:10px;font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body class="im-fenster">
+{% set KARTEN = [
+  ('adguard', 'AdGuard Home', [('url','Adresse','https://adguard.example:443'), ('user','Benutzer','')], 'pass', 'Passwort'),
+  ('pihole', 'Pi-hole (v6)', [('url','Adresse','http://192.0.2.19')], 'pass', 'Passwort'),
+  ('proxmox', 'Proxmox VE', [('url','Adresse','https://pve.example:8006')], 'token', 'API-Token'),
+  ('ha', 'Home Assistant', [('url','Adresse','http://homeassistant:8123')], 'token', 'Token'),
+  ('fritzbox', 'FRITZ!Box', [('url','Adresse','http://fritz.box'), ('user','Benutzer','')], 'pass', 'Passwort'),
+  ('unifi', 'UniFi Controller', [('url','Adresse','https://192.0.2.1'), ('user','Benutzer (Standard: admin)','admin'), ('site','Site','default')], 'pass', 'Passwort'),
+  ('pbs', 'Proxmox Backup Server', [('url','Adresse','https://pbs.local:8007'),
+                                          ('ausnahmen','Absichtlich ohne Sicherung (VMIDs)','z. B. 113, 114')], 'token', 'API-Token'),
+  ('synology', 'Synology DSM (Anmeldung)', [('url','Adresse','https://192.0.2.10:5001'),
+                                 ('user','Benutzer','nghls')], 'pass', 'Passwort')
+] %}
+
+<main>
+  <div class="neu-kopf">
+    <h1>Quelle hinzufügen</h1>
+    <p>System wählen, Zugangsdaten eintragen, prüfen und speichern.</p>
+  </div>
+
+  <label class="neu-kopf" style="display:block">
+    <span class="small muted" style="font-size:12px">Quelle</span>
+    <select id="neu-wahl" class="neu-wahl">
+      {% for name, titel, felder, geheim, geheim_titel in KARTEN %}
+      <option value="{{ name }}"{% if request.query_params.get('name') == name %} selected{% endif %}>{{ titel }}</option>
+      {% endfor %}
+      <option value="ssh"{% if request.query_params.get('name') == 'ssh' %} selected{% endif %}>SSH-Zugang (Geräte ohne Agent)</option>
+    </select>
+  </label>
+
+  {% set _ok = request.query_params.get('ok') %}
+  {% set _fehler = request.query_params.get('fehler') %}
+  {% if _ok %}<p class="neu-msg ok">{{ _ok }}</p>{% endif %}
+  {% if _fehler %}<p class="neu-msg fehler">{{ _fehler }}</p>{% endif %}
+
+  {% for name, titel, felder, geheim, geheim_titel in KARTEN %}
+  <form class="neu-form" method="post" action="/einrichtung/quelle/{{ name }}"
+        data-kind="{{ name }}" {% if request.query_params.get('name') != name and not (not request.query_params.get('name') and loop.first) %}hidden{% endif %}>
+    <input type="hidden" name="formular" value="1">
+    <input type="hidden" name="zurueck" value="/sources">
+    <input type="hidden" name="als_neu" value="1">
+    {% for feld, label, platzhalter in felder %}
+    <label>{{ label }}
+      <input name="{{ feld }}" placeholder="{{ platzhalter }}" autocomplete="off" spellcheck="false">
+    </label>
+    {% endfor %}
+    <label>{{ geheim_titel }}
+      <input type="password" name="{{ geheim }}" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="neu-tat">
+      <button type="submit" name="aktion" value="speichern" class="btn-primary">Prüfen und speichern</button>
+    </div>
+  </form>
+  {% endfor %}
+
+  {# SSH-Zugang für Geräte ohne Agent. #}
+
+  <form class="neu-form" method="post" action="/einrichtung/quelle/ssh"
+        data-kind="ssh" {% if request.query_params.get('name') != 'ssh' %}hidden{% endif %}>
+    <input type="hidden" name="formular" value="1">
+    <input type="hidden" name="zurueck" value="/sources">
+    <label>Host
+      <input name="url" placeholder="192.0.2.10" autocomplete="off" spellcheck="false" required>
+    </label>
+    <label>Port
+      <input name="port" placeholder="22" value="22" inputmode="numeric">
+    </label>
+    <label>Benutzer
+      <input name="user" placeholder="z. B. pihole" autocomplete="off" spellcheck="false" required>
+    </label>
+    <label>Schlüsseldatei (bevorzugt)
+      <input name="key" placeholder="/pfad/zum/schluessel" autocomplete="off" spellcheck="false">
+    </label>
+    <label>Kennwort
+      <input type="password" name="pass" autocomplete="new-password" placeholder="nur wenn kein Schlüssel">
+    </label>
+    <label>Root-Freigabe
+      <select name="root" class="neu-wahl">
+        <option value="nein" selected>nein - nur lesbare Befehle</option>
+        <option value="ja">ja - auch mitigations/sshd_config</option>
+      </select>
+    </label>
+    <div class="neu-tat">
+      <button type="submit" name="aktion" value="speichern" class="btn-primary">Prüfen und speichern</button>
+    </div>
+  </form>
+
+  <p class="neu-hinweis">Nach dem Speichern schliesst sich das Fenster, die Quelle steht in der Liste.</p>
+</main>
+
+<script>
+  var wahl = document.getElementById('neu-wahl');
+  var formen = [].slice.call(document.querySelectorAll('.neu-form'));
+  function zeigen(kind) {
+    formen.forEach(function (f) { f.hidden = f.getAttribute('data-kind') !== kind; });
+  }
+  wahl.addEventListener('change', function () { zeigen(wahl.value); });
+  zeigen(wahl.value);
+</script>
+</body>
+</html>

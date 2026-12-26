@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.rules') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_tabs_regeln.html" %}
+
+<section class="card">
+  {# eigener Bauer. Fenster faehrt von rechts herein. #}
+
+  <style>
+    .er-drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 94vw);
+      background: var(--bg, #fff); border-left: 1px solid rgba(0,0,0,.14);
+      box-shadow: -12px 0 32px rgba(0,0,0,.16); transform: translateX(102%);
+      transition: transform .18s ease; z-index: 90; overflow-y: auto; padding: 18px 20px 40px; }
+    .er-drawer.offen { transform: translateX(0); }
+    .er-drawer h3 { margin: 0 0 4px; }
+    .er-drawer label { display: block; margin: 12px 0 4px; font-size: .86rem; }
+    .er-drawer select, .er-drawer input[type=text], .er-drawer input[type=number] {
+      width: 100%; padding: 7px 8px; box-sizing: border-box; }
+    .er-reihe { display: flex; gap: 10px; }
+    .er-reihe > div { flex: 1; }
+    .er-trocken { margin: 16px 0 6px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(0,0,0,.04); font-size: .86rem; }
+    .er-schliessen { float: right; border: 0; background: none; font-size: 1.3rem;
+      cursor: pointer; line-height: 1; }
+  </style>
+  <h2 style="display:flex;align-items:center;gap:12px;justify-content:space-between">
+    <span>{{ t('rules.title', n=r.counts.gesamt) }}</span>
+    <button type="button" class="btn-primary" id="er-auf">Neue Regel erstellen</button>
+  </h2>
+  <p class="hint">{{ t('rules.hint') }}</p>
+  {% if eigene %}
+  <p class="small">Eigene Regeln: {{ eigene|length }} -
+    {% for e in eigene %}<code>{{ e.id }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+  <p class="small">
+    <span class="lvl lvl-ok">{{ t('rules.count_active', n=r.counts.aktiv) }}</span>
+    <span class="lvl lvl-warn">{{ t('rules.count_off', n=r.counts.aus) }}</span>
+    <span class="lvl lvl-bad">{{ t('rules.count_broken', n=r.counts.kaputt) }}</span>
+    <span class="obs-badge">{{ t('rules.count_not_evaluated', n=r.counts.nicht_ausgewertet) }}</span>
+    {% if r.unterdrueckt %}
+    · <span class="obs-badge">{{ t('rules.suppressed', n=r.unterdrueckt) }}</span>
+    {% endif %}
+  </p>
+
+  {% if request.query_params.get('toggled') %}
+  <div class="warn-box ok-box">{{ t('rules.saved', id=request.query_params.get('toggled')) }}</div>
+  {% endif %}
+
+  {% if r.probleme %}
+  <div class="warn-box">
+    <strong>{{ t('rules.problems', n=r.probleme|length) }}</strong>
+    <ul class="small">
+      {% for p in r.probleme %}
+      <li><code>{{ p.datei if p.datei is defined else p }}</code>
+          - {{ p.meldung if p.meldung is defined else p }}</li>
+      {% endfor %}
+    </ul>
+    {{ t('rules.broken_skip') }}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <form method="get" action="/rules" class="filters">
+    <input type="search" name="q" value="{{ r.q }}"
+           placeholder="{{ t('rules.search_placeholder') }}"
+           aria-label="{{ t('rules.search') }}">
+    <input type="hidden" name="familie" value="{{ r.sel_familie }}">
+    <button type="submit">{{ t('rules.search') }}</button>
+    {% if r.q or r.sel_familie %}
+    <a class="btn-sm" href="/rules">{{ t('rules.reset') }}</a>
+    {% endif %}
+  </form>
+
+  <div class="filters">
+    <a class="btn-sm {{ 'btn-aktiv' if not r.sel_familie }}"
+       href="/rules{% if r.q %}?q={{ r.q|urlencode }}{% endif %}">{{ t('rules.all', n=r.counts.gesamt) }}</a>
+    {% for key in r.familien %}
+    <a class="btn-sm {{ 'btn-aktiv' if r.sel_familie == key }}"
+       href="/rules?familie={{ key }}{% if r.q %}&q={{ r.q|urlencode }}{% endif %}">{{ t('quelle.' ~ key, default=key) }} · {{ r.familien_count.get(key, 0) }}</a>
+    {% endfor %}
+    <span class="muted small">{{ t('rules.sum', n=r.counts.gesamt) }}</span>
+  </div>
+
+  {% if r.q %}
+  <p class="small">{{ t('rules.search_result', n=r.counts_gefiltert, q=r.q) }}</p>
+  {% endif %}
+  <p class="hint">{{ t('rules.family_hint') }}</p>
+</section>
+
+{% for g in r.gruppen %}
+<section class="card" id="familie-{{ g.key }}">
+  <h2><span class="fam fam-{{ g.key }}">{{ g.name }}</span>
+    <span class="muted">· {{ g.count }}</span>
+    <span class="muted small">· {{ t('rules.group_eval', n=g.ausgewertet) }}</span>
+  </h2>
+  {% if not g.rows %}
+  <p class="empty">{{ t('rules.empty_group') }}</p>
+  {% else %}
+  <table class="assets rules">
+    <thead>
+      <tr>
+        <th>{{ t('rules.col.title') }}</th><th>{{ t('common.rule') }}</th><th>{{ t('rules.col.type') }}</th><th>{{ t('common.severity') }}</th>
+        <th class="num" title="{{ t('rules.weight_hilfe') }}">{{ t('rules.col.weight') }}</th><th class="num">{{ t('rules.col.window') }}</th>
+        <th>{{ t('common.state') }}</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for x in g.rows %}
+      <tr class="{{ 'row-muted' if not x.aktiv }}">
+        <td>
+          <a class="rule-titel" href="/rules/{{ x.id|urlencode }}">{{ x.title|rule_en(x.id) }}</a>
+          {% for m in x.mitre %}<span class="mitre">{{ m }}</span>{% endfor %}
+          <span class="muted small">{{ x.datei }}</span>
+          <span class="fam fam-{{ x.familie }}">{{ t('familie.' ~ x.familie, default=x.familie) }}</span>
+          {% if x.familie == 'extern' and x.author %}
+          <span class="small muted">{{ t('rules.by_author', author=x.author,
+            sigma=(x.sigma_id or '-'), license=(x.license or 'DRL-1.1')) }}</span>
+          {% endif %}
+        </td>
+        <td><code>{{ x.id }}</code></td>
+        <td><span class="rule-tag">{{ x.type }}</span></td>
+        <td>
+          {% if x.level %}<span class="sev sev-{{ x.level }}">{{ t('sev.' ~ x.level, default=x.level_de) }}</span>{% endif %}
+          {% if x.status == 'kaputt' %}<span class="sev sev-high">{{ t('rules.status.broken') }}</span>{% endif %}
+        </td>
+        <td class="num">{{ x.weight if x.weight is not none else '-' }}</td>
+        <td class="num">{{ x.window if x.window is not none else '-' }}</td>
+        <td>
+          {% if x.status == 'kaputt' %}
+            <span class="dot warn">●</span> {{ t('rules.status.not_loadable') }}
+          {% elif not x.ausgewertet %}
+            <span class="dot muted">●</span> {{ t('rules.not_evaluated') }}
+          {% elif x.aktiv %}
+            <span class="dot ok">●</span> {{ t('rules.status.active') }}
+          {% else %}
+            <span class="dot warn">●</span> {{ t('rules.status.off') }}
+          {% endif %}
+          {% if x.ausgewertet %}
+          <span class="obs-badge">{{ t_daten('source', x.herkunft, x.herkunft) }}</span>
+          {% endif %}
+          {% if x.unterdrueckt %}
+          <span class="obs-badge">{{ t('rules.suppressed_n', n=x.unterdrueckt) }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="/rules/toggle">
+            <input type="hidden" name="rule_id" value="{{ x.id }}">
+            <input type="hidden" name="enabled" value="{{ '0' if x.aktiv else '1' }}">
+            <button type="submit" class="btn-sm">
+              {{ t('rules.toggle_off') if x.aktiv else t('rules.toggle_on') }}
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endfor %}
+
+<section class="card">
+  <p class="hint">{{ t('rules.state_hint') }}</p>
+</section>
+
+</main>
+
+{# Bauer fuer eigene Alarmregeln. Die Auswahllisten kommen aus dem
+
+   Bestand (30 Tage), nicht aus einer Wunschliste. #}
+<div class="er-drawer" id="er-drawer" aria-hidden="true">
+  <button type="button" class="er-schliessen" id="er-zu" aria-label="schliessen">×</button>
+  <h3>Neue Regel</h3>
+  <p class="small" style="margin:0">Gilt für Ereignisse aus dem Syslog-Strom.
+    Der Trockenlauf zählt gegen die letzten sieben Tage.</p>
+
+  <form method="post" action="/rules/neu" id="er-form">
+    <label for="er-name">Name</label>
+    <input type="text" id="er-name" name="name" required minlength="3"
+           placeholder="z. B. Deauth-Sturm auf einem AP">
+
+    <label for="er-quelle">Woher</label>
+    <select id="er-quelle" name="quelle">
+      {% for s in opt.stroeme %}<option value="{{ s.wert }}">{{ s.label }}</option>{% endfor %}
+    </select>
+
+    <div class="er-reihe">
+      <div>
+        <label for="er-feld">Feld</label>
+        <select id="er-feld" name="feld">
+          {% for f in opt.felder %}<option value="{{ f.wert }}">{{ f.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="er-op">Vergleich</label>
+        <select id="er-op" name="op">
+          <option value="gleich">ist gleich</option>
+          <option value="enthaelt">enthält</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="er-wert">Wert</label>
+    <input type="text" id="er-wert" name="wert" list="er-werte" required
+           placeholder="Wert aus der Liste oder eigener">
+    <datalist id="er-werte"></datalist>
+
+    <label for="er-gruppe">Zählen je</label>
+    <select id="er-gruppe" name="gruppe">
+      {% for g in opt.gruppen %}<option value="{{ g.wert }}">{{ g.label }}</option>{% endfor %}
+    </select>
+
+    <div class="er-reihe">
+      <div>
+        <label for="er-schwelle">Schwelle</label>
+        <input type="number" id="er-schwelle" name="schwelle" value="10" min="1">
+      </div>
+      <div>
+        <label for="er-fenster">in Minuten</label>
+        <input type="number" id="er-fenster" name="fenster_min" value="10" min="1">
+      </div>
+      <div>
+        <label for="er-ruhe">Ruhe (Min.)</label>
+        <input type="number" id="er-ruhe" name="ruhe_min" value="60" min="0">
+      </div>
+    </div>
+
+    <label for="er-stufe">Stufe</label>
+    <select id="er-stufe" name="severity">
+      <option value="low">niedrig</option>
+      <option value="medium" selected>mittel</option>
+      <option value="high">hoch</option>
+      <option value="critical">kritisch</option>
+    </select>
+
+    <button type="button" class="btn" id="er-trocken" style="margin-top:16px">Trockenlauf (7 Tage)</button>
+    <div class="er-trocken" id="er-ergebnis" hidden></div>
+
+    <p style="margin-top:14px">
+      <button type="submit" class="btn-primary">Regel anlegen</button>
+    </p>
+  </form>
+</div>
+
+<script>
+(function () {
+  var werte = {{ opt.werte|tojson }};
+  var drawer = document.getElementById('er-drawer');
+  var feld = document.getElementById('er-feld');
+  var liste = document.getElementById('er-werte');
+  var erg = document.getElementById('er-ergebnis');
+
+  function fuelle() {
+    var w = werte[feld.value] || [];
+    liste.innerHTML = '';
+    w.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x; liste.appendChild(o);
+    });
+    var hinweis = document.getElementById('er-wert');
+    if (!hinweis.value && w.length) { hinweis.value = w[0]; }
+  }
+  feld.addEventListener('change', fuelle); fuelle();
+
+  document.getElementById('er-auf').addEventListener('click', function () {
+    drawer.classList.add('offen'); drawer.setAttribute('aria-hidden', 'false');
+    document.getElementById('er-name').focus();
+  });
+  document.getElementById('er-zu').addEventListener('click', function () {
+    drawer.classList.remove('offen'); drawer.setAttribute('aria-hidden', 'true');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { drawer.classList.remove('offen'); }
+  });
+
+  document.getElementById('er-trocken').addEventListener('click', function () {
+    var d = new FormData();
+    d.append('quelle', document.getElementById('er-quelle').value);
+    d.append('feld', feld.value);
+    d.append('wert', document.getElementById('er-wert').value);
+    d.append('op', document.getElementById('er-op').value);
+    d.append('gruppe', document.getElementById('er-gruppe').value);
+    d.append('fenster_min', document.getElementById('er-fenster').value);
+    erg.hidden = false; erg.textContent = 'zähle …';
+    fetch('/rules/trockenlauf', {method: 'POST', body: d})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { erg.textContent = 'Trockenlauf nicht möglich: ' + (j.fehler || ''); return; }
+        erg.textContent = j.treffer + ' Treffer in ' + j.tage + ' Tagen · '
+          + j.gruppen + ' Gruppen · höchste Dichte ' + j.dichte
+          + ' im Fenster. Schwelle jetzt: ' + document.getElementById('er-schwelle').value + '.';
+      })
+      .catch(function () { erg.textContent = 'Trockenlauf fehlgeschlagen.'; });
+  });
+})();
+</script>
+
+{% include "_footer.html" %}
+
+</body>
+</html>

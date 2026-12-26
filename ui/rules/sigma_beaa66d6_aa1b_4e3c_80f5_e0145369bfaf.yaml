@@ -1,0 +1,30 @@
+id: sigma_beaa66d6_aa1b_4e3c_80f5_e0145369bfaf
+familie: extern
+title: Potentially Suspicious EventLog Recon Activity Using Log Query Utilities
+level: medium
+weight: 12
+mitre:
+- T1087
+- T1552
+type: match
+source: host
+query: (((command_line:(*Microsoft-Windows-PowerShell*) OR command_line:(*Microsoft-Windows-Security-Auditing*) OR command_line:(*Microsoft-Windows-TerminalServices-LocalSessionManager*) OR command_line:(*Microsoft-Windows-TerminalServices-RemoteConnectionManager*) OR command_line:(*Microsoft-Windows-Windows Defender*) OR command_line:(*PowerShellCore*) OR command_line:(*Security*) OR command_line:(*Windows PowerShell*))) OR ((command_line:(*-InstanceId 462?*) OR command_line:(*.eventid -eq 462?*) OR command_line:(*.ID -eq 462?*) OR command_line:(*EventCode=?462?*) OR command_line:(*EventIdentifier=?462?*) OR command_line:(*System[EventID=462?]*) OR command_line:(*-InstanceId 4778*) OR command_line:(*.eventid -eq 4778*) OR command_line:(*.ID -eq 4778*) OR command_line:(*EventCode=?4778?*) OR command_line:(*EventIdentifier=?4778?*) OR command_line:(*System[EventID=4778]*) OR command_line:(*-InstanceId 25*) OR command_line:(*.eventid -eq 25*) OR command_line:(*.ID -eq 25*) OR command_line:(*EventCode=?25?*) OR command_line:(*EventIdentifier=?25?*) OR command_line:(*System[EventID=25]*) OR command_line:(*-InstanceId 1149*) OR command_line:(*.eventid -eq 1149*) OR command_line:(*.ID -eq 1149*) OR command_line:(*EventCode=?1149?*) OR command_line:(*EventIdentifier=?1149?*) OR command_line:(*System[EventID=1149]*) OR command_line:(*-InstanceId 21*) OR command_line:(*.eventid -eq 21*) OR command_line:(*.ID -eq 21*) OR command_line:(*EventCode=?21?*) OR command_line:(*EventIdentifier=?21?*) OR command_line:(*System[EventID=21]*) OR command_line:(*-InstanceId 22*) OR command_line:(*.eventid -eq 22*) OR command_line:(*.ID -eq 22*) OR command_line:(*EventCode=?22?*) OR command_line:(*EventIdentifier=?22?*) OR command_line:(*System[EventID=22]*)))) AND (((command_line:(*Select*) AND command_line:(*Win32_NTLogEvent*))) OR (((process:(*\wevtutil.exe) OR file_name_original:(wevtutil.exe))) AND ((command_line:(* qe *) OR command_line:(* query-events *)))) OR (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND (command_line:(* ntevent*))) OR ((command_line:(*Get-WinEvent *) OR command_line:(*get-eventlog *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: beaa66d6-aa1b-4e3c-80f5-e0145369bfaf
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of different log query utilities and commands to search and dump the content of specific event logs or look for specific event IDs. This technique is used by threat actors in order to extract sensitive information from events logs such as usernames, IP addresses, hostnames, etc.
+references:
+- http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html
+- https://thedfirreport.com/2023/10/30/netsupport-intrusion-results-in-domain-compromise/
+- https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-144a
+- https://www.group-ib.com/blog/apt41-world-tour-2021/
+- https://labs.withsecure.com/content/dam/labs/docs/f-secureLABS-tlp-white-lazarus-threat-intel-report2.pdf

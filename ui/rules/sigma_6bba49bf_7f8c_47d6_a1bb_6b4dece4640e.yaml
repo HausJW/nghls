@@ -1,0 +1,25 @@
+id: sigma_6bba49bf_7f8c_47d6_a1bb_6b4dece4640e
+familie: extern
+title: Suspicious RASdial Activity
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (process:(*rasdial.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6bba49bf-7f8c-47d6-a1bb-6b4dece4640e
+sigma_commit: 97a340d
+author: juju4
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious process related to rasdial.exe
+references:
+- https://twitter.com/subTee/status/891298217907830785
