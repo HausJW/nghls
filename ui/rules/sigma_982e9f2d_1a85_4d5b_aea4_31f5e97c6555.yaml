@@ -1,0 +1,29 @@
+id: sigma_982e9f2d_1a85_4d5b_aea4_31f5e97c6555
+familie: extern
+title: Suspicious WebDav Client Execution Via Rundll32.EXE
+level: high
+weight: 20
+mitre:
+- T1048.003
+type: match
+source: host
+query: (parent_process:(*\svchost.exe) AND parent_command_line:(*-s WebClient*) AND process:(*\rundll32.exe) AND command_line:(*C:\windows\system32\davclnt.dll,DavSetCookie*) AND command_line:/:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/) AND NOT (((command_line:(*://10.*) OR command_line:(*://192.0.2.*) OR command_line:(*://172.16.*) OR command_line:(*://172.17.*) OR command_line:(*://172.18.*) OR command_line:(*://172.19.*) OR command_line:(*://172.20.*) OR command_line:(*://172.21.*) OR command_line:(*://172.22.*) OR command_line:(*://172.23.*) OR command_line:(*://172.24.*) OR command_line:(*://172.25.*) OR command_line:(*://172.26.*) OR command_line:(*://172.27.*) OR command_line:(*://172.28.*) OR command_line:(*://172.29.*) OR command_line:(*://172.30.*) OR command_line:(*://172.31.*) OR command_line:(*://127.*) OR command_line:(*://169.254.*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 982e9f2d-1a85-4d5b-aea4-31f5e97c6555
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects "svchost.exe" spawning "rundll32.exe" with command arguments like C:\windows\system32\davclnt.dll,DavSetCookie. This could be an indicator of exfiltration or use of WebDav to launch code (hosted on WebDav Server) or potentially a sign of exploitation of CVE-2023-23397
+references:
+- https://twitter.com/aceresponder/status/1636116096506818562
+- https://www.mdsec.co.uk/2023/03/exploiting-cve-2023-23397-microsoft-outlook-elevation-of-privilege-vulnerability/
+- https://www.pwndefend.com/2023/03/15/the-long-game-persistent-hash-theft/
+- https://www.microsoft.com/en-us/security/blog/wp-content/uploads/2023/03/Figure-7-sample-webdav-process-create-event.png
+- https://www.microsoft.com/en-us/security/blog/2023/03/24/guidance-for-investigating-attacks-using-cve-2023-23397/

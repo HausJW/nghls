@@ -1,0 +1,26 @@
+id: sigma_614a7e17_5643_4d89_b6fe_f9df1a79641c
+familie: extern
+title: Wmiprvse Wbemcomn DLL Hijack - File
+level: high
+weight: 25
+mitre:
+- T1021.002
+- T1047
+type: match
+source: host
+query: (process:(System) AND target_filename:(*\wbem\wbemcomn.dll))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 614a7e17-5643-4d89-b6fe-f9df1a79641c
+sigma_commit: 97a340d
+author: Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a threat actor creating a file named `wbemcomn.dll` in the `C:\Windows\System32\wbem\` directory over the network and loading it for a WMI DLL Hijack scenario.
+references:
+- https://threathunterplaybook.com/hunts/windows/201009-RemoteWMIWbemcomnDLLHijack/notebook.html

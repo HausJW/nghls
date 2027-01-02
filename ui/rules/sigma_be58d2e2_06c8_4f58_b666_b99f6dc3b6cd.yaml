@@ -1,0 +1,26 @@
+id: sigma_be58d2e2_06c8_4f58_b666_b99f6dc3b6cd
+familie: extern
+title: Suspicious Process Masquerading As SvcHost.EXE
+level: high
+weight: 20
+mitre:
+- T1036.005
+type: match
+source: host
+query: (process:(*\svchost.exe)) AND NOT (((process:(C:\Windows\System32\svchost.exe) OR process:(C:\Windows\SysWOW64\svchost.exe))) OR (file_name_original:(svchost.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: be58d2e2-06c8-4f58-b666-b99f6dc3b6cd
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious process that is masquerading as the legitimate "svchost.exe" by naming its binary "svchost.exe" and executing from an uncommon location. Adversaries often disguise their malicious binaries by naming them after legitimate system processes like "svchost.exe" to evade detection.
+references:
+- https://tria.ge/240731-jh4crsycnb/behavioral2
+- https://redcanary.com/blog/threat-detection/process-masquerading/

@@ -1,0 +1,29 @@
+id: sigma_5589ab4f_a767_433c_961d_c91f3f704db1
+familie: extern
+title: Potential SMB Relay Attack Tool Execution
+level: high
+weight: 25
+mitre:
+- T1557.001
+type: match
+source: host
+query: (((process:(*PetitPotam*) OR process:(*RottenPotato*) OR process:(*HotPotato*) OR process:(*JuicyPotato*) OR process:(*\just_dce_*) OR process:(*Juicy Potato*) OR process:(*\temp\rot.exe*) OR process:(*\Potato.exe*) OR process:(*\SpoolSample.exe*) OR process:(*\Responder.exe*) OR process:(*\smbrelayx*) OR process:(*\ntlmrelayx*) OR process:(*\LocalPotato*))) OR ((command_line:(*Invoke-Tater*) OR command_line:(* smbrelay*) OR command_line:(* ntlmrelay*) OR command_line:(*cme smb *) OR command_line:(* /ntlm:NTLMhash *) OR command_line:(*Invoke-PetitPotam*) OR command_line:(.exe -t * -p ))) OR (command_line:(*.exe -c "{*) AND command_line:(*}" -z))) AND NOT (((process:(*HotPotatoes6*) OR process:(*HotPotatoes7*) OR process:(*HotPotatoes *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5589ab4f-a767-433c-961d-c91f3f704db1
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects different hacktools used for relay attacks on Windows for privilege escalation
+references:
+- https://foxglovesecurity.com/2016/09/26/rotten-potato-privilege-escalation-from-service-accounts-to-system/
+- https://pentestlab.blog/2017/04/13/hot-potato/
+- https://github.com/ohpe/juicy-potato
+- https://hunter2.gitbook.io/darthsidious/other/war-stories/domain-admin-in-30-minutes
+- https://hunter2.gitbook.io/darthsidious/execution/responder-with-ntlm-relay-and-empire

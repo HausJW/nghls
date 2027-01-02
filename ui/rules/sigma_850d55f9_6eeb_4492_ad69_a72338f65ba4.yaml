@@ -1,0 +1,26 @@
+id: sigma_850d55f9_6eeb_4492_ad69_a72338f65ba4
+familie: extern
+title: C# IL Code Compilation Via Ilasm.EXE
+level: medium
+weight: 12
+mitre:
+- T1127
+type: match
+source: host
+query: (((process:(*\ilasm.exe) OR file_name_original:(ilasm.exe))) AND ((command_line:(* /dll*) OR command_line:(* /exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 850d55f9-6eeb-4492-ad69-a72338f65ba4
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of "Ilasm.EXE" in order to compile C# intermediate (IL) code to EXE or DLL.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Ilasm/
+- https://web.archive.org/web/20231017050336/https://www.echotrail.io/insights/search/ilasm.exe

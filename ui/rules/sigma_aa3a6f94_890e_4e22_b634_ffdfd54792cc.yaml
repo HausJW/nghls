@@ -1,0 +1,26 @@
+id: sigma_aa3a6f94_890e_4e22_b634_ffdfd54792cc
+familie: extern
+title: Suspicious Binary In User Directory Spawned From Office Application
+level: high
+weight: 20
+mitre:
+- T1204.002
+type: match
+source: host
+query: ((parent_process:(*\WINWORD.EXE) OR parent_process:(*\EXCEL.EXE) OR parent_process:(*\POWERPNT.exe) OR parent_process:(*\MSPUB.exe) OR parent_process:(*\VISIO.exe) OR parent_process:(*\MSACCESS.exe) OR parent_process:(*\EQNEDT32.exe)) AND process:(C:\users\*) AND process:(*.exe)) AND NOT (process:(*\Teams.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aa3a6f94-890e-4e22-b634-ffdfd54792cc
+sigma_commit: 97a340d
+author: Jason Lynch
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an executable in the users directory started from one of the Microsoft Office suite applications (Word, Excel, PowerPoint, Publisher, Visio)
+references:
+- https://blog.morphisec.com/fin7-not-finished-morphisec-spots-new-campaign
+- https://www.virustotal.com/gui/file/23160972c6ae07f740800fa28e421a81d7c0ca5d5cab95bc082b4a986fbac57

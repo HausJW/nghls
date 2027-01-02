@@ -1,0 +1,26 @@
+id: sigma_193d5ccd_6f59_40c6_b5b0_8e32d5ddd3d1
+familie: extern
+title: Xwizard.EXE Execution From Non-Default Location
+level: high
+weight: 20
+mitre:
+- T1574.001
+type: match
+source: host
+query: ((process:(*\xwizard.exe) OR file_name_original:(xwizard.exe))) AND NOT (((process:(C:\Windows\System32\*) OR process:(C:\Windows\SysWOW64\*) OR process:(C:\Windows\WinSxS\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 193d5ccd-6f59-40c6-b5b0-8e32d5ddd3d1
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of Xwizard tool from a non-default directory. When executed from a non-default directory, this utility can be abused in order to side load a custom version of "xwizards.dll".
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Xwizard/
+- http://www.hexacorn.com/blog/2017/07/31/the-wizard-of-x-oppa-plugx-style/

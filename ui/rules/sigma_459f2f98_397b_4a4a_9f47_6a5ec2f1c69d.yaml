@@ -1,0 +1,25 @@
+id: sigma_459f2f98_397b_4a4a_9f47_6a5ec2f1c69d
+familie: extern
+title: Arbitrary File Download Via MSOHTMED.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\MSOHTMED.exe) OR file_name_original:(MsoHtmEd.exe))) AND ((command_line:(*ftp://*) OR command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 459f2f98-397b-4a4a-9f47-6a5ec2f1c69d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "MSOHTMED" to download arbitrary files
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/pull/238/files

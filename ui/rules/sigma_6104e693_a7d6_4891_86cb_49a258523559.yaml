@@ -1,0 +1,25 @@
+id: sigma_6104e693_a7d6_4891_86cb_49a258523559
+familie: extern
+title: Bash Interactive Shell
+level: low
+weight: 5
+type: match
+source: host
+query: (process:(*/bash) AND command_line:(* -i *))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6104e693-a7d6-4891-86cb-49a258523559
+sigma_commit: 97a340d
+author: '@d4ns4n_'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the bash shell with the interactive flag "-i".
+references:
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+- https://www.revshells.com/
+- https://linux.die.net/man/1/bash

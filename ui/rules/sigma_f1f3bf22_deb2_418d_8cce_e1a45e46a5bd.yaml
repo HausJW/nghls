@@ -1,0 +1,26 @@
+id: sigma_f1f3bf22_deb2_418d_8cce_e1a45e46a5bd
+familie: extern
+title: MMC20 Lateral Movement
+level: high
+weight: 20
+mitre:
+- T1021.003
+type: match
+source: host
+query: (parent_process:(*\svchost.exe) AND process:(*\mmc.exe) AND command_line:(*-Embedding*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f1f3bf22-deb2-418d-8cce-e1a45e46a5bd
+sigma_commit: 97a340d
+author: '@2xxeformyshirt (Security Risk Advisors) - rule; Teymur Kheirkhabarov (idea)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects MMC20.Application Lateral Movement; specifically looks for the spawning of the parent MMC.exe with a command line of "-Embedding" as a child of svchost.exe
+references:
+- https://enigma0x3.net/2017/01/05/lateral-movement-using-the-mmc20-application-com-object/
+- https://drive.google.com/file/d/1lKya3_mLnR3UQuCoiYruO3qgu052_iS_/view?usp=sharing

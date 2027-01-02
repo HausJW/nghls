@@ -1,0 +1,26 @@
+id: sigma_63de06b9_a385_40b5_8b32_73f2b9ef84b6
+familie: extern
+title: Fsutil Drive Enumeration
+level: low
+weight: 5
+mitre:
+- T1120
+type: match
+source: host
+query: (((process:(*\fsutil.exe) OR file_name_original:(fsutil.exe))) AND (command_line:(*drives*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 63de06b9-a385-40b5-8b32-73f2b9ef84b6
+sigma_commit: 97a340d
+author: Christopher Peacock '@securepeacock', SCYTHE '@scythe_io'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Attackers may leverage fsutil to enumerated connected drives.
+references:
+- Turla has used fsutil fsinfo drives to list connected drives.
+- https://github.com/elastic/detection-rules/blob/414d32027632a49fb239abb8fbbb55d3fa8dd861/rules/windows/discovery_peripheral_device.toml

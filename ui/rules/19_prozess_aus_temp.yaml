@@ -1,0 +1,18 @@
+id: prozess_aus_temp
+familie: agent
+title: Prozess aus Temp- oder Download-Ordner
+level: medium
+weight: 12
+type: threshold
+mitre: [T1204]
+source: host
+window: 1h
+count_min: 1
+group_by: [asset_id, process]
+ausnahmen: []
+daten_felder: [command_line]
+indicator: "{process}|{day}"
+when:
+  action: process_start
+  process_contains: [\Temp\, \Downloads\]
+text: "{asset}: {process} startet aus einem Temporär- oder Download-Ordner"

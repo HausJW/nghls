@@ -1,0 +1,26 @@
+id: sigma_1c12727d_02bf_45ff_a9f3_d49806a3cf43
+familie: extern
+title: Renamed Plink Execution
+level: high
+weight: 20
+mitre:
+- T1036
+type: match
+source: host
+query: ((file_name_original:(Plink) OR (command_line:(* -l forward*) AND command_line:(* -P *) AND command_line:(* -R *)))) AND NOT (process:(*\plink.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1c12727d-02bf-45ff-a9f3-d49806a3cf43
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed version of the Plink binary
+references:
+- https://thedfirreport.com/2022/06/06/will-the-real-msiexec-please-stand-up-exploit-leads-to-data-exfiltration/
+- https://the.earth.li/~sgtatham/putty/0.58/htmldoc/Chapter7.html

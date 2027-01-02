@@ -1,0 +1,25 @@
+id: sigma_d87bd452_6da1_456e_8155_7dc988157b7d
+familie: extern
+title: Suspicious Usage Of ShellExec_RunDLL
+level: high
+weight: 20
+type: match
+source: host
+query: ((command_line:(*ShellExec_RunDLL*)) AND ((command_line:(*\Desktop\*) OR command_line:(*\Temp\*) OR command_line:(*\Users\Public\*) OR command_line:(*comspec*) OR command_line:(*iex*) OR command_line:(*Invoke-*) OR command_line:(*msiexec*) OR command_line:(*odbcconf*) OR command_line:(*regsvr32*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d87bd452-6da1-456e-8155-7dc988157b7d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious usage of the ShellExec_RunDLL function to launch other commands as seen in the the raspberry-robin attack
+references:
+- https://redcanary.com/blog/raspberry-robin/
+- https://www.microsoft.com/en-us/security/blog/2022/10/27/raspberry-robin-worm-part-of-larger-ecosystem-facilitating-pre-ransomware-activity/
+- https://github.com/SigmaHQ/sigma/issues/1009

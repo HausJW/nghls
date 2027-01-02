@@ -1,0 +1,29 @@
+id: sigma_98c5aeef_32d5_492f_b174_64a691896d25
+familie: extern
+title: Service Security Descriptor Tampering Via Sc.EXE
+level: medium
+weight: 12
+mitre:
+- T1574.011
+type: match
+source: host
+query: (((process:(*\sc.exe) OR file_name_original:(sc.exe))) AND (command_line:(*sdset*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 98c5aeef-32d5-492f-b174-64a691896d25
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detection of sc.exe utility adding a new service with special permission which hides that service.
+references:
+- https://blog.talosintelligence.com/2021/10/threat-hunting-in-large-datasets-by.html
+- https://www.sans.org/blog/red-team-tactics-hiding-windows-services/
+- https://twitter.com/Alh4zr3d/status/1580925761996828672
+- https://twitter.com/0gtweet/status/1628720819537936386
+- https://itconnect.uw.edu/tools-services-support/it-systems-infrastructure/msinf/other-help/understanding-sddl-syntax/

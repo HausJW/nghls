@@ -1,0 +1,25 @@
+id: sigma_654fcc6d_840d_4844_9b07_2c3300e54a26
+familie: extern
+title: Legitimate Application Dropped Archive
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: ((process:(*\winword.exe) OR process:(*\excel.exe) OR process:(*\powerpnt.exe) OR process:(*\msaccess.exe) OR process:(*\mspub.exe) OR process:(*\eqnedt32.exe) OR process:(*\visio.exe) OR process:(*\wordpad.exe) OR process:(*\wordview.exe) OR process:(*\certutil.exe) OR process:(*\certoc.exe) OR process:(*\CertReq.exe) OR process:(*\Desktopimgdownldr.exe) OR process:(*\esentutl.exe) OR process:(*\finger.exe) OR process:(*\notepad.exe) OR process:(*\AcroRd32.exe) OR process:(*\RdrCEF.exe) OR process:(*\mshta.exe) OR process:(*\hh.exe)) AND (target_filename:(*.zip) OR target_filename:(*.rar) OR target_filename:(*.7z) OR target_filename:(*.diagcab) OR target_filename:(*.appx)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 654fcc6d-840d-4844-9b07-2c3300e54a26
+sigma_commit: 97a340d
+author: frack113, Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects programs on a Windows system that should not write an archive to disk
+references:
+- https://github.com/Neo23x0/sysmon-config/blob/3f808d9c022c507aae21a9346afba4a59dd533b9/sysmonconfig-export-block.xml#L1326

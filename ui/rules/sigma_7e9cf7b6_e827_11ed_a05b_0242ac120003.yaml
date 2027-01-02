@@ -1,0 +1,29 @@
+id: sigma_7e9cf7b6_e827_11ed_a05b_0242ac120003
+familie: extern
+title: Suspicious Non-Browser Network Communication With Google API
+level: medium
+weight: 12
+mitre:
+- T1102
+type: match
+source: host
+query: ((dst_hostname:(*drive.googleapis.com*) OR dst_hostname:(*oauth2.googleapis.com*) OR dst_hostname:(*sheets.googleapis.com*) OR dst_hostname:(*www.googleapis.com*))) AND NOT ((process:(None)) OR (process:())) AND NOT ((process:(*\brave.exe)) OR ((process:(*:\Program Files\Google\Chrome\Application\chrome.exe) OR process:(*:\Program Files (x86)\Google\Chrome\Application\chrome.exe))) OR (process:(*:\Program Files\Google\Drive File Stream\*) AND process:(*\GoogleDriveFS.exe)) OR ((process:(*:\Program Files\Mozilla Firefox\firefox.exe) OR process:(*:\Program Files (x86)\Mozilla Firefox\firefox.exe))) OR ((process:(*:\Program Files (x86)\Internet Explorer\iexplore.exe) OR process:(*:\Program Files\Internet Explorer\iexplore.exe))) OR (process:(*\maxthon.exe)) OR ((process:(*:\Program Files (x86)\Microsoft\EdgeWebView\Application\*) OR (process:(*:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe) OR process:(*:\Program Files\Microsoft\Edge\Application\msedge.exe) OR process:(*\WindowsApps\MicrosoftEdge.exe)))) OR ((process:(*:\Program Files (x86)\Microsoft\EdgeCore\*) OR process:(*:\Program Files\Microsoft\EdgeCore\*)) AND (process:(*\msedge.exe) OR process:(*\msedgewebview2.exe))) OR (process:(*\opera.exe)) OR (process:(*\safari.exe)) OR (process:(*\seamonkey.exe)) OR (process:(*\vivaldi.exe)) OR (process:(*\whale.exe)) OR (process:(*\GoogleUpdate.exe)) OR (process:(*\outlook.exe)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7e9cf7b6-e827-11ed-a05b-0242ac120003
+sigma_commit: 97a340d
+author: Gavin Knapp
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a non-browser process interacting with the Google API which could indicate the use of a covert C2 such as Google Sheet C2 (GC2-sheet)
+references:
+- https://github.com/looCiprian/GC2-sheet
+- https://youtu.be/n2dFlSaBBKo
+- https://services.google.com/fh/files/blogs/gcat_threathorizons_full_apr2023.pdf
+- https://www.tanium.com/blog/apt41-deploys-google-gc2-for-attacks-cyber-threat-intelligence-roundup/
+- https://www.bleepingcomputer.com/news/security/hackers-abuse-google-command-and-control-red-team-tool-in-attacks/

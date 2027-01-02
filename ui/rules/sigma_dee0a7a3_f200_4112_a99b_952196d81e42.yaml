@@ -1,0 +1,29 @@
+id: sigma_dee0a7a3_f200_4112_a99b_952196d81e42
+familie: extern
+title: DumpMinitool Execution
+level: medium
+weight: 12
+mitre:
+- T1003.001
+- T1036
+type: match
+source: host
+query: ((((process:(*\DumpMinitool.exe) OR process:(*\DumpMinitool.x86.exe) OR process:(*\DumpMinitool.arm64.exe)) OR (file_name_original:(DumpMinitool.exe) OR file_name_original:(DumpMinitool.x86.exe) OR file_name_original:(DumpMinitool.arm64.exe)))) AND ((command_line:(* Full*) OR command_line:(* Mini*) OR command_line:(* WithHeap*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dee0a7a3-f200-4112-a99b-952196d81e42
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of "DumpMinitool.exe" a tool that allows the dump of process memory via the use of the "MiniDumpWriteDump"
+references:
+- https://twitter.com/mrd0x/status/1511415432888131586
+- https://twitter.com/mrd0x/status/1511489821247684615
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/DumpMinitool/
+- https://gist.github.com/nasbench/6d58c3c125e2fa1b8f7a09754c1b087f

@@ -1,0 +1,26 @@
+id: sigma_bafac3d6_7de9_4dd9_8874_4a1194b493ed
+familie: extern
+title: Abusing Print Executable
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\print.exe) AND command_line:(print*) AND (command_line:(*/D*) AND command_line:(*.exe*))) AND NOT (command_line:(*print.exe*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bafac3d6-7de9-4dd9-8874-4a1194b493ed
+sigma_commit: 97a340d
+author: Furkan CALISKAN, @caliskanfurkan_, @oscd_initiative
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Attackers can use print.exe for remote file copy
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Print/
+- https://twitter.com/Oddvarmoe/status/985518877076541440

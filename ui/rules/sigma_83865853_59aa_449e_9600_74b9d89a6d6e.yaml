@@ -1,0 +1,26 @@
+id: sigma_83865853_59aa_449e_9600_74b9d89a6d6e
+familie: extern
+title: Audio Capture via SoundRecorder
+level: medium
+weight: 12
+mitre:
+- T1123
+type: match
+source: host
+query: (process:(*\SoundRecorder.exe) AND command_line:(*/FILE*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 83865853-59aa-449e-9600-74b9d89a6d6e
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect attacker collecting audio via SoundRecorder application.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1123/T1123.md
+- https://eqllib.readthedocs.io/en/latest/analytics/f72a98cb-7b3d-4100-99c3-a138b6e9ff6e.html

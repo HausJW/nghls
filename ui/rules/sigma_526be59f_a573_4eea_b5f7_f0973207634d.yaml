@@ -1,0 +1,26 @@
+id: sigma_526be59f_a573_4eea_b5f7_f0973207634d
+familie: extern
+title: Process Creation Attempt via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*process*) AND command_line:(*call*) AND command_line:(*create*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 526be59f-a573-4eea-b5f7-f0973207634d
+sigma_commit: 97a340d
+author: Michael Haag, Florian Roth (Nextron Systems), juju4, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the attempt to create a process via "wmic" with the "process call create" flag, which might indicate an attempt to execute a malicious process on the compromised host. Adversaries may use wmic to execute a process on the compromised host as part of their attack. This event is triggered on on attempt and process creation can be either successful or unsuccessful.
+references:
+- https://web.archive.org/web/20250115052252/https://www.sans.org/blog/wmic-for-incident-response/
+- https://github.com/redcanaryco/atomic-red-team/blob/84215139ee5127f8e3a117e063b604812bd71928/atomics/T1047/T1047.md#atomic-test-5---wmi-execute-local-process

@@ -1,0 +1,25 @@
+id: sigma_c3a99af4_35a9_4668_879e_c09aeb4f2bdf
+familie: extern
+title: Rundll32 Execution With Uncommon DLL Extension
+level: medium
+weight: 12
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND NOT ((command_line:(None)) OR (command_line:()) OR (((command_line:(*.cpl *) OR command_line:(*.cpl,*) OR command_line:(*.cpl"*) OR command_line:(*.cpl'*) OR command_line:(*.dll *) OR command_line:(*.dll,*) OR command_line:(*.dll"*) OR command_line:(*.dll'*) OR command_line:(*.inf *) OR command_line:(*.inf,*) OR command_line:(*.inf"*) OR command_line:(*.inf'*)) OR (command_line:(*.cpl) OR command_line:(*.dll) OR command_line:(*.inf)))) OR (command_line:(* -localserver *)) OR (parent_process:(*\msiexec.exe) AND (command_line:(*:\Windows\Installer\*) AND command_line:(*.tmp*) AND command_line:(*zzzzInvokeManagedCustomActionOutOfProc*))) OR (process:(C:\Windows\System32\rundll32.exe) AND parent_process:(C:\Windows\System32\svchost.exe) AND command_line:(* streamci,StreamingDeviceSetup {*))) AND NOT (((parent_command_line:(*:\Users\*) AND parent_command_line:(*\AppData\Local\Microsoft\EdgeUpdate\Install\{*) AND parent_command_line:(*\EDGEMITMP_*) AND parent_command_line:(*.tmp\setup.exe*) AND parent_command_line:(*--install-archive=*) AND parent_command_line:(*--previous-version=*) AND parent_command_line:(*--msedgewebview --verbose-logging --do-not-launch-msedge --user-level*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c3a99af4-35a9-4668-879e-c09aeb4f2bdf
+sigma_commit: 97a340d
+author: Tim Shelton, Florian Roth (Nextron Systems), Yassine Oukessou
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of rundll32 with a command line that doesn't contain a common extension
+references:
+- https://twitter.com/mrd0x/status/1481630810495139841?s=12

@@ -1,0 +1,25 @@
+id: sigma_e2326866_609f_4015_aea9_7ec634e8aa04
+familie: extern
+title: Shell Execution via Rsync - Linux
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*/rsync) OR process:(*/rsyncd)) AND command_line:(* -e *)) AND ((command_line:(*/ash *) OR command_line:(*/bash *) OR command_line:(*/dash *) OR command_line:(*/csh *) OR command_line:(*/sh *) OR command_line:(*/zsh *) OR command_line:(*/tcsh *) OR command_line:(*/ksh *) OR command_line:(*'ash *) OR command_line:(*'bash *) OR command_line:(*'dash *) OR command_line:(*'csh *) OR command_line:(*'sh *) OR command_line:(*'zsh *) OR command_line:(*'tcsh *) OR command_line:(*'ksh *))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e2326866-609f-4015-aea9-7ec634e8aa04
+sigma_commit: 97a340d
+author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.), Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the "rsync" utility to execute a shell. Such behavior may be associated with privilege escalation, unauthorized command execution, or to break out from restricted environments.
+references:
+- https://gtfobins.github.io/gtfobins/rsync/#shell

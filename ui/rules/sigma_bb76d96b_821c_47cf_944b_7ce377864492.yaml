@@ -1,0 +1,26 @@
+id: sigma_bb76d96b_821c_47cf_944b_7ce377864492
+familie: extern
+title: Suspicious NTLM Authentication on the Printer Spooler Service
+level: high
+weight: 20
+mitre:
+- T1212
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND ((command_line:(*C:\windows\system32\davclnt.dll,DavSetCookie*) AND command_line:(*http*)) AND (command_line:(*spoolss*) OR command_line:(*srvsvc*) OR command_line:(*/print/pipe/*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bb76d96b-821c-47cf-944b-7ce377864492
+sigma_commit: 97a340d
+author: Elastic (idea), Tobias Michalski (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a privilege elevation attempt by coercing NTLM authentication on the Printer Spooler service
+references:
+- https://twitter.com/med0x2e/status/1520402518685200384
+- https://github.com/elastic/detection-rules/blob/dd224fb3f81d0b4bf8593c5f02a029d647ba2b2d/rules/windows/credential_access_relay_ntlm_auth_via_http_spoolss.toml

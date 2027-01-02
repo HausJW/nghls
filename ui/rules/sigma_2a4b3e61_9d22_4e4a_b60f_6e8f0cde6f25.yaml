@@ -1,0 +1,26 @@
+id: sigma_2a4b3e61_9d22_4e4a_b60f_6e8f0cde6f25
+familie: extern
+title: Potential Provisioning Registry Key Abuse For Binary Proxy Execution
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (command_line:(*SOFTWARE\Microsoft\Provisioning\Commands\*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2a4b3e61-9d22-4e4a-b60f-6e8f0cde6f25
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential abuse of the provisioning registry key for indirect command execution through "Provlaunch.exe".
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Provlaunch/
+- https://twitter.com/0gtweet/status/1674399582162153472

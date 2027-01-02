@@ -1,0 +1,26 @@
+id: sigma_1816994b_42e1_4fb1_afd2_134d88184f71
+familie: extern
+title: PowerShell Base64 Encoded WMI Classes
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: (((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND (((command_line:(*VwBpAG4AMwAyAF8AUwBoAGEAZABvAHcAYwBvAHAAeQ*) OR command_line:(*cAaQBuADMAMgBfAFMAaABhAGQAbwB3AGMAbwBwAHkA*) OR command_line:(*XAGkAbgAzADIAXwBTAGgAYQBkAG8AdwBjAG8AcAB5A*) OR command_line:(*V2luMzJfU2hhZG93Y29we*) OR command_line:(*dpbjMyX1NoYWRvd2NvcH*) OR command_line:(*XaW4zMl9TaGFkb3djb3B5*))) OR ((command_line:(*VwBpAG4AMwAyAF8AUwBjAGgAZQBkAHUAbABlAGQASgBvAGIA*) OR command_line:(*cAaQBuADMAMgBfAFMAYwBoAGUAZAB1AGwAZQBkAEoAbwBiA*) OR command_line:(*XAGkAbgAzADIAXwBTAGMAaABlAGQAdQBsAGUAZABKAG8AYg*) OR command_line:(*V2luMzJfU2NoZWR1bGVkSm9i*) OR command_line:(*dpbjMyX1NjaGVkdWxlZEpvY*) OR command_line:(*XaW4zMl9TY2hlZHVsZWRKb2*))) OR ((command_line:(*VwBpAG4AMwAyAF8AUAByAG8AYwBlAHMAcw*) OR command_line:(*cAaQBuADMAMgBfAFAAcgBvAGMAZQBzAHMA*) OR command_line:(*XAGkAbgAzADIAXwBQAHIAbwBjAGUAcwBzA*) OR command_line:(*V2luMzJfUHJvY2Vzc*) OR command_line:(*dpbjMyX1Byb2Nlc3*) OR command_line:(*XaW4zMl9Qcm9jZXNz*))) OR ((command_line:(*VwBpAG4AMwAyAF8AVQBzAGUAcgBBAGMAYwBvAHUAbgB0A*) OR command_line:(*cAaQBuADMAMgBfAFUAcwBlAHIAQQBjAGMAbwB1AG4AdA*) OR command_line:(*XAGkAbgAzADIAXwBVAHMAZQByAEEAYwBjAG8AdQBuAHQA*) OR command_line:(*V2luMzJfVXNlckFjY291bn*) OR command_line:(*dpbjMyX1VzZXJBY2NvdW50*) OR command_line:(*XaW4zMl9Vc2VyQWNjb3Vud*))) OR ((command_line:(*VwBpAG4AMwAyAF8ATABvAGcAZwBlAGQATwBuAFUAcwBlAHIA*) OR command_line:(*cAaQBuADMAMgBfAEwAbwBnAGcAZQBkAE8AbgBVAHMAZQByA*) OR command_line:(*XAGkAbgAzADIAXwBMAG8AZwBnAGUAZABPAG4AVQBzAGUAcg*) OR command_line:(*V2luMzJfTG9nZ2VkT25Vc2Vy*) OR command_line:(*dpbjMyX0xvZ2dlZE9uVXNlc*) OR command_line:(*XaW4zMl9Mb2dnZWRPblVzZX*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1816994b-42e1-4fb1-afd2-134d88184f71
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects calls to base64 encoded WMI class such as "Win32_ShadowCopy", "Win32_ScheduledJob", etc.
+references:
+- https://github.com/Neo23x0/Raccine/blob/20a569fa21625086433dcce8bb2765d0ea08dcb6/yara/mal_revil.yar

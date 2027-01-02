@@ -1,0 +1,25 @@
+id: sigma_c740d4cf_a1e9_41de_bb16_8a46a4f57918
+familie: extern
+title: Potential Suspicious Windows Feature Enabled - ProcCreation
+level: medium
+weight: 12
+type: match
+source: host
+query: (((command_line:(*Enable-WindowsOptionalFeature*) AND command_line:(*-Online*) AND command_line:(*-FeatureName*))) AND ((command_line:(*TelnetServer*) OR command_line:(*Internet-Explorer-Optional-amd64*) OR command_line:(*TFTP*) OR command_line:(*SMB1Protocol*) OR command_line:(*Client-ProjFS*) OR command_line:(*Microsoft-Windows-Subsystem-Linux*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c740d4cf-a1e9-41de-bb16-8a46a4f57918
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the built-in PowerShell cmdlet "Enable-WindowsOptionalFeature" used as a Deployment Image Servicing and Management tool. Similar to DISM.exe, this cmdlet is used to enumerate, install, uninstall, configure, and update features and packages in Windows images
+references:
+- https://learn.microsoft.com/en-us/powershell/module/dism/enable-windowsoptionalfeature?view=windowsserver2022-ps
+- https://learn.microsoft.com/en-us/windows/win32/projfs/enabling-windows-projected-file-system
+- https://learn.microsoft.com/en-us/windows/wsl/install-on-server

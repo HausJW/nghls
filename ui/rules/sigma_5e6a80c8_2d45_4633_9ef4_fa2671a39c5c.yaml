@@ -1,0 +1,26 @@
+id: sigma_5e6a80c8_2d45_4633_9ef4_fa2671a39c5c
+familie: extern
+title: Suspicious Parent Double Extension File Execution
+level: high
+weight: 20
+mitre:
+- T1036.007
+type: match
+source: host
+query: (((parent_process:(*.doc.lnk) OR parent_process:(*.docx.lnk) OR parent_process:(*.xls.lnk) OR parent_process:(*.xlsx.lnk) OR parent_process:(*.ppt.lnk) OR parent_process:(*.pptx.lnk) OR parent_process:(*.rtf.lnk) OR parent_process:(*.pdf.lnk) OR parent_process:(*.txt.lnk) OR parent_process:(*.doc.js) OR parent_process:(*.docx.js) OR parent_process:(*.xls.js) OR parent_process:(*.xlsx.js) OR parent_process:(*.ppt.js) OR parent_process:(*.pptx.js) OR parent_process:(*.rtf.js) OR parent_process:(*.pdf.js) OR parent_process:(*.txt.js)) OR (parent_command_line:(*.doc.lnk*) OR parent_command_line:(*.docx.lnk*) OR parent_command_line:(*.xls.lnk*) OR parent_command_line:(*.xlsx.lnk*) OR parent_command_line:(*.ppt.lnk*) OR parent_command_line:(*.pptx.lnk*) OR parent_command_line:(*.rtf.lnk*) OR parent_command_line:(*.pdf.lnk*) OR parent_command_line:(*.txt.lnk*) OR parent_command_line:(*.doc.js*) OR parent_command_line:(*.docx.js*) OR parent_command_line:(*.xls.js*) OR parent_command_line:(*.xlsx.js*) OR parent_command_line:(*.ppt.js*) OR parent_command_line:(*.pptx.js*) OR parent_command_line:(*.rtf.js*) OR parent_command_line:(*.pdf.js*) OR parent_command_line:(*.txt.js*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5e6a80c8-2d45-4633-9ef4-fa2671a39c5c
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect execution of suspicious double extension files in ParentCommandLine
+references:
+- https://www.virustotal.com/gui/file/7872d8845a332dce517adae9c3389fde5313ff2fed38c2577f3b498da786db68/behavior
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/bluebottle-banks-targeted-africa

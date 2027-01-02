@@ -1,0 +1,25 @@
+id: sigma_602a1f13_c640_4d73_b053_be9a2fa58b96
+familie: extern
+title: HackTool - Powerup Write Hijack DLL
+level: high
+weight: 20
+mitre:
+- T1574.001
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND target_filename:(*.bat))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 602a1f13-c640-4d73-b053-be9a2fa58b96
+sigma_commit: 97a340d
+author: Subhash Popuri (@pbssubhash)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Powerup tool's Write Hijack DLL exploits DLL hijacking for privilege escalation. In it's default mode, it builds a self deleting .bat file which executes malicious command. The detection rule relies on creation of the malicious bat file (debug.bat by default).
+references:
+- https://powersploit.readthedocs.io/en/latest/Privesc/Write-HijackDll/

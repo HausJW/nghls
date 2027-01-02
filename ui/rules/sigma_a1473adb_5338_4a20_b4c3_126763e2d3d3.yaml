@@ -1,0 +1,24 @@
+id: sigma_a1473adb_5338_4a20_b4c3_126763e2d3d3
+familie: extern
+title: Suspicious Advpack Call Via Rundll32.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE) OR command_line:(*rundll32*))) AND (command_line:(*advpack*)) AND (((command_line:(*#+*) AND command_line:(*12*)) OR command_line:(*#-*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a1473adb-5338-4a20-b4c3-126763e2d3d3
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "rundll32" calling "advpack.dll" with potential obfuscated ordinal calls in order to leverage the "RegisterOCX" function
+references:
+- https://web.archive.org/web/20220215183046/https://twitter.com/Hexacorn/status/1224848930795552769
+- http://www.hexacorn.com/blog/2020/02/05/stay-positive-lolbins-not/

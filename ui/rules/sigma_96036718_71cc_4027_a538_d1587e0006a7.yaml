@@ -1,0 +1,28 @@
+id: sigma_96036718_71cc_4027_a538_d1587e0006a7
+familie: extern
+title: Windows Processes Suspicious Parent Directory
+level: low
+weight: 5
+mitre:
+- T1036.003
+- T1036.005
+type: match
+source: host
+query: ((process:(*\svchost.exe) OR process:(*\taskhost.exe) OR process:(*\lsm.exe) OR process:(*\lsass.exe) OR process:(*\services.exe) OR process:(*\lsaiso.exe) OR process:(*\csrss.exe) OR process:(*\wininit.exe) OR process:(*\winlogon.exe))) AND NOT ((((parent_process:(*\SavService.exe) OR parent_process:(*\ngen.exe)) OR (parent_process:(*\System32\*) OR parent_process:(*\SysWOW64\*)))) OR ((parent_process:(*\Windows Defender\*) OR parent_process:(*\Microsoft Security Client\*)) AND parent_process:(*\MsMpEng.exe)) OR ((parent_process:(None) OR (parent_process:() OR parent_process:(-)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 96036718-71cc-4027-a538-d1587e0006a7
+sigma_commit: 97a340d
+author: vburov
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect suspicious parent processes of well-known Windows processes
+references:
+- https://web.archive.org/web/20180718061628/https://securitybytes.io/blue-team-fundamentals-part-two-windows-processes-759fe15965e2
+- https://www.carbonblack.com/2014/06/10/screenshot-demo-hunt-evil-faster-than-ever-with-carbon-black/
+- https://www.13cubed.com/downloads/windows_process_genealogy_v2.pdf

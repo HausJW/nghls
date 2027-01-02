@@ -1,0 +1,26 @@
+id: sigma_91174a41_dc8f_401b_be89_7bfc140612a0
+familie: extern
+title: Office Macro File Creation
+level: low
+weight: 5
+mitre:
+- T1566.001
+type: match
+source: host
+query: ((target_filename:(*.docm) OR target_filename:(*.dotm) OR target_filename:(*.xlsm) OR target_filename:(*.xltm) OR target_filename:(*.potm) OR target_filename:(*.pptm))) AND NOT (((process:(C:\Program Files\Microsoft Office\*) OR process:(C:\Program Files (x86)\Microsoft Office\*)) AND (process:(*\WINWORD.EXE) OR process:(*\EXCEL.EXE) OR process:(*\POWERPNT.EXE)) AND target_filename:(*\~$*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 91174a41-dc8f-401b-be89-7bfc140612a0
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new office macro files on the systems
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1566.001/T1566.001.md
+- https://learn.microsoft.com/en-us/deployoffice/compat/office-file-format-reference

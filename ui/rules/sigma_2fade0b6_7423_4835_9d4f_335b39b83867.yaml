@@ -1,0 +1,26 @@
+id: sigma_2fade0b6_7423_4835_9d4f_335b39b83867
+familie: extern
+title: Shell Execution Of Process Located In Tmp Directory
+level: high
+weight: 20
+type: match
+source: host
+query: (parent_process:(/tmp/*) AND (process:(*/bash) OR process:(*/csh) OR process:(*/dash) OR process:(*/fish) OR process:(*/ksh) OR process:(*/sh) OR process:(*/zsh)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2fade0b6-7423-4835-9d4f-335b39b83867
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of shells from a parent process located in a temporary (/tmp) directory
+references:
+- https://blogs.jpcert.or.jp/en/2023/05/gobrat.html
+- https://jstnk9.github.io/jstnk9/research/GobRAT-Malware/
+- https://www.virustotal.com/gui/file/60bcd645450e4c846238cf0e7226dc40c84c96eba99f6b2cffcd0ab4a391c8b3/detection
+- https://www.virustotal.com/gui/file/3e44c807a25a56f4068b5b8186eee5002eed6f26d665a8b791c472ad154585d1/detection

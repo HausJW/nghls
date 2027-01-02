@@ -1,0 +1,25 @@
+id: sigma_efdd8dd5_cee8_4e59_9390_7d4d5e4dd6f6
+familie: extern
+title: Suspicious Program Names
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: ((((process:(*\CVE-202*) OR process:(*\CVE202*)) OR (process:(*\poc.exe) OR process:(*\artifact.exe) OR process:(*\artifact64.exe) OR process:(*\artifact_protected.exe) OR process:(*\artifact32.exe) OR process:(*\artifact32big.exe) OR process:(*obfuscated.exe) OR process:(*obfusc.exe) OR process:(*\meterpreter)))) OR ((command_line:(*inject.ps1*) OR command_line:(*Invoke-CVE*) OR command_line:(*pupy.ps1*) OR command_line:(*payload.ps1*) OR command_line:(*beacon.ps1*) OR command_line:(*PowerView.ps1*) OR command_line:(*bypass.ps1*) OR command_line:(*obfuscated.ps1*) OR command_line:(*obfusc.ps1*) OR command_line:(*obfus.ps1*) OR command_line:(*obfs.ps1*) OR command_line:(*evil.ps1*) OR command_line:(*MiniDogz.ps1*) OR command_line:(*_enc.ps1*) OR command_line:(*\shell.ps1*) OR command_line:(*\rshell.ps1*) OR command_line:(*revshell.ps1*) OR command_line:(*\av.ps1*) OR command_line:(*\av_test.ps1*) OR command_line:(*adrecon.ps1*) OR command_line:(*mimikatz.ps1*) OR command_line:(*\PowerUp_*) OR command_line:(*powerup.ps1*) OR command_line:(*\Temp\a.ps1*) OR command_line:(*\Temp\p.ps1*) OR command_line:(*\Temp\1.ps1*) OR command_line:(*Hound.ps1*) OR command_line:(*encode.ps1*) OR command_line:(*powercat.ps1*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: efdd8dd5-cee8-4e59-9390-7d4d5e4dd6f6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious patterns in program names or folders that are often found in malicious samples or hacktools
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1560.001/T1560.001.md

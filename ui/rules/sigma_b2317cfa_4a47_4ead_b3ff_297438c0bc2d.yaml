@@ -1,0 +1,31 @@
+id: sigma_b2317cfa_4a47_4ead_b3ff_297438c0bc2d
+familie: extern
+title: HackTool - SharpView Execution
+level: high
+weight: 20
+mitre:
+- T1033
+- T1049
+- T1069.002
+- T1135
+- T1482
+type: match
+source: host
+query: ((file_name_original:(SharpView.exe) OR process:(*\SharpView.exe) OR (command_line:(*Add-RemoteConnection*) OR command_line:(*Convert-ADName*) OR command_line:(*ConvertFrom-SID*) OR command_line:(*ConvertFrom-UACValue*) OR command_line:(*Convert-SidToName*) OR command_line:(*Export-PowerViewCSV*) OR command_line:(*Find-DomainObjectPropertyOutlier*) OR command_line:(*Find-DomainProcess*) OR command_line:(*Find-DomainShare*) OR command_line:(*Find-DomainUserEvent*) OR command_line:(*Find-DomainUserLocation*) OR command_line:(*Find-ForeignGroup*) OR command_line:(*Find-ForeignUser*) OR command_line:(*Find-GPOComputerAdmin*) OR command_line:(*Find-GPOLocation*) OR command_line:(*Find-Interesting*) OR command_line:(*Find-LocalAdminAccess*) OR command_line:(*Find-ManagedSecurityGroups*) OR command_line:(*Get-CachedRDPConnection*) OR command_line:(*Get-DFSshare*) OR command_line:(*Get-DomainComputer*) OR command_line:(*Get-DomainController*) OR command_line:(*Get-DomainDFSShare*) OR command_line:(*Get-DomainDNSRecord*) OR command_line:(*Get-DomainFileServer*) OR command_line:(*Get-DomainForeign*) OR command_line:(*Get-DomainGPO*) OR command_line:(*Get-DomainGroup*) OR command_line:(*Get-DomainGUIDMap*) OR command_line:(*Get-DomainManagedSecurityGroup*) OR command_line:(*Get-DomainObject*) OR command_line:(*Get-DomainOU*) OR command_line:(*Get-DomainPolicy*) OR command_line:(*Get-DomainSID*) OR command_line:(*Get-DomainSite*) OR command_line:(*Get-DomainSPNTicket*) OR command_line:(*Get-DomainSubnet*) OR command_line:(*Get-DomainTrust*) OR command_line:(*Get-DomainUserEvent*) OR command_line:(*Get-ForestDomain*) OR command_line:(*Get-ForestGlobalCatalog*) OR command_line:(*Get-ForestTrust*) OR command_line:(*Get-GptTmpl*) OR command_line:(*Get-GroupsXML*) OR command_line:(*Get-LastLoggedOn*) OR command_line:(*Get-LoggedOnLocal*) OR command_line:(*Get-NetComputer*) OR command_line:(*Get-NetDomain*) OR command_line:(*Get-NetFileServer*) OR command_line:(*Get-NetForest*) OR command_line:(*Get-NetGPO*) OR command_line:(*Get-NetGroupMember*) OR command_line:(*Get-NetLocalGroup*) OR command_line:(*Get-NetLoggedon*) OR command_line:(*Get-NetOU*) OR command_line:(*Get-NetProcess*) OR command_line:(*Get-NetRDPSession*) OR command_line:(*Get-NetSession*) OR command_line:(*Get-NetShare*) OR command_line:(*Get-NetSite*) OR command_line:(*Get-NetSubnet*) OR command_line:(*Get-NetUser*) OR command_line:(*Get-PathAcl*) OR command_line:(*Get-PrincipalContext*) OR command_line:(*Get-RegistryMountedDrive*) OR command_line:(*Get-RegLoggedOn*) OR command_line:(*Get-WMIRegCachedRDPConnection*) OR command_line:(*Get-WMIRegLastLoggedOn*) OR command_line:(*Get-WMIRegMountedDrive*) OR command_line:(*Get-WMIRegProxy*) OR command_line:(*Invoke-ACLScanner*) OR command_line:(*Invoke-CheckLocalAdminAccess*) OR command_line:(*Invoke-Kerberoast*) OR command_line:(*Invoke-MapDomainTrust*) OR command_line:(*Invoke-RevertToSelf*) OR command_line:(*Invoke-Sharefinder*) OR command_line:(*Invoke-UserImpersonation*) OR command_line:(*Remove-DomainObjectAcl*) OR command_line:(*Remove-RemoteConnection*) OR command_line:(*Request-SPNTicket*) OR command_line:(*Set-DomainObject*) OR command_line:(*Test-AdminAccess*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b2317cfa-4a47-4ead-b3ff-297438c0bc2d
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may look for details about the network configuration and settings of systems they access or through information discovery of remote systems
+references:
+- https://github.com/tevora-threat/SharpView/
+- https://github.com/PowerShellMafia/PowerSploit/blob/d943001a7defb5e0d1657085a77a0e78609be58f/Recon/PowerView.ps1
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1049/T1049.md#atomic-test-4---system-discovery-using-sharpview

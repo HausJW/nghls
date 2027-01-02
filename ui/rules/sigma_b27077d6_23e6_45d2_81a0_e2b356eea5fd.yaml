@@ -1,0 +1,25 @@
+id: sigma_b27077d6_23e6_45d2_81a0_e2b356eea5fd
+familie: extern
+title: Use of TTDInject.exe
+level: medium
+weight: 12
+mitre:
+- T1127
+type: match
+source: host
+query: ((process:(*ttdinject.exe) OR file_name_original:(TTDInject.EXE)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b27077d6-23e6-45d2-81a0-e2b356eea5fd
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the executiob of TTDInject.exe, which is used by Windows 10 v1809 and newer to debug time travel (underlying call of tttracer.exe)
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Ttdinject/

@@ -1,0 +1,27 @@
+id: sigma_e4ffe466_6ff8_48d4_94bd_e32d1a6061e2
+familie: extern
+title: Nohup Execution
+level: medium
+weight: 12
+mitre:
+- T1059.004
+type: match
+source: host
+query: (process:(*/nohup))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e4ffe466-6ff8-48d4-94bd-e32d1a6061e2
+sigma_commit: 97a340d
+author: Christopher Peacock @SecurePeacock, SCYTHE @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of nohup which could be leveraged by an attacker to keep a process running or break out from restricted environments
+references:
+- https://gtfobins.github.io/gtfobins/nohup/
+- https://en.wikipedia.org/wiki/Nohup
+- https://www.computerhope.com/unix/unohup.htm

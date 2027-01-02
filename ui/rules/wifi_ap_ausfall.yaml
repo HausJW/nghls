@@ -1,0 +1,55 @@
+id: wifi_ap_ausfall
+familie: netz
+title: Viele Clients brechen gleichzeitig an einem AP ab
+level: high
+weight: 18
+mitre: [T0814]
+source: syslog
+window: 10m
+count_min: 6
+group_by: [ap_name]
+# GEMESSEN 02.12., ndr-syslog, 24 h:
+#   Disassoc je Client und 5-Minuten-Fenster: Maximum 2
+#   Disassoc je AP gesamt: AP-A 3.465, AP-B 2.038, AP-C 1.941
+#
+# Ein AP-Ausfall zeigt sich anders als Stille: Wenn der AP stirbt,
+# verlieren VIELE Clients gleichzeitig ihre Verbindung. Das ist der
+# Unterschied zu einem einzelnen Client, der wandert (wifi_deauth_flut
+# greift dort, gruppiert nach client_mac).
+#
+# Schwelle 6 verschiedene Clients am selben AP in 10 Minuten.
+# Grundlage: Ein einzelner Client schafft gemessen maximal 2 in 5 min -
+# also 4 in 10. Sechs Clients gleichzeitig ist kein Zufall mehr.
+#
+# "Starting" taugt NICHT als Bootmeldung: 849 Treffer in 24 h, alle
+# RADIUS-Accounting ("starting accounting session").
+# gruppiert wird nach ap_name, nicht nach device. GEMESSEN
+
+# 02.12.: device = "APKeller" (ohne Leerzeichen) - den Namen kennt das
+# Asset-Inventar nicht. ap_name = "AP Keller" (MIT Leerzeichen), und genau
+# so steht der AP in ndr-assets (ip 192.0.2.42, hostname "AP Keller").
+# Nur so ist der Befund einem Asset zuzuordnen.
+#
+# `when: field: client_mac` war falsch. _regel_threshold prueft
+
+# unbekannte when-Felder als GLEICHHEIT: gesucht wurde ein Ereignisfeld
+# namens "field" mit Wert "client_mac" - das gibt es nicht, also fielen
+# alle Ereignisse weg und die Regel konnte nie ausloesen. Gemessen 02.12.:
+# 0 Treffer, obwohl 7 Clients am AP abbrachen.
+#
+# Gebraucht wird kein Filter: die Ereignisse SIND schon Disassoc
+# (patterns in der Abfrage). Gruppiert wird nach ap_name, gezaehlt
+# werden die verschiedenen Clients. Dafuer sorgt der distinct-Typ.
+type: distinct
+patterns:
+  - "immediate disassoc"
+  - "disassociated due to"
+  - "deauthenticated due to"
+# Dedupe. Ohne Sperre feuert die Regel bei jedem Lauf neu,
+
+# solange die Lage anhaelt - ein Alarm wird zur Dauermeldung.
+# Der Schluessel bindet an das Subjekt: dieselbe Flanke einmal je Stunde.
+suppress:
+  key: "wifi_ap:{ap_name}"
+  minutes: 60
+text: "{n} verschiedene Clients brachen an {ap_name} in {window} gleichzeitig ab - AP aus oder Funkstörung?"

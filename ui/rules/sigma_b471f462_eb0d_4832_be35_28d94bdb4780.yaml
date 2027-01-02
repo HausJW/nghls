@@ -1,0 +1,29 @@
+id: sigma_b471f462_eb0d_4832_be35_28d94bdb4780
+familie: extern
+title: Remote Access Tool - Renamed MeshAgent Execution - Windows
+level: high
+weight: 20
+mitre:
+- T1036.003
+- T1219.002
+type: match
+source: host
+query: ((command_line:(*--meshServiceName*) OR file_name_original:(*meshagent*))) AND NOT ((process:(*\meshagent.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b471f462-eb0d-4832-be35-28d94bdb4780
+sigma_commit: 97a340d
+author: Norbert Jaśniewicz (AlphaSOC)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed instance of the Remote Monitoring and Management (RMM) tool, MeshAgent. RMM tools such as MeshAgent are commonly utilized by IT administrators for legitimate remote support and system management. However, malicious actors may exploit these tools by renaming them to bypass detection mechanisms, enabling unauthorized access and control over compromised systems.
+references:
+- https://www.huntress.com/blog/know-thy-enemy-a-novel-november-case-on-persistent-remote-access
+- https://thecyberexpress.com/ukraine-hit-by-meshagent-malware-campaign/
+- https://wazuh.com/blog/how-to-detect-meshagent-with-wazuh/
+- https://www.security.com/threat-intelligence/medusa-ransomware-attacks

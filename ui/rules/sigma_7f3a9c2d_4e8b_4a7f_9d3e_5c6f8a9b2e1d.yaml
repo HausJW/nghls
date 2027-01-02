@@ -1,0 +1,27 @@
+id: sigma_7f3a9c2d_4e8b_4a7f_9d3e_5c6f8a9b2e1d
+familie: extern
+title: OpenEDR Spawning Command Shell
+level: medium
+weight: 12
+mitre:
+- T1021.004
+- T1059.003
+- T1219
+type: match
+source: host
+query: ((parent_process:(*\ITSMService.exe) AND process:(*\ssh-shellhost.exe) AND command_line:(*--pty*)) AND ((command_line:(*bash*) OR command_line:(*cmd*) OR command_line:(*powershell*) OR command_line:(*pwsh*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7f3a9c2d-4e8b-4a7f-9d3e-5c6f8a9b2e1d
+sigma_commit: 97a340d
+author: '@kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the OpenEDR ssh-shellhost.exe spawning a command shell (cmd.exe) or PowerShell with PTY (pseudo-terminal) capabilities. This may indicate remote command execution through OpenEDR's remote management features, which could be legitimate administrative activity or potential abuse of the remote access tool. Threat actors may leverage OpenEDR's remote shell capabilities to execute commands on c
+references:
+- https://kostas-ts.medium.com/detecting-abuse-of-openedrs-permissive-edr-trial-a-security-researcher-s-perspective-fc55bf53972c

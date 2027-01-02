@@ -1,0 +1,24 @@
+id: sigma_33be4333_2c6b_44f4_ae28_102cdbde0a31
+familie: extern
+title: Suspicious Msbuild Execution By Uncommon Parent Process
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\MSBuild.exe) OR file_name_original:(MSBuild.exe))) AND NOT ((parent_process:(*\devenv.exe) OR parent_process:(*\cmd.exe) OR parent_process:(*\msbuild.exe) OR parent_process:(*\python.exe) OR parent_process:(*\explorer.exe) OR parent_process:(*\nuget.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 33be4333-2c6b-44f4-ae28-102cdbde0a31
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious execution of 'Msbuild.exe' by a uncommon parent process
+references:
+- https://app.any.run/tasks/abdf586e-df0c-4d39-89a7-06bf24913401/
+- https://www.echotrail.io/insights/search/msbuild.exe

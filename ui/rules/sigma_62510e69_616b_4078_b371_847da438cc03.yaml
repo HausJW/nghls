@@ -1,0 +1,26 @@
+id: sigma_62510e69_616b_4078_b371_847da438cc03
+familie: extern
+title: Share And Session Enumeration Using Net.EXE
+level: low
+weight: 5
+mitre:
+- T1018
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND (command_line:(*view*))) AND NOT (command_line:(*\\\\*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 62510e69-616b-4078-b371-847da438cc03
+sigma_commit: 97a340d
+author: Endgame, JHasenbusch (ported for oscd.community)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to enumerate file shares, printer shares and sessions using "net.exe" with the "view" flag.
+references:
+- https://eqllib.readthedocs.io/en/latest/analytics/b8a94d2f-dc75-4630-9d73-1edc6bd26fff.html
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1018/T1018.md

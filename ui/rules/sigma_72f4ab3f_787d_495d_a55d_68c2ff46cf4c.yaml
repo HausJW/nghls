@@ -1,0 +1,23 @@
+id: sigma_72f4ab3f_787d_495d_a55d_68c2ff46cf4c
+familie: extern
+title: Connection Proxy
+level: low
+weight: 5
+mitre:
+- T1090
+type: match
+source: host
+query: ((command_line:(*http_proxy=*) OR command_line:(*https_proxy=*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 72f4ab3f-787d-495d-a55d-68c2ff46cf4c
+sigma_commit: 97a340d
+author: Ömer Günal
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects setting proxy configuration

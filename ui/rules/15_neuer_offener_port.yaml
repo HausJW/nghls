@@ -1,0 +1,16 @@
+id: neuer_offener_port
+familie: netz
+title: Neuer offener Port
+level: medium
+weight: 10
+type: threshold
+mitre: [T1046]
+source: schwachstellen
+window: 1h
+count_min: 1
+group_by: [asset_id]
+when:
+  quelle: scan
+# Der Zustand (welche Ports das Asset je hatte) liegt in ndr-rule-state.
+# Der erste Lauf merkt nur, der zweite meldet den neuen Port.
+text: "{asset}: Port {port} ist neu offen"

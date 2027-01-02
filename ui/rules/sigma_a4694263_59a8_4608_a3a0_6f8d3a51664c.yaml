@@ -1,0 +1,25 @@
+id: sigma_a4694263_59a8_4608_a3a0_6f8d3a51664c
+familie: extern
+title: Suspicious Key Manager Access
+level: high
+weight: 20
+mitre:
+- T1555.004
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND ((command_line:(*keymgr*) AND command_line:(*KRShowKeyMgr*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a4694263-59a8-4608-a3a0-6f8d3a51664c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the invocation of the Stored User Names and Passwords dialogue (Key Manager)
+references:
+- https://twitter.com/NinjaParanoid/status/1516442028963659777

@@ -1,0 +1,27 @@
+id: sigma_e31033fc_33f0_4020_9a16_faf9b31cbf08
+familie: extern
+title: PUA - Netcat Suspicious Execution
+level: high
+weight: 20
+mitre:
+- T1095
+type: match
+source: host
+query: (((process:(*\nc.exe) OR process:(*\ncat.exe) OR process:(*\netcat.exe))) OR ((command_line:(* -lvp *) OR command_line:(* -lvnp*) OR command_line:(* -l -v -p *) OR command_line:(* -lv -p *) OR command_line:(* -l --proxy-type http *) OR command_line:(* -vnl --exec *) OR command_line:(* -vnl -e *) OR command_line:(* --lua-exec *) OR command_line:(* --sh-exec *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e31033fc-33f0-4020-9a16-faf9b31cbf08
+sigma_commit: 97a340d
+author: frack113, Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of Netcat. Adversaries may use a non-application layer protocol for communication between host and C2 server or among infected hosts within a network
+references:
+- https://nmap.org/ncat/
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1095/T1095.md
+- https://www.revshells.com/

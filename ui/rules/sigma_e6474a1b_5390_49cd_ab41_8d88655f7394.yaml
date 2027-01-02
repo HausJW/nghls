@@ -1,0 +1,30 @@
+id: sigma_e6474a1b_5390_49cd_ab41_8d88655f7394
+familie: extern
+title: Renamed Mavinject.EXE Execution
+level: high
+weight: 20
+mitre:
+- T1055.001
+- T1218.013
+type: match
+source: host
+query: ((file_name_original:(mavinject32.exe) OR file_name_original:(mavinject64.exe))) AND NOT ((process:(*\mavinject32.exe) OR process:(*\mavinject64.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e6474a1b-5390-49cd-ab41-8d88655f7394
+sigma_commit: 97a340d
+author: frack113, Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed version of the "Mavinject" process. Which can be abused to perform process injection using the "/INJECTRUNNING" flag
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1218/T1218.md
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1056.004/T1056.004.md
+- https://posts.specterops.io/mavinject-exe-functionality-deconstructed-c29ab2cf5c0e
+- https://twitter.com/gN3mes1s/status/941315826107510784
+- https://web.archive.org/web/20220809230651/https://reaqta.com/2017/12/mavinject-microsoft-injector/

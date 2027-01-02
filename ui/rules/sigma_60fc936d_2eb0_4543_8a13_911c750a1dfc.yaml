@@ -1,0 +1,26 @@
+id: sigma_60fc936d_2eb0_4543_8a13_911c750a1dfc
+familie: extern
+title: Interactive AT Job
+level: high
+weight: 20
+mitre:
+- T1053.002
+type: match
+source: host
+query: (process:(*\at.exe) AND command_line:(*interactive*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 60fc936d-2eb0-4543-8a13-911c750a1dfc
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an interactive AT job, which may be used as a form of privilege escalation.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1053.002/T1053.002.md
+- https://eqllib.readthedocs.io/en/latest/analytics/d8db43cf-ed52-4f5c-9fb3-c9a4b95a0b56.html

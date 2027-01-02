@@ -1,0 +1,25 @@
+id: sigma_fb9d3ff7_7348_46ab_af8c_b55f5fbf39b4
+familie: extern
+title: Execution of Powershell Script in Public Folder
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(*-f C:\Users\Public*) OR command_line:(*-f "C:\Users\Public*) OR command_line:(*-f %Public%*) OR command_line:(*-fi C:\Users\Public*) OR command_line:(*-fi "C:\Users\Public*) OR command_line:(*-fi %Public%*) OR command_line:(*-fil C:\Users\Public*) OR command_line:(*-fil "C:\Users\Public*) OR command_line:(*-fil %Public%*) OR command_line:(*-file C:\Users\Public*) OR command_line:(*-file "C:\Users\Public*) OR command_line:(*-file %Public%*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fb9d3ff7-7348-46ab-af8c-b55f5fbf39b4
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: This rule detects execution of PowerShell scripts located in the "C:\Users\Public" folder
+references:
+- https://www.mandiant.com/resources/evolution-of-fin7

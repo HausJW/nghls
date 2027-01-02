@@ -1,0 +1,24 @@
+id: sigma_fccfb43e_09a7_4bd2_8b37_a5a7df33386d
+familie: extern
+title: .RDP File Created By Uncommon Application
+level: high
+weight: 20
+type: match
+source: host
+query: (target_filename:(*.rdp) AND (process:(*\brave.exe) OR process:(*\CCleaner Browser\Application\CCleanerBrowser.exe) OR process:(*\chromium.exe) OR process:(*\firefox.exe) OR process:(*\Google\Chrome\Application\chrome.exe) OR process:(*\iexplore.exe) OR process:(*\microsoftedge.exe) OR process:(*\msedge.exe) OR process:(*\Opera.exe) OR process:(*\Vivaldi.exe) OR process:(*\Whale.exe) OR process:(*\olk.exe) OR process:(*\Outlook.exe) OR process:(*\RuntimeBroker.exe) OR process:(*\Thunderbird.exe) OR process:(*\Discord.exe) OR process:(*\Keybase.exe) OR process:(*\msteams.exe) OR process:(*\Slack.exe) OR process:(*\teams.exe)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fccfb43e-09a7-4bd2-8b37-a5a7df33386d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a file with an ".rdp" extension by an application that doesn't commonly create such files.
+references:
+- https://www.blackhillsinfosec.com/rogue-rdp-revisiting-initial-access-methods/
+- https://web.archive.org/web/20230726144748/https://blog.thickmints.dev/mintsights/detecting-rogue-rdp/

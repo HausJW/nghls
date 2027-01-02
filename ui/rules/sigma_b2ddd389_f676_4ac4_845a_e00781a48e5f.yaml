@@ -1,0 +1,25 @@
+id: sigma_b2ddd389_f676_4ac4_845a_e00781a48e5f
+familie: extern
+title: Using SettingSyncHost.exe as LOLBin
+level: high
+weight: 20
+mitre:
+- T1574.008
+type: match
+source: host
+query: NOT ((process:(C:\Windows\System32\*) OR process:(C:\Windows\SysWOW64\*))) AND ((parent_command_line:(*cmd.exe /c*) AND parent_command_line:(*RoamDiag.cmd*) AND parent_command_line:(*-outputpath*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b2ddd389-f676-4ac4-845a-e00781a48e5f
+sigma_commit: 97a340d
+author: Anton Kutepov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects using SettingSyncHost.exe to run hijacked binary
+references:
+- https://www.hexacorn.com/blog/2020/02/02/settingsynchost-exe-as-a-lolbin

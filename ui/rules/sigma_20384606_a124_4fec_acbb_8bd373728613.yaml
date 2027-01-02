@@ -1,0 +1,23 @@
+id: sigma_20384606_a124_4fec_acbb_8bd373728613
+familie: extern
+title: Suspicious Network Connection Binary No CommandLine
+level: high
+weight: 20
+type: match
+source: host
+query: (initiated:(true) AND (process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\dllhost.exe)) AND (command_line:(*\regsvr32.exe) OR command_line:(*\rundll32.exe) OR command_line:(*\dllhost.exe))) AND NOT ((command_line:()) OR (command_line:(None)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 20384606-a124-4fec-acbb-8bd373728613
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious network connections made by a well-known Windows binary run with no command line parameters
+references:
+- https://redcanary.com/blog/raspberry-robin/

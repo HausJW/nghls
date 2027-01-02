@@ -1,0 +1,26 @@
+id: sigma_79ce34ca_af29_4d0e_b832_fc1b377020db
+familie: extern
+title: Whoami.EXE Execution From Privileged Process
+level: high
+weight: 20
+mitre:
+- T1033
+type: match
+source: host
+query: (((file_name_original:(whoami.exe) OR process:(*\whoami.exe))) AND ((user:(*AUTHORI*) OR user:(*AUTORI*) OR user:(*TrustedInstaller*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 79ce34ca-af29-4d0e-b832-fc1b377020db
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Teymur Kheirkhabarov
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "whoami.exe" by privileged accounts that are often abused by threat actors
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-privilege-escalation-in-windows-environment
+- https://web.archive.org/web/20221019044836/https://nsudo.m2team.org/en-us/

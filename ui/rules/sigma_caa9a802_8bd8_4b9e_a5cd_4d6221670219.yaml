@@ -1,0 +1,27 @@
+id: sigma_caa9a802_8bd8_4b9e_a5cd_4d6221670219
+familie: extern
+title: Suspicious Kerberos Ticket Request via CLI
+level: high
+weight: 20
+mitre:
+- T1558.003
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll)))) AND (command_line:(*System.IdentityModel.Tokens.KerberosRequestorSecurityToken*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: caa9a802-8bd8-4b9e-a5cd-4d6221670219
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Kerberos ticket requests via command line using System.IdentityModel.Tokens.KerberosRequestorSecurityToken class. Threat actors may use command line interfaces to request Kerberos tickets for service accounts in order to perform offline password cracking attacks commonly known as Kerberoasting or other Kerberos ticket abuse techniques like silver ticket attacks. Encoded commands
+references:
+- https://www.huntress.com/blog/gootloader-threat-detection-woff2-obfuscation
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1558.003/T1558.003.md#atomic-test-4---request-a-single-ticket-via-powershell
+- https://learn.microsoft.com/en-us/dotnet/api/system.identitymodel.tokens.kerberosrequestorsecuritytoken?view=netframework-4.8.1

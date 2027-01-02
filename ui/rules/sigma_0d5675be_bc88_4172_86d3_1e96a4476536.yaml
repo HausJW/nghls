@@ -1,0 +1,30 @@
+id: sigma_0d5675be_bc88_4172_86d3_1e96a4476536
+familie: extern
+title: Potential Tampering With RDP Related Registry Keys Via Reg.EXE
+level: high
+weight: 20
+mitre:
+- T1021.001
+- T1112
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(* add *) AND command_line:(*\CurrentControlSet\Control\Terminal Server*) AND command_line:(*REG_DWORD*) AND command_line:(* /f*)))) AND (((command_line:(*Licensing Core*) AND command_line:(*EnableConcurrentSessions*))) OR ((command_line:(*AllowTSConnections*) OR command_line:(*fDenyTSConnections*) OR command_line:(*fEnableWinStation*) OR command_line:(*fSingleSessionPerUser*) OR command_line:(*IdleWinStationPoolCount*) OR command_line:(*MaxInstanceCount*) OR command_line:(*SecurityLayer*) OR command_line:(*TSAdvertise*) OR command_line:(*TSAppCompat*) OR command_line:(*TSEnabled*) OR command_line:(*TSUserEnabled*) OR command_line:(*WinStations\RDP-Tcp*)))) AND NOT (((command_line:(*SecurityLayer*) AND command_line:(*02*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0d5675be-bc88-4172-86d3-1e96a4476536
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems), @Kostastsale, TheDFIRReport
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "reg.exe" for enabling/disabling the RDP service on the host by tampering with the 'CurrentControlSet\Control\Terminal Server' values
+references:
+- https://thedfirreport.com/2022/02/21/qbot-and-zerologon-lead-to-full-domain-compromise/
+- http://etutorials.org/Microsoft+Products/microsoft+windows+server+2003+terminal+services/Chapter+6+Registry/Registry+Keys+for+Terminal+Services/
+- http://woshub.com/rds-shadow-how-to-connect-to-a-user-session-in-windows-server-2012-r2/
+- https://admx.help/HKLM/SOFTWARE/Policies/Microsoft/Windows%20NT/Terminal%20Services
+- https://bazaar.abuse.ch/sample/6f3aa9362d72e806490a8abce245331030d1ab5ac77e400dd475748236a6cc81/

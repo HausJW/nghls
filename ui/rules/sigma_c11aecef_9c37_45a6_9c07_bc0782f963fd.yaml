@@ -1,0 +1,25 @@
+id: sigma_c11aecef_9c37_45a6_9c07_bc0782f963fd
+familie: extern
+title: RunMRU Registry Key Deletion
+level: high
+weight: 20
+mitre:
+- T1070.003
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND ((command_line:(* del*) AND command_line:(*\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c11aecef-9c37-45a6-9c07-bc0782f963fd
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects deletion of the RunMRU registry key, which stores the history of commands executed via the Run dialog. In the clickfix techniques, the phishing lures instruct users to open a run dialog through (Win + R) and execute malicious commands. Adversaries may delete this key to cover their tracks after executing commands.
+references:
+- https://www.zscaler.com/blogs/security-research/coldriver-updates-arsenal-baitswitch-and-simplefix

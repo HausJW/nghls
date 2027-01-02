@@ -1,0 +1,25 @@
+id: sigma_88872991_7445_4a22_90b2_a3adadb0e827
+familie: extern
+title: Stop Windows Service Via Net.EXE
+level: low
+weight: 5
+mitre:
+- T1489
+type: match
+source: host
+query: ((((file_name_original:(net.exe) OR file_name_original:(net1.exe)) OR (process:(*\net.exe) OR process:(*\net1.exe)))) AND (command_line:(* stop *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 88872991-7445-4a22-90b2-a3adadb0e827
+sigma_commit: 97a340d
+author: Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the stopping of a Windows service via the "net" utility.
+references:
+- https://ss64.com/nt/net-service.html

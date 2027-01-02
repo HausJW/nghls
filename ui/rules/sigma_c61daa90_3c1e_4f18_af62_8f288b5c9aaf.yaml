@@ -1,0 +1,24 @@
+id: sigma_c61daa90_3c1e_4f18_af62_8f288b5c9aaf
+familie: extern
+title: Uncommon File Creation By Mysql Daemon Process
+level: high
+weight: 20
+type: match
+source: host
+query: ((process:(*\mysqld.exe) OR process:(*\mysqld-nt.exe)) AND (target_filename:(*.bat) OR target_filename:(*.dat) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.ps1) OR target_filename:(*.psm1) OR target_filename:(*.vbe) OR target_filename:(*.vbs)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c61daa90-3c1e-4f18-af62-8f288b5c9aaf
+sigma_commit: 97a340d
+author: Joseph Kamau
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files with scripting or executable extensions by Mysql daemon. Which could be an indicator of "User Defined Functions" abuse to download malware.
+references:
+- https://asec.ahnlab.com/en/58878/
+- https://www.levelblue.com/blogs/spiderlabs-blog/honeypot-recon-mysql-malware-infection-via-user-defined-functions-udf/

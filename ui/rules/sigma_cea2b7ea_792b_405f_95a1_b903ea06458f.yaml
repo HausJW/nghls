@@ -1,0 +1,27 @@
+id: sigma_cea2b7ea_792b_405f_95a1_b903ea06458f
+familie: extern
+title: Suspicious Child Process Of Manage Engine ServiceDesk
+level: high
+weight: 20
+mitre:
+- T1102
+type: match
+source: host
+query: ((parent_process:(*\ManageEngine\ServiceDesk\*) AND parent_process:(*\java.exe*)) AND (process:(*\AppVLP.exe) OR process:(*\bash.exe) OR process:(*\bitsadmin.exe) OR process:(*\calc.exe) OR process:(*\certutil.exe) OR process:(*\cscript.exe) OR process:(*\curl.exe) OR process:(*\forfiles.exe) OR process:(*\mftrace.exe) OR process:(*\mshta.exe) OR process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\notepad.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\query.exe) OR process:(*\reg.exe) OR process:(*\schtasks.exe) OR process:(*\scrcons.exe) OR process:(*\sh.exe) OR process:(*\systeminfo.exe) OR process:(*\whoami.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe))) AND NOT (((process:(*\net.exe) OR process:(*\net1.exe)) AND command_line:(* stop*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cea2b7ea-792b-405f-95a1-b903ea06458f
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of the "Manage Engine ServiceDesk Plus" Java web service
+references:
+- https://www.horizon3.ai/manageengine-cve-2022-47966-technical-deep-dive/
+- https://github.com/horizon3ai/CVE-2022-47966/blob/3a51c6b72ebbd87392babd955a8fbeaee2090b35/CVE-2022-47966.py
+- https://blog.viettelcybersecurity.com/saml-show-stopper/

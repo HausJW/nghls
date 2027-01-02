@@ -1,0 +1,25 @@
+id: sigma_60bfeac3_0d35_4302_8efb_1dd16f715bc6
+familie: extern
+title: Suspicious SysAidServer Child
+level: medium
+weight: 12
+mitre:
+- T1210
+type: match
+source: host
+query: ((parent_process:(*\java.exe) OR parent_process:(*\javaw.exe)) AND parent_command_line:(*SysAidServer*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 60bfeac3-0d35-4302-8efb-1dd16f715bc6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of SysAidServer (as seen in MERCURY threat actor intrusions)
+references:
+- https://www.microsoft.com/security/blog/2022/08/25/mercury-leveraging-log4j-2-vulnerabilities-in-unpatched-systems-to-target-israeli-organizations/

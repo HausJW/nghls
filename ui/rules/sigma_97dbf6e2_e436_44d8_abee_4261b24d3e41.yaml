@@ -1,0 +1,25 @@
+id: sigma_97dbf6e2_e436_44d8_abee_4261b24d3e41
+familie: extern
+title: Microsoft IIS Connection Strings Decryption
+level: high
+weight: 20
+mitre:
+- T1003
+type: match
+source: host
+query: (((process:(*\aspnet_regiis.exe) OR file_name_original:(aspnet_regiis.exe))) AND ((command_line:(*connectionStrings*) AND command_line:(* -pdf*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 97dbf6e2-e436-44d8-abee-4261b24d3e41
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects use of aspnet_regiis to decrypt Microsoft IIS connection strings. An attacker with Microsoft IIS web server access via a webshell or alike can decrypt and dump any hardcoded connection strings, such as the MSSQL service account password using aspnet_regiis command.
+references:
+- https://www.elastic.co/guide/en/security/current/microsoft-iis-connection-strings-decryption.html

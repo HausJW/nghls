@@ -1,0 +1,26 @@
+id: sigma_f24bcaea_0cd1_11eb_adc1_0242ac120002
+familie: extern
+title: Uncommon Assistive Technology Applications Execution Via AtBroker.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\AtBroker.exe) OR file_name_original:(AtBroker.exe))) AND (command_line:(*start*))) AND NOT (((command_line:(*animations*) OR command_line:(*audiodescription*) OR command_line:(*caretbrowsing*) OR command_line:(*caretwidth*) OR command_line:(*colorfiltering*) OR command_line:(*cursorindicator*) OR command_line:(*cursorscheme*) OR command_line:(*filterkeys*) OR command_line:(*focusborderheight*) OR command_line:(*focusborderwidth*) OR command_line:(*highcontrast*) OR command_line:(*keyboardcues*) OR command_line:(*keyboardpref*) OR command_line:(*livecaptions*) OR command_line:(*magnifierpane*) OR command_line:(*messageduration*) OR command_line:(*minimumhitradius*) OR command_line:(*mousekeys*) OR command_line:(*Narrator*) OR command_line:(*osk*) OR command_line:(*overlappedcontent*) OR command_line:(*showsounds*) OR command_line:(*soundsentry*) OR command_line:(*speechreco*) OR command_line:(*stickykeys*) OR command_line:(*togglekeys*) OR command_line:(*voiceaccess*) OR command_line:(*windowarranging*) OR command_line:(*windowtracking*) OR command_line:(*windowtrackingtimeout*) OR command_line:(*windowtrackingzorder*)))) AND NOT ((command_line:(*Oracle_JavaAccessBridge*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f24bcaea-0cd1-11eb-adc1-0242ac120002
+sigma_commit: 97a340d
+author: Mateusz Wydra, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the start of a non built-in assistive technology applications via "Atbroker.EXE".
+references:
+- http://www.hexacorn.com/blog/2016/07/22/beyond-good-ol-run-key-part-42/
+- https://lolbas-project.github.io/lolbas/Binaries/Atbroker/

@@ -1,0 +1,26 @@
+id: sigma_7f741dcf_fc22_4759_87b4_9ae8376676a2
+familie: extern
+title: Bypass UAC via Fodhelper.exe
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\fodhelper.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7f741dcf-fc22-4759-87b4-9ae8376676a2
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Tony Lambert), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Identifies use of Fodhelper.exe to bypass User Account Control. Adversaries use this technique to execute privileged processes.
+references:
+- https://eqllib.readthedocs.io/en/latest/analytics/e491ce22-792f-11e9-8f5c-d46d6d62a49e.html
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1548.002/T1548.002.md

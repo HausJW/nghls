@@ -1,0 +1,26 @@
+id: sigma_fc4f4817_0c53_4683_a4ee_b17a64bc1039
+familie: extern
+title: Suspicious Desktopimgdownldr Target File
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: (process:(*\svchost.exe) AND target_filename:(*\Personalization\LockScreenImage\*)) AND NOT (target_filename:(*C:\Windows\*)) AND NOT ((target_filename:(*.jpg*) OR target_filename:(*.jpeg*) OR target_filename:(*.png*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fc4f4817-0c53-4683-a4ee-b17a64bc1039
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious Microsoft desktopimgdownldr file creation that stores a file to a suspicious location or contains a file with a suspicious extension
+references:
+- https://labs.sentinelone.com/living-off-windows-land-a-new-native-file-downldr/
+- https://twitter.com/SBousseaden/status/1278977301745741825

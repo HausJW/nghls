@@ -1,0 +1,26 @@
+id: sigma_cafeeba3_01da_4ab4_b6c4_a31b1d9730c7
+familie: extern
+title: PrintBrm ZIP Creation of Extraction
+level: high
+weight: 20
+mitre:
+- T1105
+- T1564.004
+type: match
+source: host
+query: (process:(*\PrintBrm.exe) AND (command_line:(* -f*) AND command_line:(*.zip*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cafeeba3-01da-4ab4-b6c4-a31b1d9730c7
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the LOLBIN PrintBrm.exe, which can be used to create or extract ZIP files. PrintBrm.exe should not be run on a normal workstation.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/PrintBrm/

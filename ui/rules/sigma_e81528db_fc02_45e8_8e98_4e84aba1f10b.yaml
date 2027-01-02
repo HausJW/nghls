@@ -1,0 +1,26 @@
+id: sigma_e81528db_fc02_45e8_8e98_4e84aba1f10b
+familie: extern
+title: Network Connection Initiated Via Notepad.EXE
+level: high
+weight: 20
+mitre:
+- T1055
+type: match
+source: host
+query: (process:(*\notepad.exe)) AND NOT ((dst_port:(9100)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e81528db-fc02-45e8-8e98-4e84aba1f10b
+sigma_commit: 97a340d
+author: EagleEye Team
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a network connection that is initiated by the "notepad.exe" process. This might be a sign of process injection from a beacon process or something similar. Notepad rarely initiates a network communication except when printing documents for example.
+references:
+- https://web.archive.org/web/20200219102749/https://www.sans.org/cyber-security-summit/archives/file/summit-archive-1492186586.pdf
+- https://www.cobaltstrike.com/blog/why-is-notepad-exe-connecting-to-the-internet

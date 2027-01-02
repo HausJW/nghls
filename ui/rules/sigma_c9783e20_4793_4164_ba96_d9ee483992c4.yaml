@@ -1,0 +1,23 @@
+id: sigma_c9783e20_4793_4164_ba96_d9ee483992c4
+familie: extern
+title: Logged-On User Password Change Via Ksetup.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\ksetup.exe) OR file_name_original:(ksetup.exe))) AND (command_line:(* /ChangePassword *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c9783e20-4793-4164-ba96-d9ee483992c4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects password change for the logged-on user's via "ksetup.exe"
+references:
+- https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ksetup

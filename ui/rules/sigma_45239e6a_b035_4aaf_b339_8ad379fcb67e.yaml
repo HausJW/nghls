@@ -1,0 +1,27 @@
+id: sigma_45239e6a_b035_4aaf_b339_8ad379fcb67e
+familie: extern
+title: Process Proxy Execution Via Squirrel.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\squirrel.exe) OR process:(*\update.exe))) AND ((command_line:(*--processStart*) OR command_line:(*--processStartAndWait*) OR command_line:(*--createShortcut*)))) AND NOT (((command_line:(*:\Users\*) AND command_line:(*\AppData\Local\Discord\Update.exe*) AND command_line:(*Discord.exe*)) AND (command_line:(*--createShortcut*) OR command_line:(*--processStart*))) OR ((command_line:(*:\Users\*) AND command_line:(*\AppData\Local\GitHubDesktop\Update.exe*) AND command_line:(*GitHubDesktop.exe*)) AND (command_line:(*--createShortcut*) OR command_line:(*--processStartAndWait*))) OR ((command_line:(*:\Users\*) AND command_line:(*\AppData\Local\Microsoft\Teams\Update.exe*) AND command_line:(*Teams.exe*)) AND (command_line:(*--processStart*) OR command_line:(*--createShortcut*))) OR ((command_line:(*:\Users\*) AND command_line:(*\AppData\Local\yammerdesktop\Update.exe*) AND command_line:(*Yammer.exe*)) AND (command_line:(*--processStart*) OR command_line:(*--createShortcut*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 45239e6a-b035-4aaf-b339-8ad379fcb67e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Karneades / Markus Neis, Jonhnathan Ribeiro, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of the "Squirrel.exe" binary to execute arbitrary processes. This binary is part of multiple Electron based software installations (Slack, Teams, Discord, etc.)
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Squirrel/
+- http://www.hexacorn.com/blog/2019/03/30/sqirrel-packages-manager-as-a-lolbin-a-k-a-many-electron-apps-are-lolbins-by-default/
+- http://www.hexacorn.com/blog/2018/08/16/squirrel-as-a-lolbin/

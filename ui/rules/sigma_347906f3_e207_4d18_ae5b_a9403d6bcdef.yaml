@@ -1,0 +1,26 @@
+id: sigma_347906f3_e207_4d18_ae5b_a9403d6bcdef
+familie: extern
+title: Netsh Allow Group Policy on Microsoft Defender Firewall
+level: medium
+weight: 12
+mitre:
+- T1686.003
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND ((command_line:(*advfirewall*) AND command_line:(*firewall*) AND command_line:(*set*) AND command_line:(*rule*) AND command_line:(*group=*) AND command_line:(*new*) AND command_line:(*enable=Yes*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 347906f3-e207-4d18-ae5b-a9403d6bcdef
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may modify system firewalls in order to bypass controls limiting network usage
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.004/T1562.004.md#atomic-test-3---allow-smb-and-rdp-on-microsoft-defender-firewall
+- https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/netsh-advfirewall-firewall-control-firewall-behavior

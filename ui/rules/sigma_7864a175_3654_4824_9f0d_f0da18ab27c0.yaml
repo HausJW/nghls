@@ -1,0 +1,26 @@
+id: sigma_7864a175_3654_4824_9f0d_f0da18ab27c0
+familie: extern
+title: Password Set to Never Expire via WMI
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1098
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*useraccount*) AND command_line:(* set *) AND command_line:(*passwordexpires*) AND command_line:(*false*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7864a175-3654-4824-9f0d-f0da18ab27c0
+sigma_commit: 97a340d
+author: Daniel Koifman (KoifSec)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of wmic.exe to modify user account settings and explicitly disable password expiration.
+references:
+- https://www.huntress.com/blog/the-unwanted-guest

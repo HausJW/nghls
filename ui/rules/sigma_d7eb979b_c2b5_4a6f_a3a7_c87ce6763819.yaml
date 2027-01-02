@@ -1,0 +1,26 @@
+id: sigma_d7eb979b_c2b5_4a6f_a3a7_c87ce6763819
+familie: extern
+title: Suspicious Control Panel DLL Load
+level: high
+weight: 20
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((parent_process:(*\System32\control.exe)) AND ((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE)))) AND NOT (command_line:(*Shell32.dll*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d7eb979b-c2b5-4a6f-a3a7-c87ce6763819
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Rundll32 execution from control.exe as used by Equation Group and Exploit Kits
+references:
+- https://twitter.com/rikvduijn/status/853251879320662017
+- https://twitter.com/felixw3000/status/853354851128025088

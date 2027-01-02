@@ -1,0 +1,25 @@
+id: sigma_880973f3_9708_491c_a77b_2a35a1921158
+familie: extern
+title: Linux Shell Pipe to Shell
+level: medium
+weight: 12
+mitre:
+- T1140
+type: match
+source: host
+query: (((command_line:(/bin/bash -c *) OR command_line:(/bin/sh -c *) OR command_line:(bash -c *) OR command_line:(sh -c *))) AND (((command_line:(*| "/bin/bash*) OR command_line:(*| "/bin/sh*) OR command_line:(*| /bin/bash*) OR command_line:(*| /bin/sh*) OR command_line:(*| bash *) OR command_line:(*| sh *) OR command_line:(*|"/bin/bash*) OR command_line:(*|"/bin/sh*) OR command_line:(*|/bin/bash*) OR command_line:(*|/bin/sh*) OR command_line:(*|bash *) OR command_line:(*|sh *)) OR (command_line:(* |sh) OR command_line:(*| bash) OR command_line:(*| bash") OR command_line:(*| sh) OR command_line:(*| sh") OR command_line:(*|bash) OR command_line:(*|bash") OR command_line:(*|sh")))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 880973f3-9708-491c-a77b-2a35a1921158
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious process command line that starts with a shell that executes something and finally gets piped into another shell
+references:
+- Internal Research

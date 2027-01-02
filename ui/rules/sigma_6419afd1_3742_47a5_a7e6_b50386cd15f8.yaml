@@ -1,0 +1,26 @@
+id: sigma_6419afd1_3742_47a5_a7e6_b50386cd15f8
+familie: extern
+title: Chmod Targeting Sensitive Directories
+level: medium
+weight: 12
+mitre:
+- T1222.002
+type: match
+source: host
+query: (process:(*/chmod) AND (command_line:(*/tmp/*) OR command_line:(*/.Library/*) OR command_line:(*/etc/*) OR command_line:(*/opt/*))) AND NOT ((command_line:(*chmod --reference=/etc/shells*) AND parent_command_line:(*/update-shells)) OR (command_line:(*/etc/*) AND (parent_command_line:(*/var/lib/dpkg/info/*) AND parent_command_line:(*.postinst configure*))) OR (command_line:(chmod 700 /tmp/apt-key-gpghome.*)) OR (command_line:(chmod 755 /var/tmp/mkinitramfs*)) OR (command_line:(chmod 0775 /etc/landscape/)) OR (command_line:(chmod 644 /etc/apparmor.d/tunables/home.d/ubuntu)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6419afd1-3742-47a5-a7e6-b50386cd15f8
+sigma_commit: 97a340d
+author: Christopher Peacock @SecurePeacock, SCYTHE @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects chmod targeting files in sensitive directory paths on Linux systems. Attackers may use chmod to change permissions of files in these directories to maintain persistence, escalate privileges, or disrupt system operations.
+references:
+- https://www.intezer.com/blog/malware-analysis/new-backdoor-sysjoker/
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1222.002/T1222.002.md

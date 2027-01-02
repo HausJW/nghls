@@ -1,0 +1,25 @@
+id: sigma_ed74fe75_7594_4b4b_ae38_e38e3fd2eb23
+familie: extern
+title: Outbound RDP Connections Over Non-Standard Tools
+level: high
+weight: 20
+mitre:
+- T1021.001
+type: match
+source: host
+query: (dst_port:(3389) AND initiated:(true)) AND NOT (((process:(C:\Windows\System32\mstsc.exe) OR process:(C:\Windows\SysWOW64\mstsc.exe)))) AND NOT ((process:(C:\Windows\System32\dns.exe) AND src_port:(53) AND protocol:(udp)) OR ((process:(*\Avast Software\Avast\AvastSvc.exe) OR process:(*\Avast\AvastSvc.exe))) OR (process:(*\RDCMan.exe)) OR (process:(C:\Program Files\Google\Chrome\Application\chrome.exe)) OR ((process:(*\FSAssessment.exe) OR process:(*\FSDiscovery.exe) OR process:(*\MobaRTE.exe) OR process:(*\mRemote.exe) OR process:(*\mRemoteNG.exe) OR process:(*\Passwordstate.exe) OR process:(*\RemoteDesktopManager.exe) OR process:(*\RemoteDesktopManager64.exe) OR process:(*\RemoteDesktopManagerFree.exe) OR process:(*\RSSensor.exe) OR process:(*\RTS2App.exe) OR process:(*\RTSApp.exe) OR process:(*\spiceworks-finder.exe) OR process:(*\Terminals.exe) OR process:(*\ws_TunnelService.exe))) OR ((process:(*\thor.exe) OR process:(*\thor64.exe))) OR (process:(C:\Program Files\SplunkUniversalForwarder\bin\*)) OR (process:(*\Ranger\SentinelRanger.exe)) OR (process:(C:\Program Files\Mozilla Firefox\firefox.exe)) OR ((process:(C:\Program Files\TSplus\Java\bin\HTML5service.exe) OR process:(C:\Program Files (x86)\TSplus\Java\bin\HTML5service.exe))) OR (process:(None)) OR (process:()) OR (process:(<unknown process>)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ed74fe75-7594-4b4b-ae38-e38e3fd2eb23
+sigma_commit: 97a340d
+author: Markus Neis
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Non-Standard tools initiating a connection over port 3389 indicating possible lateral movement. An initial baseline is required before using this utility to exclude third party RDP tooling that you might use.
+references:
+- https://portal.msrc.microsoft.com/en-US/security-guidance/advisory/CVE-2019-0708

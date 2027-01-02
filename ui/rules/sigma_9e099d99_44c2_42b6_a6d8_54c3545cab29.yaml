@@ -1,0 +1,26 @@
+id: sigma_9e099d99_44c2_42b6_a6d8_54c3545cab29
+familie: extern
+title: HackTool - Mimikatz Kirbi File Creation
+level: high
+weight: 25
+mitre:
+- T1558
+type: match
+source: host
+query: ((target_filename:(*.kirbi) OR target_filename:(*mimilsa.log)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9e099d99-44c2-42b6-a6d8-54c3545cab29
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), David ANDRE
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files created by mimikatz such as ".kirbi", "mimilsa.log", etc.
+references:
+- https://cobalt.io/blog/kerberoast-attack-techniques
+- https://pentestlab.blog/2019/10/21/persistence-security-support-provider/

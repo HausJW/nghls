@@ -1,0 +1,27 @@
+id: sigma_322ed9ec_fcab_4f67_9a34_e7c6aef43614
+familie: extern
+title: New Port Forwarding Rule Added Via Netsh.EXE
+level: medium
+weight: 12
+mitre:
+- T1090
+type: match
+source: host
+query: ((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND (((command_line:(*interface*) AND command_line:(*portproxy*) AND command_line:(*add*) AND command_line:(*v4tov4*))) OR ((command_line:(*i *) AND command_line:(*p *) AND command_line:(*a *) AND command_line:(*v *))) OR ((command_line:(*connectp*) AND command_line:(*listena*) AND command_line:(*c=*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 322ed9ec-fcab-4f67-9a34-e7c6aef43614
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), omkar72, oscd.community, Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of netsh commands that configure a new port forwarding (PortProxy) rule
+references:
+- https://www.fireeye.com/blog/threat-research/2019/01/bypassing-network-restrictions-through-rdp-tunneling.html
+- https://adepts.of0x.cc/netsh-portproxy-code/
+- https://www.dfirnotes.net/portproxy_detection/

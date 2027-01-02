@@ -1,0 +1,26 @@
+id: sigma_4cad6c64_d6df_42d6_8dae_eb78defdc415
+familie: extern
+title: Potential Linux Process Code Injection Via DD Utility
+level: medium
+weight: 12
+mitre:
+- T1055.009
+type: match
+source: host
+query: (process:(*/dd) AND (command_line:(*of=*) AND command_line:(*/proc/*) AND command_line:(*/mem*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4cad6c64-d6df-42d6-8dae-eb78defdc415
+sigma_commit: 97a340d
+author: Joseph Kamau
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the injection of code by overwriting the memory map of a Linux process using the "dd" Linux command.
+references:
+- https://www.levelblue.com/blogs/spiderlabs-blog/linux-based-inter-process-code-injection-without-ptrace-2/
+- https://github.com/AonCyberLabs/Cexigua/blob/34d338620afae4c6335ba8d8d499e1d7d3d5d7b5/overwrite.sh

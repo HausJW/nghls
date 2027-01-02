@@ -1,0 +1,28 @@
+id: sigma_d797268e_28a9_49a7_b9a8_2f5039011c5c
+familie: extern
+title: Bypass UAC via WSReset.exe
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\wsreset.exe)) AND NOT ((process:(*\conhost.exe) OR file_name_original:(CONHOST.EXE)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d797268e-28a9-49a7-b9a8-2f5039011c5c
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Tony Lambert), oscd.community, Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects use of WSReset.exe to bypass User Account Control (UAC). Adversaries use this technique to execute privileged processes.
+references:
+- https://eqllib.readthedocs.io/en/latest/analytics/532b5ed4-7930-11e9-8f5c-d46d6d62a49e.html
+- https://lolbas-project.github.io/lolbas/Binaries/Wsreset/
+- https://web.archive.org/web/20240812143656/https://www.activecyber.us/activelabs/windows-uac-bypass
+- https://web.archive.org/web/20200530031302/https://twitter.com/ReaQta/status/1222548288731217921

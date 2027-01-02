@@ -1,0 +1,27 @@
+id: sigma_8c31f563_f9a7_450c_bfa8_35f8f32f1f61
+familie: extern
+title: New Outlook Macro Created
+level: medium
+weight: 12
+mitre:
+- T1008
+- T1137
+- T1546
+type: match
+source: host
+query: (process:(*\outlook.exe) AND target_filename:(*\Microsoft\Outlook\VbaProject.OTM))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8c31f563-f9a7-450c-bfa8-35f8f32f1f61
+sigma_commit: 97a340d
+author: '@ScoubiMtl'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a macro file for Outlook.
+references:
+- https://www.mdsec.co.uk/2020/11/a-fresh-outlook-on-mail-based-persistence/

@@ -1,0 +1,25 @@
+id: sigma_48ea844d_19b1_4642_944e_fe39c2cc1fec
+familie: extern
+title: UAC Bypass Using IDiagnostic Profile - File
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (process:(*\DllHost.exe) AND target_filename:(C:\Windows\System32\*) AND target_filename:(*.dll))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 48ea844d-19b1-4642-944e-fe39c2cc1fec
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file by "dllhost.exe" in System32 directory part of "IDiagnosticProfileUAC" UAC bypass technique
+references:
+- https://github.com/Wh04m1001/IDiagnosticProfileUAC

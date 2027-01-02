@@ -1,0 +1,25 @@
+id: sigma_0649be4a_aeb0_45b0_b89e_7f1668f6d9c0
+familie: extern
+title: IIS WebServer Log Deletion via CommandLine Utilities
+level: medium
+weight: 12
+mitre:
+- T1070
+type: match
+source: host
+query: ((((process:(*\cmd.exe) OR process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(cmd.exe) OR file_name_original:(powershell.exe) OR file_name_original:(powershell_ise.exe) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*del *) OR command_line:(*erase *) OR command_line:(*rm *) OR command_line:(*remove-item *) OR command_line:(*rmdir *))) AND (command_line:(*\inetpub\logs\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0649be4a-aeb0-45b0-b89e-7f1668f6d9c0
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to delete Internet Information Services (IIS) log files via command line utilities, which is a common defense evasion technique used by attackers to cover their tracks. Threat actors often abuse vulnerabilities in web applications hosted on IIS servers to gain initial access and later delete IIS logs to evade detection.
+references:
+- https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/managing-iis-log-file-storage

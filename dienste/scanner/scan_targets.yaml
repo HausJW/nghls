@@ -1,0 +1,23 @@
+# Welche Ziele darf der Scanner anfassen?
+
+# OHNE EINTRAG HIER KEIN SCAN. Der Scanner prueft jeden Auftrag gegen diese
+# Liste, bevor er nmap startet.
+#
+# deny wird ZUERST geprueft und gewinnt immer.
+# Format: Adressen oder Bereiche (10.0.0.5, 10.0.0.0/24, 10.0.0.1-10.0.0.50)
+#
+# Diese Datei ist bewusst LEER ausgeliefert. Sie enthaelt keine Adresse des
+# Herstellers - was hier steht, gehoert zu deinem Netz.
+#
+# Erste Schritte:
+#   1. Unter /scan "Neues Ziel" eintragen, oder
+#   2. hier eine Zeile ergaenzen und speichern (wird sofort gelesen, kein
+#      Neustart).
+#
+# Die Oberflaeche schlaegt beim ersten Start die Geraete aus dem Inventar vor.
+
+deny: []
+
+allow: []
+# Ziele gehoeren zum Netz des Betreibers, nicht ins Repo: unter /scan
+# eintragen. Ein Eintrag hier wird beim naechsten Lauf gelesen.

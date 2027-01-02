@@ -1,0 +1,26 @@
+id: sigma_93d94efc_d7ad_4161_ad7d_1638c4f908d8
+familie: extern
+title: HackTool - Dumpert Process Dumper Default File
+level: high
+weight: 25
+mitre:
+- T1003.001
+type: match
+source: host
+query: (target_filename:(*dumpert.dmp))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 93d94efc-d7ad-4161-ad7d-1638c4f908d8
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of the default dump file used by Outflank Dumpert tool. A process dumper, which dumps the lsass process memory
+references:
+- https://github.com/outflanknl/Dumpert
+- https://unit42.paloaltonetworks.com/actors-still-exploiting-sharepoint-vulnerability/

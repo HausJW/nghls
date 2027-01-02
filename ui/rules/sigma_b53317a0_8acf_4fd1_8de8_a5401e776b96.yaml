@@ -1,0 +1,25 @@
+id: sigma_b53317a0_8acf_4fd1_8de8_a5401e776b96
+familie: extern
+title: Application Removed Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+type: match
+source: host
+query: (((process:(*\WMIC.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*call*) AND command_line:(*uninstall*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b53317a0-8acf-4fd1-8de8-a5401e776b96
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the removal or uninstallation of an application via "Wmic.EXE".
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1047/T1047.md#atomic-test-10---application-uninstall-using-wmic

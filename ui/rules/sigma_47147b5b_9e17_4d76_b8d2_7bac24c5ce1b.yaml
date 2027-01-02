@@ -1,0 +1,26 @@
+id: sigma_47147b5b_9e17_4d76_b8d2_7bac24c5ce1b
+familie: extern
+title: Potential Browser Data Stealing
+level: medium
+weight: 12
+mitre:
+- T1555.003
+type: match
+source: host
+query: ((((command_line:(*copy-item*) OR command_line:(*copy *) OR command_line:(*cpi *) OR command_line:(* cp *) OR command_line:(*move *) OR command_line:(*move-item*) OR command_line:(* mi *) OR command_line:(* mv *)) OR (process:(*\esentutl.exe) OR process:(*\xcopy.exe) OR process:(*\robocopy.exe)) OR (file_name_original:(esentutl.exe) OR file_name_original:(XCOPY.EXE) OR file_name_original:(robocopy.exe)))) AND ((command_line:(*\Amigo\User Data*) OR command_line:(*\BraveSoftware\Brave-Browser\User Data*) OR command_line:(*\CentBrowser\User Data*) OR command_line:(*\Chromium\User Data*) OR command_line:(*\CocCoc\Browser\User Data*) OR command_line:(*\Comodo\Dragon\User Data*) OR command_line:(*\Elements Browser\User Data*) OR command_line:(*\Epic Privacy Browser\User Data*) OR command_line:(*\Google\Chrome Beta\User Data*) OR command_line:(*\Google\Chrome SxS\User Data*) OR command_line:(*\Google\Chrome\User Data\*) OR command_line:(*\Kometa\User Data*) OR command_line:(*\Maxthon5\Users*) OR command_line:(*\Microsoft\Edge\User Data*) OR command_line:(*\Mozilla\Firefox\Profiles*) OR command_line:(*\Nichrome\User Data*) OR command_line:(*\Opera Software\Opera GX Stable\*) OR command_line:(*\Opera Software\Opera Neon\User Data*) OR command_line:(*\Opera Software\Opera Stable\*) OR command_line:(*\Orbitum\User Data*) OR command_line:(*\QIP Surf\User Data*) OR command_line:(*\Sputnik\User Data*) OR command_line:(*\Torch\User Data*) OR command_line:(*\uCozMedia\Uran\User Data*) OR command_line:(*\Vivaldi\User Data*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 47147b5b-9e17-4d76-b8d2-7bac24c5ce1b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may acquire credentials from web browsers by reading files specific to the target browser. Web browsers commonly save credentials such as website usernames and passwords so that they do not need to be entered manually in the future. Web browsers typically store the credentials in an encrypted format within a credential store.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1555.003/T1555.003.md
+- https://www.cisa.gov/sites/default/files/2024-04/aa24-109a-stopransomware-akira-ransomware_2.pdf

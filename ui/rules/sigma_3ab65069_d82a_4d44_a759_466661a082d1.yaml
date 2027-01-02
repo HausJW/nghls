@@ -1,0 +1,28 @@
+id: sigma_3ab65069_d82a_4d44_a759_466661a082d1
+familie: extern
+title: Communication To LocaltoNet Tunneling Service Initiated
+level: high
+weight: 20
+mitre:
+- T1090
+- T1102
+- T1572
+type: match
+source: host
+query: ((dst_hostname:(*.localto.net) OR dst_hostname:(*.localtonet.com)) AND initiated:(true))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3ab65069-d82a-4d44-a759-466661a082d1
+sigma_commit: 97a340d
+author: Andreas Braathen (mnemonic.io)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an executable initiating a network connection to "LocaltoNet" tunneling sub-domains. LocaltoNet is a reverse proxy that enables localhost services to be exposed to the Internet. Attackers have been seen to use this service for command-and-control activities to bypass MFA and perimeter controls.
+references:
+- https://localtonet.com/documents/supported-tunnels
+- https://cloud.google.com/blog/topics/threat-intelligence/unc3944-targets-saas-applications

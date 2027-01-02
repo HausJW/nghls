@@ -1,0 +1,28 @@
+id: sigma_c0b40568_b1e9_4b03_8d6c_b096da6da9ab
+familie: extern
+title: Suspicious AgentExecutor PowerShell Execution
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\AgentExecutor.exe) OR file_name_original:(AgentExecutor.exe))) AND ((command_line:(* -powershell*) OR command_line:(* -remediationScript*)))) AND NOT (((command_line:(*C:\Windows\System32\WindowsPowerShell\v1.0\*) OR command_line:(*C:\Windows\SysWOW64\WindowsPowerShell\v1.0\*))) OR (parent_process:(*\Microsoft.Management.Services.IntuneWindowsAgent.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c0b40568-b1e9-4b03-8d6c-b096da6da9ab
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), memory-shards
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the AgentExecutor.exe binary. Which can be abused as a LOLBIN to execute powershell scripts with the ExecutionPolicy "Bypass" or any binary named "powershell.exe" located in the path provided by 6th positional argument
+references:
+- https://twitter.com/lefterispan/status/1286259016436514816
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Agentexecutor/
+- https://learn.microsoft.com/en-us/mem/intune/apps/intune-management-extension
+- https://twitter.com/jseerden/status/1247985304667066373/photo/1

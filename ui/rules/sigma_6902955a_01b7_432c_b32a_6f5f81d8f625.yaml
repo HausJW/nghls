@@ -1,0 +1,26 @@
+id: sigma_6902955a_01b7_432c_b32a_6f5f81d8f625
+familie: extern
+title: LSASS Process Dump Artefact In CrashDumps Folder
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (target_filename:(C:\Windows\System32\config\systemprofile\AppData\Local\CrashDumps\*) AND target_filename:(*lsass.exe.*) AND target_filename:(*.dmp))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6902955a-01b7-432c-b32a-6f5f81d8f625
+sigma_commit: 97a340d
+author: '@pbssubhash'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of an LSASS dump file in the "CrashDumps" folder. This could be a sign of LSASS credential dumping. Techniques such as the LSASS Shtinkering have been seen abusing the Windows Error Reporting to dump said process.
+references:
+- https://github.com/deepinstinct/Lsass-Shtinkering
+- https://media.defcon.org/DEF%20CON%2030/DEF%20CON%2030%20presentations/Asaf%20Gilboa%20-%20LSASS%20Shtinkering%20Abusing%20Windows%20Error%20Reporting%20to%20Dump%20LSASS.pdf

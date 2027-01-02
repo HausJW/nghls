@@ -1,0 +1,26 @@
+id: sigma_ca5583e9_8f80_46ac_ab91_7f314d13b984
+familie: extern
+title: Potentially Suspicious Child Process of KeyScrambler.exe
+level: medium
+weight: 12
+mitre:
+- T1203
+- T1574.001
+type: match
+source: host
+query: ((parent_process:(*\KeyScrambler.exe)) AND (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)) OR (file_name_original:(Cmd.Exe) OR file_name_original:(cscript.exe) OR file_name_original:(mshta.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(regsvr32.exe) OR file_name_original:(RUNDLL32.EXE) OR file_name_original:(wscript.exe)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ca5583e9-8f80-46ac-ab91-7f314d13b984
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of KeyScrambler.exe
+references:
+- https://twitter.com/DTCERT/status/1712785421845790799

@@ -1,0 +1,28 @@
+id: sigma_e890acee_d488_420e_8f20_d9b19b3c3d43
+familie: extern
+title: Suspicious File Created by ArcSOC.exe
+level: high
+weight: 20
+mitre:
+- T1105
+- T1127
+- T1133
+type: match
+source: host
+query: (process:(*\ArcSOC.exe) AND (target_filename:(*.ahk) OR target_filename:(*.aspx) OR target_filename:(*.au3) OR target_filename:(*.bat) OR target_filename:(*.cmd) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.js) OR target_filename:(*.ps1) OR target_filename:(*.py) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.wsf)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e890acee-d488-420e-8f20-d9b19b3c3d43
+sigma_commit: 97a340d
+author: Micah Babinski
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects instances where the ArcGIS Server process ArcSOC.exe, which hosts REST services running on an ArcGIS server, creates a file with suspicious file type, indicating that it may be an executable, script file, or otherwise unusual.
+references:
+- https://reliaquest.com/blog/threat-spotlight-inside-flax-typhoons-arcgis-compromise/
+- https://enterprise.arcgis.com/en/server/12.0/administer/windows/inside-an-arcgis-server-site.htm

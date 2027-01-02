@@ -1,0 +1,25 @@
+id: sigma_4cbef972_f347_4170_b62a_8253f6168e6d
+familie: extern
+title: UAC Bypass Using IDiagnostic Profile
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\DllHost.exe) AND parent_command_line:(* /Processid:{12C21EA7-2EB8-4B55-9249-AC243DA8C666}*) AND (integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4cbef972-f347-4170-b62a-8253f6168e6d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the "IDiagnosticProfileUAC" UAC bypass technique
+references:
+- https://github.com/Wh04m1001/IDiagnosticProfileUAC

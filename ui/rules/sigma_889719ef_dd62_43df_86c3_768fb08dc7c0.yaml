@@ -1,0 +1,26 @@
+id: sigma_889719ef_dd62_43df_86c3_768fb08dc7c0
+familie: extern
+title: Suspicious PowerShell Mailbox Export to Share
+level: high
+weight: 25
+type: match
+source: host
+query: ((command_line:(*New-MailboxExportRequest*) AND command_line:(* -Mailbox *) AND command_line:(* -FilePath \\\\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 889719ef-dd62-43df-86c3-768fb08dc7c0
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the powerShell New-MailboxExportRequest Cmdlet to exports a mailbox to a remote or local share, as used in ProxyShell exploitations
+references:
+- https://youtu.be/5mqid-7zp8k?t=2481
+- https://blog.orange.tw/2021/08/proxylogon-a-new-attack-surface-on-ms-exchange-part-1.html
+- https://peterjson.medium.com/reproducing-the-proxyshell-pwn2own-exploit-49743a4ea9a1
+- https://m365internals.com/2022/10/07/hunting-in-on-premises-exchange-server-logs/

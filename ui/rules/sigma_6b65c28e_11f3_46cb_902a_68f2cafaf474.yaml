@@ -1,0 +1,27 @@
+id: sigma_6b65c28e_11f3_46cb_902a_68f2cafaf474
+familie: extern
+title: Odbcconf.EXE Suspicious DLL Location
+level: high
+weight: 20
+mitre:
+- T1218.008
+type: match
+source: host
+query: (((process:(*\odbcconf.exe) OR file_name_original:(odbcconf.exe))) AND ((command_line:(*:\PerfLogs\*) OR command_line:(*:\ProgramData\*) OR command_line:(*:\Temp\*) OR command_line:(*:\Users\Public\*) OR command_line:(*:\Windows\Registration\CRMLog*) OR command_line:(*:\Windows\System32\com\dmp\*) OR command_line:(*:\Windows\System32\FxsTmp\*) OR command_line:(*:\Windows\System32\Microsoft\Crypto\RSA\MachineKeys\*) OR command_line:(*:\Windows\System32\spool\drivers\color\*) OR command_line:(*:\Windows\System32\spool\PRINTERS\*) OR command_line:(*:\Windows\System32\spool\SERVERS\*) OR command_line:(*:\Windows\System32\Tasks_Migrated\*) OR command_line:(*:\Windows\System32\Tasks\Microsoft\Windows\SyncCenter\*) OR command_line:(*:\Windows\SysWOW64\com\dmp\*) OR command_line:(*:\Windows\SysWOW64\FxsTmp\*) OR command_line:(*:\Windows\SysWOW64\Tasks\Microsoft\Windows\PLA\System\*) OR command_line:(*:\Windows\SysWOW64\Tasks\Microsoft\Windows\SyncCenter\*) OR command_line:(*:\Windows\Tasks\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*:\Windows\Tracing\*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*\AppData\Roaming\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6b65c28e-11f3-46cb-902a-68f2cafaf474
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "odbcconf" where the path of the DLL being registered is located in a potentially suspicious location.
+references:
+- https://learn.microsoft.com/en-us/sql/odbc/odbcconf-exe?view=sql-server-ver16
+- https://www.trendmicro.com/en_us/research/17/h/backdoor-carrying-emails-set-sights-on-russian-speaking-businesses.html
+- https://web.archive.org/web/20230726152704/https://securityintelligence.com/posts/raspberry-robin-worm-dridex-malware/

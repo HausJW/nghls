@@ -1,0 +1,29 @@
+id: sigma_b45e3d6f_42c6_47d8_a478_df6bd6cf534c
+familie: extern
+title: Local System Accounts Discovery Attempt - Linux
+level: low
+weight: 5
+mitre:
+- T1087.001
+type: match
+source: host
+query: (((process:(*/lastlog) OR process:(*/last) OR process:(*/lastb))) OR (command_line:(*x:0:*)) OR ((process:(*/cat) OR process:(*/ed) OR process:(*/emacs) OR process:(*/head) OR process:(*/less) OR process:(*/makemap) OR process:(*/more) OR process:(*/nano) OR process:(*/sqlite3) OR process:(*/tail) OR process:(*/vi) OR process:(*/vim) OR process:(*/vim.basic) OR process:(*/vim.tiny)) AND (command_line:(*/etc/passwd*) OR command_line:(*/etc/shadow*) OR command_line:(*/etc/sudoers*) OR command_line:(*master.passwd*) OR command_line:(*pwd.db*))) OR (process:(*/id)) OR (process:(*/lsof) AND command_line:(*-u*)) OR (process:(*/getent) AND (command_line:(* passwd*) OR command_line:(* shadow*))) OR ((process:(*/finger) OR process:(*/users) OR process:(*/w) OR process:(*/w.procps) OR process:(*/who))) OR (process:(*/ypcat) AND command_line:(*passwd*))) AND NOT ((parent_command_line:(*/usr/bin/landscape-sysinfo*) AND process:(*/who)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b45e3d6f-42c6-47d8-a478-df6bd6cf534c
+sigma_commit: 97a340d
+author: Alejandro Ortuno, oscd.community, CheraghiMilad
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to enumerate local user accounts via common Linux utilities and sensitive file access. Adversaries may read files such as /etc/passwd, /etc/shadow, and /etc/sudoers, or use tools like getent, id, who, and finger to identify accounts and privilege levels on a compromised system.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1087.001/T1087.001.md
+- https://my.f5.com/manage/s/article/K589
+- https://man.freebsd.org/cgi/man.cgi?pwd_mkdb
+- https://man7.org/linux/man-pages/man1/getent.1.html
+- https://linux.die.net/man/1/finger

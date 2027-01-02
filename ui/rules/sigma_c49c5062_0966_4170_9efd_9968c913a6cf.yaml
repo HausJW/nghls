@@ -1,0 +1,25 @@
+id: sigma_c49c5062_0966_4170_9efd_9968c913a6cf
+familie: extern
+title: Stop Windows Service Via PowerShell Stop-Service
+level: low
+weight: 5
+mitre:
+- T1489
+type: match
+source: host
+query: ((((file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)) OR (process:(*\powershell.exe) OR process:(*\pwsh.exe)))) AND (command_line:(*Stop-Service *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c49c5062-0966-4170-9efd-9968c913a6cf
+sigma_commit: 97a340d
+author: Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the stopping of a Windows service via the PowerShell Cmdlet "Stop-Service"
+references:
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-service?view=powershell-7.4

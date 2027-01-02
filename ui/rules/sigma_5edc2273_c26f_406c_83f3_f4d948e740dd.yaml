@@ -1,0 +1,25 @@
+id: sigma_5edc2273_c26f_406c_83f3_f4d948e740dd
+familie: extern
+title: Indirect Inline Command Execution Via Bash.EXE
+level: medium
+weight: 12
+mitre:
+- T1202
+type: match
+source: host
+query: ((((process:(*:\Windows\System32\bash.exe) OR process:(*:\Windows\SysWOW64\bash.exe)) OR file_name_original:(Bash.exe))) AND (command_line:(* -c *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5edc2273-c26f-406c-83f3-f4d948e740dd
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of Microsoft bash launcher with the "-c" flag. This can be used to potentially bypass defenses and execute Linux or Windows-based binaries directly via bash.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Bash/

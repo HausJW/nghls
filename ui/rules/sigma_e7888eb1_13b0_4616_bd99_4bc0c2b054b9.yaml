@@ -1,0 +1,27 @@
+id: sigma_e7888eb1_13b0_4616_bd99_4bc0c2b054b9
+familie: extern
+title: Dllhost.EXE Execution Anomaly
+level: high
+weight: 20
+mitre:
+- T1055
+type: match
+source: host
+query: (process:(*\dllhost.exe) AND (command_line:(dllhost.exe) OR command_line:(dllhost))) AND NOT ((command_line:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e7888eb1-13b0-4616-bd99-4bc0c2b054b9
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a "dllhost" process spawning with no commandline arguments which is very rare to happen and could indicate process injection activity or malware mimicking similar system processes.
+references:
+- https://redcanary.com/blog/child-processes/
+- https://nasbench.medium.com/what-is-the-dllhost-exe-process-actually-running-ef9fe4c19c08
+- https://www.ncsc.gov.uk/files/NCSC-MAR-Goofy-Guineapig.pdf

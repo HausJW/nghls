@@ -1,0 +1,27 @@
+id: sigma_75bf09fa_1dd7_4d18_9af9_dd9e492562eb
+familie: extern
+title: ADSI-Cache File Creation By Uncommon Tool
+level: medium
+weight: 12
+mitre:
+- T1001.003
+type: match
+source: host
+query: (target_filename:(*\Local\Microsoft\Windows\SchCache\*) AND target_filename:(*.sch)) AND NOT ((((process:(*:\Program Files\Cylance\Desktop\CylanceSvc.exe) OR process:(*:\Windows\CCM\CcmExec.exe) OR process:(*:\windows\system32\dllhost.exe) OR process:(*:\Windows\system32\dsac.exe) OR process:(*:\Windows\system32\efsui.exe) OR process:(*:\windows\system32\mmc.exe) OR process:(*:\windows\system32\svchost.exe) OR process:(*:\Windows\System32\wbem\WmiPrvSE.exe) OR process:(*:\windows\system32\WindowsPowerShell\v1.0\powershell.exe)) OR (process:(*:\Windows\ccmsetup\autoupgrade\ccmsetup*) OR process:(*:\Program Files\SentinelOne\Sentinel Agent*)))) OR ((process:(*:\Program Files\*) AND process:(*\Microsoft Office*)) AND process:(*\OUTLOOK.EXE))) AND NOT ((process:(*\LANDesk\LDCLient\ldapwhoami.exe)) OR (process:(*:\Program Files\Citrix\Receiver StoreFront\Services\DefaultDomainServices\Citrix.DeliveryServices.DomainServices.ServiceHost.exe)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 75bf09fa-1dd7-4d18-9af9-dd9e492562eb
+sigma_commit: 97a340d
+author: xknow @xknow_infosec, Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of an "Active Directory Schema Cache File" (.sch) file by an uncommon tool.
+references:
+- https://medium.com/@ivecodoe/detecting-ldapfragger-a-newly-released-cobalt-strike-beacon-using-ldap-for-c2-communication-c274a7f00961
+- https://blog.fox-it.com/2020/03/19/ldapfragger-command-and-control-over-ldap-attributes/
+- https://github.com/fox-it/LDAPFragger

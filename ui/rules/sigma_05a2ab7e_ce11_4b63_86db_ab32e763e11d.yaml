@@ -1,0 +1,25 @@
+id: sigma_05a2ab7e_ce11_4b63_86db_ab32e763e11d
+familie: extern
+title: MMC Spawning Windows Shell
+level: high
+weight: 20
+mitre:
+- T1021.003
+type: match
+source: host
+query: ((parent_process:(*\mmc.exe)) AND (((process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe) OR process:(*\cscript.exe) OR process:(*\sh.exe) OR process:(*\bash.exe) OR process:(*\reg.exe) OR process:(*\regsvr32.exe)) OR process:(*\BITSADMIN*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 05a2ab7e-ce11-4b63-86db-ab32e763e11d
+sigma_commit: 97a340d
+author: Karneades, Swisscom CSIRT
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a Windows command line executable started from MMC
+references:
+- https://enigma0x3.net/2017/01/05/lateral-movement-using-the-mmc20-application-com-object/

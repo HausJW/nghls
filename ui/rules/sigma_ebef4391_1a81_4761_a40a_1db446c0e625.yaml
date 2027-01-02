@@ -1,0 +1,26 @@
+id: sigma_ebef4391_1a81_4761_a40a_1db446c0e625
+familie: extern
+title: NewActiveScriptEventConsumer Creation Attempt via Wmic.EXE
+level: high
+weight: 20
+mitre:
+- T1546.003
+type: match
+source: host
+query: (((file_name_original:(wmic.exe) OR process:(*\WMIC.exe))) AND ((command_line:(*ActiveScriptEventConsumer*) AND command_line:(* CREATE *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ebef4391-1a81-4761-a40a-1db446c0e625
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the attempt to create an ActiveScriptEventConsumer via WMIC.EXE. An ActiveScriptEventConsumer is a built-in Windows Management Instrumentation (WMI) class that automatically executes a predefined script (in VBScript or JScript) whenever a specific system event occurs. Adversaries often abuse ActiveScriptEventConsumer to maintain persistence on a compromised host by executing a malicious sc
+references:
+- https://twitter.com/johnlatwc/status/1408062131321270282?s=12
+- https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/wp-windows-management-instrumentation.pdf

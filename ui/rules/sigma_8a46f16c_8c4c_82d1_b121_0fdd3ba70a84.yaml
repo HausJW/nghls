@@ -1,0 +1,28 @@
+id: sigma_8a46f16c_8c4c_82d1_b121_0fdd3ba70a84
+familie: extern
+title: Group Has Been Deleted Via Groupdel
+level: medium
+weight: 12
+mitre:
+- T1531
+type: match
+source: host
+query: (process:(*/groupdel))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8a46f16c-8c4c-82d1-b121-0fdd3ba70a84
+sigma_commit: 97a340d
+author: Tuan Le (NCSGroup)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "groupdel" binary. Which is used to delete a group. This is sometimes abused by threat actors in order to cover their tracks
+references:
+- https://linuxize.com/post/how-to-delete-group-in-linux/
+- https://www.cyberciti.biz/faq/linux-remove-user-command/
+- https://www.cybrary.it/blog/0p3n/linux-commands-used-attackers/
+- https://linux.die.net/man/8/groupdel

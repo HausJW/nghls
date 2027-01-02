@@ -1,0 +1,25 @@
+id: sigma_81bcb81b_5b1f_474b_b373_52c871aaa7b1
+familie: extern
+title: Stop Windows Service Via Sc.EXE
+level: low
+weight: 5
+mitre:
+- T1489
+type: match
+source: host
+query: (((file_name_original:(sc.exe) OR process:(*\sc.exe))) AND (command_line:(* stop *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 81bcb81b-5b1f-474b-b373-52c871aaa7b1
+sigma_commit: 97a340d
+author: Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the stopping of a Windows service via the "sc.exe" utility
+references:
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc742107(v=ws.11)

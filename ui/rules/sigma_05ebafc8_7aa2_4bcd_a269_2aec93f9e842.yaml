@@ -1,0 +1,26 @@
+id: sigma_05ebafc8_7aa2_4bcd_a269_2aec93f9e842
+familie: extern
+title: Add New Download Source To Winget
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\winget.exe) OR file_name_original:(winget.exe))) AND ((command_line:(*source *) AND command_line:(*add *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 05ebafc8-7aa2-4bcd-a269-2aec93f9e842
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of winget to add new additional download sources
+references:
+- https://learn.microsoft.com/en-us/windows/package-manager/winget/source
+- https://web.archive.org/web/20250828100901/https://github.com/nasbench/Misc-Research/tree/b9596e8109dcdb16ec353f316678927e507a5b8d/LOLBINs/Winget

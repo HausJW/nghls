@@ -1,0 +1,27 @@
+id: sigma_1d2de8a6_4803_4fde_b85b_f58f3aa7a705
+familie: extern
+title: Potentially Suspicious WDAC Policy File Creation
+level: medium
+weight: 12
+type: match
+source: host
+query: (target_filename:(*\Windows\System32\CodeIntegrity\*)) AND NOT (((process:(*\Microsoft.ConfigurationManagement.exe) OR process:(*\WDAC Wizard.exe) OR process:(*C:\Program Files\PowerShell\7-preview\pwsh.exe) OR process:(*C:\Program Files\PowerShell\7\pwsh.exe) OR process:(*C:\Windows\System32\dllhost.exe) OR process:(*C:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe) OR process:(*C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe) OR process:(*C:\Windows\SysWOW64\dllhost.exe) OR process:(*C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell_ise.exe) OR process:(*C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe))) OR (((command_line:(*ConvertFrom-CIPolicy -XmlFilePath*) AND command_line:(*-BinaryFilePath *)) OR command_line:(*CiTool --update-policy*) OR (command_line:(*Copy-Item -Path*) AND command_line:(*-Destination*)))) OR (process:(System)) OR (process:(C:\Windows\System32\wuauclt.exe)) OR ((process:(C:\Windows\UUS\arm64\wuaucltcore.exe) OR process:(C:\Windows\UUS\Packages\Preview\arm64\wuaucltcore.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1d2de8a6-4803-4fde-b85b-f58f3aa7a705
+sigma_commit: 97a340d
+author: X__Junior
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Windows Defender Application Control (WDAC) policy file creation from abnormal processes that could be abused by attacker to block EDR/AV components while allowing their own malicious code to run on the system.
+references:
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/deploy-appcontrol-policies-using-group-policy
+- https://beierle.win/2024-12-20-Weaponizing-WDAC-Killing-the-Dreams-of-EDR/
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/appcontrol-deployment-guide
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/deploy-appcontrol-policies-with-script
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/deploy-appcontrol-policies-with-memcm

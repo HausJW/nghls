@@ -1,0 +1,23 @@
+id: sigma_84b1ecf9_6eff_4004_bafb_bae5c0e251b2
+familie: extern
+title: Potentially Suspicious GoogleUpdate Child Process
+level: high
+weight: 20
+type: match
+source: host
+query: (parent_process:(*\GoogleUpdate.exe)) AND NOT (((process:(*\Google*) OR (process:(*\setup.exe) OR process:(*chrome_updater.exe) OR process:(*chrome_installer.exe)))) OR (process:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 84b1ecf9-6eff-4004-bafb-bae5c0e251b2
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of "GoogleUpdate.exe"
+references:
+- https://www.ncsc.gov.uk/files/NCSC-MAR-Goofy-Guineapig.pdf

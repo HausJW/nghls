@@ -1,0 +1,27 @@
+id: sigma_1412aa78_a24c_4abd_83df_767dfb2c5bbe
+familie: extern
+title: Potentially Suspicious WebDAV LNK Execution
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1204
+type: match
+source: host
+query: (parent_process:(*\explorer.exe) AND (process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe)) AND command_line:(*\DavWWWRoot\*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1412aa78-a24c-4abd-83df-767dfb2c5bbe
+sigma_commit: 97a340d
+author: Micah Babinski
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects possible execution via LNK file accessed on a WebDAV server.
+references:
+- https://www.trellix.com/en-us/about/newsroom/stories/research/beyond-file-search-a-novel-method.html
+- https://micahbabinski.medium.com/search-ms-webdav-and-chill-99c5b23ac462

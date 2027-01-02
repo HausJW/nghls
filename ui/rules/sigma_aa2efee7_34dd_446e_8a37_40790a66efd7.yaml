@@ -1,0 +1,25 @@
+id: sigma_aa2efee7_34dd_446e_8a37_40790a66efd7
+familie: extern
+title: Recon Information for Export with Command Prompt
+level: medium
+weight: 12
+mitre:
+- T1119
+type: match
+source: host
+query: ((((process:(*\tree.com) OR process:(*\WMIC.exe) OR process:(*\doskey.exe) OR process:(*\sc.exe)) OR (file_name_original:(wmic.exe) OR file_name_original:(DOSKEY.EXE) OR file_name_original:(sc.exe)))) AND ((parent_command_line:(* > %TEMP%\*) OR parent_command_line:(* > %TMP%\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aa2efee7-34dd-446e-8a37-40790a66efd7
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Once established within a system or network, an adversary may use automated techniques for collecting internal data.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1119/T1119.md

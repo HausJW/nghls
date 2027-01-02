@@ -1,0 +1,27 @@
+id: sigma_1dd05363_104e_4b4a_b963_196a534b03a1
+familie: extern
+title: Potentially Suspicious Mofcomp Execution
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\mofcomp.exe) OR file_name_original:(mofcomp.exe))) AND (((parent_process:(*\cmd.exe) OR parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe) OR parent_process:(*\wsl.exe) OR parent_process:(*\wscript.exe) OR parent_process:(*\cscript.exe)) OR (command_line:(*\AppData\Local\Temp*) OR command_line:(*\Contacts\*) OR command_line:(*\Favorites\*) OR command_line:(*\Favourites\*) OR command_line:(*\Music\*) OR command_line:(*\Pictures\*) OR command_line:(*\Users\Public\*) OR command_line:(*\Videos\*) OR command_line:(*\WINDOWS\Temp\*) OR command_line:(*%appdata%*) OR command_line:(*%temp%*) OR command_line:(*%tmp%*))))) AND NOT ((parent_process:(C:\Windows\System32\wbem\WmiPrvSE.exe) AND command_line:(*C:\Windows\TEMP\*) AND command_line:(*.mof)) OR (parent_command_line:(*\InstallUtil.exe /Uninstall C:\Windows\CCM\Microsoft.ConfigurationManager.SVProvider.dll) AND parent_process:(*\InstallUtil.exe) AND (command_line:(*C:\Windows\TEMP*) AND command_line:(*.tmp*)))) AND NOT ((parent_command_line:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1dd05363-104e-4b4a-b963-196a534b03a1
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "mofcomp" utility as a child of a suspicious shell or script running utility or by having a suspicious path in the commandline. The "mofcomp" utility parses a file containing MOF statements and adds the classes and class instances defined in the file to the WMI repository. Attackers abuse this utility to install malicious MOF scripts
+references:
+- https://thedfirreport.com/2022/07/11/select-xmrig-from-sqlserver/
+- https://github.com/The-DFIR-Report/Sigma-Rules/blob/75260568a7ffe61b2458ca05f6f25914efb44337/win_mofcomp_execution.yml
+- https://learn.microsoft.com/en-us/windows/win32/wmisdk/mofcomp

@@ -1,0 +1,27 @@
+id: sigma_d20ee2f4_822c_4827_9e15_41500b1fff10
+familie: extern
+title: Potential Amazon SSM Agent Hijacking
+level: medium
+weight: 12
+mitre:
+- T1219.002
+type: match
+source: host
+query: (process:(*\amazon-ssm-agent.exe) AND (command_line:(*-register *) AND command_line:(*-code *) AND command_line:(*-id *) AND command_line:(*-region *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d20ee2f4-822c-4827-9e15-41500b1fff10
+sigma_commit: 97a340d
+author: Muhammad Faisal
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential Amazon SSM agent hijack attempts as outlined in the Mitiga research report.
+references:
+- https://www.mitiga.io/blog/mitiga-security-advisory-abusing-the-ssm-agent-as-a-remote-access-trojan
+- https://www.bleepingcomputer.com/news/security/amazons-aws-ssm-agent-can-be-used-as-post-exploitation-rat-malware/
+- https://www.helpnetsecurity.com/2023/08/02/aws-instances-attackers-access/

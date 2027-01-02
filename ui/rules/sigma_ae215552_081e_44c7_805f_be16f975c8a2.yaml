@@ -1,0 +1,26 @@
+id: sigma_ae215552_081e_44c7_805f_be16f975c8a2
+familie: extern
+title: Suspicious Debugger Registration Cmdline
+level: high
+weight: 20
+mitre:
+- T1546.008
+type: match
+source: host
+query: ((command_line:(*\CurrentVersion\Image File Execution Options\*)) AND ((command_line:(*sethc.exe*) OR command_line:(*utilman.exe*) OR command_line:(*osk.exe*) OR command_line:(*magnify.exe*) OR command_line:(*narrator.exe*) OR command_line:(*displayswitch.exe*) OR command_line:(*atbroker.exe*) OR command_line:(*HelpPane.exe*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ae215552-081e-44c7-805f-be16f975c8a2
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), oscd.community, Jonhnathan Ribeiro
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the registration of a debugger for a program that is available in the logon screen (sticky key backdoor).
+references:
+- https://blogs.technet.microsoft.com/jonathantrull/2016/10/03/detecting-sticky-key-backdoors/
+- https://bazaar.abuse.ch/sample/6f3aa9362d72e806490a8abce245331030d1ab5ac77e400dd475748236a6cc81/

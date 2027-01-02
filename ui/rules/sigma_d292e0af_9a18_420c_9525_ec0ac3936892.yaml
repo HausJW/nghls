@@ -1,0 +1,25 @@
+id: sigma_d292e0af_9a18_420c_9525_ec0ac3936892
+familie: extern
+title: Suspicious Java Children Processes
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (parent_process:(*/java) AND (command_line:(*/bin/sh*) OR command_line:(*bash*) OR command_line:(*dash*) OR command_line:(*ksh*) OR command_line:(*zsh*) OR command_line:(*csh*) OR command_line:(*fish*) OR command_line:(*curl*) OR command_line:(*wget*) OR command_line:(*python*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d292e0af-9a18-420c-9525-ec0ac3936892
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects java process spawning suspicious children
+references:
+- https://www.tecmint.com/different-types-of-linux-shells/

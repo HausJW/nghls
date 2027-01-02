@@ -1,0 +1,25 @@
+id: sigma_85c312b7_f44d_4a51_a024_d671c40b49fc
+familie: extern
+title: Service StartupType Change Via Sc.EXE
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: (((process:(*\sc.exe) OR file_name_original:(sc.exe))) AND ((command_line:(* config *) AND command_line:(*start*)) AND (command_line:(*disabled*) OR command_line:(*demand*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 85c312b7-f44d-4a51-a024-d671c40b49fc
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect the use of "sc.exe" to change the startup type of a service to "disabled" or "demand"
+references:
+- https://www.virustotal.com/gui/file/38283b775552da8981452941ea74191aa0d203edd3f61fb2dee7b0aea3514955

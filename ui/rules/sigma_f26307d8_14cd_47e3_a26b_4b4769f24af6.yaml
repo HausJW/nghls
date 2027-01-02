@@ -1,0 +1,25 @@
+id: sigma_f26307d8_14cd_47e3_a26b_4b4769f24af6
+familie: extern
+title: HackTool - CrackMapExec Process Patterns
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (((command_line:(*tasklist /fi *) AND command_line:(*Imagename eq lsass.exe*)) AND (command_line:(*cmd.exe /c *) OR command_line:(*cmd.exe /r *) OR command_line:(*cmd.exe /k *) OR command_line:(*cmd /c *) OR command_line:(*cmd /r *) OR command_line:(*cmd /k *)) AND (user:(*AUTHORI*) OR user:(*AUTORI*))) OR ((command_line:(*do rundll32.exe C:\windows\System32\comsvcs.dll, MiniDump*) AND command_line:(*\Windows\Temp\*) AND command_line:(* full*) AND command_line:(*%%B*))) OR ((command_line:(*tasklist /v /fo csv*) AND command_line:(*findstr /i "lsass"*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f26307d8-14cd-47e3-a26b-4b4769f24af6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious process patterns found in logs when CrackMapExec is used
+references:
+- https://web.archive.org/web/20220625230734/https://mpgn.gitbook.io/crackmapexec/smb-protocol/obtaining-credentials/dump-lsass

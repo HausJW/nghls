@@ -1,0 +1,29 @@
+id: sigma_dbbd9f66_2ed3_4ca2_98a4_6ea985dd1a1c
+familie: extern
+title: Potential Initial Access via DLL Search Order Hijacking
+level: medium
+weight: 12
+mitre:
+- T1566
+- T1566.001
+- T1574
+- T1574.001
+type: match
+source: host
+query: ((process:(*\winword.exe) OR process:(*\excel.exe) OR process:(*\powerpnt.exe) OR process:(*\MSACCESS.EXE) OR process:(*\MSPUB.EXE) OR process:(*\fltldr.exe) OR process:(*\cmd.exe) OR process:(*\certutil.exe) OR process:(*\mshta.exe) OR process:(*\cscript.exe) OR process:(*\wscript.exe) OR process:(*\curl.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND target_filename:(*.dll) AND (target_filename:(*\Users\*) AND target_filename:(*\AppData\*)) AND (target_filename:(*\Microsoft\OneDrive\*) OR target_filename:(*\Microsoft OneDrive\*) OR target_filename:(*\Microsoft\Teams\*) OR target_filename:(*\Local\slack\app-*) OR target_filename:(*\Local\Programs\Microsoft VS Code\*))) AND NOT (process:(*\cmd.exe) AND (target_filename:(*\Users\*) AND target_filename:(*\AppData\*) AND target_filename:(*\Microsoft\OneDrive\*) AND target_filename:(*\api-ms-win-core-*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dbbd9f66-2ed3-4ca2-98a4-6ea985dd1a1c
+sigma_commit: 97a340d
+author: Tim Rauch (rule), Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to create a DLL file to a known desktop application dependencies folder such as Slack, Teams or OneDrive and by an unusual process. This may indicate an attempt to load a malicious module via DLL search order hijacking.
+references:
+- https://github.com/elastic/protections-artifacts/commit/746086721fd385d9f5c6647cada1788db4aea95f#diff-5d46dd4ac6866b4337ec126be8cee0e115467b3e8703794ba6f6df6432c806bc
+- https://specterops.io/blog/2020/06/30/automating-dll-hijack-discovery/

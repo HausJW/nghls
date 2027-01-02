@@ -1,0 +1,26 @@
+id: sigma_b1c50487_1967_4315_a026_6491686d860e
+familie: extern
+title: Office Macro File Creation From Suspicious Process
+level: high
+weight: 20
+mitre:
+- T1566.001
+type: match
+source: host
+query: ((((process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)) OR (parent_process:(*\cscript.exe) OR parent_process:(*\mshta.exe) OR parent_process:(*\regsvr32.exe) OR parent_process:(*\rundll32.exe) OR parent_process:(*\wscript.exe)))) AND ((target_filename:(*.docm) OR target_filename:(*.dotm) OR target_filename:(*.xlsm) OR target_filename:(*.xltm) OR target_filename:(*.potm) OR target_filename:(*.pptm))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b1c50487-1967-4315-a026-6491686d860e
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a office macro file from a a suspicious process
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1566.001/T1566.001.md
+- https://learn.microsoft.com/en-us/deployoffice/compat/office-file-format-reference

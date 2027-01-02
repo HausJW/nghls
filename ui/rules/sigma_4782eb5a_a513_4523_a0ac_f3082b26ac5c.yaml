@@ -1,0 +1,25 @@
+id: sigma_4782eb5a_a513_4523_a0ac_f3082b26ac5c
+familie: extern
+title: Mshtml.DLL RunHTMLApplication Suspicious Usage
+level: high
+weight: 20
+type: match
+source: host
+query: ((command_line:(*\..\*) AND command_line:(*mshtml*)) AND (command_line:(*#135*) OR command_line:(*RunHTMLApplication*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4782eb5a-a513-4523-a0ac-f3082b26ac5c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems),  Florian Roth (Nextron Systems), Josh Nickels, frack113, Zaw Min Htun (ZETA)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of commands that leverage the "mshtml.dll" RunHTMLApplication export to run arbitrary code via different protocol handlers (vbscript, javascript, file, http...)
+references:
+- https://twitter.com/n1nj4sec/status/1421190238081277959
+- https://hyp3rlinx.altervista.org/advisories/MICROSOFT_WINDOWS_DEFENDER_TROJAN.WIN32.POWESSERE.G_MITIGATION_BYPASS_PART2.txt
+- http://hyp3rlinx.altervista.org/advisories/MICROSOFT_WINDOWS_DEFENDER_DETECTION_BYPASS.txt

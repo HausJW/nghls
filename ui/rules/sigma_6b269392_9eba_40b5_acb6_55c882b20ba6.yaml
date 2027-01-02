@@ -1,0 +1,28 @@
+id: sigma_6b269392_9eba_40b5_acb6_55c882b20ba6
+familie: extern
+title: Suspicious File Drop by Exchange
+level: medium
+weight: 12
+mitre:
+- T1190
+- T1505.003
+type: match
+source: host
+query: ((process:(*\w3wp.exe) AND command_line:(*MSExchange*)) AND ((target_filename:(*.aspx) OR target_filename:(*.asp) OR target_filename:(*.ashx) OR target_filename:(*.ps1) OR target_filename:(*.bat) OR target_filename:(*.exe) OR target_filename:(*.dll) OR target_filename:(*.vbs))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6b269392-9eba-40b5-acb6-55c882b20ba6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious file type dropped by an Exchange component in IIS
+references:
+- https://www.microsoft.com/security/blog/2022/09/30/analyzing-attacks-using-the-exchange-vulnerabilities-cve-2022-41040-and-cve-2022-41082/
+- https://web.archive.org/web/20220930102858/https://gteltsc.vn/blog/canh-bao-chien-dich-tan-cong-su-dung-lo-hong-zero-day-tren-microsoft-exchange-server-12714.html
+- https://en.gteltsc.vn/blog/cap-nhat-nhe-ve-lo-hong-bao-mat-0day-microsoft-exchange-dang-duoc-su-dung-de-tan-cong-cac-to-chuc-tai-viet-nam-9685.html

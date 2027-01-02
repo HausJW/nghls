@@ -1,0 +1,29 @@
+id: sigma_9f546b25_5f12_4c8d_8532_5893dcb1e4b8
+familie: extern
+title: Potentially Suspicious Child Process Of DiskShadow.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (parent_process:(*\diskshadow.exe) AND (process:(*\certutil.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9f546b25-5f12-4c8d-8532-5893dcb1e4b8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of "Diskshadow.exe". This could be an attempt to bypass parent/child relationship detection or application whitelisting rules.
+references:
+- https://bohops.com/2018/03/26/diskshadow-the-return-of-vss-evasion-persistence-and-active-directory-database-extraction/
+- https://www.ired.team/offensive-security/credential-access-and-credential-dumping/ntds.dit-enumeration
+- https://medium.com/@cyberjyot/lolbin-execution-via-diskshadow-f6ff681a27a4
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/diskshadow
+- https://www.lifars.com/wp-content/uploads/2022/01/GriefRansomware_Whitepaper-2.pdf

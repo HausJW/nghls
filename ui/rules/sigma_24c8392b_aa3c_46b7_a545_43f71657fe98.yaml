@@ -1,0 +1,27 @@
+id: sigma_24c8392b_aa3c_46b7_a545_43f71657fe98
+familie: extern
+title: Suspicious Schtasks Schedule Types
+level: high
+weight: 20
+mitre:
+- T1053.005
+type: match
+source: host
+query: (((process:(*\schtasks.exe) OR file_name_original:(schtasks.exe))) AND ((command_line:(* ONLOGON *) OR command_line:(* ONSTART *) OR command_line:(* ONCE *) OR command_line:(* ONIDLE *)))) AND NOT (((command_line:(*NT AUT*) OR command_line:(* SYSTEM*) OR command_line:(*HIGHEST*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 24c8392b-aa3c-46b7-a545-43f71657fe98
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects scheduled task creations or modification on a suspicious schedule type
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-change
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create
+- http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html

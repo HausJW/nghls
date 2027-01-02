@@ -1,0 +1,27 @@
+id: sigma_1f0489be_b496_4ddf_b3a9_5900f2044e9c
+familie: extern
+title: Suspicious File Write to SharePoint Layouts Directory
+level: high
+weight: 20
+mitre:
+- T1190
+- T1505.003
+type: match
+source: host
+query: ((process:(*\cmd.exe) OR process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\w3wp.exe)) AND (target_filename:(C:\Program Files\Common Files\Microsoft Shared\Web Server Extensions\*) OR target_filename:(C:\Program Files (x86)\Common Files\Microsoft Shared\Web Server Extensions\*)) AND (target_filename:(*\15\TEMPLATE\LAYOUTS\*) OR target_filename:(*\16\TEMPLATE\LAYOUTS\*)) AND (target_filename:(*.asax) OR target_filename:(*.ascx) OR target_filename:(*.ashx) OR target_filename:(*.asmx) OR target_filename:(*.asp) OR target_filename:(*.aspx) OR target_filename:(*.bat) OR target_filename:(*.cmd) OR target_filename:(*.cer) OR target_filename:(*.config) OR target_filename:(*.hta) OR target_filename:(*.js) OR target_filename:(*.jsp) OR target_filename:(*.jspx) OR target_filename:(*.php) OR target_filename:(*.ps1) OR target_filename:(*.vbs)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1f0489be-b496-4ddf-b3a9-5900f2044e9c
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious file writes to SharePoint layouts directory which could indicate webshell activity or post-exploitation. This behavior has been observed in the exploitation of SharePoint vulnerabilities such as CVE-2025-49704, CVE-2025-49706 or CVE-2025-53770.
+references:
+- https://unit42.paloaltonetworks.com/microsoft-sharepoint-cve-2025-49704-cve-2025-49706-cve-2025-53770/
+- https://www.microsoft.com/en-us/security/blog/2025/07/22/disrupting-active-exploitation-of-on-premises-sharepoint-vulnerabilities/

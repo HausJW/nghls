@@ -1,0 +1,25 @@
+id: sigma_b124ddf4_778d_418e_907f_6dd3fc0d31cd
+familie: extern
+title: Arbitrary File Download Via PresentationHost.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\presentationhost.exe) OR file_name_original:(PresentationHost.exe))) AND ((command_line:(*http://*) OR command_line:(*https://*) OR command_line:(*ftp://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b124ddf4-778d-418e-907f-6dd3fc0d31cd
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "PresentationHost" which is a utility that runs ".xbap" (Browser Applications) files to download arbitrary files
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/pull/239/files

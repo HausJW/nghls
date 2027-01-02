@@ -1,0 +1,25 @@
+id: sigma_aa8e035d_7be4_48d3_a944_102aec04400d
+familie: extern
+title: Suspicious Extrac32 Execution
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: (((command_line:(*extrac32.exe*) OR process:(*\extrac32.exe) OR file_name_original:(extrac32.exe))) AND (command_line:(*.cab*)) AND ((command_line:(*/C*) OR command_line:(*/Y*) OR command_line:(* \\\\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aa8e035d-7be4-48d3-a944-102aec04400d
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Download or Copy file with Extrac32
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Extrac32/

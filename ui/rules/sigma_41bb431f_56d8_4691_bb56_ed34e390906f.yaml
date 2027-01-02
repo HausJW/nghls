@@ -1,0 +1,25 @@
+id: sigma_41bb431f_56d8_4691_bb56_ed34e390906f
+familie: extern
+title: UAC Bypass Using MSConfig Token Modification - File
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (target_filename:(C:\Users\*) AND target_filename:(*\AppData\Local\Temp\pkgmgr.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 41bb431f-56d8-4691-bb56-ed34e390906f
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using a msconfig GUI hack (UACMe 55)
+references:
+- https://github.com/hfiref0x/UACME

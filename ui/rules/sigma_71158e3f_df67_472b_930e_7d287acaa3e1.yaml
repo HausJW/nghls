@@ -1,0 +1,26 @@
+id: sigma_71158e3f_df67_472b_930e_7d287acaa3e1
+familie: extern
+title: Execution Of Non-Existing File
+level: high
+weight: 20
+mitre:
+- T1055
+type: match
+source: host
+query: NOT ((process:(*\*))) AND NOT ((process:(None)) OR ((process:(-) OR process:())) OR (((process:(MemCompression) OR process:(Registry) OR process:(System) OR process:(vmmem) OR process:(vmmemWSL)) OR (command_line:(MemCompression) OR command_line:(Registry) OR command_line:(vmmem) OR command_line:(vmmemWSL)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 71158e3f-df67-472b-930e-7d287acaa3e1
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects process creation events where the Image field lacks an absolute path, which occurs when the backing file no longer exists on disk at the time of logging - commonly caused by Process Ghosting or other unorthodox process creation techniques.
+references:
+- https://pentestlaboratories.com/2021/12/08/process-ghosting/
+- https://www.elastic.co/blog/process-ghosting-a-new-executable-image-tampering-attack

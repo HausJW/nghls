@@ -1,0 +1,27 @@
+id: sigma_916eb839_895e_47f8_99ee_3008bf377a3e
+familie: extern
+title: NTLM Hash Leak Via Curl NTLM Authentication
+level: high
+weight: 20
+mitre:
+- T1187
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND (command_line:(*--ntlm*)) AND (command_line:/(?i)\s(-u|--user)\s*:/))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 916eb839-895e-47f8-99ee-3008bf377a3e
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of curl with NTLM authentication and empty credentials (-u :), which can be abused to leak the currently logged-in user's NTLMv2 challenge-response to an attacker-controlled server, enabling offline cracking or relay attacks. When no credentials are provided, the Microsoft-shipped curl passes a NULL identity to Windows SSPI, which automatically falls back to the current user's logo
+references:
+- https://github.com/curl/curl/blob/273534cdc71dcc3b844ef46da4d48dd6d9a627bf/lib/vauth/ntlm_sspi.c#L128-L140
+- https://learn.microsoft.com/en-us/windows/win32/secauthn/acquirecredentialshandle--ntlm
+- https://curl.se/docs/manpage.html#--ntlm

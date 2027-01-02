@@ -1,0 +1,25 @@
+id: sigma_f117933c_980c_4f78_b384_e3d838111165
+familie: extern
+title: Windows Share Mount Via Net.EXE
+level: low
+weight: 5
+mitre:
+- T1021.002
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND ((command_line:(* use *) OR command_line:(* \\\\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f117933c-980c-4f78-b384-e3d838111165
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a share is mounted using the "net.exe" utility
+references:
+- https://drive.google.com/file/d/1lKya3_mLnR3UQuCoiYruO3qgu052_iS_/view

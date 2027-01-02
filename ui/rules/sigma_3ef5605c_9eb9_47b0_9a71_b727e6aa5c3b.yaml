@@ -1,0 +1,27 @@
+id: sigma_3ef5605c_9eb9_47b0_9a71_b727e6aa5c3b
+familie: extern
+title: Use NTFS Short Name in Image
+level: medium
+weight: 12
+mitre:
+- T1564.004
+type: match
+source: host
+query: ((process:(*~1.bat*) OR process:(*~1.dll*) OR process:(*~1.exe*) OR process:(*~1.hta*) OR process:(*~1.js*) OR process:(*~1.msi*) OR process:(*~1.ps1*) OR process:(*~1.tmp*) OR process:(*~1.vbe*) OR process:(*~1.vbs*) OR process:(*~2.bat*) OR process:(*~2.dll*) OR process:(*~2.exe*) OR process:(*~2.hta*) OR process:(*~2.js*) OR process:(*~2.msi*) OR process:(*~2.ps1*) OR process:(*~2.tmp*) OR process:(*~2.vbe*) OR process:(*~2.vbs*))) AND NOT ((parent_process:(C:\Windows\explorer.exe))) AND NOT ((parent_process:(*\WebEx\WebexHost.exe)) OR (parent_process:(*\thor\thor64.exe)) OR (process:(C:\PROGRA~1\WinZip\WZPREL~1.EXE)) OR (process:(*\VCREDI~1.EXE)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3ef5605c-9eb9-47b0-9a71-b727e6aa5c3b
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect use of the Windows 8.3 short name. Which could be used as a method to avoid Image based detection
+references:
+- https://www.acunetix.com/blog/articles/windows-short-8-3-filenames-web-security-problem/
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959352(v=technet.10)
+- https://twitter.com/jonasLyk/status/1555914501802921984

@@ -1,0 +1,25 @@
+id: sigma_80915f59_9b56_4616_9de0_fd0dea6c12fe
+familie: extern
+title: Linux Logs Clearing Attempts
+level: medium
+weight: 12
+mitre:
+- T1685.006
+type: match
+source: host
+query: ((process:(*/rm) OR process:(*/rmdir) OR process:(*/shred) OR process:(*/unlink)) AND (command_line:(*/var/log*) OR command_line:(*/var/spool/mail*))) AND NOT ((process:(*/rm) AND command_line:(rm -f /var/log/sysstat/*)) OR (process:(*/rm) AND command_line:(rm -f -- /var/log//dmesg*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 80915f59-9b56-4616-9de0-fd0dea6c12fe
+sigma_commit: 97a340d
+author: Ömer Günal, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects logs clearing attempts on Linux systems via utilities such as 'rm', 'rmdir', 'shred', and 'unlink' targeting log files and directories. Adversaries often try to clear logs to cover their tracks after performing malicious activities.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.002/T1070.002.md

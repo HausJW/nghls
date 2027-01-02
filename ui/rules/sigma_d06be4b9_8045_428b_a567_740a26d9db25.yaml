@@ -1,0 +1,27 @@
+id: sigma_d06be4b9_8045_428b_a567_740a26d9db25
+familie: extern
+title: Verclsid.exe Runs COM Object
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\verclsid.exe) OR file_name_original:(verclsid.exe))) AND ((command_line:(*/S*) AND command_line:(*/C*)))) AND NOT ((parent_process:(*C:\Windows\System32\RuntimeBroker.exe) AND (command_line:(*verclsid.exe" /S /C {*) AND command_line:(*} /I {*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d06be4b9-8045-428b-a567-740a26d9db25
+sigma_commit: 97a340d
+author: Victor Sergeev, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when verclsid.exe is used to run COM object via GUID
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Verclsid/
+- https://gist.github.com/NickTyrer/0598b60112eaafe6d07789f7964290d5
+- https://bohops.com/2018/08/18/abusing-the-com-registry-structure-part-2-loading-techniques-for-evasion-and-persistence/

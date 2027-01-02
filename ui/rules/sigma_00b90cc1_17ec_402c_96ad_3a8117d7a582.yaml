@@ -1,0 +1,30 @@
+id: sigma_00b90cc1_17ec_402c_96ad_3a8117d7a582
+familie: extern
+title: Suspicious Curl File Upload - Linux
+level: medium
+weight: 12
+mitre:
+- T1105
+- T1567
+type: match
+source: host
+query: ((process:(*/curl)) AND (((command_line:(* --form*) OR command_line:(* --upload-file *) OR command_line:(* --data *) OR command_line:(* --data-*)) OR command_line:/\s-[FTd]\s/))) AND NOT (((command_line:(*://localhost*) OR command_line:(*://127.0.0.1*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 00b90cc1-17ec-402c-96ad-3a8117d7a582
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Cedric MAURUGEON (Update)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious curl process start the adds a file to a web request
+references:
+- https://twitter.com/d1r4c/status/1279042657508081664
+- https://medium.com/@petehouston/upload-files-with-curl-93064dcccc76
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1105/T1105.md#atomic-test-19---curl-upload-file
+- https://curl.se/docs/manpage.html
+- https://www.trendmicro.com/en_us/research/22/i/how-malicious-actors-abuse-native-linux-tools-in-their-attacks.html

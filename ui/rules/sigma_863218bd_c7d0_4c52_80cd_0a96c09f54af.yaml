@@ -1,0 +1,26 @@
+id: sigma_863218bd_c7d0_4c52_80cd_0a96c09f54af
+familie: extern
+title: Arbitrary File Download Via IMEWDBLD.EXE
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\IMEWDBLD.exe) OR file_name_original:(imewdbld.exe))) AND ((command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 863218bd-c7d0-4c52-80cd-0a96c09f54af
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "IMEWDBLD.exe" to download arbitrary files
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1105/T1105.md#atomic-test-10---windows---powershell-download
+- https://lolbas-project.github.io/lolbas/Binaries/IMEWDBLD/

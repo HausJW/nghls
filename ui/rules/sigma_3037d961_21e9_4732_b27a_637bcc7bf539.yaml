@@ -1,0 +1,27 @@
+id: sigma_3037d961_21e9_4732_b27a_637bcc7bf539
+familie: extern
+title: Suspicious High IntegrityLevel Conhost Legacy Option
+level: info
+weight: 3
+mitre:
+- T1202
+type: match
+source: host
+query: ((integrity:(High) OR integrity:(S-1-16-12288)) AND (command_line:(*conhost.exe*) AND command_line:(*0xffffffff*) AND command_line:(*-ForceV1*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3037d961-21e9-4732-b27a-637bcc7bf539
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: ForceV1 asks for information directly from the kernel space. Conhost connects to the console application. High IntegrityLevel means the process is running with elevated privileges, such as an Administrator context.
+references:
+- https://cybercryptosec.medium.com/covid-19-cyber-infection-c615ead7c29
+- https://thedfirreport.com/2022/04/04/stolen-images-campaign-ends-in-conti-ransomware/
+- https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control

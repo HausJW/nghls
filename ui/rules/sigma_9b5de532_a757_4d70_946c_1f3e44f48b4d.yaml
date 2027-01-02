@@ -1,0 +1,28 @@
+id: sigma_9b5de532_a757_4d70_946c_1f3e44f48b4d
+familie: extern
+title: Shell Execution GCC - Linux
+level: high
+weight: 20
+mitre:
+- T1083
+type: match
+source: host
+query: (((process:(*/c89) OR process:(*/c99) OR process:(*/gcc)) AND command_line:(*-wrapper*)) AND ((command_line:(*/bin/bash,-s*) OR command_line:(*/bin/dash,-s*) OR command_line:(*/bin/fish,-s*) OR command_line:(*/bin/sh,-s*) OR command_line:(*/bin/zsh,-s*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9b5de532-a757-4d70-946c-1f3e44f48b4d
+sigma_commit: 97a340d
+author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the "gcc" utility to execute a shell. Such behavior may be associated with privilege escalation, unauthorized command execution, or to break out from restricted environments.
+references:
+- https://gtfobins.github.io/gtfobins/gcc/#shell
+- https://gtfobins.github.io/gtfobins/c89/#shell
+- https://gtfobins.github.io/gtfobins/c99/#shell
+- https://github.com/elastic/detection-rules/blob/0aacc5e19292f764a002ea2093b2a076db35b589/rules/_deprecated/execution_shell_evasion_linux_binary.toml

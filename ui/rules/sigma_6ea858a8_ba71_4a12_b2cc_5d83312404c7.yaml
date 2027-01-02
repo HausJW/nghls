@@ -1,0 +1,28 @@
+id: sigma_6ea858a8_ba71_4a12_b2cc_5d83312404c7
+familie: extern
+title: HackTool - Typical HiveNightmare SAM File Export
+level: high
+weight: 20
+mitre:
+- T1552.001
+type: match
+source: host
+query: (((target_filename:(*\hive_sam_*) OR target_filename:(*\SAM-2021-*) OR target_filename:(*\SAM-2022-*) OR target_filename:(*\SAM-2023-*) OR target_filename:(*\SAM-haxx*) OR target_filename:(*\Sam.save*)) OR target_filename:(C:\windows\temp\sam)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6ea858a8-ba71-4a12-b2cc-5d83312404c7
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects files written by the different tools that exploit HiveNightmare
+references:
+- https://github.com/GossiTheDog/HiveNightmare
+- https://github.com/FireFart/hivenightmare/
+- https://github.com/WiredPulse/Invoke-HiveNightmare
+- https://twitter.com/cube0x0/status/1418920190759378944

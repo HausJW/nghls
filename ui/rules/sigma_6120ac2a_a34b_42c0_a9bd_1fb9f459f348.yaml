@@ -1,0 +1,25 @@
+id: sigma_6120ac2a_a34b_42c0_a9bd_1fb9f459f348
+familie: extern
+title: AddinUtil.EXE Execution From Uncommon Directory
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((process:(*\addinutil.exe) OR file_name_original:(AddInUtil.exe))) AND NOT (((process:(*:\Windows\Microsoft.NET\Framework\*) OR process:(*:\Windows\Microsoft.NET\Framework64\*) OR process:(*:\Windows\Microsoft.NET\FrameworkArm\*) OR process:(*:\Windows\Microsoft.NET\FrameworkArm64\*) OR process:(*:\Windows\WinSxS\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6120ac2a-a34b-42c0-a9bd-1fb9f459f348
+sigma_commit: 97a340d
+author: Michael McKinley (@McKinleyMike), Tony Latteri (@TheLatteri)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the Add-In deployment cache updating utility (AddInutil.exe) from a non-standard directory.
+references:
+- https://www.blue-prints.blog/content/blog/posts/lolbin/addinutil-lolbas.html

@@ -1,0 +1,31 @@
+id: sigma_c41ec561_872d_469b_847c_1653ad19b45d
+familie: extern
+title: HackTool - GoldenDMSA Execution
+level: high
+weight: 20
+mitre:
+- T1098
+- T1110.001
+- T1558.003
+type: match
+source: host
+query: ((process:(*\GoldenDMSA.exe)) OR ((command_line:(*wordlist*) OR command_line:(*bruteforce*)) AND (command_line:(* -s *) AND command_line:(*S-1-5-21-*) AND command_line:(* -d *) AND command_line:(* -k *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c41ec561-872d-469b-847c-1653ad19b45d
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of GoldenDMSA hacktool used for Directory Service Account manipulation.
+references:
+- https://github.com/Semperis/GoldenDMSA
+- https://ipurple.team/2025/09/02/golden-dmsa/
+- https://www.semperis.com/blog/golden-dmsa-what-is-dmsa-authentication-bypass/
+- https://thehackernews.com/2025/07/critical-golden-dmsa-attack-in-windows.html
+- https://hacktricks.wiki/en/windows-hardening/active-directory-methodology/golden-dmsa-gmsa.html

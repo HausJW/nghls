@@ -1,0 +1,24 @@
+id: sigma_cd8b36ac_8e4a_4c2f_a402_a29b8fbd5bca
+familie: extern
+title: Suspicious File Creation Activity From Fake Recycle.Bin Folder
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*RECYCLERS.BIN\*) OR process:(*RECYCLER.BIN\*)) OR (target_filename:(*RECYCLERS.BIN\*) OR target_filename:(*RECYCLER.BIN\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cd8b36ac-8e4a-4c2f-a402-a29b8fbd5bca
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file write event from/to a fake recycle bin folder that is often used as a staging directory for malware
+references:
+- https://www.mandiant.com/resources/blog/infected-usb-steal-secrets
+- https://unit42.paloaltonetworks.com/cloaked-ursa-phishing/

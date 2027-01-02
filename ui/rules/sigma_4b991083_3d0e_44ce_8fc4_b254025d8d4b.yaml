@@ -1,0 +1,25 @@
+id: sigma_4b991083_3d0e_44ce_8fc4_b254025d8d4b
+familie: extern
+title: Unusual Parent Process For Cmd.EXE
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (process:(*\cmd.exe) AND (parent_process:(*\csrss.exe) OR parent_process:(*\ctfmon.exe) OR parent_process:(*\dllhost.exe) OR parent_process:(*\epad.exe) OR parent_process:(*\FlashPlayerUpdateService.exe) OR parent_process:(*\GoogleUpdate.exe) OR parent_process:(*\jucheck.exe) OR parent_process:(*\jusched.exe) OR parent_process:(*\LogonUI.exe) OR parent_process:(*\lsass.exe) OR parent_process:(*\regsvr32.exe) OR parent_process:(*\SearchIndexer.exe) OR parent_process:(*\SearchProtocolHost.exe) OR parent_process:(*\SIHClient.exe) OR parent_process:(*\sihost.exe) OR parent_process:(*\slui.exe) OR parent_process:(*\spoolsv.exe) OR parent_process:(*\sppsvc.exe) OR parent_process:(*\taskhostw.exe) OR parent_process:(*\unsecapp.exe) OR parent_process:(*\WerFault.exe) OR parent_process:(*\wermgr.exe) OR parent_process:(*\wlanext.exe) OR parent_process:(*\WUDFHost.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4b991083-3d0e-44ce-8fc4-b254025d8d4b
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious parent process for cmd.exe
+references:
+- https://github.com/elastic/detection-rules/blob/0aacc5e19292f764a002ea2093b2a076db35b589/rules/windows/execution_command_shell_started_by_unusual_process.toml

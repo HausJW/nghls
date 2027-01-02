@@ -1,0 +1,26 @@
+id: sigma_81a0ecb5_0a41_4ba1_b2ba_c944eb92bfa2
+familie: extern
+title: Add Insecure Download Source To Winget
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\winget.exe) OR file_name_original:(winget.exe))) AND ((command_line:(*source *) AND command_line:(*add *) AND command_line:(*http://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 81a0ecb5-0a41-4ba1-b2ba-c944eb92bfa2
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of winget to add a new insecure (http) download source. Winget will not allow the addition of insecure sources, hence this could indicate potential suspicious activity (or typos)
+references:
+- https://learn.microsoft.com/en-us/windows/package-manager/winget/source
+- https://web.archive.org/web/20250828100901/https://github.com/nasbench/Misc-Research/tree/b9596e8109dcdb16ec353f316678927e507a5b8d/LOLBINs/Winget

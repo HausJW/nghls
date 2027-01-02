@@ -1,0 +1,25 @@
+id: sigma_fb50eb7a_5ab1_43ae_bcc9_091818cb8424
+familie: extern
+title: Disabled IE Security Features
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((command_line:(* -name IEHarden *) AND command_line:(* -value 0 *))) OR ((command_line:(* -name DEPOff *) AND command_line:(* -value 1 *))) OR ((command_line:(* -name DisableFirstRunCustomize *) AND command_line:(* -value 2 *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fb50eb7a-5ab1-43ae-bcc9-091818cb8424
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects command lines that indicate unwanted modifications to registry keys that disable important Internet Explorer security features
+references:
+- https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/

@@ -1,0 +1,26 @@
+id: sigma_b3512211_c67e_4707_bedc_66efc7848863
+familie: extern
+title: Potential PowerShell Downgrade Attack
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: (process:(*\powershell.exe) AND (command_line:(* -version 2 *) OR command_line:(* -versio 2 *) OR command_line:(* -versi 2 *) OR command_line:(* -vers 2 *) OR command_line:(* -ver 2 *) OR command_line:(* -ve 2 *) OR command_line:(* -v 2 *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b3512211-c67e-4707-bedc-66efc7848863
+sigma_commit: 97a340d
+author: Harish Segar (rule)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell downgrade attack by comparing the host versions with the actually used engine version 2.0
+references:
+- http://www.leeholmes.com/blog/2017/03/17/detecting-and-preventing-powershell-downgrade-attacks/
+- https://github.com/r00t-3xp10it/hacking-material-books/blob/43cb1e1932c16ff1f58b755bc9ab6b096046853f/obfuscation/simple_obfuscation.md#bypass-or-avoid-amsi-by-version-downgrade-

@@ -1,0 +1,25 @@
+id: sigma_e96253b8_6b3b_4f90_9e59_3b24b99cf9b4
+familie: extern
+title: HackTool - KrbRelay Execution
+level: high
+weight: 20
+mitre:
+- T1558.003
+type: match
+source: host
+query: (((process:(*\KrbRelay.exe) OR file_name_original:(KrbRelay.exe))) OR ((command_line:(* -spn *) AND command_line:(* -clsid *) AND command_line:(* -rbcd *))) OR ((command_line:(*shadowcred*) AND command_line:(*clsid*) AND command_line:(*spn*))) OR ((command_line:(*spn *) AND command_line:(*session *) AND command_line:(*clsid *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e96253b8-6b3b-4f90-9e59-3b24b99cf9b4
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of KrbRelay, a Kerberos relaying tool
+references:
+- https://github.com/cube0x0/KrbRelay

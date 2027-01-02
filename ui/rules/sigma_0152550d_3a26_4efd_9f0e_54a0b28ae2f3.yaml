@@ -1,0 +1,28 @@
+id: sigma_0152550d_3a26_4efd_9f0e_54a0b28ae2f3
+familie: extern
+title: Detection of PowerShell Execution via Sqlps.exe
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1127
+type: match
+source: host
+query: (parent_process:(*\sqlps.exe)) OR (((process:(*\sqlps.exe) OR file_name_original:(sqlps.exe))) AND NOT (parent_process:(*\sqlagent.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0152550d-3a26-4efd-9f0e-54a0b28ae2f3
+sigma_commit: 97a340d
+author: Agro (@agro_sev) oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: This rule detects execution of a PowerShell code through the sqlps.exe utility, which is included in the standard set of utilities supplied with the MSSQL Server. Script blocks are not logged in this case, so this utility helps to bypass protection mechanisms based on the analysis of these logs.
+references:
+- https://learn.microsoft.com/en-us/sql/tools/sqlps-utility?view=sql-server-ver15
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Sqlps/
+- https://twitter.com/bryon_/status/975835709587075072

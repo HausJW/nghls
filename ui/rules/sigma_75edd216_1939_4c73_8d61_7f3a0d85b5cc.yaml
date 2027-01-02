@@ -1,0 +1,25 @@
+id: sigma_75edd216_1939_4c73_8d61_7f3a0d85b5cc
+familie: extern
+title: File Download Via InstallUtil.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\InstallUtil.exe) OR file_name_original:(InstallUtil.exe))) AND ((command_line:(*ftp://*) OR command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 75edd216-1939-4c73-8d61-7f3a0d85b5cc
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects use of .NET InstallUtil.exe in order to download arbitrary files. The files will be written to "%LOCALAPPDATA%\Microsoft\Windows\INetCache\IE\"
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/pull/239

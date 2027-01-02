@@ -1,0 +1,25 @@
+id: sigma_18749301_f1c5_4efc_a4c3_276ff1f5b6f8
+familie: extern
+title: Use of VSIISExeLauncher.exe
+level: medium
+weight: 12
+mitre:
+- T1127
+type: match
+source: host
+query: (((process:(*\VSIISExeLauncher.exe) OR file_name_original:(VSIISExeLauncher.exe))) AND ((command_line:(* -p *) OR command_line:(* -a *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 18749301-f1c5-4efc-a4c3-276ff1f5b6f8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: The "VSIISExeLauncher.exe" binary part of the Visual Studio/VS Code can be used to execute arbitrary binaries
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/VSIISExeLauncher/

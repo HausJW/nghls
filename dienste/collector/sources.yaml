@@ -1,0 +1,22 @@
+# NDR-Quellen - welche IP gehoert zu welcher Geraeteart?
+#
+# Aufbau:
+#   <art>:
+#     - 10.0.0.1
+#     - 10.0.0.10-10.0.0.20     (Bereich)
+#
+# Die Art bestimmt den Parser. Unbekannte Adressen landen unter "unbekannt"
+# und werden gezaehlt, nicht geraten.
+#
+# Diese Datei ist bewusst LEER ausgeliefert. Sie enthaelt keine Adresse des
+# Herstellers - was hier steht, gehoert zu deinem Netz.
+#
+# Anlegen: in der Oberflaeche unter /quellen. Sie schreibt data/sources.yaml,
+# dieselbe Form. Von Hand geht auch: eine Zeile hier eintragen, kein Neustart.
+#
+# Zeitzonen je Art (fehlt eine, gilt UTC):
+#   zonen:
+#     udm: utc
+#     unifi-ap: Europe/Berlin
+
+zonen:

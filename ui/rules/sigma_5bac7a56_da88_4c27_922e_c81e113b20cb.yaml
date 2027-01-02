@@ -1,0 +1,27 @@
+id: sigma_5bac7a56_da88_4c27_922e_c81e113b20cb
+familie: extern
+title: Github Self-Hosted Runner Execution
+level: medium
+weight: 12
+mitre:
+- T1071
+- T1102.002
+type: match
+source: host
+query: (((process:(*\Runner.Worker.exe) OR file_name_original:(Runner.Worker.dll))) AND (command_line:(*spawnclient*))) OR (((process:(*\Runner.Listener.exe) OR file_name_original:(Runner.Listener.dll))) AND ((command_line:(*run*) OR command_line:(*configure*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5bac7a56-da88-4c27-922e-c81e113b20cb
+sigma_commit: 97a340d
+author: Daniel Koifman (KoifSec)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects GitHub self-hosted runners executing workflows on local infrastructure that could be abused for persistence and code execution. Shai-Hulud is an npm supply chain worm targeting CI/CD environments. It installs runners on compromised systems to maintain access after credential theft, leveraging their access to secrets and internal networks.
+references:
+- https://about.gitlab.com/blog/gitlab-discovers-widespread-npm-supply-chain-attack/
+- https://securitylabs.datadoghq.com/articles/shai-hulud-2.0-npm-worm/

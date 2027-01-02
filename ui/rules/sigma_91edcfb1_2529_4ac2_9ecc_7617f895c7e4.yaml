@@ -1,0 +1,26 @@
+id: sigma_91edcfb1_2529_4ac2_9ecc_7617f895c7e4
+familie: extern
+title: Weak or Abused Passwords In CLI
+level: medium
+weight: 12
+type: match
+source: host
+query: ((command_line:(*123456789*) OR command_line:(*123123qwE*) OR command_line:(*Asd123.aaaa*) OR command_line:(*Decryptme*) OR command_line:(*P@ssw0rd!*) OR command_line:(*Pass8080*) OR command_line:(*password123*) OR command_line:(*test@202*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 91edcfb1-2529-4ac2-9ecc-7617f895c7e4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects weak passwords or often abused passwords (seen used by threat actors) via the CLI. An example would be a threat actor creating a new user via the net command and providing the password inline
+references:
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/espionage-asia-governments
+- https://thedfirreport.com/2022/09/26/bumblebee-round-two/
+- https://www.microsoft.com/en-us/security/blog/2022/10/25/dev-0832-vice-society-opportunistic-ransomware-campaigns-impacting-us-education-sector/
+- https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708

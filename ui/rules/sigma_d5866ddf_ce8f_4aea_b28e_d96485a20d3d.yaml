@@ -1,0 +1,26 @@
+id: sigma_d5866ddf_ce8f_4aea_b28e_d96485a20d3d
+familie: extern
+title: Files With System Process Name In Unsuspected Locations
+level: medium
+weight: 12
+mitre:
+- T1036.005
+type: match
+source: host
+query: ((target_filename:(*\AtBroker.exe) OR target_filename:(*\audiodg.exe) OR target_filename:(*\backgroundTaskHost.exe) OR target_filename:(*\bcdedit.exe) OR target_filename:(*\bitsadmin.exe) OR target_filename:(*\cmdl32.exe) OR target_filename:(*\cmstp.exe) OR target_filename:(*\conhost.exe) OR target_filename:(*\csrss.exe) OR target_filename:(*\dasHost.exe) OR target_filename:(*\dfrgui.exe) OR target_filename:(*\dllhost.exe) OR target_filename:(*\dwm.exe) OR target_filename:(*\eventcreate.exe) OR target_filename:(*\eventvwr.exe) OR target_filename:(*\explorer.exe) OR target_filename:(*\extrac32.exe) OR target_filename:(*\fontdrvhost.exe) OR target_filename:(*\fsquirt.exe) OR target_filename:(*\ipconfig.exe) OR target_filename:(*\iscsicli.exe) OR target_filename:(*\iscsicpl.exe) OR target_filename:(*\logman.exe) OR target_filename:(*\LogonUI.exe) OR target_filename:(*\LsaIso.exe) OR target_filename:(*\lsass.exe) OR target_filename:(*\lsm.exe) OR target_filename:(*\msiexec.exe) OR target_filename:(*\msinfo32.exe) OR target_filename:(*\mstsc.exe) OR target_filename:(*\nbtstat.exe) OR target_filename:(*\odbcconf.exe) OR target_filename:(*\powershell.exe) OR target_filename:(*\pwsh.exe) OR target_filename:(*\regini.exe) OR target_filename:(*\regsvr32.exe) OR target_filename:(*\rundll32.exe) OR target_filename:(*\RuntimeBroker.exe) OR target_filename:(*\schtasks.exe) OR target_filename:(*\SearchFilterHost.exe) OR target_filename:(*\SearchIndexer.exe) OR target_filename:(*\SearchProtocolHost.exe) OR target_filename:(*\SecurityHealthService.exe) OR target_filename:(*\SecurityHealthSystray.exe) OR target_filename:(*\services.exe) OR target_filename:(*\ShellAppRuntime.exe) OR target_filename:(*\sihost.exe) OR target_filename:(*\smartscreen.exe) OR target_filename:(*\smss.exe) OR target_filename:(*\spoolsv.exe) OR target_filename:(*\svchost.exe) OR target_filename:(*\SystemSettingsBroker.exe) OR target_filename:(*\taskhost.exe) OR target_filename:(*\taskhostw.exe) OR target_filename:(*\Taskmgr.exe) OR target_filename:(*\TiWorker.exe) OR target_filename:(*\vssadmin.exe) OR target_filename:(*\w32tm.exe) OR target_filename:(*\WerFault.exe) OR target_filename:(*\WerFaultSecure.exe) OR target_filename:(*\wermgr.exe) OR target_filename:(*\wevtutil.exe) OR target_filename:(*\wininit.exe) OR target_filename:(*\winlogon.exe) OR target_filename:(*\winrshost.exe) OR target_filename:(*\WinRTNetMUAHostServer.exe) OR target_filename:(*\wlanext.exe) OR target_filename:(*\wlrmdr.exe) OR target_filename:(*\WmiPrvSE.exe) OR target_filename:(*\wslhost.exe) OR target_filename:(*\WSReset.exe) OR target_filename:(*\WUDFHost.exe) OR target_filename:(*\WWAHost.exe))) AND NOT (((target_filename:(*C:\$WINDOWS.~BT\*) OR target_filename:(*C:\$WinREAgent\*) OR target_filename:(*C:\Windows\SoftwareDistribution\*) OR target_filename:(*C:\Windows\System32\*) OR target_filename:(*C:\Windows\SysWOW64\*) OR target_filename:(*C:\Windows\WinSxS\*) OR target_filename:(*C:\Windows\uus\*))) OR ((process:(*\TiWorker.exe) OR process:(*\wuaucltcore.exe)) AND target_filename:(C:\Windows\Temp\*)) OR ((process:(*C:\Windows\system32\svchost.exe) OR process:(*C:\Windows\SysWOW64\svchost.exe)) AND (target_filename:(*C:\Program Files\WindowsApps\*) OR target_filename:(*C:\Program Files (x86)\WindowsApps\*) OR target_filename:(*\AppData\Local\Microsoft\WindowsApps\*))) OR ((process:(C:\Windows\System32\wuauclt.exe) OR process:(C:\Windows\SysWOW64\wuauclt.exe) OR process:(C:\Windows\UUS\arm64\wuaucltcore.exe))) OR (target_filename:(*C:\Windows\explorer.exe)) OR ((process:(*C:\WINDOWS\system32\msiexec.exe) OR process:(*C:\WINDOWS\SysWOW64\msiexec.exe)) AND (target_filename:(C:\Program Files\PowerShell\7\pwsh.exe*) OR target_filename:(C:\Program Files\PowerShell\7-preview\pwsh.exe*) OR target_filename:(C:\Program Files\WindowsApps\Microsoft.PowerShellPreview\*))) OR (target_filename:(*C:\Windows\System32\SecurityHealth\*) AND target_filename:(*\SecurityHealthSystray.exe) AND process:(*\SecurityHealthSetup.exe))) AND NOT (((target_filename:(C:\Program Files\WSL\wslhost.exe) OR (target_filename:(*C:\Program
+  Files\WindowsApps\MicrosoftCorporationII.WindowsSubsystemForLinux_*) AND target_filename:(*\wslhost.exe*)) OR (target_filename:(*C:\Users\*) AND target_filename:(*\AppData\Local\Microsoft\WindowsApps\*) AND target_filename:(*\wslhost.exe*)))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d5866ddf-ce8f-4aea-b28e-d96485a20d3d
+sigma_commit: 97a340d
+author: Sander Wiebing, Tim Shelton, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of an executable with a system process name in folders other than the system ones (System32, SysWOW64, etc.). It is highly recommended to perform an initial baseline before using this rule in production.
+references:
+- Internal Research

@@ -1,0 +1,25 @@
+id: sigma_b5746143_59d6_4603_8d06_acbd60e166ee
+familie: extern
+title: Uncommon Child Process Of AddinUtil.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (parent_process:(*\addinutil.exe)) AND NOT (((process:(*:\Windows\System32\conhost.exe) OR process:(*:\Windows\System32\werfault.exe) OR process:(*:\Windows\SysWOW64\werfault.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b5746143-59d6-4603-8d06-acbd60e166ee
+sigma_commit: 97a340d
+author: Michael McKinley (@McKinleyMike), Tony Latteri (@TheLatteri)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon child processes of the Add-In deployment cache updating utility (AddInutil.exe) which could be a sign of potential abuse of the binary to proxy execution via a custom Addins.Store payload.
+references:
+- https://www.blue-prints.blog/content/blog/posts/lolbin/addinutil-lolbas.html

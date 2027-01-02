@@ -1,0 +1,28 @@
+id: sigma_dcff7e85_d01f_4eb5_badd_84e2e6be8294
+familie: extern
+title: Windows Default Domain GPO Modification via GPME
+level: medium
+weight: 12
+mitre:
+- T1484.001
+type: match
+source: host
+query: (((process:(*\mmc.exe) OR file_name_original:(MMC.exe))) AND ((command_line:(*gpme.msc*) AND command_line:(*gpobject:*))) AND ((command_line:(*31B2F340-016D-11D2-945F-00C04FB984F9*) OR command_line:(*6AC1786C-016F-11D2-945F-00C04FB984F9*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dcff7e85-d01f-4eb5-badd-84e2e6be8294
+sigma_commit: 97a340d
+author: TropChaud
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the Group Policy Management Editor (GPME) to modify Default Domain or Default Domain Controllers Group Policy Objects (GPOs). Adversaries may leverage GPME to make stealthy changes in these default GPOs to deploy malicious GPOs configurations across the domain without raising suspicion.
+references:
+- https://www.trendmicro.com/en_us/research/25/i/unmasking-the-gentlemen-ransomware.html
+- https://adsecurity.org/?p=3377
+- https://sdmsoftware.com/general-stuff/launching-the-new-gp-management-editor-from-the-command-line/
+- https://www.pentestpartners.com/security-blog/living-off-the-land-gpo-style/

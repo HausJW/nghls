@@ -1,0 +1,27 @@
+id: sigma_15619216_e993_4721_b590_4c520615a67d
+familie: extern
+title: Potential Meterpreter/CobaltStrike Activity
+level: high
+weight: 20
+mitre:
+- T1134.001
+- T1134.002
+type: match
+source: host
+query: (parent_process:(*\services.exe)) AND (((command_line:(*/c*) AND command_line:(*echo*) AND command_line:(*\pipe\*)) AND (command_line:(*cmd*) OR command_line:(*%COMSPEC%*))) OR ((command_line:(*rundll32*) AND command_line:(*.dll,a*) AND command_line:(*/p:*)))) AND NOT ((command_line:(*MpCmdRun*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 15619216-e993-4721-b590-4c520615a67d
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov, Ecco, Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of getsystem Meterpreter/Cobalt Strike command by detecting a specific service starting
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-privilege-escalation-in-windows-environment
+- https://blog.cobaltstrike.com/2014/04/02/what-happens-when-i-type-getsystem/

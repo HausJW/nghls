@@ -1,0 +1,27 @@
+id: sigma_1e75c1cc_c5d4_42aa_ac3d_91b0b68b3b4c
+familie: extern
+title: Arbitrary File Download Via Squirrel.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\squirrel.exe) OR process:(*\update.exe))) AND ((command_line:(* --download *) OR command_line:(* --update *) OR command_line:(* --updateRollback=*))) AND (command_line:(*http*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1e75c1cc-c5d4-42aa-ac3d-91b0b68b3b4c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Karneades / Markus Neis, Jonhnathan Ribeiro, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of the "Squirrel.exe" to download arbitrary files. This binary is part of multiple Electron based software installations (Slack, Teams, Discord, etc.)
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Squirrel/
+- http://www.hexacorn.com/blog/2019/03/30/sqirrel-packages-manager-as-a-lolbin-a-k-a-many-electron-apps-are-lolbins-by-default/
+- http://www.hexacorn.com/blog/2018/08/16/squirrel-as-a-lolbin/

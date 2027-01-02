@@ -1,0 +1,26 @@
+id: sigma_f35c5d71_b489_4e22_a115_f003df287317
+familie: extern
+title: Potential CobaltStrike Process Patterns
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: ((command_line:(*cmd.exe /C whoami) AND parent_process:(C:\Temp\*)) OR ((parent_process:(*\runonce.exe) OR parent_process:(*\dllhost.exe)) AND (command_line:(*cmd.exe /c echo*) AND command_line:(*> \\\\.\\pipe*))) OR ((parent_command_line:(*cmd.exe /C echo*) AND parent_command_line:(* > \\\\.\\pipe*)) AND command_line:(*conhost.exe 0xffffffff -ForceV1)) OR (parent_command_line:(*/C whoami) AND command_line:(*conhost.exe 0xffffffff -ForceV1)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f35c5d71-b489-4e22-a115-f003df287317
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential process patterns related to Cobalt Strike beacon activity
+references:
+- https://hausec.com/2021/07/26/cobalt-strike-and-tradecraft/
+- https://thedfirreport.com/2021/08/29/cobalt-strike-a-defenders-guide/

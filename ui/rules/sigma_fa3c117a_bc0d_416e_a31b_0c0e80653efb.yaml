@@ -1,0 +1,28 @@
+id: sigma_fa3c117a_bc0d_416e_a31b_0c0e80653efb
+familie: extern
+title: Chopper Webshell Process Pattern
+level: high
+weight: 20
+mitre:
+- T1018
+- T1033
+- T1087
+- T1505.003
+type: match
+source: host
+query: (((process:(*\w3wp.exe) OR parent_process:(*\w3wp.exe))) AND ((command_line:(*&ipconfig&echo*) OR command_line:(*&quser&echo*) OR command_line:(*&whoami&echo*) OR command_line:(*&c:&echo*) OR command_line:(*&cd&echo*) OR command_line:(*&dir&echo*) OR command_line:(*&echo [E]*) OR command_line:(*&echo [S]*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fa3c117a-bc0d-416e-a31b-0c0e80653efb
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), MSTI (query)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects patterns found in process executions cause by China Chopper like tiny (ASPX) webshells
+references:
+- https://www.microsoft.com/security/blog/2022/09/30/analyzing-attacks-using-the-exchange-vulnerabilities-cve-2022-41040-and-cve-2022-41082/

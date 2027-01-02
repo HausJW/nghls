@@ -1,0 +1,27 @@
+id: sigma_1a0d4aba_7668_4365_9ce4_6d79ab088dfd
+familie: extern
+title: Ping Hex IP
+level: high
+weight: 20
+mitre:
+- T1027
+- T1140
+type: match
+source: host
+query: (process:(*\ping.exe) AND command_line:/0x[a-fA-F0-9]{8}/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1a0d4aba-7668-4365-9ce4-6d79ab088dfd
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a ping command that uses a hex encoded IP address
+references:
+- https://github.com/vysecurity/Aggressor-VYSEC/blob/0d61c80387b9432dab64b8b8a9fb52d20cfef80e/ping.cna
+- https://twitter.com/vysecurity/status/977198418354491392

@@ -1,0 +1,27 @@
+id: sigma_5b768e71_86f2_4879_b448_81061cbae951
+familie: extern
+title: Suspicious Manipulation Of Default Accounts Via Net.EXE
+level: high
+weight: 20
+mitre:
+- T1560.001
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND (command_line:(* user *)) AND ((command_line:(* Järjestelmänvalvoja *) OR command_line:(* Rendszergazda *) OR command_line:(* Администратор *) OR command_line:(* Administrateur *) OR command_line:(* Administrador *) OR command_line:(* Administratör *) OR command_line:(* Administrator *) OR command_line:(* guest *) OR command_line:(* DefaultAccount *) OR command_line:(* "Järjestelmänvalvoja" *) OR command_line:(* "Rendszergazda" *) OR command_line:(* "Администратор" *) OR command_line:(* "Administrateur" *) OR command_line:(* "Administrador" *) OR command_line:(* "Administratör" *) OR command_line:(* "Administrator" *) OR command_line:(* "guest" *) OR command_line:(* "DefaultAccount" *) OR command_line:(* 'Järjestelmänvalvoja' *) OR command_line:(* 'Rendszergazda' *) OR command_line:(* 'Администратор' *) OR command_line:(* 'Administrateur' *) OR command_line:(* 'Administrador' *) OR command_line:(* 'Administratör' *) OR command_line:(* 'Administrator' *) OR command_line:(* 'guest' *) OR command_line:(* 'DefaultAccount' *)))) AND NOT ((command_line:(*guest*) AND command_line:(*/active no*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5b768e71-86f2-4879-b448-81061cbae951
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious manipulations of default accounts such as 'administrator' and 'guest'. For example 'enable' or 'disable' accounts or change the password...etc
+references:
+- https://www.trellix.com/en-sg/about/newsroom/stories/threat-labs/lockergoga-ransomware-family-used-in-targeted-attacks.html
+- https://redacted.com/blog/bianlian-ransomware-gang-gives-it-a-go/
+- https://www.microsoft.com/security/blog/2022/09/07/profiling-dev-0270-phosphorus-ransomware-operations/

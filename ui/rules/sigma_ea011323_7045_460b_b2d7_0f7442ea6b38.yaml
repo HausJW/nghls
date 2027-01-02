@@ -1,0 +1,27 @@
+id: sigma_ea011323_7045_460b_b2d7_0f7442ea6b38
+familie: extern
+title: Potential PsExec Remote Execution
+level: high
+weight: 20
+mitre:
+- T1587.001
+type: match
+source: host
+query: ((command_line:(*accepteula*) AND command_line:(* -u *) AND command_line:(* -p *) AND command_line:(* \\\\*))) AND NOT (((command_line:(*\\\\localhost*) OR command_line:(*\\\\127.*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ea011323-7045-460b-b2d7-0f7442ea6b38
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential psexec command that initiate execution on a remote systems via common commandline flags used by the utility
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+- https://www.poweradmin.com/paexec/
+- https://www.fireeye.com/blog/threat-research/2020/10/kegtap-and-singlemalt-with-a-ransomware-chaser.html

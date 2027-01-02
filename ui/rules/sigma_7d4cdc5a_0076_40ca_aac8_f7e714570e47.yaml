@@ -1,0 +1,25 @@
+id: sigma_7d4cdc5a_0076_40ca_aac8_f7e714570e47
+familie: extern
+title: CMSTP Execution Process Creation
+level: high
+weight: 20
+mitre:
+- T1218.003
+type: match
+source: host
+query: (parent_process:(*\cmstp.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7d4cdc5a-0076-40ca-aac8-f7e714570e47
+sigma_commit: 97a340d
+author: Nik Seetharaman
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects various indicators of Microsoft Connection Manager Profile Installer execution
+references:
+- https://web.archive.org/web/20190720093911/http://www.endurant.io/cmstp/detecting-cmstp-enabled-code-execution-and-uac-bypass-with-sysmon/

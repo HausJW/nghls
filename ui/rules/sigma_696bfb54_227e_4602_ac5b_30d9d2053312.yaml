@@ -1,0 +1,25 @@
+id: sigma_696bfb54_227e_4602_ac5b_30d9d2053312
+familie: extern
+title: Veeam Backup Database Suspicious Query
+level: medium
+weight: 12
+mitre:
+- T1005
+type: match
+source: host
+query: ((process:(*\sqlcmd.exe) AND (command_line:(*VeeamBackup*) AND command_line:(*From *))) AND ((command_line:(*BackupRepositories*) OR command_line:(*Backups*) OR command_line:(*Credentials*) OR command_line:(*HostCreds*) OR command_line:(*SmbFileShares*) OR command_line:(*Ssh_creds*) OR command_line:(*VSphereInfo*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 696bfb54-227e-4602-ac5b-30d9d2053312
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious SQL queries using SQLCmd targeting the Veeam backup databases in order to steal information.
+references:
+- https://labs.withsecure.com/publications/fin7-target-veeam-servers

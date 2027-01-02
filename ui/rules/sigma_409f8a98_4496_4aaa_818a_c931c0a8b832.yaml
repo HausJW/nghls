@@ -1,0 +1,26 @@
+id: sigma_409f8a98_4496_4aaa_818a_c931c0a8b832
+familie: extern
+title: Created Files by Microsoft Sync Center
+level: medium
+weight: 12
+mitre:
+- T1055
+- T1218
+type: match
+source: host
+query: (process:(*\mobsync.exe)) AND ((target_filename:(*.dll) OR target_filename:(*.exe)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 409f8a98-4496-4aaa-818a-c931c0a8b832
+sigma_commit: 97a340d
+author: elhoim
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: This rule detects suspicious files created by Microsoft Sync Center (mobsync)
+references:
+- https://redcanary.com/blog/intelligence-insights-november-2021/

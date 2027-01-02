@@ -1,0 +1,25 @@
+id: sigma_81315b50_6b60_4d8f_9928_3466e1022515
+familie: extern
+title: Desktop.INI Created by Uncommon Process
+level: medium
+weight: 12
+mitre:
+- T1547.009
+type: match
+source: host
+query: (target_filename:(*\desktop.ini)) AND NOT (((process:(C:\Windows\*) OR process:(C:\Program Files\*) OR process:(C:\Program Files (x86)\*))) OR (target_filename:(C:\$WINDOWS.~BT\NewOS\*))) AND NOT ((process:(C:\Users\*) AND process:(*\AppData\Local\JetBrains\Toolbox\bin\7z.exe) AND target_filename:(*\JetBrains\apps\*)) OR (process:(C:\Users\*) AND process:(*\AppData\Local\Microsoft\OneDrive\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 81315b50-6b60-4d8f-9928-3466e1022515
+sigma_commit: 97a340d
+author: Maxime Thiebaut (@0xThiebaut), Tim Shelton (HAWK.IO)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects unusual processes accessing desktop.ini, which can be leveraged to alter how Explorer displays a folder's content (i.e. renaming files) without changing them on disk.
+references:
+- https://isc.sans.edu/forums/diary/Desktopini+as+a+postexploitation+tool/25912/

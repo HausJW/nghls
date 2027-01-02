@@ -1,0 +1,24 @@
+id: sigma_259df6bc_003f_4306_9f54_4ff1a08fa38e
+familie: extern
+title: Potential Perl Reverse Shell Execution
+level: high
+weight: 20
+type: match
+source: host
+query: ((process:(*/perl) AND command_line:(* -e *)) AND (((command_line:(*fdopen(*) AND command_line:(*::Socket::INET*)) OR (command_line:(*Socket*) AND command_line:(*connect*) AND command_line:(*open*) AND command_line:(*exec*)))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 259df6bc-003f-4306-9f54-4ff1a08fa38e
+sigma_commit: 97a340d
+author: '@d4ns4n_, Nasreddine Bencherchali (Nextron Systems)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the perl binary with the "-e" flag and common strings related to potential reverse shell activity
+references:
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+- https://www.revshells.com/

@@ -1,0 +1,25 @@
+id: sigma_f26c6093_6f14_4b12_800f_0fcb46f5ffd0
+familie: extern
+title: Malicious Base64 Encoded PowerShell Keywords in Command Lines
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND (command_line:(* hidden *)) AND ((command_line:(*AGkAdABzAGEAZABtAGkAbgAgAC8AdAByAGEAbgBzAGYAZQByA*) OR command_line:(*aXRzYWRtaW4gL3RyYW5zZmVy*) OR command_line:(*IAaQB0AHMAYQBkAG0AaQBuACAALwB0AHIAYQBuAHMAZgBlAHIA*) OR command_line:(*JpdHNhZG1pbiAvdHJhbnNmZX*) OR command_line:(*YgBpAHQAcwBhAGQAbQBpAG4AIAAvAHQAcgBhAG4AcwBmAGUAcg*) OR command_line:(*Yml0c2FkbWluIC90cmFuc2Zlc*) OR command_line:(*AGMAaAB1AG4AawBfAHMAaQB6AGUA*) OR command_line:(*JABjAGgAdQBuAGsAXwBzAGkAegBlA*) OR command_line:(*JGNodW5rX3Npem*) OR command_line:(*QAYwBoAHUAbgBrAF8AcwBpAHoAZQ*) OR command_line:(*RjaHVua19zaXpl*) OR command_line:(*Y2h1bmtfc2l6Z*) OR command_line:(*AE8ALgBDAG8AbQBwAHIAZQBzAHMAaQBvAG4A*) OR command_line:(*kATwAuAEMAbwBtAHAAcgBlAHMAcwBpAG8Abg*) OR command_line:(*lPLkNvbXByZXNzaW9u*) OR command_line:(*SQBPAC4AQwBvAG0AcAByAGUAcwBzAGkAbwBuA*) OR command_line:(*SU8uQ29tcHJlc3Npb2*) OR command_line:(*Ty5Db21wcmVzc2lvb*) OR command_line:(*AE8ALgBNAGUAbQBvAHIAeQBTAHQAcgBlAGEAbQ*) OR command_line:(*kATwAuAE0AZQBtAG8AcgB5AFMAdAByAGUAYQBtA*) OR command_line:(*lPLk1lbW9yeVN0cmVhb*) OR command_line:(*SQBPAC4ATQBlAG0AbwByAHkAUwB0AHIAZQBhAG0A*) OR command_line:(*SU8uTWVtb3J5U3RyZWFt*) OR command_line:(*Ty5NZW1vcnlTdHJlYW*) OR command_line:(*4ARwBlAHQAQwBoAHUAbgBrA*) OR command_line:(*5HZXRDaHVua*) OR command_line:(*AEcAZQB0AEMAaAB1AG4Aaw*) OR command_line:(*LgBHAGUAdABDAGgAdQBuAGsA*) OR command_line:(*LkdldENodW5r*) OR command_line:(*R2V0Q2h1bm*) OR command_line:(*AEgAUgBFAEEARABfAEkATgBGAE8ANgA0A*) OR command_line:(*QASABSAEUAQQBEAF8ASQBOAEYATwA2ADQA*) OR command_line:(*RIUkVBRF9JTkZPNj*) OR command_line:(*SFJFQURfSU5GTzY0*) OR command_line:(*VABIAFIARQBBAEQAXwBJAE4ARgBPADYANA*) OR command_line:(*VEhSRUFEX0lORk82N*) OR command_line:(*AHIAZQBhAHQAZQBSAGUAbQBvAHQAZQBUAGgAcgBlAGEAZA*) OR command_line:(*cmVhdGVSZW1vdGVUaHJlYW*) OR command_line:(*MAcgBlAGEAdABlAFIAZQBtAG8AdABlAFQAaAByAGUAYQBkA*) OR command_line:(*NyZWF0ZVJlbW90ZVRocmVhZ*) OR command_line:(*Q3JlYXRlUmVtb3RlVGhyZWFk*) OR command_line:(*QwByAGUAYQB0AGUAUgBlAG0AbwB0AGUAVABoAHIAZQBhAGQA*) OR command_line:(*0AZQBtAG0AbwB2AGUA*) OR command_line:(*1lbW1vdm*) OR command_line:(*AGUAbQBtAG8AdgBlA*) OR command_line:(*bQBlAG0AbQBvAHYAZQ*) OR command_line:(*bWVtbW92Z*) OR command_line:(*ZW1tb3Zl*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f26c6093-6f14-4b12-800f-0fcb46f5ffd0
+sigma_commit: 97a340d
+author: John Lambert (rule)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects base64 encoded strings used in hidden malicious PowerShell command lines
+references:
+- http://www.leeholmes.com/blog/2017/09/21/searching-for-content-in-base-64-strings/

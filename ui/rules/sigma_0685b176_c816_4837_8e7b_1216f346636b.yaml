@@ -1,0 +1,26 @@
+id: sigma_0685b176_c816_4837_8e7b_1216f346636b
+familie: extern
+title: HackTool - Quarks PwDump Execution
+level: high
+weight: 20
+mitre:
+- T1003.002
+type: match
+source: host
+query: ((process:(*\QuarksPwDump.exe)) OR ((command_line:(* -dhl*) OR command_line:(* --dump-hash-local*) OR command_line:(* -dhdc*) OR command_line:(* --dump-hash-domain-cached*) OR command_line:(* --dump-bitlocker*) OR command_line:(* -dhd *) OR command_line:(* --dump-hash-domain *) OR command_line:(*--ntds-file*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0685b176-c816-4837-8e7b-1216f346636b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the Quarks PwDump tool via commandline arguments
+references:
+- https://github.com/quarkslab/quarkspwdump
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/seedworm-apt-iran-middle-east

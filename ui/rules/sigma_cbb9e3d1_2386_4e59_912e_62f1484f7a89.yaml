@@ -1,0 +1,25 @@
+id: sigma_cbb9e3d1_2386_4e59_912e_62f1484f7a89
+familie: extern
+title: Conhost Spawned By Uncommon Parent Process
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (process:(*\conhost.exe) AND (parent_process:(*\explorer.exe) OR parent_process:(*\lsass.exe) OR parent_process:(*\regsvr32.exe) OR parent_process:(*\rundll32.exe) OR parent_process:(*\services.exe) OR parent_process:(*\smss.exe) OR parent_process:(*\spoolsv.exe) OR parent_process:(*\svchost.exe) OR parent_process:(*\userinit.exe) OR parent_process:(*\wininit.exe) OR parent_process:(*\winlogon.exe))) AND NOT (((parent_command_line:(*-k apphost -s AppHostSvc*) OR parent_command_line:(*-k imgsvc*) OR parent_command_line:(*-k localService -p -s RemoteRegistry*) OR parent_command_line:(*-k LocalSystemNetworkRestricted -p -s NgcSvc*) OR parent_command_line:(*-k NetSvcs -p -s NcaSvc*) OR parent_command_line:(*-k netsvcs -p -s NetSetupSvc*) OR parent_command_line:(*-k netsvcs -p -s wlidsvc*) OR parent_command_line:(*-k NetworkService -p -s DoSvc*) OR parent_command_line:(*-k wsappx -p -s AppXSvc*) OR parent_command_line:(*-k wsappx -p -s ClipSVC*) OR parent_command_line:(*-k wusvcs -p -s WaaSMedicSvc*)))) AND NOT (((parent_command_line:(*C:\Program Files (x86)\Dropbox\Client\*) OR parent_command_line:(*C:\Program Files\Dropbox\Client\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cbb9e3d1-2386-4e59-912e-62f1484f7a89
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when the Console Window Host (conhost.exe) process is spawned by an uncommon parent process, which could be indicative of potential code injection activity.
+references:
+- https://www.elastic.co/guide/en/security/current/conhost-spawned-by-suspicious-parent-process.html

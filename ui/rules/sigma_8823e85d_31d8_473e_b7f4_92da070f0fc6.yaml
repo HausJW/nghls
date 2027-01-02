@@ -1,0 +1,28 @@
+id: sigma_8823e85d_31d8_473e_b7f4_92da070f0fc6
+familie: extern
+title: Suspicious ShellExec_RunDLL Call Via Ordinal
+level: high
+weight: 20
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((parent_command_line:(*SHELL32.DLL*)) AND ((parent_command_line:(*#568*) OR parent_command_line:(*#570*) OR parent_command_line:(*#572*) OR parent_command_line:(*#576*)))) AND ((((parent_command_line:(*comspec*) OR parent_command_line:(*iex*) OR parent_command_line:(*Invoke-*) OR parent_command_line:(*msiexec*) OR parent_command_line:(*odbcconf*) OR parent_command_line:(*regsvr32*)) OR (parent_command_line:(*\Desktop\*) OR parent_command_line:(*\ProgramData\*) OR parent_command_line:(*\Temp\*) OR parent_command_line:(*\Users\Public\*)))) OR ((process:(*\bash.exe) OR process:(*\bitsadmin.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\curl.exe) OR process:(*\mshta.exe) OR process:(*\msiexec.exe) OR process:(*\msxsl.exe) OR process:(*\odbcconf.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\schtasks.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8823e85d-31d8-473e-b7f4-92da070f0fc6
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious call to the "ShellExec_RunDLL" exported function of SHELL32.DLL through the ordinal number to launch other commands. Adversary might only use the ordinal number in order to bypass existing detection that alert on usage of ShellExec_RunDLL on CommandLine.
+references:
+- https://redcanary.com/blog/raspberry-robin/
+- https://www.microsoft.com/en-us/security/blog/2022/10/27/raspberry-robin-worm-part-of-larger-ecosystem-facilitating-pre-ransomware-activity/
+- https://github.com/SigmaHQ/sigma/issues/1009
+- https://strontic.github.io/xcyclopedia/library/shell32.dll-65DA072F25DE83D9F83653E3FEA3644D.html

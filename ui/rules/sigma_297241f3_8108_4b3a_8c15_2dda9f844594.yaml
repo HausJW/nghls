@@ -1,0 +1,27 @@
+id: sigma_297241f3_8108_4b3a_8c15_2dda9f844594
+familie: extern
+title: Suspicious Invocation of Shell via Rsync
+level: high
+weight: 20
+mitre:
+- T1059
+- T1203
+type: match
+source: host
+query: ((parent_process:(*/rsync) OR parent_process:(*/rsyncd)) AND (process:(*/ash) OR process:(*/bash) OR process:(*/csh) OR process:(*/dash) OR process:(*/ksh) OR process:(*/sh) OR process:(*/tcsh) OR process:(*/zsh))) AND NOT ((command_line:(* -e *)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 297241f3-8108-4b3a-8c15-2dda9f844594
+sigma_commit: 97a340d
+author: Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a shell as sub process of "rsync" without the expected command line flag "-e" being used, which could be an indication of exploitation as described in CVE-2024-12084. This behavior is commonly associated with attempts to execute arbitrary commands or escalate privileges, potentially leading to unauthorized access or further exploitation.
+references:
+- https://sysdig.com/blog/detecting-and-mitigating-cve-2024-12084-rsync-remote-code-execution/
+- https://gist.github.com/Neo23x0/a20436375a1e26524931dd8ea1a3af10

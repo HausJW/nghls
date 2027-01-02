@@ -1,0 +1,26 @@
+id: sigma_be344333_921d_4c4d_8bb8_e584cf584780
+familie: extern
+title: Potentially Suspicious Event Viewer Child Process
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (parent_process:(*\eventvwr.exe)) AND NOT (((process:(*:\Windows\System32\mmc.exe) OR process:(*:\Windows\System32\WerFault.exe) OR process:(*:\Windows\SysWOW64\WerFault.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: be344333-921d-4c4d-8bb8-e584cf584780
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon or suspicious child processes of "eventvwr.exe" which might indicate a UAC bypass attempt
+references:
+- https://enigma0x3.net/2016/08/15/fileless-uac-bypass-using-eventvwr-exe-and-registry-hijacking/
+- https://www.hybrid-analysis.com/sample/e122bc8bf291f15cab182a5d2d27b8db1e7019e4e96bb5cdbd1dfe7446f3f51f?environmentId=100

@@ -1,0 +1,27 @@
+id: sigma_fabb0e80_030c_4e3e_a104_d09676991ac3
+familie: extern
+title: Suspicious File Created in Outlook Temporary Directory
+level: high
+weight: 20
+mitre:
+- T1566.001
+type: match
+source: host
+query: (((target_filename:(*.cpl) OR target_filename:(*.hta) OR target_filename:(*.iso) OR target_filename:(*.rdp) OR target_filename:(*.svg) OR target_filename:(*.vba) OR target_filename:(*.vbe) OR target_filename:(*.vbs))) AND (((target_filename:(*\AppData\Local\Packages\Microsoft.Outlook_*) OR target_filename:(*\AppData\Local\Microsoft\Olk\Attachments\*)) OR (target_filename:(*\AppData\Local\Microsoft\Windows\*) AND target_filename:(*\Content.Outlook\*)))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fabb0e80-030c-4e3e-a104-d09676991ac3
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files with suspicious file extensions in the temporary directory that Outlook uses when opening attachments. This can be used to detect spear-phishing campaigns that use suspicious files as attachments, which may contain malicious code.
+references:
+- https://vipre.com/blog/svg-phishing-attacks-the-new-trick-in-the-cybercriminals-playbook/
+- https://thecyberexpress.com/rogue-rdp-files-used-in-ukraine-cyberattacks/
+- https://www.microsoft.com/en-us/security/blog/2024/10/29/midnight-blizzard-conducts-large-scale-spear-phishing-campaign-using-rdp-files/

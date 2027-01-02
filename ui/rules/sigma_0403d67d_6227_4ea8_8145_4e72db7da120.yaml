@@ -1,0 +1,25 @@
+id: sigma_0403d67d_6227_4ea8_8145_4e72db7da120
+familie: extern
+title: UtilityFunctions.ps1 Proxy Dll
+level: medium
+weight: 12
+mitre:
+- T1216
+type: match
+source: host
+query: ((command_line:(*UtilityFunctions.ps1*) OR command_line:(*RegSnapin *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0403d67d-6227-4ea8-8145-4e72db7da120
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of a Microsoft signed script executing a managed DLL with PowerShell.
+references:
+- https://lolbas-project.github.io/lolbas/Scripts/UtilityFunctions/

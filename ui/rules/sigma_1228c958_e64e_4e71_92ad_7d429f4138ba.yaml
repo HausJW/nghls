@@ -1,0 +1,27 @@
+id: sigma_1228c958_e64e_4e71_92ad_7d429f4138ba
+familie: extern
+title: Script Interpreter Execution From Suspicious Folder
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\wscript.exe))) OR ((command_line:(* -ep bypass *) OR command_line:(* -ExecutionPolicy bypass *) OR command_line:(* -w hidden *) OR command_line:(*/e:javascript *) OR command_line:(*/e:Jscript *) OR command_line:(*/e:vbscript *))) OR ((file_name_original:(cscript.exe) OR file_name_original:(mshta.exe) OR file_name_original:(wscript.exe)))) AND (((command_line:(*:\Perflogs\*) OR command_line:(*:\Users\Public\*) OR command_line:(*\%Public%*) OR command_line:(*\AppData\Local\Temp*) OR command_line:(*\AppData\Roaming\Temp*) OR command_line:(*\Temporary Internet*) OR command_line:(*\Windows\Temp*) OR command_line:(*\Start Menu\Programs\Startup\*) OR command_line:(*%TEMP%*) OR command_line:(*%TMP%*) OR command_line:(*%LocalAppData%\Temp*))) OR (((command_line:(*:\Users\*) AND command_line:(*\Favorites\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Favourites\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Contacts\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Documents\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Music\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Pictures\*)) OR (command_line:(*:\Users\*) AND command_line:(*\Videos\*))))) AND NOT (((parent_process:(C:\Windows\System32\Msiexec.exe) OR parent_process:(C:\Windows\SysWOW64\Msiexec.exe)) AND process:(*\powershell.exe) AND (command_line:(*-NoProfile -ExecutionPolicy Bypass -Command*) AND command_line:(*AppData\Local\Temp\*) AND command_line:(*Install-Chocolatey.ps1*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1228c958-e64e-4e71-92ad-7d429f4138ba
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious script execution from suspicious directories or folders accessible by environment variables that may indicate malware activity. Script interpreters (cscript, wscript, mshta, powershell) executing from folders like Temp, Public, or user profile directories may suggest attempts to evade detection or execute malicious scripts.
+references:
+- https://www.virustotal.com/gui/file/91ba814a86ddedc7a9d546e26f912c541205b47a853d227756ab1334ade92c3f
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/shuckworm-russia-ukraine-military
+- https://learn.microsoft.com/en-us/windows/win32/shell/csidl

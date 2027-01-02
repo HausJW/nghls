@@ -1,0 +1,25 @@
+id: sigma_10fb649c_3600_4d37_b1e6_56ea90bb7e09
+familie: extern
+title: User Added To Highly Privileged Group
+level: high
+weight: 20
+mitre:
+- T1098
+type: match
+source: host
+query: ((((command_line:(*localgroup *) AND command_line:(* /add*)) OR (command_line:(*Add-LocalGroupMember *) AND command_line:(* -Group *)))) AND ((command_line:(*Group Policy Creator Owners*) OR command_line:(*Schema Admins*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 10fb649c-3600-4d37-b1e6-56ea90bb7e09
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects addition of users to highly privileged groups via "Net" or "Add-LocalGroupMember".
+references:
+- https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708

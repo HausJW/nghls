@@ -1,0 +1,25 @@
+id: sigma_dee4af55_1f22_4e1d_a9d2_4bdc7ecb472a
+familie: extern
+title: Disabled Volume Snapshots
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((command_line:(*\Services\VSS\Diag*) AND command_line:(*/d Disabled*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dee4af55-1f22-4e1d-a9d2-4bdc7ecb472a
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects commands that temporarily turn off Volume Snapshots
+references:
+- https://twitter.com/0gtweet/status/1354766164166115331

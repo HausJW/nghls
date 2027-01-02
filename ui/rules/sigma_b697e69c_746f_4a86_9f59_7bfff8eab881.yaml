@@ -1,0 +1,25 @@
+id: sigma_b697e69c_746f_4a86_9f59_7bfff8eab881
+familie: extern
+title: UAC Bypass Using Disk Cleanup
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (command_line:(*"\system32\cleanmgr.exe /autoclean /d C:) AND parent_command_line:(C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule) AND (integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b697e69c-746f-4a86-9f59-7bfff8eab881
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using scheduled tasks and variable expansion of cleanmgr.exe (UACMe 34)
+references:
+- https://github.com/hfiref0x/UACME

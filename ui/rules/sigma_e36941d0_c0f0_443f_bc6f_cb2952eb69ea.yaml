@@ -1,0 +1,24 @@
+id: sigma_e36941d0_c0f0_443f_bc6f_cb2952eb69ea
+familie: extern
+title: PowerShell Module File Created
+level: low
+weight: 5
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (target_filename:(*\WindowsPowerShell\Modules\*) OR target_filename:(*\PowerShell\7\Modules\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e36941d0-c0f0-443f-bc6f-cb2952eb69ea
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new PowerShell module ".psm1", ".psd1", ".dll", ".ps1", etc.
+references:
+- Internal Research
+- https://learn.microsoft.com/en-us/powershell/scripting/developer/module/understanding-a-windows-powershell-module?view=powershell-7.3

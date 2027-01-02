@@ -1,0 +1,28 @@
+id: sigma_f37aba28_a9e6_4045_882c_d5004043b337
+familie: extern
+title: Potential Arbitrary File Download Via Cmdl32.EXE
+level: medium
+weight: 12
+mitre:
+- T1202
+- T1218
+type: match
+source: host
+query: (((process:(*\cmdl32.exe) OR file_name_original:(CMDL32.EXE))) AND ((command_line:(*/vpn*) AND command_line:(*/lan*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f37aba28-a9e6-4045-882c-d5004043b337
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of Cmdl32 with the "/vpn" and "/lan" flags. Attackers can abuse this utility in order to download arbitrary files via a configuration file. Inspect the location and the content of the file passed as an argument in order to determine if it is suspicious.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Cmdl32/
+- https://twitter.com/SwiftOnSecurity/status/1455897435063074824
+- https://github.com/LOLBAS-Project/LOLBAS/pull/151

@@ -1,0 +1,23 @@
+id: sigma_c09dad97_1c78_4f71_b127_7edb2b8e491a
+familie: extern
+title: Execution of Suspicious File Type Extension
+level: medium
+weight: 12
+type: match
+source: host
+query: NOT ((process:(*.bin) OR process:(*.cgi) OR process:(*.com) OR process:(*.exe) OR process:(*.scr) OR process:(*.tmp))) AND NOT (((process:(System) OR process:(Registry) OR process:(MemCompression) OR process:(vmmem))) OR (process:(*:\Windows\Installer\MSI*)) OR (process:(*:\Windows\System32\DriverStore\FileRepository\*)) OR (process:(*:\Config.Msi\*) AND (process:(*.rbf) OR process:(*.rbs))) OR ((parent_process:(*:\Windows\Temp\*) OR process:(*:\Windows\Temp\*))) OR (process:(*:\$Extend\$Deleted\*)) OR ((process:(-) OR process:())) OR (process:(None))) AND NOT ((parent_process:(*:\ProgramData\Avira\*)) OR (process:(*NVIDIA\NvBackend\*) AND process:(*.dat)) OR ((process:(*:\Program Files (x86)\WINPAKPRO\*) OR process:(*:\Program Files\WINPAKPRO\*)) AND process:(*.ngn)) OR ((process:(*:\Program Files (x86)\MyQ\Server\pcltool.dll) OR process:(*:\Program Files\MyQ\Server\pcltool.dll))) OR ((process:(*\AppData\Local\Packages\*) AND process:(*\LocalState\rootfs\*))) OR (process:(*\LZMA_EXE)) OR (process:(*:\Program Files\Mozilla Firefox\*)) OR (parent_process:(C:\Windows\System32\services.exe) AND process:(*com.docker.service)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c09dad97-1c78-4f71-b127-7edb2b8e491a
+sigma_commit: 97a340d
+author: Max Altgelt (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects whether the image specified in a process creation event doesn't refer to an ".exe" (or other known executable extension) file. This can be caused by process ghosting or other unorthodox methods to start a process. This rule might require some initial baselining to align with some third party tooling in the user environment.
+references:
+- https://pentestlaboratories.com/2021/12/08/process-ghosting/

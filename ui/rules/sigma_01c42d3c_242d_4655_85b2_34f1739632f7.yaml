@@ -1,0 +1,26 @@
+id: sigma_01c42d3c_242d_4655_85b2_34f1739632f7
+familie: extern
+title: Potentially Over Permissive Permissions Granted Using Dsacls.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\dsacls.exe) OR file_name_original:(DSACLS.EXE))) AND (command_line:(* /G *)) AND ((command_line:(*GR*) OR command_line:(*GE*) OR command_line:(*GW*) OR command_line:(*GA*) OR command_line:(*WP*) OR command_line:(*WD*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 01c42d3c-242d-4655-85b2-34f1739632f7
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of Dsacls to grant over permissive permissions
+references:
+- https://ss64.com/nt/dsacls.html
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771151(v=ws.11)

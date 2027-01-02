@@ -1,0 +1,28 @@
+id: sigma_304afd73_55a5_4bb9_8c21_0b1fc84ea9e4
+familie: extern
+title: PSEXEC Remote Execution File Artefact
+level: high
+weight: 20
+mitre:
+- T1136.002
+- T1543.003
+- T1570
+type: match
+source: host
+query: (target_filename:(C:\Windows\PSEXEC-*) AND target_filename:(*.key))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 304afd73-55a5-4bb9-8c21-0b1fc84ea9e4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of the PSEXEC key file. Which is created anytime a PsExec command is executed. It gets written to the file system and will be recorded in the USN Journal on the target system
+references:
+- https://aboutdfir.com/the-key-to-identify-psexec/
+- https://twitter.com/davisrichardg/status/1616518800584704028

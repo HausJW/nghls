@@ -1,0 +1,27 @@
+id: sigma_90dcf730_1b71_4ae7_9ffc_6fcf62bd0132
+familie: extern
+title: Suspicious ZipExec Execution
+level: medium
+weight: 12
+mitre:
+- T1202
+- T1218
+type: match
+source: host
+query: ((command_line:(*/generic:Microsoft_Windows_Shell_ZipFolder:filename=*) AND command_line:(*.zip*) AND command_line:(*/pass:*) AND command_line:(*/user:*))) OR ((command_line:(*/delete*) AND command_line:(*Microsoft_Windows_Shell_ZipFolder:filename=*) AND command_line:(*.zip*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 90dcf730-1b71-4ae7-9ffc-6fcf62bd0132
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: ZipExec is a Proof-of-Concept (POC) tool to wrap binary-based tools into a password-protected zip file.
+references:
+- https://twitter.com/SBousseaden/status/1451237393017839616
+- https://github.com/Tylous/ZipExec

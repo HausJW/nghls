@@ -1,0 +1,25 @@
+id: sigma_4a2a2c3e_209f_4d01_b513_4155a540b469
+familie: extern
+title: Suspicious MsiExec Embedding Parent
+level: medium
+weight: 12
+mitre:
+- T1218.007
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\cmd.exe)) AND (parent_command_line:(*MsiExec.exe*) AND parent_command_line:(*-Embedding *))) AND NOT ((process:(*:\Windows\System32\cmd.exe) AND command_line:(*C:\Program Files\SplunkUniversalForwarder\bin\*)) OR ((command_line:(*\DismFoDInstall.cmd*) OR (parent_command_line:(*\MsiExec.exe -Embedding *) AND parent_command_line:(*Global\MSI0000*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4a2a2c3e-209f-4d01-b513-4155a540b469
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may abuse msiexec.exe to proxy the execution of malicious payloads
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1218.007/T1218.007.md

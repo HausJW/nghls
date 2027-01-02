@@ -1,0 +1,25 @@
+id: sigma_aa0b3a82_eacc_4ec3_9150_b5a9a3e3f82f
+familie: extern
+title: Potential Download/Upload Activity Using Type Command
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: (((command_line:(*type *) AND command_line:(* > \\\\*))) OR ((command_line:(*type \\\\*) AND command_line:(* > *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aa0b3a82-eacc-4ec3-9150-b5a9a3e3f82f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "type" command to download/upload data from WebDAV server
+references:
+- https://mr0range.com/a-new-lolbin-using-the-windows-type-command-to-upload-download-files-81d7b6179e22

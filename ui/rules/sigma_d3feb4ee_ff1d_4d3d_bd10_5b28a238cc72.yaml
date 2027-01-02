@@ -1,0 +1,25 @@
+id: sigma_d3feb4ee_ff1d_4d3d_bd10_5b28a238cc72
+familie: extern
+title: File and Directory Discovery - Linux
+level: info
+weight: 3
+mitre:
+- T1083
+type: match
+source: host
+query: ((process:(*/file) AND command_line:/(.){200,}/) OR (process:(*/ls) AND command_line:(*-R*)) OR (process:(*/find)) OR (process:(*/tree)) OR (process:(*/findmnt)) OR (process:(*/mlocate)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d3feb4ee-ff1d-4d3d-bd10-5b28a238cc72
+sigma_commit: 97a340d
+author: Daniil Yugoslavskiy, oscd.community, CheraghiMilad
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of system utilities such as "find", "tree", "findmnt", etc, to discover files, directories and network shares.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1083/T1083.md

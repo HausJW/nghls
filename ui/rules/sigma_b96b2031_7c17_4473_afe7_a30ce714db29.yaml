@@ -1,0 +1,28 @@
+id: sigma_b96b2031_7c17_4473_afe7_a30ce714db29
+familie: extern
+title: Use of FSharp Interpreters
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\fsi.exe) OR process:(*\fsianycpu.exe)) OR (file_name_original:(fsi.exe) OR file_name_original:(fsianycpu.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b96b2031-7c17-4473-afe7-a30ce714db29
+sigma_commit: 97a340d
+author: Christopher Peacock @SecurePeacock, SCYTHE @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of FSharp Interpreters "FsiAnyCpu.exe" and "FSi.exe" Both can be used for AWL bypass and to execute F# code via scripts or inline.
+references:
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/design/applications-that-can-bypass-wdac
+- https://bohops.com/2020/11/02/exploring-the-wdac-microsoft-recommended-block-rules-part-ii-wfc-fsi/
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/FsiAnyCpu/
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Fsi/

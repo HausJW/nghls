@@ -1,0 +1,27 @@
+id: sigma_07aa184a_870d_413d_893a_157f317f6f58
+familie: extern
+title: Suspicious Reconnaissance Activity Via GatherNetworkInfo.VBS
+level: high
+weight: 20
+mitre:
+- T1059.005
+- T1615
+type: match
+source: host
+query: (command_line:(*gatherNetworkInfo.vbs*)) AND NOT ((process:(*\cscript.exe) OR process:(*\wscript.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 07aa184a-870d-413d-893a-157f317f6f58
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the built-in script located in "C:\Windows\System32\gatherNetworkInfo.vbs". Which can be used to gather information about the target machine
+references:
+- https://posts.slayerlabs.com/living-off-the-land/#gathernetworkinfovbs
+- https://www.mandiant.com/resources/blog/trojanized-windows-installers-ukrainian-government

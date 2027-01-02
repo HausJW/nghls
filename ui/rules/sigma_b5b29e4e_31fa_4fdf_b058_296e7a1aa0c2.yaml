@@ -1,0 +1,27 @@
+id: sigma_b5b29e4e_31fa_4fdf_b058_296e7a1aa0c2
+familie: extern
+title: Suspicious FileFix Execution Pattern
+level: high
+weight: 20
+mitre:
+- T1204.004
+type: match
+source: host
+query: ((parent_process:(*\brave.exe) OR parent_process:(*\chrome.exe) OR parent_process:(*\firefox.exe) OR parent_process:(*\msedge.exe)) AND command_line:(*#*)) AND (((command_line:(*%comspec%*) OR command_line:(*bitsadmin*) OR command_line:(*certutil*) OR command_line:(*cmd*) OR command_line:(*cscript*) OR command_line:(*curl*) OR command_line:(*finger*) OR command_line:(*mshta*) OR command_line:(*powershell*) OR command_line:(*pwsh*) OR command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*schtasks*) OR command_line:(*wget*) OR command_line:(*wscript*))) OR ((command_line:(*account*) OR command_line:(*anti-bot*) OR command_line:(*botcheck*) OR command_line:(*captcha*) OR command_line:(*challenge*) OR command_line:(*confirmation*) OR command_line:(*fraud*) OR command_line:(*human*) OR command_line:(*identification*) OR command_line:(*identificator*) OR command_line:(*identity*) OR command_line:(*robot*) OR command_line:(*validation*) OR command_line:(*verification*) OR command_line:(*verify*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b5b29e4e-31fa-4fdf-b058-296e7a1aa0c2
+sigma_commit: 97a340d
+author: 0xFustang, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious FileFix execution patterns where users are tricked into running malicious commands through browser file upload dialog manipulation. This attack typically begins when users visit malicious websites impersonating legitimate services or news platforms, which may display fake CAPTCHA challenges or direct instructions to open file explorer and paste clipboard content. The clipboard c
+references:
+- https://mrd0x.com/filefix-clickfix-alternative/
+- https://expel.com/blog/cache-smuggling-when-a-picture-isnt-a-thousand-words/
+- https://blog.checkpoint.com/research/filefix-the-new-social-engineering-attack-building-on-clickfix-tested-in-the-wild/

@@ -1,0 +1,25 @@
+id: sigma_853e74f9_9392_4935_ad3b_2e8c040dae86
+familie: extern
+title: UAC Bypass Using DismHost
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((parent_process:(*C:\Users\*) AND parent_process:(*\AppData\Local\Temp\*) AND parent_process:(*\DismHost.exe*)) AND (integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 853e74f9-9392-4935-ad3b-2e8c040dae86
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using DismHost DLL hijacking (UACMe 63)
+references:
+- https://github.com/hfiref0x/UACME

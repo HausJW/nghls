@@ -1,0 +1,25 @@
+id: sigma_a6a39bdb_935c_4f0a_ab77_35f4bbf44d33
+familie: extern
+title: Potentially Suspicious Powershell Script Execution From Temp Folder
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(*\Windows\Temp*) OR command_line:(*\Temporary Internet*) OR command_line:(*\AppData\Local\Temp*) OR command_line:(*\AppData\Roaming\Temp*) OR command_line:(*%TEMP%*) OR command_line:(*%TMP%*) OR command_line:(*%LocalAppData%\Temp*))) AND NOT ((command_line:(*-WindowStyle hidden -Verb runAs*)) OR (command_line:(*\Windows\system32\config\systemprofile\AppData\Local\Temp\Amazon\EC2-Windows\*)) OR ((command_line:(* >*) OR command_line:(*Out-File*) OR command_line:(*ConvertTo-Json*))) OR ((parent_process:(C:\Windows\System32\Msiexec.exe) OR parent_process:(C:\Windows\SysWOW64\Msiexec.exe)) AND process:(*\powershell.exe) AND (command_line:(*-NoProfile -ExecutionPolicy Bypass -Command*) AND command_line:(*AppData\Local\Temp\*) AND command_line:(*Install-Chocolatey.ps1*))) OR (parent_process:(*\Amazon\EC2Launch\EC2Launch.exe) AND (command_line:(*\config\systemprofile\AppData\Local\Temp\EC2Launch*) AND command_line:(*\UserScript.ps1*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a6a39bdb-935c-4f0a-ab77-35f4bbf44d33
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Max Altgelt (Nextron Systems), Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a potentially suspicious powershell script executions from temporary folder
+references:
+- https://www.microsoft.com/security/blog/2021/07/13/microsoft-discovers-threat-actor-targeting-solarwinds-serv-u-software-with-0-day-exploit/

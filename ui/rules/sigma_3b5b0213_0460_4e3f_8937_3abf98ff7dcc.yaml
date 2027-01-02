@@ -1,0 +1,23 @@
+id: sigma_3b5b0213_0460_4e3f_8937_3abf98ff7dcc
+familie: extern
+title: Suspicious Workstation Locking via Rundll32
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND (parent_process:(*\cmd.exe)) AND (command_line:(*user32.dll,*)) AND (command_line:(*LockWorkStation*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3b5b0213-0460-4e3f-8937-3abf98ff7dcc
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious call to the user32.dll function that locks the user workstation
+references:
+- https://app.any.run/tasks/2aef9c63-f944-4763-b3ef-81eee209d128/

@@ -1,0 +1,25 @@
+id: sigma_3abd6094_7027_475f_9630_8ab9be7b9725
+familie: extern
+title: Windows Admin Share Mount Via Net.EXE
+level: medium
+weight: 12
+mitre:
+- T1021.002
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND ((command_line:(* use *) AND command_line:( \\\\*\\*$))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3abd6094-7027-475f-9630-8ab9be7b9725
+sigma_commit: 97a340d
+author: oscd.community, Teymur Kheirkhabarov @HeirhabarovT, Zach Stanford @svch0st, wagga
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when an admin share is mounted using net.exe
+references:
+- https://drive.google.com/file/d/1lKya3_mLnR3UQuCoiYruO3qgu052_iS_/view

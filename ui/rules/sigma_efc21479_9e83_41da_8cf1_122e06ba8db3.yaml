@@ -1,0 +1,27 @@
+id: sigma_efc21479_9e83_41da_8cf1_122e06ba8db3
+familie: extern
+title: HackTool - NetExec File Indicators
+level: high
+weight: 20
+mitre:
+- T1021.002
+- T1059.005
+type: match
+source: host
+query: ((process:(*\nxc-windows-latest\*) OR (target_filename:(*\Temp\_MEI*) AND target_filename:(*\nxc\data\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: efc21479-9e83-41da-8cf1-122e06ba8db3
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file creation events indicating NetExec (nxc.exe) execution on the local machine. NetExec is a PyInstaller-bundled binary that extracts its embedded data files to a "_MEI<random>" directory under the Temp folder upon execution. Files dropped under the "\nxc\" sub-directory of that extraction path are unique to NetExec and serve as reliable on-disk indicators of execution. NetExec (formerly
+references:
+- https://github.com/Pennyw0rth/NetExec
+- https://www.netexec.wiki/

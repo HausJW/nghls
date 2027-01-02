@@ -1,0 +1,23 @@
+id: sigma_27ee9438_90dc_4bef_904b_d3ef927f5e7e
+familie: extern
+title: Windows Kernel Debugger Execution
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\kd.exe) OR file_name_original:(kd.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 27ee9438-90dc-4bef-904b-d3ef927f5e7e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the Windows Kernel Debugger "kd.exe".
+references:
+- Internal Research

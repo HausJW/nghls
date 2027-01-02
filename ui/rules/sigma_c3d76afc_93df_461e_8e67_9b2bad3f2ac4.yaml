@@ -1,0 +1,25 @@
+id: sigma_c3d76afc_93df_461e_8e67_9b2bad3f2ac4
+familie: extern
+title: File Explorer Folder Opened Using Explorer Folder Shortcut Via Shell
+level: high
+weight: 20
+mitre:
+- T1135
+type: match
+source: host
+query: ((parent_process:(*\cmd.exe) OR parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe)) AND process:(*\explorer.exe) AND command_line:(*shell:mycomputerfolder*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c3d76afc-93df-461e-8e67-9b2bad3f2ac4
+sigma_commit: 97a340d
+author: '@Kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the initial execution of "cmd.exe" which spawns "explorer.exe" with the appropriate command line arguments for opening the "My Computer" folder.
+references:
+- https://ss64.com/nt/shell.html

@@ -1,0 +1,25 @@
+id: sigma_d78b5d61_187d_44b6_bf02_93486a80de5a
+familie: extern
+title: HackTool - DInjector PowerShell Cradle Execution
+level: high
+weight: 25
+mitre:
+- T1055
+type: match
+source: host
+query: ((command_line:(* /am51*) AND command_line:(* /password*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d78b5d61-187d-44b6-bf02-93486a80de5a
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the Dinject PowerShell cradle based on the specific flags
+references:
+- https://web.archive.org/web/20211001064856/https://github.com/snovvcrash/DInjector

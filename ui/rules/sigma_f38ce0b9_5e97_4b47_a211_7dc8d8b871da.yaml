@@ -1,0 +1,25 @@
+id: sigma_f38ce0b9_5e97_4b47_a211_7dc8d8b871da
+familie: extern
+title: Potential RDP Tunneling Via Plink
+level: high
+weight: 20
+mitre:
+- T1572
+type: match
+source: host
+query: (process:(*\plink.exe) AND command_line:(*:127.0.0.1:3389*)) OR ((process:(*\plink.exe) AND command_line:(*:3389*)) AND ((command_line:(* -P 443*) OR command_line:(* -P 22*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f38ce0b9-5e97-4b47-a211-7dc8d8b871da
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Execution of plink to perform data exfiltration and tunneling
+references:
+- https://www.microsoft.com/security/blog/2022/07/26/malicious-iis-extensions-quietly-open-persistent-backdoors-into-servers/

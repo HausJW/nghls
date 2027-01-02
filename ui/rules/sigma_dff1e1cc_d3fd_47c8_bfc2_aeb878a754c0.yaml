@@ -1,0 +1,23 @@
+id: sigma_dff1e1cc_d3fd_47c8_bfc2_aeb878a754c0
+familie: extern
+title: Shell Process Spawned by Java.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: (parent_process:(*\java.exe) AND (process:(*\bash.exe) OR process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe))) AND NOT ((parent_process:(*build*) AND command_line:(*build*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dff1e1cc-d3fd-47c8-bfc2-aeb878a754c0
+sigma_commit: 97a340d
+author: Andreas Hunkeler (@Karneades), Nasreddine Bencherchali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects shell spawned from Java host process, which could be a sign of exploitation (e.g. log4j exploitation)
+references:
+- https://web.archive.org/web/20231230220738/https://www.lunasec.io/docs/blog/log4j-zero-day/

@@ -1,0 +1,28 @@
+id: sigma_87e3c4e8_a6a8_4ad9_bb4f_46e7ff99a180
+familie: extern
+title: Change PowerShell Policies to an Insecure Level
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((((file_name_original:(powershell_ise.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)) OR (process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)))) AND ((command_line:(*-executionpolicy *) OR command_line:(* -ep *) OR command_line:(* -exec *))) AND ((command_line:(*Bypass*) OR command_line:(*Unrestricted*)))) AND NOT (((parent_process:(C:\Windows\SysWOW64\msiexec.exe) OR parent_process:(C:\Windows\System32\msiexec.exe)) AND (command_line:(*-NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\PowerShell\7\*) OR command_line:(*-NoProfile -ExecutionPolicy Bypass -File "C:\Program Files (x86)\PowerShell\7\*)))) AND NOT (((parent_process:(*C:\Program Files\Avast Software\Avast\*) OR parent_process:(*C:\Program Files (x86)\Avast Software\Avast\*) OR parent_process:(*\instup.exe*)) AND (command_line:(*-ExecutionPolicy ByPass -File "C:\Program Files\Avast Software\Avast*) OR command_line:(*-ExecutionPolicy ByPass -File "C:\Program Files (x86)\Avast Software\Avast\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 87e3c4e8-a6a8-4ad9-bb4f-46e7ff99a180
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changing the PowerShell script execution policy to a potentially insecure level using the "-ExecutionPolicy" flag.
+references:
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy?view=powershell-7.4
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.4
+- https://adsecurity.org/?p=2604
+- https://thedfirreport.com/2021/11/01/from-zero-to-domain-admin/

@@ -1,0 +1,25 @@
+id: sigma_1edff897_9146_48d2_9066_52e8d8f80a2f
+familie: extern
+title: Suspicious Invoke-WebRequest Execution With DirectIP
+level: medium
+weight: 12
+mitre:
+- T1105
+type: match
+source: host
+query: ((((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(powershell_ise.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*curl *) OR command_line:(*Invoke-RestMethod*) OR command_line:(*Invoke-WebRequest*) OR command_line:(* irm *) OR command_line:(*iwr *) OR command_line:(*wget *))) AND ((command_line:(*://1*) OR command_line:(*://2*) OR command_line:(*://3*) OR command_line:(*://4*) OR command_line:(*://5*) OR command_line:(*://6*) OR command_line:(*://7*) OR command_line:(*://8*) OR command_line:(*://9*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1edff897-9146-48d2-9066-52e8d8f80a2f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects calls to PowerShell with Invoke-WebRequest cmdlet using direct IP access
+references:
+- https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software

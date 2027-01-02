@@ -1,0 +1,23 @@
+id: sigma_82343930_652f_43f5_ab70_2ee9fdd6d5e9
+familie: extern
+title: Potential ShellDispatch.DLL Functionality Abuse
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND (command_line:(*RunDll_ShellExecuteW*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 82343930-652f-43f5-ab70-2ee9fdd6d5e9
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential "ShellDispatch.dll" functionality abuse to execute arbitrary binaries via "ShellExecute"
+references:
+- https://www.hexacorn.com/blog/2023/06/07/this-lolbin-doesnt-exist/

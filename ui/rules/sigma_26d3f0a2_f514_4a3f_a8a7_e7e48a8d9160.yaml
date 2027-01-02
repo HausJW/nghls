@@ -1,0 +1,25 @@
+id: sigma_26d3f0a2_f514_4a3f_a8a7_e7e48a8d9160
+familie: extern
+title: PUA - Adidnsdump Execution
+level: low
+weight: 5
+mitre:
+- T1018
+type: match
+source: host
+query: (process:(*\python.exe) AND command_line:(*adidnsdump*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 26d3f0a2-f514-4a3f-a8a7-e7e48a8d9160
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: This tool enables enumeration and exporting of all DNS records in the zone for recon purposes of internal networks Python 3 and python.exe must be installed, Usee to Query/modify DNS records for Active Directory integrated DNS via LDAP
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1018/T1018.md#atomic-test-9---remote-system-discovery---adidnsdump

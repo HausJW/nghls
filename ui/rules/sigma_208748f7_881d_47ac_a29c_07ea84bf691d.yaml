@@ -1,0 +1,26 @@
+id: sigma_208748f7_881d_47ac_a29c_07ea84bf691d
+familie: extern
+title: Suspicious Outlook Child Process
+level: high
+weight: 20
+mitre:
+- T1204.002
+type: match
+source: host
+query: (parent_process:(*\OUTLOOK.EXE) AND (process:(*\AppVLP.exe) OR process:(*\bash.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\forfiles.exe) OR process:(*\hh.exe) OR process:(*\mftrace.exe) OR process:(*\msbuild.exe) OR process:(*\msdt.exe) OR process:(*\mshta.exe) OR process:(*\msiexec.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\schtasks.exe) OR process:(*\scrcons.exe) OR process:(*\scriptrunner.exe) OR process:(*\sh.exe) OR process:(*\svchost.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 208748f7-881d-47ac-a29c-07ea84bf691d
+sigma_commit: 97a340d
+author: Michael Haag, Florian Roth (Nextron Systems), Markus Neis, Elastic, FPT.EagleEye Team
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious process spawning from an Outlook process.
+references:
+- https://www.hybrid-analysis.com/sample/465aabe132ccb949e75b8ab9c5bda36d80cf2fd503d52b8bad54e295f28bbc21?environmentId=100
+- https://mgreen27.github.io/posts/2018/04/02/DownloadCradle.html

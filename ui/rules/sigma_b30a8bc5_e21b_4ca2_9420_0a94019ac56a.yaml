@@ -1,0 +1,28 @@
+id: sigma_b30a8bc5_e21b_4ca2_9420_0a94019ac56a
+familie: extern
+title: Use of VisualUiaVerifyNative.exe
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((process:(*\VisualUiaVerifyNative.exe) OR file_name_original:(VisualUiaVerifyNative.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b30a8bc5-e21b-4ca2-9420-0a94019ac56a
+sigma_commit: 97a340d
+author: Christopher Peacock @SecurePeacock, SCYTHE @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: VisualUiaVerifyNative.exe is a Windows SDK that can be used for AWL bypass and is listed in Microsoft's recommended block rules.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/VisualUiaVerifyNative/
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/design/applications-that-can-bypass-wdac
+- https://bohops.com/2020/10/15/exploring-the-wdac-microsoft-recommended-block-rules-visualuiaverifynative/
+- https://web.archive.org/web/20250604030334/https://github.com/MicrosoftDocs/windows-itpro-docs/commit/937db704b9148e9cee7c7010cad4d00ce9c4fdad

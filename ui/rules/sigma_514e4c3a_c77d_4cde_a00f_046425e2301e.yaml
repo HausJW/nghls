@@ -1,0 +1,26 @@
+id: sigma_514e4c3a_c77d_4cde_a00f_046425e2301e
+familie: extern
+title: Abuse of Service Permissions to Hide Services Via Set-Service
+level: high
+weight: 20
+mitre:
+- T1574.011
+type: match
+source: host
+query: (((process:(*\pwsh.exe) OR file_name_original:(pwsh.dll))) AND ((command_line:(*Set-Service *) AND command_line:(*DCLCWPDTSD*))) AND ((command_line:(*-SecurityDescriptorSddl *) OR command_line:(*-sd *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 514e4c3a-c77d-4cde-a00f-046425e2301e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "Set-Service" powershell cmdlet to configure a new SecurityDescriptor that allows a service to be hidden from other utilities such as "sc.exe", "Get-Service"...etc. (Works only in powershell 7)
+references:
+- https://twitter.com/Alh4zr3d/status/1580925761996828672
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/set-service?view=powershell-7.2

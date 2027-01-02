@@ -1,0 +1,27 @@
+id: sigma_11b1ed55_154d_4e82_8ad7_83739298f720
+familie: extern
+title: NTDS.DIT Creation By Uncommon Process
+level: high
+weight: 20
+mitre:
+- T1003.002
+- T1003.003
+type: match
+source: host
+query: (target_filename:(*\ntds.dit)) AND (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe) OR process:(*\wsl.exe) OR process:(*\wt.exe))) OR ((process:(*\AppData\*) OR process:(*\Temp\*) OR process:(*\Public\*) OR process:(*\PerfLogs\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 11b1ed55-154d-4e82-8ad7-83739298f720
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a file named "ntds.dit" (Active Directory Database) by an uncommon process or a process located in a suspicious directory
+references:
+- https://stealthbits.com/blog/extracting-password-hashes-from-the-ntds-dit-file/
+- https://adsecurity.org/?p=2398

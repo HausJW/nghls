@@ -1,0 +1,25 @@
+id: sigma_1a5fefe6_734f_452e_a07d_fc1c35bce4b2
+familie: extern
+title: Firewall Rule Deleted Via Netsh.EXE
+level: medium
+weight: 12
+mitre:
+- T1686.003
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND ((command_line:(*firewall*) AND command_line:(*delete *)))) AND NOT ((parent_process:(*\Dropbox.exe) AND command_line:(*name=Dropbox*)) OR (parent_process:(*\instup.exe) AND command_line:(*advfirewall firewall delete rule name="Avast Antivirus Admin Client"*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1a5fefe6-734f-452e-a07d-fc1c35bce4b2
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the removal of a port or application rule in the Windows Firewall configuration using netsh
+references:
+- https://app.any.run/tasks/8bbd5b4c-b82d-4e6d-a3ea-d454594a37cc/

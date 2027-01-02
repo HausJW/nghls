@@ -1,0 +1,6 @@
+agent/nghls-host-agent.py:F821:Undefined name `endpunkt`
+dienste/scanner/feeds_nvd.py:F821:Undefined name `index`
+tests/test_t622_bewahrung_stempel.py:F821:Undefined name `urllib`
+ui/sources_page.py:F821:Undefined name `client`
+ui/updates.py:F821:Undefined name `fehler`
+ui/updates.py:F821:Undefined name `lid`

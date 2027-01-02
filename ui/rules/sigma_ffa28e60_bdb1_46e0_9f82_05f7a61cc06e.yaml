@@ -1,0 +1,27 @@
+id: sigma_ffa28e60_bdb1_46e0_9f82_05f7a61cc06e
+familie: extern
+title: User Added to Remote Desktop Users Group
+level: high
+weight: 20
+mitre:
+- T1021.001
+- T1133
+- T1136.001
+type: match
+source: host
+query: ((((command_line:(*localgroup *) AND command_line:(* /add*)) OR (command_line:(*Add-LocalGroupMember *) AND command_line:(* -Group *)))) AND ((command_line:(*Remote Desktop Users*) OR command_line:(*Utilisateurs du Bureau à distance*) OR command_line:(*Usuarios de escritorio remoto*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ffa28e60-bdb1-46e0-9f82-05f7a61cc06e
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects addition of users to the local Remote Desktop Users group via "Net" or "Add-LocalGroupMember".
+references:
+- https://www.microsoft.com/security/blog/2021/11/16/evolving-trends-in-iranian-threat-actor-activity-mstic-presentation-at-cyberwarcon-2021/

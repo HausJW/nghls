@@ -1,0 +1,23 @@
+id: sigma_53ef0cef_fa24_4f25_a34a_6c72dfa2e6e2
+familie: extern
+title: Query Usage To Exfil Data
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*:\Windows\System32\query.exe) AND (command_line:(*session >*) OR command_line:(*process >*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 53ef0cef-fa24-4f25-a34a-6c72dfa2e6e2
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "query.exe" a system binary to exfil information such as "sessions" and "processes" for later use
+references:
+- https://twitter.com/MichalKoczwara/status/1553634816016498688

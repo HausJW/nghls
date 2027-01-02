@@ -1,0 +1,26 @@
+id: sigma_a6fc3c46_23b8_4996_9ea2_573f4c4d88c5
+familie: extern
+title: RemoteFXvGPUDisablement Abuse Via AtomicTestHarnesses
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: ((command_line:(*Invoke-ATHRemoteFXvGPUDisablementCommand*) OR command_line:(*Invoke-ATHRemoteFXvGPUDisableme*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a6fc3c46-23b8-4996-9ea2-573f4c4d88c5
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects calls to the AtomicTestHarnesses "Invoke-ATHRemoteFXvGPUDisablementCommand" which is designed to abuse the "RemoteFXvGPUDisablement.exe" binary to run custom PowerShell code via module load-order hijacking.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1218/T1218.md
+- https://github.com/redcanaryco/AtomicTestHarnesses/blob/7e1e4da116801e3d6fcc6bedb207064577e40572/TestHarnesses/T1218_SignedBinaryProxyExecution/InvokeRemoteFXvGPUDisablementCommand.ps1

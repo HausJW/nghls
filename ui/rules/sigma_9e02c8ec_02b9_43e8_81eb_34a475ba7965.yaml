@@ -1,0 +1,26 @@
+id: sigma_9e02c8ec_02b9_43e8_81eb_34a475ba7965
+familie: extern
+title: Network Connection Initiated To BTunnels Domains
+level: medium
+weight: 12
+mitre:
+- T1567
+- T1572
+type: match
+source: host
+query: (initiated:(true) AND dst_hostname:(*.btunnel.co.in))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9e02c8ec-02b9-43e8-81eb-34a475ba7965
+sigma_commit: 97a340d
+author: Kamran Saifullah
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects network connections to BTunnels domains initiated by a process on the system. Attackers can abuse that feature to establish a reverse shell or persistence on a machine.
+references:
+- https://defr0ggy.github.io/research/Utilizing-BTunnel-For-Data-Exfiltration/

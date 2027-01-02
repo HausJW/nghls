@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# BENUTZER-Unit. Kein `User=`/`Group=`, kein root.
+
+#
+# Begruendung: Die Installation laeuft als Benutzer in der docker-Gruppe.
+# Wer Container bauen darf, hat ohnehin root-gleichwertige Rechte — eine
+# System-Unit braechte sicherheitstechnisch nichts und kostete ein sudo.
+#
+# `__REPO__` wird von `einrichten.sh` durch den echten Pfad ersetzt.
+# Installieren mit:  ./werkzeuge/einrichten.sh
+[Unit]
+Description=NGHLS Auftragsabholer
+
+
+[Service]
+Type=oneshot
+WorkingDirectory=__REPO__
+EnvironmentFile=__REPO__/.env
+Environment=NGHLS_REPO=__REPO__
+# ueber `sg docker` starten. `sg` liest die Gruppendatenbank neu,
+
+# statt die beim Sitzungsstart geerbten Gruppen zu nehmen. Ohne das scheitert
+# `docker compose` im Dienst, wenn die Gruppe erst nach dem Login kam — und
+# `set -euo pipefail` bricht dann ohne sichtbaren Grund ab.
+ExecStart=/usr/bin/sg docker -c "/usr/bin/python3 __REPO__/host_auftrag_abholer.py --einmal"
+# Ein Update baut Container; das dauert.
+TimeoutStartSec=3000

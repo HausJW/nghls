@@ -1,0 +1,25 @@
+id: sigma_5b40a734_99b6_4b98_a1d0_1cea51a08ab2
+familie: extern
+title: Suspicious Interactive PowerShell as SYSTEM
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((target_filename:(C:\Windows\System32\config\systemprofile\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt) OR target_filename:(C:\Windows\System32\config\systemprofile\AppData\Local\Microsoft\Windows\PowerShell\StartupProfileData-Interactive)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5b40a734-99b6-4b98-a1d0-1cea51a08ab2
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of files that indicator an interactive use of PowerShell in the SYSTEM user context
+references:
+- https://jpcertcc.github.io/ToolAnalysisResultSheet/details/PowerSploit_Invoke-Mimikatz.htm

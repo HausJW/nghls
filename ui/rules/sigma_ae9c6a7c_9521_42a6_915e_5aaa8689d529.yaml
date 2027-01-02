@@ -1,0 +1,27 @@
+id: sigma_ae9c6a7c_9521_42a6_915e_5aaa8689d529
+familie: extern
+title: CobaltStrike Load by Rundll32
+level: high
+weight: 20
+mitre:
+- T1218.011
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE) OR (command_line:(*rundll32.exe*) OR command_line:(*rundll32 *)))) AND (command_line:(*.dll*) AND (command_line:(* StartW) OR command_line:(* StartW") OR command_line:(*,StartW) OR command_line:(*,StartW"))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ae9c6a7c-9521-42a6-915e-5aaa8689d529
+sigma_commit: 97a340d
+author: Wojciech Lesicki
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Rundll32 can be use by Cobalt Strike with StartW function to load DLLs from the command line.
+references:
+- https://www.cobaltstrike.com/help-windows-executable
+- https://redcanary.com/threat-detection-report/
+- https://thedfirreport.com/2020/10/18/ryuk-in-5-hours/

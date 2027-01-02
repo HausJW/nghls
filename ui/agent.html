@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.settings.agents') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/affe.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/logo-32.png">
+<link rel="apple-touch-icon" href="/static/logo-256.png">
+<style>
+/* : Agenten in derselben Gestaltung wie Quellen, System und Allgemein. */
+
+.ag-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.ag-chips .chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);
+  border:1px solid var(--border);border-radius:99px;padding:6px 12px;
+  font-size:12.5px;color:var(--muted)}
+.ag-chips .chip i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.ag-chips .chip.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--border))}
+.ag-chips .chip.warn i{background:var(--warn)}
+.ag-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:10px;margin-top:8px}
+.ag-k{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 13px;display:flex;flex-direction:column;gap:2px}
+.ag-kopf{display:flex;align-items:center;gap:8px}
+.ag-kopf b{font-size:13.5px;overflow-wrap:anywhere}
+.ag-badge{margin-left:auto;font-size:10.5px;font-weight:650;color:var(--warn);
+  border:1px solid color-mix(in srgb,var(--warn) 45%,var(--border));
+  border-radius:99px;padding:1px 7px;white-space:nowrap}
+.ag-sub{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.ag-zeile{display:flex;justify-content:space-between;gap:10px;font-size:12px;
+  padding:3px 0;border-top:1px solid var(--border)}
+.ag-zeile span:first-child{color:var(--muted)}
+.ag-zeile span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ag-tat{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+{% include "_settings_tabs.html" %}
+
+<div class="seitenkopf">
+  <div class="seitenkopf-text">
+    <h1>{{ t('agent.title') }}</h1>
+    <p class="hint">{{ t('agent.subtitle') }}</p>
+  </div>
+  <button type="button" class="btn-primary" data-drawer>{{ t('agent.install_button') }}</button>
+</div>
+
+<div class="ag-chips">
+  <span class="chip ok"><i></i>{{ uebersicht.mit }} Hosts mit Agent{% if uebersicht.mit_inventar < uebersicht.mit %} · {{ uebersicht.mit_inventar }} mit Inventar{% endif %}</span>
+  {% if uebersicht.ohne %}<span class="chip"><i style="background:var(--muted)"></i>{{ uebersicht.ohne }} von {{ uebersicht.gesamt }} ohne Agent</span>{% endif %}
+  <span class="chip {{ 'ok' if aufnahme.vorhanden else 'warn' }}"><i></i>Erfassung {{ 'aktiv' if aufnahme.vorhanden else 'aus' }}</span>
+</div>
+
+{% if freigegeben %}
+<div class="ok-box">{{ t('agent.release_ok', wert=freigegeben) }}</div>
+{% endif %}
+{% if rotiert %}
+<div class="ok-box">{{ t('agent.rotated') }}</div>
+{% endif %}
+{% if test == 1 %}
+<div class="ok-box">{{ t('agent.test_ok') }}</div>
+{% endif %}
+{% if test == 0 %}
+<div class="warn-box">{{ t('agent.test_fail') }}</div>
+{% endif %}
+{% if auftrag %}
+<div class="ok-box">{{ t('agent.order_set') }}</div>
+{% endif %}
+{% if fehler %}
+<div class="warn-box"><strong>{{ t('agent.not_run') }}</strong> {{ fehler }}</div>
+{% endif %}
+
+<section class="card">
+  <h2>{{ t('agent.setup_heading') }}</h2>
+  <p class="hint">{{ t('agent.setup_hint') }}</p>
+  <p class="wan-line">
+    {% if aufnahme.vorhanden %}
+      <span class="dot {{ 'warn' if aufnahme.zukunft else 'ok' }}">●</span>
+      <strong>{{ t('agent.recording_running') }}</strong>
+      <span class="muted">- {{ aufnahme.text|system_en }}</span>
+    {% else %}
+      <span class="dot muted">●</span>
+      <strong>{{ t('agent.recording') }}</strong>
+      <span class="muted">- {{ t('agent.not_built') }}</span>
+    {% endif %}
+  </p>
+  {% if not aufnahme.vorhanden %}
+  <p class="empty">{{ aufnahme.hinweis|system_en }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('agent.assets_heading') }}</h2>
+  <p class="hint">{{ t('agent.assets_hint') }}</p>
+  <p class="small">
+    <strong>{{ t('agent.with_agent', n=uebersicht.mit) }}</strong>
+    {% if uebersicht.mit_inventar < uebersicht.mit %}
+    <span class="muted">· {{ t('agent.with_inventory', n=uebersicht.mit_inventar) }}</span>
+    {% endif %}
+    {% if uebersicht.mit_asset != uebersicht.mit %}
+    <span class="muted">· {{ t('agent.known_asset', n=uebersicht.mit_asset) }}</span>
+    {% endif %}
+    <span class="muted">· {{ t('agent.without', n=uebersicht.ohne, total=uebersicht.gesamt) }}</span>
+  </p>
+  {% if uebersicht.zeilen %}
+  <div class="ag-gitter">
+    {% for z in uebersicht.zeilen %}
+    <div class="ag-k">
+      <div class="ag-kopf">
+        <b>{% if z.hostname %}{{ z.hostname }}
+           {% elif z.asset %}<a href="/assets/{{ z.asset }}" style="color:inherit">{{ z.asset }}</a>
+           {% else %}<span class="muted">-</span>{% endif %}</b>
+        {% if z.verwaist %}<span class="ag-badge" title="{{ t('agent.orphan_tip') }}">{{ t('agent.orphan') }}</span>{% endif %}
+      </div>
+      <div class="ag-sub">
+        {% if z.asset and z.hostname %}<a href="/assets/{{ z.asset }}" style="color:inherit">{{ z.asset }}</a>{% endif %}
+        {% if z.asset and z.hostname and z.os %} · {% endif %}{{ z.os if z.hostname else '' }}
+      </div>
+      <div class="ag-zeile"><span>Ereignisse 24 h</span><span>{{ z.events_24h }}</span></div>
+      <div class="ag-zeile"><span>Letzter Kontakt</span><span>{{ z.kontakt|system_en }}{% if z.kontakt_hinweis %} · {{ z.kontakt_hinweis }}{% endif %}</span></div>
+      <div class="ag-zeile"><span>Version</span><span>{{ (z.agent_version|system_en) or '-' }}</span></div>
+      {% if z.inventar_grund == 'auftrag' %}<div class="ag-zeile"><span>Inventar</span><span>{{ t('agent.on_request') }}</span></div>{% endif %}
+      <div class="ag-tat">
+        {# GEMESSEN - ein Agent ohne Inventar hatte keinen Knopf:
+
+           die Bedingung verlangte Inventar oder ein Geraetetoken. Genau
+           der Rechner, der sein Inventar noch nie geschickt hat, liess
+           sich also nicht dazu auffordern. Jetzt genuegt, dass er sich
+           mit Fassung meldet. #}
+        {% if z.asset and (z.hat_inventar or geraetetoken.get(z.asset) or (z.agent_version and z.agent_version != '-')) %}
+          {% if z.auftrag and z.auftrag.offen %}
+            <span class="muted small">{{ z.auftrag.text }}</span>
+          {% else %}
+            <form method="post" action="/agent/auftrag">
+              <input type="hidden" name="asset_id" value="{{ z.asset }}">
+              <button type="submit" class="btn-sm">{{ t('agent.search_now') if z.hat_inventar else t('agent.inventory_now') }}</button>
+            </form>
+          {% endif %}
+        {% elif z.agent_version and z.agent_version != '-' %}
+          <span class="muted small">{{ t('agent.reports_no_inventory') }}</span>
+        {% else %}
+          <span class="muted small">{{ t('agent.no_agent_button') }}</span>
+        {% endif %}
+        {% if z.entfernen %}<a class="btn-sm" href="/assets/{{ z.entfernen|urlencode }}/entfernen?von=agent">{{ t('agent.remove') }}</a>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{{ t('agent.no_agent') }}</p>
+  {% endif %}
+</section>
+
+
+
+<section class="card">
+  <h2>{{ t('agent.version_heading_os') }}</h2>
+  {% if versionen.grund %}
+  <p class="empty">{{ versionen.grund|system_en }}</p>
+  {% else %}
+  <p class="small muted">{{ t('agent.version_poll') }}</p>
+  <div class="tab-scroll">
+  <table class="assets">
+    <thead><tr><th>{{ t('agent.col.os') }}</th><th>{{ t('agent.col.package') }}</th><th>{{ t('agent.col.released') }}</th>
+      <th>{{ t('agent.col.running') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for v in versionen.rows %}
+      <tr>
+        <td><strong>{{ v.label }}</strong></td>
+        <td>{{ v.paket or '-' }}{% if v.neu %} <span class="ag-badge">{{ t('agent.new_package') }}</span>{% endif %}</td>
+        <td>{{ v.freigegeben or t('agent.none') }}</td>
+        <td class="small muted">{{ v.laufend_text or '-' }}</td>
+        <td>
+          {% if v.gebaut %}
+          <form method="post" action="/agent/version" class="src-add">
+            <input type="hidden" name="os" value="{{ v.key }}">
+            <input type="hidden" name="version" value="{{ v.paket or '' }}">
+            <button type="submit" class="btn-sm">{% if v.neu %}{{ v.paket }} {{ t('agent.release') }}{% else %}{{ t('agent.release') }}{% endif %}</button>
+          </form>
+          {% else %}
+          <span class="muted small">{{ t('agent.not_built_version') }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="small muted">{{ t('agent.version_only') }}</p>
+  {% endif %}
+</section>
+
+
+</main>
+
+{# ein Grund oeffnet die Schublade wie ein Code. Vorher schloss
+
+   sie sich, und die Seite sah aus wie vorher - "nichts passiert". #}
+<div class="drawer-schleier{{ ' offen' if einmal_code or einmal_code_grund or rotiert or schublade else '' }}" id="install-schleier"></div>
+<aside class="drawer{{ ' offen' if einmal_code or einmal_code_grund or rotiert or schublade else '' }}" id="install-drawer"
+       aria-hidden="{{ 'false' if einmal_code or einmal_code_grund or rotiert or schublade else 'true' }}" aria-labelledby="install-titel">
+  {# den Grund im Klartext, statt den Knopf unveraendert zu lassen. #}
+
+  {% if einmal_code_grund %}
+  <p class="hinweis hinweis-rot" role="alert">
+    Einmal-Code nicht ausgestellt: {{ einmal_code_grund }}
+  </p>
+  {% endif %}
+
+  <div class="drawer-kopf">
+    <h2 id="install-titel">{{ t('agent.install_heading') }}</h2>
+    <button type="button" class="drawer-zu" data-drawer-zu
+            aria-label="{{ t('agent.install_close') }}">×</button>
+  </div>
+  <div class="drawer-inhalt">
+    {% include "_agent_install.html" %}
+  </div>
+</aside>
+
+<script>
+(function () {
+  var d = document.getElementById('install-drawer');
+  var s = document.getElementById('install-schleier');
+  if (!d || !s) { return; }
+  function auf() {
+    d.classList.add('offen'); s.classList.add('offen');
+    d.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function zu() {
+    d.classList.remove('offen'); s.classList.remove('offen');
+    d.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('[data-drawer]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); auf(); });
+  });
+  document.querySelectorAll('[data-drawer-zu]').forEach(function (b) {
+    b.addEventListener('click', zu);
+  });
+  s.addEventListener('click', zu);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { zu(); }
+  });
+  if (d.classList.contains('offen')) { document.body.style.overflow = 'hidden'; }
+})();
+</script>
+
+<script>
+document.querySelectorAll('.tabs .tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.tabs .tab').forEach(function (x) {
+      x.classList.remove('active');
+      x.setAttribute('aria-selected', 'false');
+    });
+    b.classList.add('active');
+    b.setAttribute('aria-selected', 'true');
+    document.querySelectorAll('.pane').forEach(function (p) {
+      p.classList.add('hidden');
+    });
+    var pane = document.getElementById('pane-' + b.dataset.os);
+    if (pane) pane.classList.remove('hidden');
+  });
+});
+
+function tokenZeigen() {
+  var z = document.getElementById('token-wert');
+  z.textContent = '…';
+  fetch('/agent/token').then(function (r) { return r.json(); }).then(function (d) {
+    z.textContent = d.ok ? d.token : (d.grund || {{ t('agent.unavailable')|tojson }});
+  }).catch(function () {
+    z.textContent = {{ t('agent.unavailable')|tojson }};
+  });
+}
+</script>
+{% include "_footer.html" %}
+</body>
+</html>

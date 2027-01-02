@@ -1,0 +1,27 @@
+id: sigma_c3dbbc9f_ef1d_470a_a90a_d343448d5875
+familie: extern
+title: Suspicious Non-Browser Network Communication With Telegram API
+level: medium
+weight: 12
+mitre:
+- T1102
+- T1105
+- T1567
+type: match
+source: host
+query: (dst_hostname:(*api.telegram.org*)) AND NOT ((process:(*\brave.exe)) OR ((process:(C:\Program Files\Google\Chrome\Application\chrome.exe) OR process:(C:\Program Files (x86)\Google\Chrome\Application\chrome.exe))) OR ((process:(C:\Program Files\Mozilla Firefox\firefox.exe) OR process:(C:\Program Files (x86)\Mozilla Firefox\firefox.exe))) OR ((process:(C:\Program Files (x86)\Internet Explorer\iexplore.exe) OR process:(C:\Program Files\Internet Explorer\iexplore.exe))) OR (process:(*\maxthon.exe)) OR ((process:(C:\Program Files (x86)\Microsoft\EdgeWebView\Application\*) OR process:(*\WindowsApps\MicrosoftEdge.exe) OR (process:(C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe) OR process:(C:\Program Files\Microsoft\Edge\Application\msedge.exe)))) OR ((process:(C:\Program Files (x86)\Microsoft\EdgeCore\*) OR process:(C:\Program Files\Microsoft\EdgeCore\*)) AND (process:(*\msedge.exe) OR process:(*\msedgewebview2.exe))) OR (process:(*\opera.exe)) OR (process:(*\safari.exe)) OR (process:(*\seamonkey.exe)) OR (process:(*\vivaldi.exe)) OR (process:(*\whale.exe)))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c3dbbc9f-ef1d-470a-a90a-d343448d5875
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an a non-browser process interacting with the Telegram API which could indicate use of a covert C2
+references:
+- https://www.ncsc.gov.uk/files/NCSC-MAR-Small-Sieve.pdf

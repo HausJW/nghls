@@ -1,0 +1,25 @@
+id: sigma_1cc50f3f_1fc8_4acf_b2e9_6f172e1fdebd
+familie: extern
+title: Suspicious Rundll32 Invoking Inline VBScript
+level: high
+weight: 20
+mitre:
+- T1055
+type: match
+source: host
+query: ((command_line:(*rundll32.exe*) AND command_line:(*Execute*) AND command_line:(*RegRead*) AND command_line:(*window.close*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1cc50f3f-1fc8-4acf-b2e9-6f172e1fdebd
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious process related to rundll32 based on command line that invokes inline VBScript as seen being used by UNC2452
+references:
+- https://www.microsoft.com/security/blog/2021/03/04/goldmax-goldfinder-sibot-analyzing-nobelium-malware/

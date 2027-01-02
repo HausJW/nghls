@@ -1,0 +1,27 @@
+id: sigma_646bc99f_6682_4b47_a73a_17b1b64c9d34
+familie: extern
+title: Execute Files with Msdeploy.exe
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((command_line:(*verb:sync*) AND command_line:(*-source:RunCommand*) AND command_line:(*-dest:runCommand*)) AND process:(*\msdeploy.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 646bc99f-6682-4b47-a73a-17b1b64c9d34
+sigma_commit: 97a340d
+author: Beyu Denis, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file execution using the msdeploy.exe lolbin
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Msdeploy/
+- https://twitter.com/pabraeken/status/995837734379032576
+- https://twitter.com/pabraeken/status/999090532839313408

@@ -1,0 +1,29 @@
+id: sigma_a015e032_146d_4717_8944_7a1884122111
+familie: extern
+title: Linux HackTool Execution
+level: high
+weight: 20
+mitre:
+- T1587
+type: match
+source: host
+query: (((process:(*/crackmapexec) OR process:(*/havoc) OR process:(*/merlin-agent) OR process:(*/merlinServer-Linux-x64) OR process:(*/msfconsole) OR process:(*/msfvenom) OR process:(*/ps-empire server) OR process:(*/ps-empire) OR process:(*/sliver-client) OR process:(*/sliver-server) OR process:(*/Villain.py))) OR ((process:(*/cobaltstrike*) OR process:(*/teamserver*))) OR ((process:(*/autorecon) OR process:(*/httpx) OR process:(*/legion) OR process:(*/naabu) OR process:(*/netdiscover) OR process:(*/nuclei) OR process:(*/recon-ng))) OR (process:(*/sniper*)) OR ((process:(*/dirb) OR process:(*/dirbuster) OR process:(*/eyewitness) OR process:(*/feroxbuster) OR process:(*/ffuf) OR process:(*/gobuster) OR process:(*/wfuzz) OR process:(*/whatweb))) OR ((process:(*/joomscan) OR process:(*/nikto) OR process:(*/wpscan))) OR ((process:(*/aircrack-ng) OR process:(*/bloodhound-python) OR process:(*/bpfdos) OR process:(*/ebpfki) OR process:(*/evil-winrm) OR process:(*/hashcat) OR process:(*/hoaxshell.py) OR process:(*/hydra) OR process:(*/john) OR process:(*/ncrack) OR process:(*/nxc-ubuntu-latest) OR process:(*/pidhide) OR process:(*/pspy32) OR process:(*/pspy32s) OR process:(*/pspy64) OR process:(*/pspy64s) OR process:(*/setoolkit) OR process:(*/sqlmap) OR process:(*/writeblocker))) OR (process:(*/linpeas*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a015e032-146d-4717-8944-7a1884122111
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Georg Lauenstein (sure[secure])
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects known hacktool execution based on image name.
+references:
+- https://github.com/Gui774ume/ebpfkit
+- https://github.com/pathtofile/bad-bpf
+- https://github.com/carlospolop/PEASS-ng
+- https://github.com/t3l3machus/hoaxshell
+- https://github.com/t3l3machus/Villain

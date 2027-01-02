@@ -1,0 +1,29 @@
+id: sigma_85f520e7_6f5e_43ca_874c_222e5bf9c0de
+familie: extern
+title: Devcon Execution Disabling VMware VMCI Device
+level: high
+weight: 20
+mitre:
+- T1543.003
+- T1685
+type: match
+source: host
+query: (((process:(*\devcon.exe) OR file_name_original:(DevCon.exe))) AND (command_line:(* disable *)) AND ((command_line:(*15AD&DEV_0740*) OR command_line:(*VMWVMCIHOSTDEV*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 85f520e7-6f5e-43ca-874c-222e5bf9c0de
+sigma_commit: 97a340d
+author: Matt Anderson, Dray Agha, Anna Pham (Huntress)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of devcon.exe with commands that disable the VMware Virtual Machine Communication Interface (VMCI) device. This can be legitimate during VMware Tools troubleshooting or driver conflicts, but may also indicate malware attempting to hijack communication with the hardware via the VMCI device. This has been used to facilitate VMware ESXi vulnerability exploits to escape VMs and execu
+references:
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/devcon
+- https://communities.vmware.com/t5/VMware-Workstation-Pro/VMCI-driver-issues/td-p/2866060
+- https://github.com/search?q=devcon+disable+VMWVMCIHOSTDEV
+- https://huntress.com/blog/esxi-vm-escape-exploit

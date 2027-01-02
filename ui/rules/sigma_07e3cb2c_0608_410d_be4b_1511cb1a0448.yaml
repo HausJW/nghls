@@ -1,0 +1,25 @@
+id: sigma_07e3cb2c_0608_410d_be4b_1511cb1a0448
+familie: extern
+title: Tamper Windows Defender Remove-MpPreference
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((command_line:(*Remove-MpPreference*)) AND ((command_line:(*-ControlledFolderAccessProtectedFolders *) OR command_line:(*-AttackSurfaceReductionRules_Ids *) OR command_line:(*-AttackSurfaceReductionRules_Actions *) OR command_line:(*-CheckForSignaturesBeforeRunningScan *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 07e3cb2c-0608-410d-be4b-1511cb1a0448
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to remove Windows Defender configurations using the 'MpPreference' cmdlet
+references:
+- https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/windows-10-controlled-folder-access-event-search/ba-p/2326088

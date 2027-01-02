@@ -1,0 +1,25 @@
+id: sigma_0e0255bf_2548_47b8_9582_c0955c9283f5
+familie: extern
+title: Suspicious Reg Add BitLocker
+level: high
+weight: 20
+mitre:
+- T1486
+type: match
+source: host
+query: ((command_line:(*REG*) AND command_line:(*ADD*) AND command_line:(*\SOFTWARE\Policies\Microsoft\FVE*) AND command_line:(*/v*) AND command_line:(*/f*)) AND (command_line:(*EnableBDEWithNoTPM*) OR command_line:(*UseAdvancedStartup*) OR command_line:(*UseTPM*) OR command_line:(*UseTPMKey*) OR command_line:(*UseTPMKeyPIN*) OR command_line:(*RecoveryKeyMessageSource*) OR command_line:(*UseTPMPIN*) OR command_line:(*RecoveryKeyMessage*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0e0255bf-2548-47b8-9582-c0955c9283f5
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious addition to BitLocker related registry keys via the reg.exe utility
+references:
+- https://thedfirreport.com/2021/11/15/exchange-exploit-leads-to-domain-wide-ransomware/

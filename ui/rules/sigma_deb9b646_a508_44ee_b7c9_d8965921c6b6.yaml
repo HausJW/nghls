@@ -1,0 +1,25 @@
+id: sigma_deb9b646_a508_44ee_b7c9_d8965921c6b6
+familie: extern
+title: Powershell Token Obfuscation - Process Creation
+level: high
+weight: 20
+mitre:
+- T1027.009
+type: match
+source: host
+query: ((command_line:/\w+`(?:\w+|-|.)`[\w+|\s]/ OR command_line:/"(?:\{\d\})+"\s*-f/ OR command_line:/(?i)\$\{`?e`?n`?v`?:`?p`?a`?t`?h`?\}/)) AND NOT ((command_line:(*${env:path}*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: deb9b646-a508-44ee-b7c9-d8965921c6b6
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects TOKEN OBFUSCATION technique from Invoke-Obfuscation
+references:
+- https://github.com/danielbohannon/Invoke-Obfuscation

@@ -1,0 +1,24 @@
+id: ssh_bruteforce
+familie: agent
+title: Viele SSH-Fehlversuche
+level: medium
+weight: 15
+type: threshold
+mitre: [T1110]
+source: host
+window: 10m
+count_min: 5
+group_by: [from_ip]
+indicator: "auth:{from_ip}"
+# Absender aus der Meldung ziehen („… from 192.0.2.122 port …"), nicht den Host.
+from_message_regex: from (\d{1,3}(?:\.\d{1,3}){3})
+suppress:
+  key: "auth:{from_ip}"
+  minutes: 60
+when:
+  source: auth
+  actions: [invalid_user, ssh_login]
+  message_contains: [Failed, Invalid]
+# Derselbe Sperrschlüssel wie auth_fehlschlaege: meldet die eine, schweigt die
+# andere 60 Minuten - sonst steht dasselbe Ereignis zweimal auf der Lage.
+text: "{n} SSH-Fehlversuche von {from_ip} in {window}"

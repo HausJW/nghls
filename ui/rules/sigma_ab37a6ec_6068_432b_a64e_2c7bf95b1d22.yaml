@@ -1,0 +1,26 @@
+id: sigma_ab37a6ec_6068_432b_a64e_2c7bf95b1d22
+familie: extern
+title: Scripting/CommandLine Process Spawned Regsvr32
+level: medium
+weight: 12
+mitre:
+- T1218.010
+type: match
+source: host
+query: ((parent_process:(*\cmd.exe) OR parent_process:(*\cscript.exe) OR parent_process:(*\mshta.exe) OR parent_process:(*\powershell_ise.exe) OR parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe) OR parent_process:(*\wscript.exe)) AND process:(*\regsvr32.exe)) AND NOT ((parent_process:(C:\Windows\System32\cmd.exe) AND command_line:(* /s C:\Windows\System32\RpcProxy\RpcProxy.dll)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ab37a6ec-6068-432b-a64e-2c7bf95b1d22
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects various command line and scripting engines/processes such as "PowerShell", "Wscript", "Cmd", etc. spawning a "regsvr32" instance.
+references:
+- https://web.archive.org/web/20171001085340/https://subt0x10.blogspot.com/2017/04/bypass-application-whitelisting-script.html
+- https://app.any.run/tasks/34221348-072d-4b70-93f3-aa71f6ebecad/

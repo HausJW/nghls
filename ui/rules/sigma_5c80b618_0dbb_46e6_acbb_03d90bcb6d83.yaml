@@ -1,0 +1,29 @@
+id: sigma_5c80b618_0dbb_46e6_acbb_03d90bcb6d83
+familie: extern
+title: Network Connection Initiated To AzureWebsites.NET By Non-Browser Process
+level: medium
+weight: 12
+mitre:
+- T1102
+- T1102.001
+type: match
+source: host
+query: (initiated:(true) AND dst_hostname:(*azurewebsites.net)) AND NOT (((process:(C:\Program Files\Google\Chrome\Application\chrome.exe) OR process:(C:\Program Files (x86)\Google\Chrome\Application\chrome.exe))) OR (process:(C:\Users\*) AND process:(*\AppData\Local\Google\Chrome\Application\chrome.exe)) OR ((process:(C:\Program Files\Mozilla Firefox\firefox.exe) OR process:(C:\Program Files (x86)\Mozilla Firefox\firefox.exe))) OR (process:(C:\Users\*) AND process:(*\AppData\Local\Mozilla Firefox\firefox.exe)) OR ((process:(C:\Program Files (x86)\Internet Explorer\iexplore.exe) OR process:(C:\Program Files\Internet Explorer\iexplore.exe))) OR ((process:(C:\Program Files (x86)\Microsoft\EdgeWebView\Application\*) OR process:(*\WindowsApps\MicrosoftEdge.exe) OR (process:(C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe) OR process:(C:\Program Files\Microsoft\Edge\Application\msedge.exe)))) OR ((process:(C:\Program Files (x86)\Microsoft\EdgeCore\*) OR process:(C:\Program Files\Microsoft\EdgeCore\*)) AND (process:(*\msedge.exe) OR process:(*\msedgewebview2.exe))) OR ((process:(*C:\Program Files (x86)\Safari\*) OR process:(*C:\Program Files\Safari\*)) AND process:(*\safari.exe)) OR ((process:(*C:\Program Files\Windows Defender Advanced Threat Protection\*) OR process:(*C:\Program Files\Windows Defender\*) OR process:(*C:\ProgramData\Microsoft\Windows Defender\Platform\*)) AND (process:(*\MsMpEng.exe) OR process:(*\MsSense.exe))) OR ((process:(*C:\Program Files (x86)\PRTG Network Monitor\PRTG Probe.exe) OR process:(*C:\Program Files\PRTG Network Monitor\PRTG Probe.exe))) OR (process:(C:\Program Files\BraveSoftware\*) AND process:(*\brave.exe)) OR (process:(*\AppData\Local\Maxthon\*) AND process:(*\maxthon.exe)) OR (process:(*\AppData\Local\Programs\Opera\*) AND process:(*\opera.exe)) OR ((process:(C:\Program Files\SeaMonkey\*) OR process:(C:\Program Files (x86)\SeaMonkey\*)) AND process:(*\seamonkey.exe)) OR (process:(*\AppData\Local\Vivaldi\*) AND process:(*\vivaldi.exe)) OR ((process:(C:\Program Files\Naver\Naver Whale\*) OR process:(C:\Program Files (x86)\Naver\Naver Whale\*)) AND process:(*\whale.exe)) OR ((process:(C:\Program Files\Waterfox\*) OR process:(C:\Program Files (x86)\Waterfox\*)) AND process:(*\Waterfox.exe)) OR ((process:(C:\Program Files\SlimBrowser\*) OR process:(C:\Program Files (x86)\SlimBrowser\*)) AND process:(*\slimbrowser.exe)) OR (process:(*\AppData\Local\Flock\*) AND process:(*\Flock.exe)) OR (process:(*\AppData\Local\Phoebe\*) AND process:(*\Phoebe.exe)) OR ((process:(C:\Program Files\Falkon\*) OR process:(C:\Program Files (x86)\Falkon\*)) AND process:(*\falkon.exe)) OR ((process:(C:\Program Files (x86)\QtWeb\*) OR process:(C:\Program Files\QtWeb\*)) AND process:(*\QtWeb.exe)) OR ((process:(C:\Program Files (x86)\Avant Browser\*) OR process:(C:\Program Files\Avant Browser\*)) AND process:(*\avant.exe)) OR (process:(*\AppData\Local\Discord\*) AND process:(*\Discord.exe)) OR (process:(None)) OR (process:()))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5c80b618-0dbb-46e6-acbb-03d90bcb6d83
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an initiated network connection by a non browser process on the system to "azurewebsites.net". The latter was often used by threat actors as a malware hosting and exfiltration site.
+references:
+- https://www.sentinelone.com/labs/wip26-espionage-threat-actors-abuse-cloud-infrastructure-in-targeted-telco-attacks/
+- https://symantec-enterprise-blogs.security.com/threat-intelligence/harvester-new-apt-attacks-asia
+- https://www.ptsecurity.com/ww-en/analytics/pt-esc-threat-intelligence/higaisa-or-winnti-apt-41-backdoors-old-and-new/
+- https://intezer.com/blog/research/how-we-escaped-docker-in-azure-functions/

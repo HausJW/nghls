@@ -1,0 +1,30 @@
+id: sigma_530576ee_3b62_4bce_9a03_9aac6c61788a
+familie: extern
+title: Suspicious WSL Binary Masquerading
+level: high
+weight: 20
+mitre:
+- T1036.005
+- T1218
+type: match
+source: host
+query: (process:(*\wsl.exe)) AND NOT ((file_name_original:(wsl.exe)) OR (file_name_original:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 530576ee-3b62-4bce-9a03-9aac6c61788a
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of masqueraded wsl.exe binary. Attackers can rename a malicious payload to wsl.exe to masquerade as the legitimate Windows Subsystem for Linux binary, bypassing detection based on image name alone and abusing user trust in the WSL process name.
+references:
+- https://web.archive.org/web/20260718025639/https://cardinalops.com/blog/bash-and-switch-hijacking-via-windows-subsystem-for-linux/
+- https://blog.qualys.com/vulnerabilities-threat-research/2022/04/20/implications-of-windows-subsystem-for-linux-for-adversaries-defenders-part-2
+- https://www.bleepingcomputer.com/news/security/new-malware-uses-windows-subsystem-for-linux-for-stealthy-attacks/
+- https://thehackernews.com/2021/09/new-malware-targets-windows-subsystem.html
+- https://learn.microsoft.com/en-us/windows/wsl/

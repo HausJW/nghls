@@ -1,0 +1,25 @@
+id: sigma_4aafb0fa_bff5_4b9d_b99e_8093e659c65f
+familie: extern
+title: Writing Local Admin Share
+level: medium
+weight: 12
+mitre:
+- T1546.002
+type: match
+source: host
+query: ((target_filename:(*\\\\127.0.0*) AND target_filename:(*\ADMIN$\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4aafb0fa-bff5-4b9d-b99e-8093e659c65f
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Aversaries may use to interact with a remote network share using Server Message Block (SMB). This technique is used by post-exploitation frameworks.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1021.002/T1021.002.md#atomic-test-4---execute-command-writing-output-to-local-admin-share

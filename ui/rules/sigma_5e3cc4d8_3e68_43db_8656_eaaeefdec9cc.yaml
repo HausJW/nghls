@@ -1,0 +1,25 @@
+id: sigma_5e3cc4d8_3e68_43db_8656_eaaeefdec9cc
+familie: extern
+title: Suspicious Invoke-WebRequest Execution
+level: high
+weight: 20
+mitre:
+- T1105
+type: match
+source: host
+query: ((((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(powershell_ise.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*curl *) OR command_line:(*Invoke-WebRequest*) OR command_line:(*iwr *) OR command_line:(*wget *))) AND ((command_line:(* -ur*) OR command_line:(* -o*))) AND ((command_line:(*\AppData\*) OR command_line:(*\Desktop\*) OR command_line:(*\Temp\*) OR command_line:(*\Users\Public\*) OR command_line:(*%AppData%*) OR command_line:(*%Public%*) OR command_line:(*%Temp%*) OR command_line:(*%tmp%*) OR command_line:(*:\Windows\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5e3cc4d8-3e68-43db-8656-eaaeefdec9cc
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious call to Invoke-WebRequest cmdlet where the and output is located in a suspicious location
+references:
+- https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/

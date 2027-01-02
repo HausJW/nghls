@@ -1,0 +1,28 @@
+id: sigma_4358e5a5_7542_4dcb_b9f3_87667371839b
+familie: extern
+title: ISO or Image Mount Indicator in Recent Files
+level: medium
+weight: 12
+mitre:
+- T1566.001
+type: match
+source: host
+query: ((target_filename:(*.iso.lnk) OR target_filename:(*.img.lnk) OR target_filename:(*.vhd.lnk) OR target_filename:(*.vhdx.lnk)) AND target_filename:(*\Microsoft\Windows\Recent\*))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4358e5a5-7542-4dcb-b9f3-87667371839b
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of recent element file that points to an .ISO, .IMG, .VHD or .VHDX file as often used in phishing attacks. This can be a false positive on server systems but on workstations users should rarely mount .iso or .img files.
+references:
+- https://www.microsoft.com/security/blog/2021/05/27/new-sophisticated-email-based-attack-from-nobelium/
+- https://www.trendmicro.com/vinfo/us/security/news/cybercrime-and-digital-threats/malicious-spam-campaign-uses-iso-image-files-to-deliver-lokibot-and-nanocore
+- https://blog.emsisoft.com/en/32373/beware-new-wave-of-malware-spreads-via-iso-file-email-attachments/
+- https://insights.sei.cmu.edu/blog/the-dangers-of-vhd-and-vhdx-files/

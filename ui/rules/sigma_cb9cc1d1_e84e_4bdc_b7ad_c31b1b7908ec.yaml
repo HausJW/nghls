@@ -1,0 +1,23 @@
+id: sigma_cb9cc1d1_e84e_4bdc_b7ad_c31b1b7908ec
+familie: extern
+title: Insecure Transfer Via Curl.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND ((command_line:/\s-k\s/ OR command_line:(*--insecure*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cb9cc1d1-e84e-4bdc-b7ad-c31b1b7908ec
+sigma_commit: 97a340d
+author: X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "curl.exe" with the "--insecure" flag.
+references:
+- https://curl.se/docs/manpage.html

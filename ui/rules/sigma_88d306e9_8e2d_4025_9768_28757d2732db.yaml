@@ -1,0 +1,30 @@
+id: sigma_88d306e9_8e2d_4025_9768_28757d2732db
+familie: extern
+title: Suspicious WSL Binary Hijack via Proxy Execution
+level: high
+weight: 20
+mitre:
+- T1036.005
+- T1218
+type: match
+source: host
+query: (parent_process:(C:\Windows\System32\wsl.exe) AND process:(*\wsl.exe)) AND NOT (((process:(C:\Windows\System32\wsl.exe) OR process:(C:\Program Files\WSL\wsl.exe))) OR ((process:(C:\Windows\WinSxS\amd64_microsoft-windows-lxss-wsl_*) OR process:(C:\Windows\WinSxS\arm64_microsoft-windows-lxss-wsl_*) OR process:(C:\Program Files\WindowsApps\MicrosoftCorporationII.WindowsSubsystemForLinux*))) OR (process:(C:\Users\*) AND process:(*\AppData\Local\Microsoft\WindowsApps\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 88d306e9-8e2d-4025-9768-28757d2732db
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects C:\Windows\System32\wsl.exe spawning a child wsl.exe process from outside the legitimate WSL install locations. When WSL or bash is invoked, the System32 stub (wsl.exe) looks up the InstallLocation registry key and executes the wsl.exe found there. An attacker who modifies InstallLocation to a controlled path causes the stub to transparently proxy execution to a malicious payload, which th
+references:
+- https://web.archive.org/web/20260718025639/https://cardinalops.com/blog/bash-and-switch-hijacking-via-windows-subsystem-for-linux/
+- https://blog.qualys.com/vulnerabilities-threat-research/2022/04/20/implications-of-windows-subsystem-for-linux-for-adversaries-defenders-part-2
+- https://www.bleepingcomputer.com/news/security/new-malware-uses-windows-subsystem-for-linux-for-stealthy-attacks/
+- https://thehackernews.com/2021/09/new-malware-targets-windows-subsystem.html
+- https://learn.microsoft.com/en-us/windows/wsl/

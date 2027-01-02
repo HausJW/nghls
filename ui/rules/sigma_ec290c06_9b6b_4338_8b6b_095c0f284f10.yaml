@@ -1,0 +1,26 @@
+id: sigma_ec290c06_9b6b_4338_8b6b_095c0f284f10
+familie: extern
+title: Suspicious Execution of Shutdown to Log Out
+level: medium
+weight: 12
+mitre:
+- T1529
+type: match
+source: host
+query: (process:(*\shutdown.exe) AND command_line:(*/l*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ec290c06-9b6b-4338-8b6b-095c0f284f10
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the rare use of the command line tool shutdown to logoff a user
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/9e5b12c4912c07562aec7500447b11fa3e17e254/atomics/T1529/T1529.md
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown

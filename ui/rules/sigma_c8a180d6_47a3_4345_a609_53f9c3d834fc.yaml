@@ -1,0 +1,25 @@
+id: sigma_c8a180d6_47a3_4345_a609_53f9c3d834fc
+familie: extern
+title: Suspicious Reconnaissance Activity Using Get-LocalGroupMember Cmdlet
+level: medium
+weight: 12
+mitre:
+- T1087.001
+type: match
+source: host
+query: ((command_line:(*Get-LocalGroupMember *)) AND ((command_line:(*domain admins*) OR command_line:(* administrator*) OR command_line:(* administrateur*) OR command_line:(*enterprise admins*) OR command_line:(*Exchange Trusted Subsystem*) OR command_line:(*Remote Desktop Users*) OR command_line:(*Utilisateurs du Bureau à distance*) OR command_line:(*Usuarios de escritorio remoto*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c8a180d6-47a3-4345-a609-53f9c3d834fc
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious reconnaissance command line activity on Windows systems using the PowerShell Get-LocalGroupMember Cmdlet
+references:
+- https://www.absolomb.com/2018-01-26-Windows-Privilege-Escalation-Guide/

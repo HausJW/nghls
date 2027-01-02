@@ -1,0 +1,25 @@
+id: sigma_b98d0db6_511d_45de_ad02_e82a98729620
+familie: extern
+title: Remotely Hosted HTA File Executed Via Mshta.EXE
+level: high
+weight: 20
+mitre:
+- T1218.005
+type: match
+source: host
+query: (((process:(*\mshta.exe) OR file_name_original:(MSHTA.EXE))) AND ((command_line:(*http://*) OR command_line:(*https://*) OR command_line:(*ftp://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b98d0db6-511d-45de-ad02-e82a98729620
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "mshta" utility with an argument containing the "http" keyword, which could indicate that an attacker is executing a remotely hosted malicious hta file
+references:
+- https://www.trendmicro.com/en_us/research/22/e/avoslocker-ransomware-variant-abuses-driver-file-to-disable-anti-Virus-scans-log4shell.html

@@ -1,0 +1,26 @@
+id: sigma_2fdaf50b_9fd5_449f_ba69_f17248119af6
+familie: extern
+title: Network Connection Initiated via Finger.EXE
+level: high
+weight: 20
+mitre:
+- T1059.003
+- T1071.004
+type: match
+source: host
+query: (initiated:(true) AND process:(*\finger.exe))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2fdaf50b-9fd5-449f-ba69-f17248119af6
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects network connections via finger.exe, which can be abused by threat actors to retrieve remote commands for execution on Windows devices. In one ClickFix malware campaign, adversaries leveraged the finger protocol to fetch commands from a remote server. Since the finger utility is not commonly used in modern Windows environments, its presence already raises suspicion. Investigating such netwo
+references:
+- https://www.bleepingcomputer.com/news/security/decades-old-finger-protocol-abused-in-clickfix-malware-attacks/

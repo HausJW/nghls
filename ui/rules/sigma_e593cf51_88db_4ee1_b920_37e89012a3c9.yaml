@@ -1,0 +1,29 @@
+id: sigma_e593cf51_88db_4ee1_b920_37e89012a3c9
+familie: extern
+title: Potentially Suspicious Rundll32 Activity
+level: medium
+weight: 12
+mitre:
+- T1218.011
+type: match
+source: host
+query: (((command_line:(*javascript:*) AND command_line:(*.RegisterXLL*)) OR (command_line:(*url.dll*) AND command_line:(*OpenURL*)) OR (command_line:(*url.dll*) AND command_line:(*OpenURLA*)) OR (command_line:(*url.dll*) AND command_line:(*FileProtocolHandler*)) OR (command_line:(*zipfldr.dll*) AND command_line:(*RouteTheCall*)) OR (command_line:(*shell32.dll*) AND command_line:(*Control_RunDLL*)) OR (command_line:(*shell32.dll*) AND command_line:(*ShellExec_RunDLL*)) OR (command_line:(*mshtml.dll*) AND command_line:(*PrintHTML*)) OR (command_line:(*advpack.dll*) AND command_line:(*LaunchINFSection*)) OR (command_line:(*advpack.dll*) AND command_line:(*RegisterOCX*)) OR (command_line:(*ieadvpack.dll*) AND command_line:(*LaunchINFSection*)) OR (command_line:(*ieadvpack.dll*) AND command_line:(*RegisterOCX*)) OR (command_line:(*ieframe.dll*) AND command_line:(*OpenURL*)) OR (command_line:(*shdocvw.dll*) AND command_line:(*OpenURL*)) OR (command_line:(*syssetup.dll*) AND command_line:(*SetupInfObjectInstallAction*)) OR (command_line:(*setupapi.dll*) AND command_line:(*InstallHinfSection*)) OR (command_line:(*pcwutl.dll*) AND command_line:(*LaunchApplication*)) OR (command_line:(*dfshim.dll*) AND command_line:(*ShOpenVerbApplication*)) OR (command_line:(*dfshim.dll*) AND command_line:(*ShOpenVerbShortcut*)) OR (command_line:(*scrobj.dll*) AND command_line:(*GenerateTypeLib*) AND command_line:(*http*)) OR (command_line:(*shimgvw.dll*) AND command_line:(*ImageView_Fullscreen*) AND command_line:(*http*)) OR (command_line:(*comsvcs.dll*) AND command_line:(*MiniDump*)))) AND NOT ((command_line:(*shell32.dll,Control_RunDLL desk.cpl,screensaver,@screensaver*)) OR (parent_process:(C:\Windows\System32\control.exe) AND parent_command_line:(*.cpl*) AND (command_line:(*Shell32.dll*) AND command_line:(*Control_RunDLL*) AND command_line:(*.cpl*))) OR (parent_process:(C:\Windows\System32\control.exe) AND command_line:("C:\Windows\system32\rundll32.exe" Shell32.dll,Control_RunDLL "C:\Windows\System32\*) AND command_line:(*.cpl",)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e593cf51-88db-4ee1-b920-37e89012a3c9
+sigma_commit: 97a340d
+author: juju4, Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious execution of rundll32, with specific calls to some DLLs with known LOLBIN functionalities
+references:
+- http://www.hexacorn.com/blog/2017/05/01/running-programs-via-proxy-jumping-on-a-edr-bypass-trampoline/
+- https://twitter.com/Hexacorn/status/885258886428725250
+- https://gist.github.com/ryhanson/227229866af52e2d963cf941af135a52
+- https://twitter.com/nas_bench/status/1433344116071583746
+- https://twitter.com/eral4m/status/1479106975967240209

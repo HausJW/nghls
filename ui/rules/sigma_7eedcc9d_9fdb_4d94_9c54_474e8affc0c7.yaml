@@ -1,0 +1,26 @@
+id: sigma_7eedcc9d_9fdb_4d94_9c54_474e8affc0c7
+familie: extern
+title: Invoke-Obfuscation COMPRESS OBFUSCATION
+level: medium
+weight: 12
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*new-object*) AND command_line:(*text.encoding]::ascii*)) AND (command_line:(*system.io.compression.deflatestream*) OR command_line:(*system.io.streamreader*) OR command_line:(*readtoend(*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7eedcc9d-9fdb-4d94-9c54-474e8affc0c7
+sigma_commit: 97a340d
+author: Timur Zinniatullin, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated Powershell via COMPRESS OBFUSCATION
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

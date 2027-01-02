@@ -1,0 +1,26 @@
+id: sigma_baef1ec6_2ca9_47a3_97cc_4cf2bda10b77
+familie: extern
+title: Potential Credential Dumping Attempt Using New NetworkProvider - CLI
+level: high
+weight: 20
+mitre:
+- T1003
+type: match
+source: host
+query: ((command_line:(*\System\CurrentControlSet\Services\*) AND command_line:(*\NetworkProvider*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: baef1ec6-2ca9-47a3-97cc-4cf2bda10b77
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when an attacker tries to add a new network provider in order to dump clear text credentials, similar to how the NPPSpy tool does it
+references:
+- https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/network-provider-settings-removed-in-place-upgrade
+- https://github.com/gtworek/PSBits/tree/master/PasswordStealing/NPPSpy

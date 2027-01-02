@@ -1,0 +1,29 @@
+id: sigma_117d3d3a_755c_4a61_b23e_9171146d094c
+familie: extern
+title: Suspicious Outlook Macro Created
+level: high
+weight: 20
+mitre:
+- T1008
+- T1137
+- T1546
+type: match
+source: host
+query: (target_filename:(*\Microsoft\Outlook\VbaProject.OTM)) AND NOT (process:(*\outlook.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 117d3d3a-755c-4a61-b23e-9171146d094c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a macro file for Outlook.
+references:
+- https://www.mdsec.co.uk/2020/11/a-fresh-outlook-on-mail-based-persistence/
+- https://speakerdeck.com/heirhabarov/hunting-for-persistence-via-microsoft-exchange-server-or-outlook?slide=53
+- https://www.linkedin.com/pulse/outlook-backdoor-using-vba-samir-b-/

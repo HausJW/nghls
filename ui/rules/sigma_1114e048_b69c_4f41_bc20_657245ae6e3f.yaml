@@ -1,0 +1,26 @@
+id: sigma_1114e048_b69c_4f41_bc20_657245ae6e3f
+familie: extern
+title: User Discovery And Export Via Get-ADUser Cmdlet
+level: medium
+weight: 12
+mitre:
+- T1033
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*Get-ADUser *) AND command_line:( -Filter \*)) AND (command_line:(* > *) OR command_line:(* | Select *) OR command_line:(*Out-File*) OR command_line:(*Set-Content*) OR command_line:(*Add-Content*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1114e048-b69c-4f41-bc20-657245ae6e3f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the Get-ADUser cmdlet to collect user information and output it to a file
+references:
+- http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html
+- https://www.microsoft.com/en-us/security/blog/2022/10/18/defenders-beware-a-case-for-post-ransomware-investigations/

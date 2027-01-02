@@ -1,0 +1,26 @@
+id: sigma_7d4aaec2_08ed_4430_8b96_28420e030e04
+familie: extern
+title: Uncommon Sigverif.EXE Child Process
+level: medium
+weight: 12
+mitre:
+- T1216
+type: match
+source: host
+query: (parent_process:(*\sigverif.exe)) AND NOT (((process:(C:\Windows\System32\WerFault.exe) OR process:(C:\Windows\SysWOW64\WerFault.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7d4aaec2-08ed-4430-8b96-28420e030e04
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon child processes spawning from "sigverif.exe", which could indicate potential abuse of the latter as a living of the land binary in order to proxy execution.
+references:
+- https://www.hexacorn.com/blog/2018/04/27/i-shot-the-sigverif-exe-the-gui-based-lolbin/
+- https://twitter.com/0gtweet/status/1457676633809330184

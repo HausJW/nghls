@@ -1,0 +1,25 @@
+id: sigma_f548a603_c9f2_4c89_b511_b089f7e94549
+familie: extern
+title: Potential Persistence Via Microsoft Compatibility Appraiser
+level: medium
+weight: 12
+mitre:
+- T1053.005
+type: match
+source: host
+query: (((process:(*\schtasks.exe) OR file_name_original:(schtasks.exe))) AND ((command_line:(*run *) AND command_line:(*\Application Experience\Microsoft Compatibility Appraiser*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f548a603-c9f2-4c89-b511-b089f7e94549
+sigma_commit: 97a340d
+author: Sreeman
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects manual execution of the "Microsoft Compatibility Appraiser" task via schtasks. In order to trigger persistence stored in the "\AppCompatFlags\TelemetryController" registry key.
+references:
+- https://www.trustedsec.com/blog/abusing-windows-telemetry-for-persistence/

@@ -1,0 +1,28 @@
+id: sigma_9501f8e6_8e3d_48fc_a8a6_1089dd5d7ef4
+familie: extern
+title: Network Connection Initiated To DevTunnels Domain
+level: medium
+weight: 12
+mitre:
+- T1567.001
+- T1572
+type: match
+source: host
+query: (initiated:(true) AND dst_hostname:(*.devtunnels.ms))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9501f8e6-8e3d-48fc-a8a6-1089dd5d7ef4
+sigma_commit: 97a340d
+author: Kamran Saifullah
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects network connections to Devtunnels domains initiated by a process on a system. Attackers can abuse that feature to establish a reverse shell or persistence on a machine.
+references:
+- https://blueteamops.medium.com/detecting-dev-tunnels-16f0994dc3e2
+- https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
+- https://cydefops.com/devtunnels-unleashed

@@ -1,0 +1,25 @@
+id: sigma_69ca12af_119d_44ed_b50f_a47af0ebc364
+familie: extern
+title: LSASS Process Memory Dump Creation Via Taskmgr.EXE
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: ((process:(*:\Windows\system32\taskmgr.exe) OR process:(*:\Windows\SysWOW64\taskmgr.exe)) AND (target_filename:(*\AppData\Local\Temp\*) AND target_filename:(*\lsass*) AND target_filename:(*.DMP*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 69ca12af-119d-44ed-b50f-a47af0ebc364
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of an "lsass.dmp" file by the taskmgr process. This indicates a manual dumping of the LSASS.exe process memory using Windows Task Manager.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/987e3ca988ae3cff4b9f6e388c139c05bf44bbb8/atomics/T1003.001/T1003.001.md#L1

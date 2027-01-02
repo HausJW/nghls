@@ -1,0 +1,27 @@
+id: sigma_b447f7de_1e53_4cbf_bfb4_f1f6d0b04e4e
+familie: extern
+title: Suspicious Binaries and Scripts in Public Folder
+level: high
+weight: 20
+mitre:
+- T1204
+type: match
+source: host
+query: (target_filename:(*:\Users\Public\*) AND (target_filename:(*.bat) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.js) OR target_filename:(*.ps1) OR target_filename:(*.vbe) OR target_filename:(*.vbs)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b447f7de-1e53-4cbf-bfb4-f1f6d0b04e4e
+sigma_commit: 97a340d
+author: The DFIR Report
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file with a suspicious extension in the public folder, which could indicate potential malicious activity.
+references:
+- https://intel.thedfirreport.com/events/view/30032
+- https://intel.thedfirreport.com/eventReports/view/70
+- https://thedfirreport.com/2025/01/27/cobalt-strike-and-a-pair-of-socks-lead-to-lockbit-ransomware/

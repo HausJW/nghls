@@ -1,0 +1,27 @@
+id: sigma_8e95e73e_ba02_4a87_b4d7_0929b8053038
+familie: extern
+title: Suspicious ArcSOC.exe Child Process
+level: high
+weight: 20
+mitre:
+- T1059
+- T1203
+type: match
+source: host
+query: (parent_process:(*\ArcSOC.exe) AND (process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe))) AND NOT ((process:(*\cmd.exe) AND command_line:(cmd.exe /c "ver")))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8e95e73e-ba02-4a87-b4d7-0929b8053038
+sigma_commit: 97a340d
+author: Micah Babinski
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects script interpreters, command-line tools, and similar suspicious child processes of ArcSOC.exe. ArcSOC.exe is the process name which hosts ArcGIS Server REST services. If an attacker compromises an ArcGIS Server system and uploads a malicious Server Object Extension (SOE), they can send crafted requests to the corresponding service endpoint and remotely execute code from the ArcSOC.exe proc
+references:
+- https://reliaquest.com/blog/threat-spotlight-inside-flax-typhoons-arcgis-compromise/
+- https://enterprise.arcgis.com/en/server/12.0/administer/windows/inside-an-arcgis-server-site.htm

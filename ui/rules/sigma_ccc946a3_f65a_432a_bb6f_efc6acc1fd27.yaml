@@ -1,0 +1,28 @@
+id: sigma_ccc946a3_f65a_432a_bb6f_efc6acc1fd27
+familie: extern
+title: Registry Tampering Of Internal Tools Settings
+level: medium
+weight: 12
+mitre:
+- T1112
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND (command_line:(* add *)) AND ((command_line:(*SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer*) OR command_line:(*SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System*) OR command_line:(*SOFTWARE\Policies\Microsoft\Windows\Explorer*) OR command_line:(*SOFTWARE\Policies\Microsoft\Windows\System*))) AND ((command_line:(*ConsentPromptBehaviorAdmin*) OR command_line:(*DisableChangePassword*) OR command_line:(*DisableCMD*) OR command_line:(*DisableLockWorkstation*) OR command_line:(*DisableNotificationCenter*) OR command_line:(*DisableRegistryTools*) OR command_line:(*DisableTaskmgr*) OR command_line:(*HideSCAHealth*) OR command_line:(*HideSCANetwork*) OR command_line:(*HideSCAVolume*) OR command_line:(*InactivityTimeoutSecs*) OR command_line:(*NoClose*) OR command_line:(*NoControlPanel*) OR command_line:(*NoDesktop*) OR command_line:(*NoDispBackgroundPage*) OR command_line:(*NoDispCPL*) OR command_line:(*NoDrives*) OR command_line:(*NoFileMenu*) OR command_line:(*NoFind*) OR command_line:(*NoLogOff*) OR command_line:(*NoPropertiesMyDocuments*) OR command_line:(*NoRun*) OR command_line:(*NoSetTaskbar*) OR command_line:(*NoTrayContextMenu*) OR command_line:(*StartMenuLogOff*) OR command_line:(*shutdownwithoutlogon*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ccc946a3-f65a-432a-bb6f-efc6acc1fd27
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects registry modifications that tamper with internal Windows tools settings, commonly used by malware to disable security features or system tools
+references:
+- https://bazaar.abuse.ch/sample/7bde840c7e8c36dce4c3bac937bcf39f36a6f118001b406bfbbc25451ce44fb4/
+- https://blogs.vmware.com/security/2022/11/batloader-the-evasive-downloader-malware.html
+- https://www.mandiant.com/resources/unc2165-shifts-to-evade-sanctions
+- https://www.sentinelone.com/blog/cybervolk-returns-flawed-volklocker-brings-new-features-with-growing-pains/

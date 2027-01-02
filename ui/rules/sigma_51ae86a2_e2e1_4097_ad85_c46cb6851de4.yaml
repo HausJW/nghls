@@ -1,0 +1,24 @@
+id: sigma_51ae86a2_e2e1_4097_ad85_c46cb6851de4
+familie: extern
+title: Renamed PsExec Service Execution
+level: high
+weight: 20
+type: match
+source: host
+query: (file_name_original:(psexesvc.exe)) AND NOT (process:(C:\Windows\PSEXESVC.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 51ae86a2-e2e1-4097-ad85-c46cb6851de4
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious launch of a renamed version of the PSEXESVC service with, which is not often used by legitimate administrators
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+- https://www.youtube.com/watch?v=ro2QuZTIMBM

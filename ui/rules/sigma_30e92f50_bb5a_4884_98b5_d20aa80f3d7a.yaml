@@ -1,0 +1,25 @@
+id: sigma_30e92f50_bb5a_4884_98b5_d20aa80f3d7a
+familie: extern
+title: Hidden Powershell in Link File Pattern
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: (parent_process:(C:\Windows\explorer.exe) AND process:(C:\Windows\System32\cmd.exe) AND (command_line:(*powershell*) AND command_line:(*.lnk*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 30e92f50-bb5a-4884-98b5-d20aa80f3d7a
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects events that appear when a user click on a link file with a powershell command in it
+references:
+- https://www.x86matthew.com/view_post?id=embed_exe_lnk

@@ -1,0 +1,27 @@
+id: sigma_5687f942_867b_4578_ade7_1e341c46e99a
+familie: extern
+title: VMToolsd Suspicious Child Process
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: ((parent_process:(*\vmtoolsd.exe)) AND (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)) OR (file_name_original:(Cmd.Exe) OR file_name_original:(cscript.exe) OR file_name_original:(MSHTA.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(REGSVR32.EXE) OR file_name_original:(RUNDLL32.EXE) OR file_name_original:(wscript.exe))))) AND NOT ((process:(*\cmd.exe) AND (command_line:(*\VMware\VMware Tools\poweron-vm-default.bat*) OR command_line:(*\VMware\VMware Tools\poweroff-vm-default.bat*) OR command_line:(*\VMware\VMware Tools\resume-vm-default.bat*) OR command_line:(*\VMware\VMware Tools\suspend-vm-default.bat*))) OR (process:(*\cmd.exe) AND command_line:()) OR (process:(*\cmd.exe) AND command_line:(None)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5687f942-867b-4578-ade7-1e341c46e99a
+sigma_commit: 97a340d
+author: bohops, Bhabesh Raj
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child process creations of VMware Tools process which may indicate persistence setup
+references:
+- https://bohops.com/2021/10/08/analyzing-and-detecting-a-vmtools-persistence-technique/
+- https://user-images.githubusercontent.com/61026070/136518004-b68cce7d-f9b8-4e9a-9b7b-53b1568a9a94.png
+- https://github.com/vmware/open-vm-tools/blob/master/open-vm-tools/tools.conf

@@ -1,0 +1,26 @@
+id: sigma_692f0bec_83ba_4d04_af7e_e884a96059b6
+familie: extern
+title: Potential WMI Lateral Movement WmiPrvSE Spawned PowerShell
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1059.001
+type: match
+source: host
+query: ((parent_process:(*\WmiPrvSE.exe)) AND (((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 692f0bec-83ba-4d04-af7e-e884a96059b6
+sigma_commit: 97a340d
+author: Markus Neis @Karneades
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Powershell as a child of the WmiPrvSE process. Which could be a sign of lateral movement via WMI.
+references:
+- https://any.run/report/68bc255f9b0db6a0d30a8f2dadfbee3256acfe12497bf93943bc1eab0735e45e/a2385d6f-34f7-403c-90d3-b1f9d2a90a5e

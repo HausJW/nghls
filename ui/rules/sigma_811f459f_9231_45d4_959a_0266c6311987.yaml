@@ -1,0 +1,28 @@
+id: sigma_811f459f_9231_45d4_959a_0266c6311987
+familie: extern
+title: Suspicious Child Process Of BgInfo.EXE
+level: high
+weight: 20
+mitre:
+- T1059.005
+- T1202
+- T1218
+type: match
+source: host
+query: (((parent_process:(*\bginfo.exe) OR parent_process:(*\bginfo64.exe))) AND (((process:(*\calc.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\notepad.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe)) OR (process:(*\AppData\Local\*) OR process:(*\AppData\Roaming\*) OR process:(*:\Users\Public\*) OR process:(*:\Temp\*) OR process:(*:\Windows\Temp\*) OR process:(*:\PerfLogs\*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 811f459f-9231-45d4-959a-0266c6311987
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of "BgInfo.exe" which could be a sign of potential abuse of the binary to proxy execution via external VBScript
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Bginfo/
+- https://oddvar.moe/2017/05/18/bypassing-application-whitelisting-with-bginfo/

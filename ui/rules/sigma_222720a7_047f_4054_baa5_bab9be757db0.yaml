@@ -1,0 +1,29 @@
+id: sigma_222720a7_047f_4054_baa5_bab9be757db0
+familie: extern
+title: PowerShell MSI Install via WindowsInstaller COM From Remote Location
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1105
+- T1218
+type: match
+source: host
+query: ((((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell_ISE.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*-ComObject*) AND command_line:(*InstallProduct(*))) AND ((command_line:(*http*) OR command_line:(*\\\\*)))) AND NOT (((command_line:(*://127.0.0.1*) OR command_line:(*://localhost*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 222720a7-047f-4054-baa5-bab9be757db0
+sigma_commit: 97a340d
+author: Meroujan Antonyan (vx3r)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of PowerShell commands that attempt to install MSI packages via the Windows Installer COM object (`WindowsInstaller.Installer`) hosted remotely. This could be indication of malicious software deployment or lateral movement attempts using Windows Installer functionality. And the usage of WindowsInstaller COM object rather than msiexec could be an attempt to bypass the detectio
+references:
+- https://informationsecuritybuzz.com/the-real-danger-behind-a-simple-windows-shortcut/
+- https://redcanary.com/blog/threat-intelligence/intelligence-insights-may-2025/
+- https://www.virustotal.com/gui/file/f9710b0ba4de5fa0e7ec27da462d4d2fc6838eba83a19f23f6617a466bbad457

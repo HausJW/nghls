@@ -1,0 +1,27 @@
+id: sigma_e4a6b256_3e47_40fc_89d2_7a477edd6915
+familie: extern
+title: System File Execution Location Anomaly
+level: high
+weight: 20
+mitre:
+- T1036
+type: match
+source: host
+query: ((process:(*\atbroker.exe) OR process:(*\audiodg.exe) OR process:(*\bcdedit.exe) OR process:(*\bitsadmin.exe) OR process:(*\certreq.exe) OR process:(*\certutil.exe) OR process:(*\cmstp.exe) OR process:(*\conhost.exe) OR process:(*\consent.exe) OR process:(*\cscript.exe) OR process:(*\csrss.exe) OR process:(*\dashost.exe) OR process:(*\defrag.exe) OR process:(*\dfrgui.exe) OR process:(*\dism.exe) OR process:(*\dllhost.exe) OR process:(*\dllhst3g.exe) OR process:(*\dwm.exe) OR process:(*\eventvwr.exe) OR process:(*\fsquirt.exe) OR process:(*\finger.exe) OR process:(*\logonui.exe) OR process:(*\LsaIso.exe) OR process:(*\lsass.exe) OR process:(*\lsm.exe) OR process:(*\msiexec.exe) OR process:(*\ntoskrnl.exe) OR process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\runonce.exe) OR process:(*\RuntimeBroker.exe) OR process:(*\schtasks.exe) OR process:(*\services.exe) OR process:(*\sihost.exe) OR process:(*\smartscreen.exe) OR process:(*\smss.exe) OR process:(*\spoolsv.exe) OR process:(*\svchost.exe) OR process:(*\taskhost.exe) OR process:(*\taskhostw.exe) OR process:(*\Taskmgr.exe) OR process:(*\userinit.exe) OR process:(*\werfault.exe) OR process:(*\werfaultsecure.exe) OR process:(*\wininit.exe) OR process:(*\winlogon.exe) OR process:(*\winver.exe) OR process:(*\wlanext.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe) OR process:(*\wsl.exe) OR process:(*\wsmprovhost.exe))) AND NOT (((process:(C:\$WINDOWS.~BT\*) OR process:(C:\$WinREAgent\*) OR process:(C:\Windows\SoftwareDistribution\*) OR process:(C:\Windows\System32\*) OR process:(C:\Windows\SystemTemp\*) OR process:(C:\Windows\SysWOW64\*) OR process:(C:\Windows\uus\*) OR process:(C:\Windows\WinSxS\*))) OR ((process:(*C:\Program Files\PowerShell\7\*) OR process:(*C:\Program Files\PowerShell\7-preview\*) OR process:(*C:\Program Files\WindowsApps\Microsoft.PowerShellPreview*) OR process:(*\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShellPreview*)) AND process:(*\pwsh.exe)) OR ((process:(C:\Program Files\WindowsApps\MicrosoftCorporationII.WindowsSubsystemForLinux*) OR process:(C:\Program Files\WSL\*)) AND process:(*\wsl.exe)) OR (process:(C:\Users\*) AND process:(*\AppData\Local\Microsoft\WindowsApps\*) AND process:(*\wsl.exe))) AND NOT ((process:(*\SystemRoot\System32\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e4a6b256-3e47-40fc-89d2-7a477edd6915
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Patrick Bareiss, Anton Kutepov, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a Windows system binary that is usually located in the system folder from an uncommon location.
+references:
+- https://twitter.com/GelosSnake/status/934900723426439170
+- https://asec.ahnlab.com/en/39828/
+- https://www.splunk.com/en_us/blog/security/inno-setup-malware-redline-stealer-campaign.html

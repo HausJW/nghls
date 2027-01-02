@@ -1,0 +1,25 @@
+id: sigma_ea34fb97_e2c4_4afb_810f_785e4459b194
+familie: extern
+title: Curl Usage on Linux
+level: low
+weight: 5
+mitre:
+- T1105
+type: match
+source: host
+query: (process:(*/curl))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ea34fb97-e2c4-4afb-810f-785e4459b194
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a curl process start on linux, which indicates a file download from a remote location or a simple web request to a remote server
+references:
+- https://www.trendmicro.com/en_us/research/22/i/how-malicious-actors-abuse-native-linux-tools-in-their-attacks.html

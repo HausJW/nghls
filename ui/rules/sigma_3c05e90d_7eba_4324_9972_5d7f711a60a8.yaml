@@ -1,0 +1,25 @@
+id: sigma_3c05e90d_7eba_4324_9972_5d7f711a60a8
+familie: extern
+title: UAC Bypass Tools Using ComputerDefaults
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)) AND process:(C:\Windows\System32\ComputerDefaults.exe)) AND NOT ((parent_process:(*:\Windows\System32*) OR parent_process:(*:\Program Files*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3c05e90d-7eba-4324-9972-5d7f711a60a8
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects tools such as UACMe used to bypass UAC with computerdefaults.exe (UACMe 59)
+references:
+- https://github.com/hfiref0x/UACME

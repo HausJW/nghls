@@ -1,0 +1,25 @@
+id: sigma_bdd8157d_8e85_4397_bb82_f06cc9c71dbb
+familie: extern
+title: UAC Bypass Using IEInstal - File
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (process:(C:\Program Files\Internet Explorer\IEInstal.exe) AND target_filename:(C:\Users\*) AND target_filename:(*\AppData\Local\Temp\*) AND target_filename:(*consent.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bdd8157d-8e85-4397-bb82-f06cc9c71dbb
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using IEInstal.exe (UACMe 64)
+references:
+- https://github.com/hfiref0x/UACME

@@ -1,0 +1,26 @@
+id: sigma_055fb54c_a8f4_4aee_bd44_f74cf30a0d9d
+familie: extern
+title: HackTool - SharpMove Tool Execution
+level: high
+weight: 20
+mitre:
+- T1021.002
+type: match
+source: host
+query: ((process:(*\SharpMove.exe) OR file_name_original:(SharpMove.exe))) OR ((command_line:(*computername=*)) AND ((command_line:(*action=create*) OR command_line:(*action=dcom*) OR command_line:(*action=executevbs*) OR command_line:(*action=hijackdcom*) OR command_line:(*action=modschtask*) OR command_line:(*action=modsvc*) OR command_line:(*action=query*) OR command_line:(*action=scm*) OR command_line:(*action=startservice*) OR command_line:(*action=taskscheduler*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 055fb54c-a8f4-4aee-bd44-f74cf30a0d9d
+sigma_commit: 97a340d
+author: Luca Di Bartolomeo (CrimpSec)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of SharpMove, a .NET utility performing multiple tasks such as "Task Creation", "SCM" query, VBScript execution using WMI via its PE metadata and command line options.
+references:
+- https://github.com/0xthirteen/SharpMove/
+- https://pentestlab.blog/tag/sharpmove/

@@ -1,0 +1,25 @@
+id: sigma_9fff585c_c33e_4a86_b3cd_39312079a65f
+familie: extern
+title: Taskmgr as LOCAL_SYSTEM
+level: high
+weight: 20
+mitre:
+- T1036
+type: match
+source: host
+query: ((user:(*AUTHORI*) OR user:(*AUTORI*)) AND process:(*\taskmgr.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9fff585c-c33e-4a86-b3cd-39312079a65f
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of taskmgr.exe process in context of LOCAL_SYSTEM
+references:
+- Internal Research

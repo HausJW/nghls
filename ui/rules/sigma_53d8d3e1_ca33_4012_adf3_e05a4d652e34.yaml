@@ -1,0 +1,26 @@
+id: sigma_53d8d3e1_ca33_4012_adf3_e05a4d652e34
+familie: extern
+title: Process Memory Dump Via Dotnet-Dump
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\dotnet-dump.exe) OR file_name_original:(dotnet-dump.dll))) AND (command_line:(*collect*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 53d8d3e1-ca33-4012-adf3-e05a4d652e34
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "dotnet-dump" with the "collect" flag. The execution could indicate potential process dumping of critical processes such as LSASS.
+references:
+- https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-dump#dotnet-dump-collect
+- https://twitter.com/bohops/status/1635288066909966338

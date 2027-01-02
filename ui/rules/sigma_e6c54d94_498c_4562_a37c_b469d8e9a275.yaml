@@ -1,0 +1,26 @@
+id: sigma_e6c54d94_498c_4562_a37c_b469d8e9a275
+familie: extern
+title: Suspicious PowerShell Download and Execute Pattern
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*IEX ((New-Object Net.WebClient).DownloadString*) OR command_line:(*IEX (New-Object Net.WebClient).DownloadString*) OR command_line:(*IEX((New-Object Net.WebClient).DownloadString*) OR command_line:(*IEX(New-Object Net.WebClient).DownloadString*) OR command_line:(* -command (New-Object System.Net.WebClient).DownloadFile(*) OR command_line:(* -c (New-Object System.Net.WebClient).DownloadFile(*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e6c54d94-498c-4562-a37c-b469d8e9a275
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious PowerShell download patterns that are often used in malicious scripts, stagers or downloaders (make sure that your backend applies the strings case-insensitive)
+references:
+- https://gist.github.com/jivoi/c354eaaf3019352ce32522f916c03d70
+- https://www.trendmicro.com/en_us/research/22/j/lv-ransomware-exploits-proxyshell-in-attack.html

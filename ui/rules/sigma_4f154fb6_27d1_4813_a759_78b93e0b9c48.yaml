@@ -1,0 +1,27 @@
+id: sigma_4f154fb6_27d1_4813_a759_78b93e0b9c48
+familie: extern
+title: Operator Bloopers Cobalt Strike Modules
+level: high
+weight: 20
+mitre:
+- T1059.003
+type: match
+source: host
+query: (((file_name_original:(Cmd.Exe) OR process:(*\cmd.exe))) AND ((command_line:(*Invoke-UserHunter*) OR command_line:(*Invoke-ShareFinder*) OR command_line:(*Invoke-Kerberoast*) OR command_line:(*Invoke-SMBAutoBrute*) OR command_line:(*Invoke-Nightmare*) OR command_line:(*zerologon*) OR command_line:(*av_query*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4f154fb6-27d1-4813-a759-78b93e0b9c48
+sigma_commit: 97a340d
+author: _pete_0, TheDFIRReport
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Cobalt Strike module/commands accidentally entered in CMD shell
+references:
+- https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/cobalt-4-5-user-guide.pdf
+- https://thedfirreport.com/2021/10/04/bazarloader-and-the-conti-leaks/
+- https://thedfirreport.com/2022/06/16/sans-ransomware-summit-2022-can-you-detect-this/

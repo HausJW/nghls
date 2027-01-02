@@ -1,0 +1,27 @@
+id: sigma_cb0fe7c5_f3a3_484d_aa25_d350a7912729
+familie: extern
+title: Suspicious Driver/DLL Installation Via Odbcconf.EXE
+level: high
+weight: 20
+mitre:
+- T1218.008
+type: match
+source: host
+query: (((process:(*\odbcconf.exe) OR file_name_original:(odbcconf.exe))) AND (command_line:(*INSTALLDRIVER *))) AND NOT ((command_line:(*.dll*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cb0fe7c5-f3a3-484d-aa25-d350a7912729
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "odbcconf" with the "INSTALLDRIVER" action where the driver doesn't contain a ".dll" extension. This is often used as a defense evasion method.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Odbcconf/
+- https://web.archive.org/web/20191023232753/https://twitter.com/Hexacorn/status/1187143326673330176
+- https://www.hexacorn.com/blog/2020/08/23/odbcconf-lolbin-trifecta/

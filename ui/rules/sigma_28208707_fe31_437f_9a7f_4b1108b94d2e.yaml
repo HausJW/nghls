@@ -1,0 +1,28 @@
+id: sigma_28208707_fe31_437f_9a7f_4b1108b94d2e
+familie: extern
+title: Suspicious Startup Folder Persistence
+level: high
+weight: 20
+mitre:
+- T1204.002
+- T1547.001
+type: match
+source: host
+query: (target_filename:(*\Windows\Start Menu\Programs\Startup\*) AND (target_filename:(*.bat) OR target_filename:(*.cmd) OR target_filename:(*.dll) OR target_filename:(*.hta) OR target_filename:(*.jar) OR target_filename:(*.js) OR target_filename:(*.jse) OR target_filename:(*.msi) OR target_filename:(*.ps1) OR target_filename:(*.psd1) OR target_filename:(*.psm1) OR target_filename:(*.scr) OR target_filename:(*.url) OR target_filename:(*.vba) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.wsf)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 28208707-fe31-437f-9a7f-4b1108b94d2e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of potentially malicious script and executable files in Windows startup folders, which is a common persistence technique used by threat actors. These files (.ps1, .vbs, .js, .bat, etc.) are automatically executed when a user logs in, making the Startup folder an attractive target for attackers. This technique is frequently observed in malvertising campaigns and malware distrib
+references:
+- https://github.com/last-byte/PersistenceSniper
+- https://www.microsoft.com/en-us/security/blog/2025/03/06/malvertising-campaign-leads-to-info-stealers-hosted-on-github/
+- https://github.com/redcanaryco/atomic-red-team/blob/5ede8f21e42ebe37e0a6eff757dba60bcfa85859/atomics/T1547.001/T1547.001.md

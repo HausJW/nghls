@@ -1,0 +1,25 @@
+id: sigma_f7d7ebd5_a016_46e2_9c54_f9932f2d386d
+familie: extern
+title: Potential RDP Tunneling Via SSH
+level: high
+weight: 20
+mitre:
+- T1572
+type: match
+source: host
+query: (process:(*\ssh.exe) AND command_line:(*:3389*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f7d7ebd5-a016-46e2-9c54-f9932f2d386d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Execution of ssh.exe to perform data exfiltration and tunneling through RDP
+references:
+- https://www.absolomb.com/2018-01-26-Windows-Privilege-Escalation-Guide/

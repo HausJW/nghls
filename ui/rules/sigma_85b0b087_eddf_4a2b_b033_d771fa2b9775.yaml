@@ -1,0 +1,26 @@
+id: sigma_85b0b087_eddf_4a2b_b033_d771fa2b9775
+familie: extern
+title: PowerShell Download and Execution Cradles
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((command_line:(*.DownloadString(*) OR command_line:(*.DownloadFile(*) OR command_line:(*Invoke-WebRequest *) OR command_line:(*iwr *) OR command_line:(*Invoke-RestMethod *) OR command_line:(*irm *))) AND ((command_line:(*;iex $*) OR command_line:(*| IEX*) OR command_line:(*|IEX *) OR command_line:(*I`E`X*) OR command_line:(*I`EX*) OR command_line:(*IE`X*) OR command_line:(*iex *) OR command_line:(*IEX (*) OR command_line:(*IEX(*) OR command_line:(*Invoke-Expression*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 85b0b087-eddf-4a2b-b033-d771fa2b9775
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell download and execution cradles.
+references:
+- https://github.com/VirtualAlllocEx/Payload-Download-Cradles/blob/88e8eca34464a547c90d9140d70e9866dcbc6a12/Download-Cradles.cmd
+- https://labs.withsecure.com/publications/fin7-target-veeam-servers

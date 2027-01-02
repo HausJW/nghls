@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="{{ sprache() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('nav.reports') }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+{% include "_icons.html" %}
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<section class="card">
+  <h2>{{ t('berichte.heading') }}</h2>
+  <p class="hint">{{ t('berichte.hint') }}</p>
+
+  {% if neu %}
+  <p class="msg msg-ok">{{ t('berichte.created') }}
+    <a href="/api/berichte/{{ neu }}/html">{{ neu }}</a>
+    · <a href="/api/berichte/{{ neu }}">{{ t('berichte.as_file') }}</a>
+  </p>
+  {% endif %}
+  {% if request.query_params.get('fehler') %}
+  <p class="msg msg-err">{{ request.query_params.get('fehler') }}</p>
+  {% endif %}
+
+  <form method="post" action="/berichte/erzeugen" class="filters">
+    <label class="hint">{{ t('berichte.language') }}
+      <select name="sprache">
+        <option value="de" selected>{{ t('berichte.lang.de') }}</option>
+        <option value="en">{{ t('berichte.lang.en') }}</option>
+      </select>
+    </label>
+    <button type="submit">{{ t('berichte.create') }}</button>
+    <span class="hint">{{ t('berichte.snapshot') }}</span>
+  </form>
+
+  {% if berichte %}
+  <table class="assets berichte-tbl">
+    <thead>
+      <tr>
+        <th>{{ t('berichte.col.created') }}</th><th>{{ t('berichte.col.type') }}</th><th>{{ t('berichte.col.period') }}</th><th>{{ t('berichte.col.data') }}</th>
+        <th class="num">{{ t('berichte.col.size') }}</th><th>{{ t('berichte.col.file') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for b in berichte %}
+      <tr>
+        <td>{{ b.erzeugt_lokal }}</td>
+        <td class="small muted">{{ t('berichte.type.' ~ b.typ, default=b.typ) }}</td>
+        <td class="small muted">{{ b.von_lokal }} - {{ b.bis_lokal }}</td>
+        <td>{{ t('berichte.data.' ~ b.datenlage, default=b.datenlage) }}</td>
+        <td class="num">{{ "{:,}".format(b.groesse or 0).replace(",", ".") }} B</td>
+        <td class="small">
+          <a href="/api/berichte/{{ b.id }}/html">{{ t('berichte.view') }}</a> ·
+          <a href="/api/berichte/{{ b.id }}">{{ t('berichte.download') }}</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{{ t('berichte.empty') }}</p>
+  {% endif %}
+
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

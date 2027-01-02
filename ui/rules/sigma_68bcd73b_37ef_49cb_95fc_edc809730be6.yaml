@@ -1,0 +1,27 @@
+id: sigma_68bcd73b_37ef_49cb_95fc_edc809730be6
+familie: extern
+title: Potential Unquoted Service Path Reconnaissance Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+type: match
+source: host
+query: (((file_name_original:(wmic.exe) OR process:(*\WMIC.exe))) AND ((command_line:(* service get *) AND command_line:(*name,displayname,pathname,startmode*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 68bcd73b-37ef-49cb-95fc-edc809730be6
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects known WMI recon method to look for unquoted service paths using wmic. Often used by pentester and attacker enumeration scripts
+references:
+- https://github.com/nccgroup/redsnarf/blob/35949b30106ae543dc6f2bc3f1be10c6d9a8d40e/redsnarf.py
+- https://github.com/S3cur3Th1sSh1t/Creds/blob/eac23d67f7f90c7fc8e3130587d86158c22aa398/PowershellScripts/jaws-enum.ps1
+- https://www.absolomb.com/2018-01-26-Windows-Privilege-Escalation-Guide/

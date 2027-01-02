@@ -1,0 +1,23 @@
+id: sigma_7c0dcd3d_acf8_4f71_9570_f448b0034f94
+familie: extern
+title: PsExec Service Child Process Execution as LOCAL SYSTEM
+level: high
+weight: 20
+type: match
+source: host
+query: (parent_process:(C:\Windows\PSEXESVC.exe) AND (user:(*AUTHORI*) OR user:(*AUTORI*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7c0dcd3d-acf8-4f71-9570-f448b0034f94
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious launch of the PSEXESVC service on this system and a sub process run as LOCAL_SYSTEM (-s), which means that someone remotely started a command on this system running it with highest privileges and not only the privileges of the login user account (e.g. the administrator account)
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/psexec

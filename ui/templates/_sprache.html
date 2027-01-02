@@ -1,0 +1,13 @@
+{# DE | EN. Der Wechsel bleibt auf derselben Seite; die Adresse
+
+   bekommt nur ?lang=xx, den Rest erledigt der Cookie. #}
+{% set url_de = request.url.include_query_params(lang='de') %}
+{% set url_en = request.url.include_query_params(lang='en') %}
+<div class="lang-switch" role="group" aria-label="{{ t('common.language') }}"
+     title="{{ t('nav.language.title') }}">
+  <a href="{{ url_de.path }}?{{ url_de.query }}" hreflang="de" lang="de"
+     class="{{ 'active' if sprache() == 'de' else '' }}">DE</a>
+  <span class="lang-sep">|</span>
+  <a href="{{ url_en.path }}?{{ url_en.query }}" hreflang="en" lang="en"
+     class="{{ 'active' if sprache() == 'en' else '' }}">EN</a>
+</div>

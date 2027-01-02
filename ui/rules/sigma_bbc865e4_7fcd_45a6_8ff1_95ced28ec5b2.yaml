@@ -1,0 +1,23 @@
+id: sigma_bbc865e4_7fcd_45a6_8ff1_95ced28ec5b2
+familie: extern
+title: NtdllPipe Like Activity Execution
+level: high
+weight: 20
+type: match
+source: host
+query: ((command_line:(*type %windir%\system32\ntdll.dll*) OR command_line:(*type %systemroot%\system32\ntdll.dll*) OR command_line:(*type c:\windows\system32\ntdll.dll*) OR command_line:(*\\ntdll.dll > \\\\.\\pipe\\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bbc865e4-7fcd-45a6-8ff1-95ced28ec5b2
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects command that type the content of ntdll.dll to a different file or a pipe in order to evade AV / EDR detection. As seen being used in the POC NtdllPipe
+references:
+- https://web.archive.org/web/20220306121156/https://www.x86matthew.com/view_post?id=ntdll_pipe

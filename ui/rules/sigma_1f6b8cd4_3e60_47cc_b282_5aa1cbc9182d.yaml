@@ -1,0 +1,25 @@
+id: sigma_1f6b8cd4_3e60_47cc_b282_5aa1cbc9182d
+familie: extern
+title: Remote Access Tool - Team Viewer Session Started On Linux Host
+level: low
+weight: 5
+mitre:
+- T1133
+type: match
+source: host
+query: (parent_process:(*/TeamViewer_Service) AND process:(*/TeamViewer_Desktop) AND command_line:(*/TeamViewer_Desktop --IPCport 5939 --Module 1))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1f6b8cd4-3e60-47cc-b282-5aa1cbc9182d
+sigma_commit: 97a340d
+author: Josh Nickels, Qi Nan
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the command line executed when TeamViewer starts a session started by a remote host. Once a connection has been started, an investigator can verify the connection details by viewing the "incoming_connections.txt" log file in the TeamViewer folder.
+references:
+- Internal Research

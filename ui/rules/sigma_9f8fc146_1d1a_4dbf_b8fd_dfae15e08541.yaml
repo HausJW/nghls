@@ -1,0 +1,23 @@
+id: sigma_9f8fc146_1d1a_4dbf_b8fd_dfae15e08541
+familie: extern
+title: HackTool - SharpLDAPmonitor Execution
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\SharpLDAPmonitor.exe) OR file_name_original:(SharpLDAPmonitor.exe))) OR ((command_line:(*/user:*) AND command_line:(*/pass:*) AND command_line:(*/dcip:*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9f8fc146-1d1a-4dbf-b8fd-dfae15e08541
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the SharpLDAPmonitor. Which can monitor the creation, deletion and changes to LDAP objects.
+references:
+- https://github.com/p0dalirius/LDAPmonitor

@@ -1,0 +1,23 @@
+id: sigma_224f140f_3553_4cd1_af78_13d81bf9f7cc
+familie: extern
+title: Potential RDP Session Hijacking Activity
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\tscon.exe) OR file_name_original:(tscon.exe))) AND ((integrity:(System) OR integrity:(S-1-16-16384))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 224f140f-3553-4cd1-af78-13d81bf9f7cc
+sigma_commit: 97a340d
+author: '@juju4'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential RDP Session Hijacking activity on Windows systems
+references:
+- https://twitter.com/Moti_B/status/909449115477659651

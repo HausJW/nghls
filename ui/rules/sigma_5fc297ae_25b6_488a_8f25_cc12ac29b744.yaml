@@ -1,0 +1,27 @@
+id: sigma_5fc297ae_25b6_488a_8f25_cc12ac29b744
+familie: extern
+title: Potentially Suspicious Usage Of Qemu
+level: medium
+weight: 12
+mitre:
+- T1090
+- T1572
+type: match
+source: host
+query: ((command_line:(*-m 1M*) OR command_line:(*-m 2M*) OR command_line:(*-m 3M*)) AND (command_line:(*restrict=off*) AND command_line:(*-netdev *) AND command_line:(*connect=*) AND command_line:(*-nographic*))) AND NOT (((command_line:(* -cdrom *) OR command_line:(* type=virt *) OR command_line:(* -blockdev *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5fc297ae-25b6-488a-8f25-cc12ac29b744
+sigma_commit: 97a340d
+author: Muhammad Faisal (@faisalusuf), Hunter Juhan (@threatHNTR)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious execution of the Qemu utility in a Windows environment. Threat actors have leveraged this utility and this technique for achieving network access as reported by Kaspersky.
+references:
+- https://securelist.com/network-tunneling-with-qemu/111803/
+- https://www.qemu.org/docs/master/system/invocation.html#hxtool-5

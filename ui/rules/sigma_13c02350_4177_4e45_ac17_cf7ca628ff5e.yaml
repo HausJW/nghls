@@ -1,0 +1,25 @@
+id: sigma_13c02350_4177_4e45_ac17_cf7ca628ff5e
+familie: extern
+title: Files With System DLL Name In Unsuspected Locations
+level: medium
+weight: 12
+mitre:
+- T1036.005
+type: match
+source: host
+query: ((target_filename:(*\secur32.dll) OR target_filename:(*\tdh.dll))) AND NOT (((target_filename:(*C:\$WINDOWS.~BT\*) OR target_filename:(*C:\$WinREAgent\*) OR target_filename:(*C:\Windows\SoftwareDistribution\*) OR target_filename:(*C:\Windows\System32\*) OR target_filename:(*C:\Windows\SysWOW64\*) OR target_filename:(*C:\Windows\WinSxS\*) OR target_filename:(*C:\Windows\uus\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 13c02350-4177-4e45-ac17-cf7ca628ff5e
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file with the ".dll" extension that has the name of a System DLL in uncommon or unsuspected locations. (Outside of "System32", "SysWOW64", etc.). It is highly recommended to perform an initial baseline before using this rule in production.
+references:
+- Internal Research

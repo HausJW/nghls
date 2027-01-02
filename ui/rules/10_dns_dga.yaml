@@ -1,0 +1,16 @@
+id: dns_dga
+familie: netz
+title: Zufallsnamen in DNS-Abfragen (DGA)
+level: high
+weight: 25
+type: threshold
+mitre: [T1568.002]
+source: dns
+window: 5m
+count_min: 10
+group_by: [asset_id]
+when:
+  nxdomain: true
+  entropy_min: 3.5
+  label_length_min: 12
+text: "{n} Namen mit Zufallsmuster in {window} angefragt, z. B. {example}"

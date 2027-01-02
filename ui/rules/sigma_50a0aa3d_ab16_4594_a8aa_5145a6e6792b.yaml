@@ -1,0 +1,28 @@
+id: sigma_50a0aa3d_ab16_4594_a8aa_5145a6e6792b
+familie: extern
+title: Python One-Liners with Base64 Decoding
+level: high
+weight: 20
+mitre:
+- T1027.010
+- T1059.006
+type: match
+source: host
+query: (((process:(*\python*) OR file_name_original:(*python*))) AND ((command_line:(*import*) AND command_line:(*base64*) AND command_line:(* -c*)) AND (command_line:(*.decode*) OR command_line:(*b16decode*) OR command_line:(*b32decode*) OR command_line:(*b32hexdecode*) OR command_line:(*b64decode*) OR command_line:(*b85decode*) OR command_line:(*z85decode*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 50a0aa3d-ab16-4594-a8aa-5145a6e6792b
+sigma_commit: 97a340d
+author: Hugh Ryan (HueCodes), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Python one-liners that use base64 decoding functions in command line executions. Malicious scripts or attackers often use python one-liners to decode and execute base64-encoded payloads, which is a common technique for obfuscation and evasion.
+references:
+- https://docs.python.org/3/library/base64.html
+- https://www.virustotal.com/gui/file/bc43e925d7b4b74319f6e74e836a96f1997ba404e14ac566cf12a21e9da463db/behavior
+- https://cloud.google.com/blog/topics/threat-intelligence/cybercriminals-weaponize-fake-ai-websites

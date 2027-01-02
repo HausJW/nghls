@@ -1,0 +1,25 @@
+id: sigma_cb7c4a03_2871_43c0_9bbb_18bbdb079896
+familie: extern
+title: Unmount Share Via Net.EXE
+level: low
+weight: 5
+mitre:
+- T1070.005
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND ((command_line:(*share*) AND command_line:(*/delete*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cb7c4a03-2871-43c0-9bbb-18bbdb079896
+sigma_commit: 97a340d
+author: oscd.community, @redcanary, Zach Stanford @svch0st
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when when a mounted share is removed. Adversaries may remove share connections that are no longer useful in order to clean up traces of their operation
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.005/T1070.005.md

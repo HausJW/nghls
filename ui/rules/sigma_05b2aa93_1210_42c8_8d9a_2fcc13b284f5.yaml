@@ -1,0 +1,25 @@
+id: sigma_05b2aa93_1210_42c8_8d9a_2fcc13b284f5
+familie: extern
+title: Service Registry Key Deleted Via Reg.EXE
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((process:(*reg.exe) OR file_name_original:(reg.exe))) AND (command_line:(* delete *)) AND (command_line:(*\SYSTEM\CurrentControlSet\services\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 05b2aa93-1210-42c8-8d9a-2fcc13b284f5
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "reg.exe" commands with the "delete" flag on services registry key. Often used by attacker to remove AV software services
+references:
+- https://www.virustotal.com/gui/file/2bcd5702a7565952c44075ac6fb946c7780526640d1264f692c7664c02c68465

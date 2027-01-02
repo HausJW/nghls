@@ -1,0 +1,27 @@
+id: sigma_6d3a3952_6530_44a3_8554_cf17c116c615
+familie: extern
+title: Potentially Suspicious JWT Token Search Via CLI
+level: medium
+weight: 12
+mitre:
+- T1528
+- T1552.001
+type: match
+source: host
+query: (((command_line:(*find *) OR command_line:(*find.exe*) OR command_line:(*findstr*) OR command_line:(*select-string *) OR command_line:(*strings*))) AND ((command_line:(*eyJ0eXAiOi*) OR command_line:(*eyJhbGciOi*) OR command_line:(* eyJ0eX*) OR command_line:(* "eyJ0eX"*) OR command_line:(* 'eyJ0eX'*) OR command_line:(* eyJhbG*) OR command_line:(* "eyJhbG"*) OR command_line:(* 'eyJhbG'*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6d3a3952-6530-44a3-8554-cf17c116c615
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), kagebunsher
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious search for JWT tokens via CLI by looking for the string "eyJ0eX" or "eyJhbG". JWT tokens are often used for access-tokens across various applications and services like Microsoft 365, Azure, AWS, Google Cloud, and others. Threat actors may search for these tokens to steal them for lateral movement or privilege escalation.
+references:
+- https://mrd0x.com/stealing-tokens-from-office-applications/
+- https://www.scip.ch/en/?labs.20240523

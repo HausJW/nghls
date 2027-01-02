@@ -1,0 +1,24 @@
+id: sigma_f91ed517_a6ba_471d_9910_b3b4a398c0f3
+familie: extern
+title: Potentially Suspicious Windows App Activity
+level: medium
+weight: 12
+type: match
+source: host
+query: (parent_process:(*C:\Program Files\WindowsApps\*)) AND (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\powershell_ise.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe))) OR ((command_line:(*cmd /c*) OR command_line:(*Invoke-*) OR command_line:(*Base64*)))) AND NOT ((parent_process:(*:\Program Files\WindowsApps\Microsoft.WindowsTerminal*) AND parent_process:(*\WindowsTerminal.exe) AND (process:(*\powershell.exe) OR process:(*\cmd.exe) OR process:(*\pwsh.exe))) OR (parent_process:(C:\Program Files\WindowsApps\Microsoft.SysinternalsSuite*) AND process:(*\cmd.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f91ed517-a6ba-471d-9910-b3b4a398c0f3
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child process of applications launched from inside the WindowsApps directory. This could be a sign of a rogue ".appx" package installation/execution
+references:
+- https://news.sophos.com/en-us/2021/11/11/bazarloader-call-me-back-attack-abuses-windows-10-apps-mechanism/
+- https://www.sentinelone.com/labs/inside-malicious-windows-apps-for-malware-deployment/

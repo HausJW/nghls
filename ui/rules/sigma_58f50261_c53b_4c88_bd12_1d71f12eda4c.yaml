@@ -1,0 +1,25 @@
+id: sigma_58f50261_c53b_4c88_bd12_1d71f12eda4c
+familie: extern
+title: Windows Credential Manager Access via VaultCmd
+level: medium
+weight: 12
+mitre:
+- T1555.004
+type: match
+source: host
+query: (((process:(*\VaultCmd.exe) OR file_name_original:(VAULTCMD.EXE))) AND (command_line:(*/listcreds:*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 58f50261-c53b-4c88-bd12-1d71f12eda4c
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: List credentials currently stored in Windows Credential Manager via the native Windows utility vaultcmd.exe
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1555.004/T1555.004.md#atomic-test-1---access-saved-credentials-via-vaultcmd

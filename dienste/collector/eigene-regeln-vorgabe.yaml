@@ -1,0 +1,66 @@
+# Mitgelieferte eigene Regeln (Vorgabe). data/eigene-regeln.yaml ergaenzt.
+
+- id: "eigen_login_after_fail"
+  art: "fenster"
+  action: "login_ok"
+  vorgaenger: "login_fail"
+  gruppe: "from_ip"
+  asset_feld: "source_ip"
+  gedaechtnis_s: 900
+  schwelle: 3
+  severity: "high"
+  sofortalarm: true
+  eigene: true
+  titel: "Login nach Fehlversuchen"
+
+- id: "eigen_log_tampering"
+  art: "fenster"
+  action: "process_start"
+  command_regex: "(?i)(wevtutil(?:\\.exe)?\\s+(?:cl|clear-log|clear)\\b|Clear-EventLog|Remove-EventLog|auditpol(?:\\.exe)?\\s+(?:/clear|/set\\b[^\\r\\n]*?/(?:success|failure):disable)|(?:sc|net)(?:\\.exe)?\\s+stop\\s+(?:eventlog|sysmon\\w*|windefend|wscsvc|mpssvc|sense)\\b|Stop-Service\\b[^\\r\\n]*?\\b(?:eventlog|sysmon\\w*|windefend|wscsvc|mpssvc|sense)\\b|systemctl\\s+(?:stop|disable|mask)\\s+(?:auditd|rsyslog|systemd-journald|syslog)\\b|Set-Service\\b[^\\r\\n]*?\\b(?:eventlog|sysmon\\w*|windefend|wscsvc)\\b[^\\r\\n]*?(?:Disabled|Stopped))"
+  gruppe: "asset_id"
+  asset_feld: "ip"
+  fenster_s: 60
+  schwelle: 1
+  ruhe_s: 300
+  severity: "critical"
+  sofortalarm: true
+  eigene: true
+  titel: "Logs gelöscht oder Überwachung abgeschaltet"
+
+- id: "eigen_nas_dateiflut"
+  art: "fenster"
+  quelle: "synology"
+  # Browser (FileStation) UND SMB-Freigaben (WinFileService). Beispiele:
+  #   FileStation Event: delete, Path: /volume1/...
+  #   WinFileService Event: delete, Path: /TEST/asd, User: Hans.Peter
+  #   WinFileService Event: rename, Path: /volume1/...
+  # "open", "write" und "upload" fehlen absichtlich - ein normales Backup
+  # oder ein Lesezugriff ist kein Befund; Loeschen und Umbenennen sind die
+  # besseren Ransomware-Hinweise.
+  pfad_regex: "(?i)(?:FileStation|WinFileService) Event: (?:delete|rename|move|truncate)"
+  gruppe: "source_ip"
+  fenster_s: 300
+  schwelle: 100
+  ruhe_s: 1800
+  severity: "high"
+  sofortalarm: true
+  eigene: true
+  titel: "Viele Dateiänderungen auf dem NAS"
+
+- id: "eigen_iot_admin_access"
+  art: "fenster"
+  rolle_klasse: "iot"
+  # Zielport und Zielnetz statt Textsuche: pfad_regex traf auch den
+  # Zeitstempel 14:22:05 (":22") und war damit kein Zugriff auf Port 22.
+  # Greift fuer die Firewall-Zeile mit dpt=8006 (dst_port=8006, dst_ip intern).
+  dst_port_in: [22, 23, 445, 3389, 5000, 5001, 8006, 8080, 8090, 8443, 9000, 9090, 32400]
+  dst_ip_intern: true
+  gruppe: "from_ip"
+  asset_feld: "gruppe"
+  fenster_s: 300
+  schwelle: 1
+  ruhe_s: 3600
+  severity: "high"
+  sofortalarm: true
+  eigene: true
+  titel: "IoT-Gerät an Admin-Schnittstelle"

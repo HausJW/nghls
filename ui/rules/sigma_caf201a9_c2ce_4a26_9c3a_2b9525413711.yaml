@@ -1,0 +1,23 @@
+id: sigma_caf201a9_c2ce_4a26_9c3a_2b9525413711
+familie: extern
+title: Potentially Suspicious Call To Win32_NTEventlogFile Class
+level: high
+weight: 20
+type: match
+source: host
+query: ((command_line:(*Win32_NTEventlogFile*)) AND ((command_line:(*.BackupEventlog(*) OR command_line:(*.ChangeSecurityPermissions(*) OR command_line:(*.ChangeSecurityPermissionsEx(*) OR command_line:(*.ClearEventLog(*) OR command_line:(*.Delete(*) OR command_line:(*.DeleteEx(*) OR command_line:(*.Rename(*) OR command_line:(*.TakeOwnerShip(*) OR command_line:(*.TakeOwnerShipEx(*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: caf201a9-c2ce-4a26-9c3a-2b9525413711
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the WMI class "Win32_NTEventlogFile" in a potentially suspicious way (delete, backup, change permissions, etc.) from a PowerShell script
+references:
+- https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/aa394225(v=vs.85)

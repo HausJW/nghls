@@ -1,0 +1,27 @@
+id: sigma_8e3c7994_131e_4ba5_b6ea_804d49113a26
+familie: extern
+title: Uncommon Child Process Spawned By Odbcconf.EXE
+level: medium
+weight: 12
+mitre:
+- T1218.008
+type: match
+source: host
+query: (parent_process:(*\odbcconf.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8e3c7994-131e-4ba5-b6ea-804d49113a26
+sigma_commit: 97a340d
+author: Harjot Singh @cyb3rjy0t
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an uncommon child process of "odbcconf.exe" binary which normally shouldn't have any child processes.
+references:
+- https://learn.microsoft.com/en-us/sql/odbc/odbcconf-exe?view=sql-server-ver16
+- https://lolbas-project.github.io/lolbas/Binaries/Odbcconf/
+- https://medium.com/@cyberjyot/t1218-008-dll-execution-using-odbcconf-exe-803fa9e08dac

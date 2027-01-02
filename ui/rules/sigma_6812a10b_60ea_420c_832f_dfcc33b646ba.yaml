@@ -1,0 +1,25 @@
+id: sigma_6812a10b_60ea_420c_832f_dfcc33b646ba
+familie: extern
+title: Potential PowerShell Execution Via DLL
+level: high
+weight: 20
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((((process:(*\InstallUtil.exe) OR process:(*\RegAsm.exe) OR process:(*\RegSvcs.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe)) OR (file_name_original:(InstallUtil.exe) OR file_name_original:(RegAsm.exe) OR file_name_original:(RegSvcs.exe) OR file_name_original:(REGSVR32.EXE) OR file_name_original:(RUNDLL32.EXE)))) AND ((command_line:(*Default.GetString*) OR command_line:(*DownloadString*) OR command_line:(*FromBase64String*) OR command_line:(*ICM *) OR command_line:(*IEX *) OR command_line:(*Invoke-Command*) OR command_line:(*Invoke-Expression*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6812a10b-60ea-420c-832f-dfcc33b646ba
+sigma_commit: 97a340d
+author: Markus Neis, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential PowerShell execution from a DLL instead of the usual PowerShell process as seen used in PowerShdll. This detection assumes that PowerShell commands are passed via the CommandLine.
+references:
+- https://github.com/p3nt4/PowerShdll/blob/62cfa172fb4e1f7f4ac00ca942685baeb88ff356/README.md

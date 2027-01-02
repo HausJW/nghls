@@ -1,0 +1,28 @@
+id: sigma_a10a2c40_2c4d_49f8_b557_1a946bc55d9d
+familie: extern
+title: Uncommon File Created In Office Startup Folder
+level: high
+weight: 20
+mitre:
+- T1587.001
+type: match
+source: host
+query: (((target_filename:(*\Microsoft\Word\STARTUP*) OR (target_filename:(*\Office*) AND target_filename:(*\Program Files*) AND target_filename:(*\STARTUP*)))) AND NOT ((target_filename:(*.docb) OR target_filename:(*.docm) OR target_filename:(*.docx) OR target_filename:(*.dotm) OR target_filename:(*.mdb) OR target_filename:(*.mdw) OR target_filename:(*.pdf) OR target_filename:(*.wll) OR target_filename:(*.wwl)))) OR (((target_filename:(*\Microsoft\Excel\XLSTART*) OR (target_filename:(*\Office*) AND target_filename:(*\Program Files*) AND target_filename:(*\XLSTART*)))) AND NOT ((target_filename:(*.xll) OR target_filename:(*.xls) OR target_filename:(*.xlsm) OR target_filename:(*.xlsx) OR target_filename:(*.xlt) OR target_filename:(*.xltm) OR target_filename:(*.xlw)))) AND NOT ((process:(*:\Program Files\Common Files\Microsoft Shared\ClickToRun\*) AND process:(*\OfficeClickToRun.exe)) OR ((process:(*:\Program Files\Microsoft Office\*) OR process:(*:\Program Files (x86)\Microsoft Office\*)) AND (process:(*\winword.exe) OR process:(*\excel.exe))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a10a2c40-2c4d-49f8-b557-1a946bc55d9d
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file with an uncommon extension in an Office application startup folder
+references:
+- https://app.any.run/tasks/d6fe6624-6ef8-485d-aa75-3d1bdda2a08c/
+- http://addbalance.com/word/startup.htm
+- https://answers.microsoft.com/en-us/msoffice/forum/all/document-in-word-startup-folder-doesnt-open-when/44ab0932-2917-4150-8cdc-2f2cf39e86f3
+- https://en.wikipedia.org/wiki/List_of_Microsoft_Office_filename_extensions

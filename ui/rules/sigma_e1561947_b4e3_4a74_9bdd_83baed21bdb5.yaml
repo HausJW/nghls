@@ -1,0 +1,26 @@
+id: sigma_e1561947_b4e3_4a74_9bdd_83baed21bdb5
+familie: extern
+title: Invoke-Obfuscation Via Use Clip
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: (command_line:/(?i)echo.*clip.*&&.*(?:Clipboard|i`?n`?v`?o`?k`?e`?)/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e1561947-b4e3-4a74-9bdd-83baed21bdb5
+sigma_commit: 97a340d
+author: Nikita Nazarov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated Powershell via use Clip.exe in Scripts
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

@@ -1,0 +1,26 @@
+id: sigma_2aa0a6b4_a865_495b_ab51_c28249537b75
+familie: extern
+title: Startup Folder File Write
+level: medium
+weight: 12
+mitre:
+- T1547.001
+type: match
+source: host
+query: (target_filename:(*\Microsoft\Windows\Start Menu\Programs\StartUp*)) AND NOT ((((process:(C:\Windows\System32\wuauclt.exe) OR process:(C:\Windows\uus\ARM64\wuaucltcore.exe)) OR (target_filename:(C:\$WINDOWS.~BT\NewOS\*) OR target_filename:(C:\$WinREAgent\Scratch\Mount\*))))) AND NOT ((process:(*\ONENOTE.EXE) AND target_filename:(*\Send to OneNote.lnk)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2aa0a6b4-a865-495b-ab51-c28249537b75
+sigma_commit: 97a340d
+author: Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: A General detection for files being created in the Windows startup directory. This could be an indicator of persistence.
+references:
+- https://github.com/OTRF/detection-hackathon-apt29/issues/12
+- https://github.com/OTRF/ThreatHunter-Playbook/blob/2d4257f630f4c9770f78d0c1df059f891ffc3fec/docs/evals/apt29/detections/5.B.1_611FCA99-97D0-4873-9E51-1C1BA2DBB40D.md

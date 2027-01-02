@@ -1,0 +1,24 @@
+id: sigma_15904280_565c_4b73_9303_3291f964e7f9
+familie: extern
+title: Potential Persistence Attempt Via ErrorHandler.Cmd
+level: medium
+weight: 12
+type: match
+source: host
+query: (target_filename:(*\WINDOWS\Setup\Scripts\ErrorHandler.cmd))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 15904280-565c-4b73-9303-3291f964e7f9
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a file named "ErrorHandler.cmd" in the "C:\WINDOWS\Setup\Scripts\" directory which could be used as a method of persistence The content of C:\WINDOWS\Setup\Scripts\ErrorHandler.cmd is read whenever some tools under C:\WINDOWS\System32\oobe\ (e.g. Setup.exe) fail to run for any reason.
+references:
+- https://www.hexacorn.com/blog/2022/01/16/beyond-good-ol-run-key-part-135/
+- https://github.com/last-byte/PersistenceSniper

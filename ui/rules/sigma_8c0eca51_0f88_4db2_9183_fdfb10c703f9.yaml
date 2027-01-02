@@ -1,0 +1,26 @@
+id: sigma_8c0eca51_0f88_4db2_9183_fdfb10c703f9
+familie: extern
+title: LSA PPL Protection Setting Modification via CommandLine
+level: medium
+weight: 12
+mitre:
+- T1689
+type: match
+source: host
+query: ((((process:(*\reg.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(reg.exe) OR file_name_original:(powershell.exe) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*ControlSet*) AND command_line:(*\Control\Lsa*)) AND (command_line:(*Set-ItemProperty*) OR command_line:(*New-ItemProperty*) OR command_line:(* add *))) AND ((command_line:(*IsPplAutoEnabled*) OR command_line:(*RunAsPPL*) OR command_line:(*RunAsPPLBoot*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8c0eca51-0f88-4db2-9183-fdfb10c703f9
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects modification of LSA PPL protection settings via CommandLine. It may indicate an attempt to disable protection and enable credential dumping tools to access LSASS process memory.
+references:
+- https://thedfirreport.com/2022/03/21/apt35-automates-initial-access-using-proxyshell/
+- https://github.com/shoober420/windows11-scripts/blob/38d83331738cd713ccb42f2c4557d17a27aefd98/Windows11Tweaks.bat#L1825

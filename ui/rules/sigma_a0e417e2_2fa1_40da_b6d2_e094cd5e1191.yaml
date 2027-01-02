@@ -1,0 +1,28 @@
+id: sigma_a0e417e2_2fa1_40da_b6d2_e094cd5e1191
+familie: extern
+title: Registry Enumeration via WMI Stdregprov
+level: medium
+weight: 12
+mitre:
+- T1012
+- T1047
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*stdregprov*) AND command_line:(*call*)) AND (command_line:(*CheckAccess*) OR command_line:(*EnumKey*) OR command_line:(*EnumValues*) OR command_line:(*GetBinaryValue*) OR command_line:(*GetDWORDValue*) OR command_line:(*GetExpandedStringValue*) OR command_line:(*GetMultiStringValue*) OR command_line:(*GetQWORDValue*) OR command_line:(*GetSecurityDescriptor*) OR command_line:(*GetStringValue*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a0e417e2-2fa1-40da-b6d2-e094cd5e1191
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of wmic.exe to enumerate or read Windows registry via the WMI StdRegProv class read methods (EnumKey, EnumValues, GetStringValue, etc.). While registry reads are common, attackers may use this technique to perform reconnaissance and discover sensitive configuration values, credentials, or installed software. The use of WMI as an alternative to standard tools like reg.exe can indi
+references:
+- https://trustedsec.com/blog/command-line-underdog-wmic-in-action
+- https://trustedsec.com/blog/wmi-for-script-kiddies
+- https://learn.microsoft.com/en-us/previous-versions/windows/desktop/regprov/stdregprov

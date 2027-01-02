@@ -1,0 +1,27 @@
+id: sigma_e32d4572_9826_4738_b651_95fa63747e8a
+familie: extern
+title: Base64 Encoded PowerShell Command Detected
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+- T1140
+type: match
+source: host
+query: (command_line:(*::FromBase64String(*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e32d4572-9826-4738-b651-95fa63747e8a
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "FromBase64String" function in the commandline which is used to decode a base64 encoded string
+references:
+- https://gist.github.com/Neo23x0/6af876ee72b51676c82a2db8d2cd3639

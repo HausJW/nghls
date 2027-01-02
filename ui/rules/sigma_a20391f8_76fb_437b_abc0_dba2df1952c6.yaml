@@ -1,0 +1,26 @@
+id: sigma_a20391f8_76fb_437b_abc0_dba2df1952c6
+familie: extern
+title: Visual Studio NodejsTools PressAnyKey Arbitrary Binary Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (parent_process:(*\Microsoft.NodejsTools.PressAnyKey.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a20391f8-76fb-437b-abc0-dba2df1952c6
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects child processes of Microsoft.NodejsTools.PressAnyKey.exe that can be used to execute any other binary
+references:
+- https://twitter.com/mrd0x/status/1463526834918854661
+- https://gist.github.com/nasbench/a989ce64cefa8081bd50cf6ad8c491b5

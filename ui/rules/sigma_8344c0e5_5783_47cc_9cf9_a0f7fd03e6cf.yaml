@@ -1,0 +1,25 @@
+id: sigma_8344c0e5_5783_47cc_9cf9_a0f7fd03e6cf
+familie: extern
+title: Potential Discovery Activity Using Find - Linux
+level: medium
+weight: 12
+mitre:
+- T1083
+type: match
+source: host
+query: (process:(*/find) AND (command_line:(*-perm -4000*) OR command_line:(*-perm -2000*) OR command_line:(*-perm 0777*) OR command_line:(*-perm -222*) OR command_line:(*-perm -o w*) OR command_line:(*-perm -o x*) OR command_line:(*-perm -u=s*) OR command_line:(*-perm -g=s*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8344c0e5-5783-47cc-9cf9-a0f7fd03e6cf
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "find" binary in a suspicious manner to perform discovery
+references:
+- https://github.com/SaiSathvik1/Linux-Privilege-Escalation-Notes

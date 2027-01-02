@@ -1,0 +1,26 @@
+id: sigma_cc268ac1_42d9_40fd_9ed3_8c4e1a5b87e6
+familie: extern
+title: Devtoolslauncher.exe Executes Specified Binary
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\devtoolslauncher.exe) AND command_line:(*LaunchForDeploy*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cc268ac1-42d9-40fd-9ed3-8c4e1a5b87e6
+sigma_commit: 97a340d
+author: Beyu Denis, oscd.community (rule), @_felamos (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: The Devtoolslauncher.exe executes other binary
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Devtoolslauncher/
+- https://twitter.com/_felamos/status/1179811992841797632

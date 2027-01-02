@@ -1,0 +1,29 @@
+id: sigma_3e8207c5_fcd2_4ea6_9418_15d45b4890e4
+familie: extern
+title: Potential Data Stealing Via Chromium Headless Debugging
+level: high
+weight: 20
+mitre:
+- T1185
+- T1564.003
+type: match
+source: host
+query: ((command_line:(*--remote-debugging-*) AND command_line:(*--user-data-dir*) AND command_line:(*--headless*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3e8207c5-fcd2-4ea6-9418-15d45b4890e4
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects chromium based browsers starting in headless and debugging mode and pointing to a user profile. This could be a sign of data stealing or remote control
+references:
+- https://github.com/defaultnamehere/cookie_crimes/
+- https://mango.pdf.zone/stealing-chrome-cookies-without-a-password
+- https://embracethered.com/blog/posts/2020/cookie-crimes-on-mirosoft-edge/
+- https://embracethered.com/blog/posts/2020/chrome-spy-remote-control/

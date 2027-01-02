@@ -1,0 +1,26 @@
+id: sigma_b19146a3_25d4_41b4_928b_1e2a92641b1b
+familie: extern
+title: Remote Access Tool - ScreenConnect Server Web Shell Execution
+level: high
+weight: 20
+mitre:
+- T1190
+type: match
+source: host
+query: (parent_process:(*\ScreenConnect.Service.exe) AND (process:(*\cmd.exe) OR process:(*\csc.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b19146a3-25d4-41b4-928b-1e2a92641b1b
+sigma_commit: 97a340d
+author: Jason Rathbun (Blackpoint Cyber)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential web shell execution from the ScreenConnect server process.
+references:
+- https://blackpointcyber.com/resources/blog/breaking-through-the-screen/
+- https://www.connectwise.com/company/trust/security-bulletins/connectwise-screenconnect-23.9.8

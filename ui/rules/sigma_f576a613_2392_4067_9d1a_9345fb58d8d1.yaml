@@ -1,0 +1,27 @@
+id: sigma_f576a613_2392_4067_9d1a_9345fb58d8d1
+familie: extern
+title: Automated Collection Command Prompt
+level: medium
+weight: 12
+mitre:
+- T1119
+- T1552.001
+type: match
+source: host
+query: ((command_line:(*.doc*) OR command_line:(*.docx*) OR command_line:(*.xls*) OR command_line:(*.xlsx*) OR command_line:(*.ppt*) OR command_line:(*.pptx*) OR command_line:(*.rtf*) OR command_line:(*.pdf*) OR command_line:(*.txt*))) AND (((command_line:(*dir *) AND command_line:(* /b *) AND command_line:(* /s *))) OR (file_name_original:(FINDSTR.EXE) AND (command_line:(* /e *) OR command_line:(* /si *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f576a613-2392-4067-9d1a-9345fb58d8d1
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Once established within a system or network, an adversary may use automated techniques for collecting internal data.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1119/T1119.md
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1552.001/T1552.001.md

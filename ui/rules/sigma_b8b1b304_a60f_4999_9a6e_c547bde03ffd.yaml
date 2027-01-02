@@ -1,0 +1,25 @@
+id: sigma_b8b1b304_a60f_4999_9a6e_c547bde03ffd
+familie: extern
+title: DeviceCredentialDeployment Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\DeviceCredentialDeployment.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b8b1b304-a60f-4999-9a6e-c547bde03ffd
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of DeviceCredentialDeployment to hide a process from view.
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/pull/147

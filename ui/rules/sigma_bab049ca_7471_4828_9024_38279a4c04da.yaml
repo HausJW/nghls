@@ -1,0 +1,27 @@
+id: sigma_bab049ca_7471_4828_9024_38279a4c04da
+familie: extern
+title: Virtualbox Driver Installation or Starting of VMs
+level: low
+weight: 5
+mitre:
+- T1564
+- T1564.006
+type: match
+source: host
+query: (((command_line:(*VBoxRT.dll,RTR3Init*) OR command_line:(*VBoxC.dll*) OR command_line:(*VBoxDrv.sys*))) OR ((command_line:(*startvm*) OR command_line:(*controlvm*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bab049ca-7471-4828-9024-38279a4c04da
+sigma_commit: 97a340d
+author: Janantha Marasinghe
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries can carry out malicious operations using a virtual instance to avoid detection. This rule is built to detect the registration of the Virtualbox driver or start of a Virtualbox VM.
+references:
+- https://news.sophos.com/en-us/2020/05/21/ragnar-locker-ransomware-deploys-virtual-machine-to-dodge-security/
+- https://threatpost.com/maze-ransomware-ragnar-locker-virtual-machine/159350/

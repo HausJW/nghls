@@ -1,0 +1,23 @@
+id: sigma_576426ad_0131_4001_ae01_be175da0c108
+familie: extern
+title: PowerShell Script Dropped Via PowerShell.EXE
+level: low
+weight: 5
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND target_filename:(*.ps1)) AND NOT ((target_filename:(*__PSScriptPolicyTest_*)) OR (target_filename:(C:\Users\*) AND target_filename:(*\AppData\Local\Temp\*)) OR (target_filename:(C:\Windows\Temp\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 576426ad-0131-4001-ae01-be175da0c108
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell creating a PowerShell file (.ps1). While often times this behavior is benign, sometimes it can be a sign of a dropper script trying to achieve persistence.
+references:
+- https://www.zscaler.com/blogs/security-research/onenote-growing-threat-malware-distribution

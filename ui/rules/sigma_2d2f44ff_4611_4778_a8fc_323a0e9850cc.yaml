@@ -1,0 +1,25 @@
+id: sigma_2d2f44ff_4611_4778_a8fc_323a0e9850cc
+familie: extern
+title: Inline Python Execution - Spawn Shell Via OS System Library
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: ((((process:(*/python) OR process:(*/python2) OR process:(*/python3)) OR (process:(*/python2.*) OR process:(*/python3.*)))) AND ((command_line:(* -c *) AND command_line:(*os.system(*)) AND (command_line:(*/bin/bash*) OR command_line:(*/bin/dash*) OR command_line:(*/bin/fish*) OR command_line:(*/bin/sh*) OR command_line:(*/bin/zsh*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2d2f44ff-4611-4778-a8fc-323a0e9850cc
+sigma_commit: 97a340d
+author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of inline Python code via the "-c" in order to call the "system" function from the "os" library, and spawn a shell.
+references:
+- https://gtfobins.github.io/gtfobins/python/#shell

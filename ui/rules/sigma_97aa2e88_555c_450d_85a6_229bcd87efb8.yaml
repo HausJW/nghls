@@ -1,0 +1,25 @@
+id: sigma_97aa2e88_555c_450d_85a6_229bcd87efb8
+familie: extern
+title: Suspicious Screensaver Binary File Creation
+level: medium
+weight: 12
+mitre:
+- T1546.002
+type: match
+source: host
+query: (target_filename:(*.scr)) AND NOT (((process:(*\Kindle.exe) OR process:(*\Bin\ccSvcHst.exe))) OR (process:(*\TiWorker.exe) AND target_filename:(*\uwfservicingscr.scr)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 97aa2e88-555c-450d-85a6-229bcd87efb8
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may establish persistence by executing malicious content triggered by user inactivity. Screensavers are programs that execute after a configurable time of user inactivity and consist of Portable Executable (PE) files with a .scr file extension
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1546.002/T1546.002.md

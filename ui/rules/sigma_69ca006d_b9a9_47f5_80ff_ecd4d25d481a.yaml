@@ -1,0 +1,27 @@
+id: sigma_69ca006d_b9a9_47f5_80ff_ecd4d25d481a
+familie: extern
+title: HackTool - TruffleSnout Execution
+level: high
+weight: 20
+mitre:
+- T1482
+type: match
+source: host
+query: ((file_name_original:(TruffleSnout.exe) OR process:(*\TruffleSnout.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 69ca006d-b9a9-47f5-80ff-ecd4d25d481a
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of TruffleSnout.exe an iterative AD discovery toolkit for offensive operators, situational awareness and targeted low noise enumeration.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1482/T1482.md
+- https://github.com/dsnezhkov/TruffleSnout
+- https://github.com/dsnezhkov/TruffleSnout/blob/7c2f22e246ef704bc96c396f66fa854e9ca742b9/TruffleSnout/Docs/USAGE.md

@@ -1,0 +1,25 @@
+id: sigma_85d23b42_9a9d_4f8f_b3d7_d2733c1d58f5
+familie: extern
+title: HackTool - HollowReaper Execution
+level: high
+weight: 20
+mitre:
+- T1055.012
+type: match
+source: host
+query: (process:(*\HollowReaper.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 85d23b42-9a9d-4f8f-b3d7-d2733c1d58f5
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of HollowReaper, a process hollowing shellcode launcher used for stealth payload execution through process hollowing. It replaces the memory of a legitimate process with custom shellcode, allowing the attacker to execute payloads under the guise of trusted binaries.
+references:
+- https://github.com/vari-sh/RedTeamGrimoire/tree/b5e7635d34db6e1f0398d8847e8f293186e947c5/HollowReaper

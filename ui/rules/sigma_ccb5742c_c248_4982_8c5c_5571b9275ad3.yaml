@@ -1,0 +1,27 @@
+id: sigma_ccb5742c_c248_4982_8c5c_5571b9275ad3
+familie: extern
+title: Recon Command Output Piped To Findstr.EXE
+level: medium
+weight: 12
+mitre:
+- T1057
+type: match
+source: host
+query: ((command_line:(ipconfig*|*find) OR command_line:(net*|*find) OR command_line:(netstat*|*find) OR command_line:(ping*|*find) OR command_line:(systeminfo*|*find) OR command_line:(tasklist*|*find) OR command_line:(whoami*|*find))) AND NOT (((command_line:(*cmd.exe /c TASKLIST /V |*) AND command_line:(*FIND /I*) AND command_line:(*\xampp\*) AND command_line:(*\catalina_start.bat*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ccb5742c-c248-4982-8c5c-5571b9275ad3
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a potential recon command where the results are piped to "findstr". This is meant to trigger on inline calls of "cmd.exe" via the "/c" or "/k" for example. Attackers often time use this technique to extract specific information they require in their reconnaissance phase.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/02cb591f75064ffe1e0df9ac3ed5972a2e491c97/atomics/T1057/T1057.md#atomic-test-6---discover-specific-process---tasklist
+- https://www.hhs.gov/sites/default/files/manage-engine-vulnerability-sector-alert-tlpclear.pdf
+- https://www.trendmicro.com/en_us/research/22/d/spring4shell-exploited-to-deploy-cryptocurrency-miners.html

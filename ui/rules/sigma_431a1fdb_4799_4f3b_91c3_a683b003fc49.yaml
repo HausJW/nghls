@@ -1,0 +1,25 @@
+id: sigma_431a1fdb_4799_4f3b_91c3_a683b003fc49
+familie: extern
+title: New Kernel Driver Via SC.EXE
+level: medium
+weight: 12
+mitre:
+- T1543.003
+type: match
+source: host
+query: (process:(*\sc.exe) AND (command_line:(*create*) OR command_line:(*config*)) AND (command_line:(*binPath*) AND command_line:(*type*) AND command_line:(*kernel*))) AND NOT ((((command_line:(*create netprotection_network_filter*) AND command_line:(*type= kernel start= *) AND command_line:(*binPath= System32\drivers\netprotection_network_filter*) AND command_line:(*DisplayName= netprotection_network_filter*) AND command_line:(*group= PNP_TDI tag= yes*)) OR (command_line:(*create avelam binpath=C:\Windows\system32\drivers\avelam.sys*) AND command_line:(*type=kernel start=boot error=critical group=Early-Launch*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 431a1fdb-4799-4f3b-91c3-a683b003fc49
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects creation of a new service (kernel driver) with the type "kernel"
+references:
+- https://www.levelblue.com/blogs/spiderlabs-blog/yours-truly-signed-av-driver-weaponizing-an-antivirus-driver/

@@ -1,0 +1,24 @@
+id: sigma_f8d6a15e_4bc8_4c27_8e5d_2b10f0b73e5b
+familie: extern
+title: Suspicious Powercfg Execution To Change Lock Screen Timeout
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\powercfg.exe) OR file_name_original:(PowerCfg.exe))) AND (((command_line:(*/setacvalueindex *) AND command_line:(*SCHEME_CURRENT*) AND command_line:(*SUB_VIDEO*) AND command_line:(*VIDEOCONLOCK*)) OR (command_line:(*-change *) AND command_line:(*-standby-timeout-*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f8d6a15e-4bc8-4c27-8e5d-2b10f0b73e5b
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious execution of 'Powercfg.exe' to change lock screen timeout
+references:
+- https://blogs.vmware.com/security/2022/11/batloader-the-evasive-downloader-malware.html
+- https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options

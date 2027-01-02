@@ -1,0 +1,27 @@
+id: sigma_e34cfa0c_0a50_4210_9cb3_5632d08eb041
+familie: extern
+title: Potential GobRAT File Discovery Via Grep
+level: high
+weight: 20
+mitre:
+- T1082
+type: match
+source: host
+query: (process:(*/grep) AND (command_line:(*apached*) OR command_line:(*frpc*) OR command_line:(*sshd.sh*) OR command_line:(*zone.arm*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e34cfa0c-0a50-4210-9cb3-5632d08eb041
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of grep to discover specific files created by the GobRAT malware
+references:
+- https://blogs.jpcert.or.jp/en/2023/05/gobrat.html
+- https://www.virustotal.com/gui/file/60bcd645450e4c846238cf0e7226dc40c84c96eba99f6b2cffcd0ab4a391c8b3/detection
+- https://www.virustotal.com/gui/file/3e44c807a25a56f4068b5b8186eee5002eed6f26d665a8b791c472ad154585d1/detection

@@ -1,0 +1,27 @@
+id: sigma_dd8756e7_a3a0_4768_b47e_8f545d1a751c
+familie: extern
+title: Suspicious LNK Command-Line Padding with Whitespace Characters
+level: high
+weight: 20
+mitre:
+- T1204.002
+type: match
+source: host
+query: (((parent_process:(*\explorer.exe) OR parent_command_line:(*.lnk*))) AND (((command_line:(*                 *) OR command_line:(*\u0009*) OR command_line:(*\u000A*) OR command_line:(*\u0011*) OR command_line:(*\u0012*) OR command_line:(*\u0013*) OR command_line:(*\u000B*) OR command_line:(*\u000C*) OR command_line:(*\u000D*)) OR command_line:/\n\n\n\n\n\n/)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dd8756e7-a3a0-4768-b47e-8f545d1a751c
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects exploitation of LNK file command-line length discrepancy, where attackers hide malicious commands beyond the 260-character UI limit while the actual command-line argument field supports 4096 characters using whitespace padding (e.g., 0x20, 0x09-0x0D). Adversaries insert non-printable whitespace characters (e.g., Line Feed \x0A, Carriage Return \x0D) to pad the visible section of the LNK fi
+references:
+- https://syedhasan010.medium.com/forensics-analysis-of-an-lnk-file-da68a98b8415
+- https://thehackernews.com/2025/03/unpatched-windows-zero-day-flaw.html
+- https://www.trendmicro.com/en_us/research/25/c/windows-shortcut-zero-day-exploit.html

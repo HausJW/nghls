@@ -1,0 +1,25 @@
+id: sigma_8a3038e8_9c9d_46f8_b184_66234a160f6f
+familie: extern
+title: Potential Remote Desktop Tunneling
+level: medium
+weight: 12
+mitre:
+- T1021
+type: match
+source: host
+query: ((command_line:(*:3389*)) AND ((command_line:(* -L *) OR command_line:(* -P *) OR command_line:(* -R *) OR command_line:(* -pw *) OR command_line:(* -ssh *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8a3038e8-9c9d-46f8-b184-66234a160f6f
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential use of an SSH utility to establish RDP over a reverse SSH Tunnel. This can be used by attackers to enable routing of network packets that would otherwise not reach their intended destination.
+references:
+- https://www.elastic.co/guide/en/security/current/potential-remote-desktop-tunneling-detected.html

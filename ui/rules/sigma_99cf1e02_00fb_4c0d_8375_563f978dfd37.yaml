@@ -1,0 +1,27 @@
+id: sigma_99cf1e02_00fb_4c0d_8375_563f978dfd37
+familie: extern
+title: Deny Service Access Using Security Descriptor Tampering Via Sc.EXE
+level: high
+weight: 20
+mitre:
+- T1543.003
+type: match
+source: host
+query: (((process:(*\sc.exe) OR file_name_original:(sc.exe))) AND ((command_line:(*sdset*) AND command_line:(*D;*))) AND ((command_line:(*;IU*) OR command_line:(*;SU*) OR command_line:(*;BA*) OR command_line:(*;SY*) OR command_line:(*;WD*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 99cf1e02-00fb-4c0d-8375-563f978dfd37
+sigma_commit: 97a340d
+author: Jonhnathan Ribeiro, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious DACL modifications to deny access to a service that affects critical trustees. This can be used to hide services or make them unstoppable.
+references:
+- https://www.sans.org/blog/red-team-tactics-hiding-windows-services/
+- https://itconnect.uw.edu/tools-services-support/it-systems-infrastructure/msinf/other-help/understanding-sddl-syntax/
+- https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings

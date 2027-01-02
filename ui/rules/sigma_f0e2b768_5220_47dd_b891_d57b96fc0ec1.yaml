@@ -1,0 +1,25 @@
+id: sigma_f0e2b768_5220_47dd_b891_d57b96fc0ec1
+familie: extern
+title: CSExec Service File Creation
+level: medium
+weight: 12
+mitre:
+- T1569.002
+type: match
+source: host
+query: (target_filename:(*\csexecsvc.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f0e2b768-5220-47dd-b891-d57b96fc0ec1
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects default CSExec service filename which indicates CSExec service installation and execution
+references:
+- https://github.com/malcomvetter/CSExec

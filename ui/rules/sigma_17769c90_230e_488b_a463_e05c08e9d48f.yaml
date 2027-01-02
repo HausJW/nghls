@@ -1,0 +1,27 @@
+id: sigma_17769c90_230e_488b_a463_e05c08e9d48f
+familie: extern
+title: Powershell Defender Exclusion
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: (((command_line:(*Add-MpPreference *) OR command_line:(*Set-MpPreference *))) AND ((command_line:(* -ExclusionPath *) OR command_line:(* -ExclusionExtension *) OR command_line:(* -ExclusionProcess *) OR command_line:(* -ExclusionIpAddress *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 17769c90-230e-488b-a463-e05c08e9d48f
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects requests to exclude files, folders or processes from Antivirus scanning using PowerShell cmdlets
+references:
+- https://learn.microsoft.com/en-us/defender-endpoint/configure-process-opened-file-exclusions-microsoft-defender-antivirus
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.001/T1562.001.md
+- https://twitter.com/AdamTheAnalyst/status/1483497517119590403

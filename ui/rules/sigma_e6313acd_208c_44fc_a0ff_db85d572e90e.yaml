@@ -1,0 +1,26 @@
+id: sigma_e6313acd_208c_44fc_a0ff_db85d572e90e
+familie: extern
+title: Network Reconnaissance Activity
+level: high
+weight: 20
+mitre:
+- T1082
+- T1087
+type: match
+source: host
+query: ((command_line:(*nslookup*) AND command_line:(*_ldap._tcp.dc._msdcs.*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e6313acd-208c-44fc-a0ff-db85d572e90e
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a set of suspicious network related commands often used in recon stages
+references:
+- https://thedfirreport.com/2022/02/07/qbot-likes-to-move-it-move-it/

@@ -1,0 +1,25 @@
+id: sigma_4bc90587_e6ca_4b41_be0b_ed4d04e4ed0c
+familie: extern
+title: Suspicious Velociraptor Child Process
+level: high
+weight: 20
+mitre:
+- T1219
+type: match
+source: host
+query: (parent_process:(*\Velociraptor.exe)) AND (((command_line:(*code.exe*) AND command_line:(*tunnel*) AND command_line:(*--accept-server-license-terms*))) OR ((command_line:(*msiexec*) AND command_line:(*/i*) AND command_line:(*http*))) OR ((process:(*\powershell.exe) OR process:(*\powershell_ise.exe) OR process:(*\pwsh.exe)) AND (command_line:(*Invoke-WebRequest *) OR command_line:(*IWR *) OR command_line:(*.DownloadFile*) OR command_line:(*.DownloadString*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4bc90587-e6ca-4b41-be0b-ed4d04e4ed0c
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the suspicious use of the Velociraptor DFIR tool to execute other tools or download additional payloads, as seen in a campaign where it was abused for remote access and to stage further attacks.
+references:
+- https://news.sophos.com/en-us/2025/08/26/velociraptor-incident-response-tool-abused-for-remote-access/

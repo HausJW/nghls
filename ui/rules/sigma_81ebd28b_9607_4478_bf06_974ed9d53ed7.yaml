@@ -1,0 +1,27 @@
+id: sigma_81ebd28b_9607_4478_bf06_974ed9d53ed7
+familie: extern
+title: Potential Application Whitelisting Bypass via Dnx.EXE
+level: medium
+weight: 12
+mitre:
+- T1027.004
+- T1218
+type: match
+source: host
+query: (process:(*\dnx.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 81ebd28b-9607-4478-bf06-974ed9d53ed7
+sigma_commit: 97a340d
+author: Beyu Denis, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of Dnx.EXE. The Dnx utility allows for the execution of C# code. Attackers might abuse this in order to bypass application whitelisting.
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Csi/
+- https://enigma0x3.net/2016/11/17/bypassing-application-whitelisting-by-using-dnx-exe/

@@ -1,0 +1,26 @@
+id: sigma_43e26eb5_cd58_48d1_8ce9_a273f5d298d8
+familie: extern
+title: Potential Container Discovery Via Inodes Listing
+level: low
+weight: 5
+mitre:
+- T1082
+type: match
+source: host
+query: ((process:(*/ls)) AND ((command_line:(* /) OR command_line:(* / *))) AND (command_line:/(?:\s-[^-\s]{0,20}i|\s--inode\s)/) AND (command_line:/(?:\s-[^-\s]{0,20}d|\s--directory\s)/))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 43e26eb5-cd58-48d1-8ce9-a273f5d298d8
+sigma_commit: 97a340d
+author: Seth Hanford
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects listing of the inodes of the "/" directory to determine if the we are running inside of a container.
+references:
+- https://blog.skyplabs.net/posts/container-detection/
+- https://stackoverflow.com/questions/20010199/how-to-determine-if-a-process-runs-inside-lxc-docker

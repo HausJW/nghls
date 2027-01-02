@@ -1,0 +1,26 @@
+id: sigma_a35f5a72_f347_4e36_8895_9869b0d5fc6d
+familie: extern
+title: Suspicious Program Location Whitelisted In Firewall Via Netsh.EXE
+level: high
+weight: 20
+mitre:
+- T1686.003
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND (((command_line:(*firewall*) AND command_line:(*add*) AND command_line:(*allowedprogram*)) OR (command_line:(*advfirewall*) AND command_line:(*firewall*) AND command_line:(*add*) AND command_line:(*rule*) AND command_line:(*action=allow*) AND command_line:(*program=*)))) AND ((command_line:(*:\$Recycle.bin\*) OR command_line:(*:\RECYCLER.BIN\*) OR command_line:(*:\RECYCLERS.BIN\*) OR command_line:(*:\SystemVolumeInformation\*) OR command_line:(*:\Temp\*) OR command_line:(*:\Users\Default\*) OR command_line:(*:\Users\Desktop\*) OR command_line:(*:\Users\Public\*) OR command_line:(*:\Windows\addins\*) OR command_line:(*:\Windows\cursors\*) OR command_line:(*:\Windows\debug\*) OR command_line:(*:\Windows\drivers\*) OR command_line:(*:\Windows\fonts\*) OR command_line:(*:\Windows\help\*) OR command_line:(*:\Windows\system32\tasks\*) OR command_line:(*:\Windows\Tasks\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*\Downloads\*) OR command_line:(*\Local Settings\Temporary Internet Files\*) OR command_line:(*\Temporary Internet Files\Content.Outlook\*) OR command_line:(*%Public%\*) OR command_line:(*%TEMP%*) OR command_line:(*%TMP%*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a35f5a72-f347-4e36-8895-9869b0d5fc6d
+sigma_commit: 97a340d
+author: Sander Wiebing, Jonhnathan Ribeiro, Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Netsh command execution that whitelists a program located in a suspicious location in the Windows Firewall
+references:
+- https://www.virusradar.com/en/Win32_Kasidet.AD/description
+- https://www.hybrid-analysis.com/sample/07e789f4f2f3259e7559fdccb36e96814c2dbff872a21e1fa03de9ee377d581f?environmentId=100

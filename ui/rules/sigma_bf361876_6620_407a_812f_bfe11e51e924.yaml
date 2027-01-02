@@ -1,0 +1,28 @@
+id: sigma_bf361876_6620_407a_812f_bfe11e51e924
+familie: extern
+title: Compressed File Extraction Via Tar.EXE
+level: low
+weight: 5
+mitre:
+- T1560
+- T1560.001
+type: match
+source: host
+query: (((process:(*\tar.exe) OR file_name_original:(bsdtar))) AND (command_line:(*-x*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bf361876-6620-407a-812f-bfe11e51e924
+sigma_commit: 97a340d
+author: AdmU3
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "tar.exe" in order to extract compressed file. Adversaries may abuse various utilities in order to decompress data to avoid detection.
+references:
+- https://unit42.paloaltonetworks.com/chromeloader-malware/
+- https://lolbas-project.github.io/lolbas/Binaries/Tar/
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/cicada-apt10-japan-espionage

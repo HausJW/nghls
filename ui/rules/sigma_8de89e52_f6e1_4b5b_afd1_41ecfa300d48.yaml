@@ -1,0 +1,24 @@
+id: sigma_8de89e52_f6e1_4b5b_afd1_41ecfa300d48
+familie: extern
+title: Suspicious WindowsTerminal Child Processes
+level: medium
+weight: 12
+type: match
+source: host
+query: (((parent_process:(*\WindowsTerminal.exe) OR parent_process:(*\wt.exe))) AND (((process:(*\rundll32.exe) OR process:(*\regsvr32.exe) OR process:(*\certutil.exe) OR process:(*\cscript.exe) OR process:(*\wscript.exe) OR process:(*\csc.exe)) OR (process:(*C:\Users\Public\*) OR process:(*\Downloads\*) OR process:(*\Desktop\*) OR process:(*\AppData\Local\Temp\*) OR process:(*\Windows\TEMP\*)) OR (command_line:(* iex *) OR command_line:(* icm*) OR command_line:(*Invoke-*) OR command_line:(*Import-Module *) OR command_line:(*ipmo *) OR command_line:(*DownloadString(*) OR command_line:(* /c *) OR command_line:(* /k *) OR command_line:(* /r *))))) AND NOT (((command_line:(*Import-Module*) AND command_line:(*Microsoft.VisualStudio.DevShell.dll*) AND command_line:(*Enter-VsDevShell*))) OR ((command_line:(*\AppData\Local\Packages\Microsoft.WindowsTerminal_*) AND command_line:(*\LocalState\settings.json*))) OR ((command_line:(*C:\Program Files\Microsoft Visual Studio\*) AND command_line:(*\Common7\Tools\VsDevCmd.bat*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8de89e52-f6e1-4b5b-afd1-41ecfa300d48
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious children spawned via the Windows Terminal application which could be a sign of persistence via WindowsTerminal (see references section)
+references:
+- https://persistence-info.github.io/Data/windowsterminalprofile.html
+- https://twitter.com/nas_bench/status/1550836225652686848

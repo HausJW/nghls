@@ -1,0 +1,25 @@
+id: sigma_6c6d9280_e6d0_4b9d_80ac_254701b64916
+familie: extern
+title: Potential NTLM Coercion Via Certutil.EXE
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\certutil.exe) OR file_name_original:(CertUtil.exe))) AND ((command_line:(* -syncwithWU *) AND command_line:(* \\\\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6c6d9280-e6d0-4b9d-80ac-254701b64916
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects possible NTLM coercion via certutil using the 'syncwithWU' flag
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/issues/243

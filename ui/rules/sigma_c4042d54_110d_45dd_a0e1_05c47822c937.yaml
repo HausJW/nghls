@@ -1,0 +1,25 @@
+id: sigma_c4042d54_110d_45dd_a0e1_05c47822c937
+familie: extern
+title: Python Spawning Pretty TTY Via PTY Module
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: ((((process:(*/python) OR process:(*/python2) OR process:(*/python3)) OR (process:(*/python2.*) OR process:(*/python3.*)))) AND ((command_line:(*import pty*) OR command_line:(*from pty *))) AND (command_line:(*spawn*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c4042d54-110d-45dd-a0e1-05c47822c937
+sigma_commit: 97a340d
+author: Nextron Systems
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a python process calling to the PTY module in order to spawn a pretty tty which could be indicative of potential reverse shell activity.
+references:
+- https://www.volexity.com/blog/2022/06/02/zero-day-exploitation-of-atlassian-confluence/

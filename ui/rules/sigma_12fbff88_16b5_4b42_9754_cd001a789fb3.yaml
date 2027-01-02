@@ -1,0 +1,28 @@
+id: sigma_12fbff88_16b5_4b42_9754_cd001a789fb3
+familie: extern
+title: CodePage Modification Via MODE.COM To Russian Language
+level: medium
+weight: 12
+mitre:
+- T1036
+type: match
+source: host
+query: (((process:(*\mode.com) OR file_name_original:(MODE.COM))) AND ((command_line:(* con *) AND command_line:(* cp *) AND command_line:(* select=*)) AND (command_line:(*=1251) OR command_line:(*=866))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 12fbff88-16b5-4b42-9754-cd001a789fb3
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a CodePage modification using the "mode.com" utility to Russian language. This behavior has been used by threat actors behind Dharma ransomware.
+references:
+- https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mode
+- https://strontic.github.io/xcyclopedia/library/mode.com-59D1ED51ACB8C3D50F1306FD75F20E99.html
+- https://www.virustotal.com/gui/file/5e75ef02517afd6e8ba6462b19217dc4a5a574abb33d10eb0f2bab49d8d48c22/behavior

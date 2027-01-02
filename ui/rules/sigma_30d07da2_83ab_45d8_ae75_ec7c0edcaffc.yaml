@@ -1,0 +1,27 @@
+id: sigma_30d07da2_83ab_45d8_ae75_ec7c0edcaffc
+familie: extern
+title: Renamed BOINC Client Execution
+level: medium
+weight: 12
+mitre:
+- T1553
+type: match
+source: host
+query: (file_name_original:(BOINC.exe)) AND NOT ((process:(*\BOINC.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 30d07da2-83ab-45d8-ae75-ec7c0edcaffc
+sigma_commit: 97a340d
+author: Matt Anderson (Huntress)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed BOINC binary.
+references:
+- https://boinc.berkeley.edu/
+- https://www.virustotal.com/gui/file/91e405e8a527023fb8696624e70498ae83660fe6757cef4871ce9bcc659264d3/details
+- https://www.huntress.com/blog/fake-browser-updates-lead-to-boinc-volunteer-computing-software

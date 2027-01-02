@@ -1,0 +1,26 @@
+id: sigma_c260b6db_48ba_4b4a_a76f_2f67644e99d2
+familie: extern
+title: HackTool - Covenant PowerShell Launcher
+level: high
+weight: 20
+mitre:
+- T1059.001
+- T1564.003
+type: match
+source: host
+query: (((command_line:(*-Sta*) AND command_line:(*-Nop*) AND command_line:(*-Window*) AND command_line:(*Hidden*)) AND (command_line:(*-Command*) OR command_line:(*-EncodedCommand*))) OR ((command_line:(*sv o (New-Object IO.MemorySteam);sv d *) OR command_line:(*mshta file.hta*) OR command_line:(*GruntHTTP*) OR command_line:(*-EncodedCommand cwB2ACAAbwAgA*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c260b6db-48ba-4b4a-a76f-2f67644e99d2
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious command lines used in Covenant luanchers
+references:
+- https://specterops.io/blog/2020/06/04/covenant-v0-5/

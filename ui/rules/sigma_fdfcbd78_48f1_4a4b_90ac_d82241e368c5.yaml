@@ -1,0 +1,24 @@
+id: sigma_fdfcbd78_48f1_4a4b_90ac_d82241e368c5
+familie: extern
+title: PsExec Service Execution
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(C:\Windows\PSEXESVC.exe) OR file_name_original:(psexesvc.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: fdfcbd78-48f1-4a4b-90ac-d82241e368c5
+sigma_commit: 97a340d
+author: Thomas Patzke, Romaissa Adjailia, Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects launch of the PSEXESVC service, which means that this system was the target of a psexec remote execution
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+- https://www.youtube.com/watch?v=ro2QuZTIMBM

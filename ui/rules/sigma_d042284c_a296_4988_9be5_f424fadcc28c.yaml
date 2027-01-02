@@ -1,0 +1,24 @@
+id: sigma_d042284c_a296_4988_9be5_f424fadcc28c
+familie: extern
+title: Suspicious Execution of InstallUtil Without Log
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*\InstallUtil.exe) AND process:(*Microsoft.NET\Framework*) AND (command_line:(*/logfile= *) AND command_line:(*/LogToConsole=false*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d042284c-a296-4988-9be5-f424fadcc28c
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Uses the .NET InstallUtil.exe application in order to execute image without log
+references:
+- https://securelist.com/moonbounce-the-dark-side-of-uefi-firmware/105468/
+- https://learn.microsoft.com/en-us/dotnet/framework/tools/installutil-exe-installer-tool

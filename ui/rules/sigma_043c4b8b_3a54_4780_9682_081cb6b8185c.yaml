@@ -1,0 +1,25 @@
+id: sigma_043c4b8b_3a54_4780_9682_081cb6b8185c
+familie: extern
+title: Suspicious IIS Module Registration
+level: high
+weight: 20
+mitre:
+- T1505.004
+type: match
+source: host
+query: (parent_process:(*\w3wp.exe)) AND ((command_line:(*appcmd.exe add module*)) OR (command_line:(* system.enterpriseservices.internal.publish*) AND process:(*\powershell.exe)) OR ((command_line:(*gacutil*) AND command_line:(* /I*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 043c4b8b-3a54-4780-9682-081cb6b8185c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Microsoft (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious IIS module registration as described in Microsoft threat report on IIS backdoors
+references:
+- https://www.microsoft.com/security/blog/2022/07/26/malicious-iis-extensions-quietly-open-persistent-backdoors-into-servers/

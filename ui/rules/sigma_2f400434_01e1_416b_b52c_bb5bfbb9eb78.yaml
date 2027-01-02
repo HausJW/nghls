@@ -1,0 +1,30 @@
+id: sigma_2f400434_01e1_416b_b52c_bb5bfbb9eb78
+familie: extern
+title: Potential WSL Binary Modification from Installed Location
+level: medium
+weight: 12
+mitre:
+- T1036.005
+- T1218
+type: match
+source: host
+query: ((target_filename:(*\wsl.exe)) AND (((target_filename:(*:\Program files\wsl\*) OR target_filename:(*:\Program files\WindowsApps\MicrosoftCorporationII.WindowsSubsystemForLinux_*)) OR (target_filename:(*:\Users\*) AND target_filename:(*\AppData\Local\Microsoft\WindowsApps\*))))) AND NOT (((process:(C:\Windows\System32\msiexec.exe) OR process:(C:\Windows\SysWOW64\msiexec.exe))) OR (process:(C:\Windows\System32\svchost.exe) AND target_filename:(*\WindowsApps\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2f400434-01e1-416b-b52c-bb5bfbb9eb78
+sigma_commit: 97a340d
+author: Liran Ravich, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the modification of the wsl.exe binary from its installed location. Attackers can replace the legitimate wsl.exe binary with a malicious payload in its place, which is then executed when the user runs WSL, acting as a proxy execution and defense evasion technique.
+references:
+- https://web.archive.org/web/20260718025639/https://cardinalops.com/blog/bash-and-switch-hijacking-via-windows-subsystem-for-linux/
+- https://blog.qualys.com/vulnerabilities-threat-research/2022/04/20/implications-of-windows-subsystem-for-linux-for-adversaries-defenders-part-2
+- https://www.bleepingcomputer.com/news/security/new-malware-uses-windows-subsystem-for-linux-for-stealthy-attacks/
+- https://thehackernews.com/2021/09/new-malware-targets-windows-subsystem.html
+- https://learn.microsoft.com/en-us/windows/wsl/

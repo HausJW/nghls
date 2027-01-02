@@ -1,0 +1,23 @@
+id: sigma_f11f2808_adb4_46c0_802a_8660db50fa99
+familie: extern
+title: ImagingDevices Unusual Parent/Child Processes
+level: high
+weight: 20
+type: match
+source: host
+query: (((parent_process:(*\WmiPrvSE.exe) OR parent_process:(*\svchost.exe) OR parent_process:(*\dllhost.exe)) AND process:(*\ImagingDevices.exe)) OR (parent_process:(*\ImagingDevices.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f11f2808-adb4-46c0-802a-8660db50fa99
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects unusual parent or children of the ImagingDevices.exe (Windows Contacts) process as seen being used with Bumblebee activity
+references:
+- https://thedfirreport.com/2022/09/26/bumblebee-round-two/

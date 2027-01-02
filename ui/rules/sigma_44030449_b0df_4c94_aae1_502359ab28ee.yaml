@@ -1,0 +1,27 @@
+id: sigma_44030449_b0df_4c94_aae1_502359ab28ee
+familie: extern
+title: PUA - TruffleHog Execution
+level: medium
+weight: 12
+mitre:
+- T1083
+- T1552.001
+type: match
+source: host
+query: (process:(*\trufflehog.exe)) OR (((command_line:(* docker --image *) OR command_line:(* Git *) OR command_line:(* GitHub *) OR command_line:(* Jira *) OR command_line:(* Slack *) OR command_line:(* Confluence *) OR command_line:(* SharePoint *) OR command_line:(* s3 *) OR command_line:(* gcs *))) AND (command_line:(* --results=verified*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 44030449-b0df-4c94-aae1-502359ab28ee
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of TruffleHog, a tool used to search for secrets in different platforms like Git, Jira, Slack, SharePoint, etc. that could be used maliciously. While it is a legitimate tool, intended for use in CI pipelines and security assessments, It was observed in the Shai-Hulud malware campaign targeting npm packages to steal sensitive information.
+references:
+- https://github.com/trufflesecurity/trufflehog
+- https://www.getsafety.com/blog-posts/shai-hulud-npm-attack

@@ -1,0 +1,27 @@
+id: sigma_3be619f4_d9ec_4ea8_a173_18fdd01996ab
+familie: extern
+title: Flush Iptables Ufw Chain
+level: medium
+weight: 12
+mitre:
+- T1686
+type: match
+source: host
+query: (((process:(*/iptables) OR process:(*/xtables-legacy-multi) OR process:(*/iptables-legacy-multi) OR process:(*/ip6tables) OR process:(*/ip6tables-legacy-multi))) AND ((command_line:(*-F*) OR command_line:(*-Z*) OR command_line:(*-X*))) AND ((command_line:(*ufw-logging-deny*) OR command_line:(*ufw-logging-allow*) OR command_line:(*ufw6-logging-deny*) OR command_line:(*ufw6-logging-allow*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3be619f4-d9ec-4ea8-a173-18fdd01996ab
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect use of iptables to flush all firewall rules, tables and chains and allow all network traffic
+references:
+- https://blogs.blackberry.com/
+- https://www.cyberciti.biz/tips/linux-iptables-how-to-flush-all-rules.html
+- https://twitter.com/Joseliyo_Jstnk/status/1620131033474822144

@@ -1,0 +1,26 @@
+id: sigma_d3b70aad_097e_409c_9df2_450f80dc476b
+familie: extern
+title: PUA - DIT Snapshot Viewer
+level: high
+weight: 20
+mitre:
+- T1003.003
+type: match
+source: host
+query: ((process:(*\ditsnap.exe) OR command_line:(*ditsnap.exe*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d3b70aad-097e-409c-9df2-450f80dc476b
+sigma_commit: 97a340d
+author: Furkan Caliskan (@caliskanfurkan_)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of Ditsnap tool, an inspection tool for Active Directory database, ntds.dit.
+references:
+- https://thedfirreport.com/2020/06/21/snatch-ransomware/
+- https://web.archive.org/web/20201124182207/https://github.com/yosqueoy/ditsnap

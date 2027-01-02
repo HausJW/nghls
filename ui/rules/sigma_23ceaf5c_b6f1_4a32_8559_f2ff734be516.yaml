@@ -1,0 +1,27 @@
+id: sigma_23ceaf5c_b6f1_4a32_8559_f2ff734be516
+familie: extern
+title: Dumping Process via Sqldumper.exe
+level: medium
+weight: 12
+mitre:
+- T1003.001
+type: match
+source: host
+query: (process:(*\sqldumper.exe) AND (command_line:(*0x0110*) OR command_line:(*0x01100:40*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 23ceaf5c-b6f1-4a32-8559-f2ff734be516
+sigma_commit: 97a340d
+author: Kirill Kiryanov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects process dump via legitimate sqldumper.exe binary
+references:
+- https://twitter.com/countuponsec/status/910977826853068800
+- https://twitter.com/countuponsec/status/910969424215232518
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Sqldumper/

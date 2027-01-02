@@ -1,0 +1,27 @@
+id: sigma_57c4bf16_227f_4394_8ec7_1b745ee061c3
+familie: extern
+title: Firewall Disabled via Netsh.EXE
+level: medium
+weight: 12
+mitre:
+- T1686.003
+type: match
+source: host
+query: ((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND (((command_line:(*firewall*) AND command_line:(*set*) AND command_line:(*opmode*) AND command_line:(*disable*))) OR ((command_line:(*advfirewall*) AND command_line:(*set*) AND command_line:(*state*) AND command_line:(*off*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 57c4bf16-227f-4394-8ec7-1b745ee061c3
+sigma_commit: 97a340d
+author: Fatih Sirin
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects netsh commands that turns off the Windows firewall
+references:
+- https://www.winhelponline.com/blog/enable-and-disable-windows-firewall-quickly-using-command-line/
+- https://app.any.run/tasks/210244b9-0b6b-4a2c-83a3-04bd3175d017/
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.004/T1562.004.md#atomic-test-1---disable-microsoft-defender-firewall

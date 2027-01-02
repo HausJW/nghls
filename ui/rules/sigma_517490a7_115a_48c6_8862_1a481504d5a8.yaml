@@ -1,0 +1,25 @@
+id: sigma_517490a7_115a_48c6_8862_1a481504d5a8
+familie: extern
+title: Potential Shim Database Persistence via Sdbinst.EXE
+level: medium
+weight: 12
+mitre:
+- T1546.011
+type: match
+source: host
+query: (((process:(*\sdbinst.exe) OR file_name_original:(sdbinst.exe))) AND (command_line:(*.sdb*))) AND NOT ((parent_process:(*\msiexec.exe) AND (command_line:(*:\Program Files (x86)\IIS Express\iisexpressshim.sdb*) OR command_line:(*:\Program Files\IIS Express\iisexpressshim.sdb*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 517490a7-115a-48c6-8862-1a481504d5a8
+sigma_commit: 97a340d
+author: Markus Neis
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects installation of a new shim using sdbinst.exe. Adversaries may establish persistence and/or elevate privileges by executing malicious content triggered by application shims
+references:
+- https://www.mandiant.com/resources/blog/fin7-shim-databases-persistence

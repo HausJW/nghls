@@ -1,0 +1,25 @@
+id: sigma_b18c9d4c_fac9_4708_bd06_dd5bfacf200f
+familie: extern
+title: HackTool - F-Secure C3 Load by Rundll32
+level: high
+weight: 25
+mitre:
+- T1218.011
+type: match
+source: host
+query: ((command_line:(*rundll32.exe*) AND command_line:(*.dll*) AND command_line:(*StartNodeRelay*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b18c9d4c-fac9-4708-bd06-dd5bfacf200f
+sigma_commit: 97a340d
+author: Alfie Champion (ajpc500)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: F-Secure C3 produces DLLs with a default exported StartNodeRelay function.
+references:
+- https://github.com/FSecureLABS/C3/blob/11a081fd3be2aaf2a879f6b6e9a96ecdd24966ef/Src/NodeRelayDll/NodeRelayDll.cpp#L12

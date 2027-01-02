@@ -1,0 +1,26 @@
+id: sigma_869b9ca7_9ea2_4a5a_8325_e80e62f75445
+familie: extern
+title: Suspicious Child Process Of SQL Server
+level: high
+weight: 20
+mitre:
+- T1190
+- T1505.003
+type: match
+source: host
+query: (parent_process:(*\sqlservr.exe) AND (process:(*\bash.exe) OR process:(*\bitsadmin.exe) OR process:(*\cmd.exe) OR process:(*\netstat.exe) OR process:(*\nltest.exe) OR process:(*\ping.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\sh.exe) OR process:(*\systeminfo.exe) OR process:(*\tasklist.exe) OR process:(*\wsl.exe))) AND NOT ((parent_process:(C:\Program Files\Microsoft SQL Server\*) AND parent_process:(*DATEV_DBENGINE\MSSQL\Binn\sqlservr.exe) AND process:(C:\Windows\System32\cmd.exe) AND command_line:("C:\Windows\system32\cmd.exe" *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 869b9ca7-9ea2-4a5a-8325-e80e62f75445
+sigma_commit: 97a340d
+author: FPT.EagleEye Team, wagga
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of the SQLServer process. This could indicate potential RCE or SQL Injection.
+references:
+- Internal Research

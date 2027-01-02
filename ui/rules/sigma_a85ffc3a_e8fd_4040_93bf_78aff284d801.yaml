@@ -1,0 +1,25 @@
+id: sigma_a85ffc3a_e8fd_4040_93bf_78aff284d801
+familie: extern
+title: Use Of The SFTP.EXE Binary As A LOLBIN
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\sftp.exe) AND (command_line:(* -D ..*) OR command_line:(* -D C:\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a85ffc3a-e8fd-4040-93bf-78aff284d801
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of the "sftp.exe" binary as a LOLBIN by abusing the "-D" flag
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/pull/264

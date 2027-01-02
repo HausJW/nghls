@@ -1,0 +1,26 @@
+id: sigma_e92a4287_e072_4a40_9739_370c106bb750
+familie: extern
+title: HackTool - SOAPHound Execution
+level: high
+weight: 20
+mitre:
+- T1087
+type: match
+source: host
+query: (((command_line:(* --buildcache *) OR command_line:(* --bhdump *) OR command_line:(* --certdump *) OR command_line:(* --dnsdump *))) AND ((command_line:(* -c *) OR command_line:(* --cachefilename *) OR command_line:(* -o *) OR command_line:(* --outputdirectory*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e92a4287-e072-4a40-9739-370c106bb750
+sigma_commit: 97a340d
+author: '@kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of SOAPHound, a .NET tool for collecting Active Directory data, using specific command-line arguments that may indicate an attempt to extract sensitive AD information.
+references:
+- https://github.com/FalconForceTeam/SOAPHound
+- https://medium.com/falconforce/soaphound-tool-to-collect-active-directory-data-via-adws-165aca78288c

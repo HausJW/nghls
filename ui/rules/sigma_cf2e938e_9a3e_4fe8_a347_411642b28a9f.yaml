@@ -1,0 +1,23 @@
+id: sigma_cf2e938e_9a3e_4fe8_a347_411642b28a9f
+familie: extern
+title: Potential PowerShell Execution Policy Tampering - ProcCreation
+level: high
+weight: 20
+type: match
+source: host
+query: (((command_line:(*\ShellIds\Microsoft.PowerShell\ExecutionPolicy*) OR command_line:(*\Policies\Microsoft\Windows\PowerShell\ExecutionPolicy*))) AND ((command_line:(*Bypass*) OR command_line:(*RemoteSigned*) OR command_line:(*Unrestricted*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cf2e938e-9a3e-4fe8-a347-411642b28a9f
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changes to the PowerShell execution policy registry key in order to bypass signing requirements for script execution from the CommandLine
+references:
+- https://learn.microsoft.com/de-de/powershell/module/microsoft.powershell.security/set-executionpolicy?view=powershell-7.3

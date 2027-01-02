@@ -1,0 +1,26 @@
+id: sigma_69bd9b97_2be2_41b6_9816_fb08757a4d1a
+familie: extern
+title: Potentially Suspicious Execution From Parent Process In Public Folder
+level: high
+weight: 20
+mitre:
+- T1059
+- T1564
+type: match
+source: host
+query: ((parent_process:(*:\Users\Public\*)) AND (((process:(*\bitsadmin.exe) OR process:(*\certutil.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\wscript.exe)) OR (command_line:(*bitsadmin*) OR command_line:(*certutil*) OR command_line:(*cscript*) OR command_line:(*mshta*) OR command_line:(*powershell*) OR command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*wscript*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 69bd9b97-2be2-41b6-9816-fb08757a4d1a
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a potentially suspicious execution of a parent process located in the "\Users\Public" folder executing a child process containing references to shell or scripting binaries and commandlines.
+references:
+- https://redcanary.com/blog/blackbyte-ransomware/

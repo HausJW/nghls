@@ -1,0 +1,27 @@
+id: sigma_c2b86e67_b880_4eec_b045_50bc98ef4844
+familie: extern
+title: HackTool - LaZagne Execution
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\lazagne.exe)) OR ((process:(*:\PerfLogs\*) OR process:(*:\ProgramData\*) OR process:(*:\Temp\*) OR process:(*:\Tmp\*) OR process:(*:\Users\Public\*) OR process:(*:\Windows\Temp\*) OR process:(*\$Recycle.bin*) OR process:(*\AppData\*) OR process:(*\Desktop\*) OR process:(*\Downloads\*) OR process:(*\Favorites\*) OR process:(*\Links\*) OR process:(*\Music\*) OR process:(*\Photos\*) OR process:(*\Pictures\*) OR process:(*\Saved Games\*) OR process:(*\Searches\*) OR process:(*\Users\Contacts\*) OR process:(*\Users\Default\*) OR process:(*\Users\Searches\*) OR process:(*\Videos\*) OR process:(*\Windows\addins\*) OR process:(*\Windows\Fonts\*) OR process:(*\Windows\IME\*)) AND (command_line:(*.exe all) OR command_line:(*.exe browsers) OR command_line:(*.exe chats) OR command_line:(*.exe databases) OR command_line:(*.exe games) OR command_line:(*.exe git) OR command_line:(*.exe mails) OR command_line:(*.exe maven) OR command_line:(*.exe memory) OR command_line:(*.exe multimedia) OR command_line:(*.exe sysadmin) OR command_line:(*.exe unused) OR command_line:(*.exe wifi) OR command_line:(*.exe windows)))) OR (((command_line:(* all *) OR command_line:(* browsers *) OR command_line:(* chats *) OR command_line:(* databases *) OR command_line:(* games *) OR command_line:(* mails *) OR command_line:(* maven *) OR command_line:(* memory *) OR command_line:(* multimedia *) OR command_line:(* php *) OR command_line:(* svn *) OR command_line:(* sysadmin *) OR command_line:(* unused *) OR command_line:(* wifi *))) AND ((command_line:(*-1Password*) OR command_line:(*-apachedirectorystudio*) OR command_line:(*-autologon*) OR command_line:(*-ChromiumBased*) OR command_line:(*-coreftp*) OR command_line:(*-credfiles*) OR command_line:(*-credman*) OR command_line:(*-cyberduck*) OR command_line:(*-dbvis*) OR command_line:(*-EyeCon*) OR command_line:(*-filezilla*) OR command_line:(*-filezillaserver*) OR command_line:(*-ftpnavigator*) OR command_line:(*-galconfusion*) OR command_line:(*-gitforwindows*) OR command_line:(*-hashdump*) OR command_line:(*-iisapppool*) OR command_line:(*-IISCentralCertP*) OR command_line:(*-kalypsomedia*) OR command_line:(*-keepass*) OR command_line:(*-keepassconfig*) OR command_line:(*-lsa_secrets*) OR command_line:(*-mavenrepositories*) OR command_line:(*-memory_dump*) OR command_line:(*-Mozilla*) OR command_line:(*-mRemoteNG*) OR command_line:(*-mscache*) OR command_line:(*-opensshforwindows*) OR command_line:(*-openvpn*) OR command_line:(*-outlook*) OR command_line:(*-pidgin*) OR command_line:(*-postgresql*) OR command_line:(*-psi-im*) OR command_line:(*-puttycm*) OR command_line:(*-pypykatz*) OR command_line:(*-Rclone*) OR command_line:(*-rdpmanager*) OR command_line:(*-robomongo*) OR command_line:(*-roguestale*) OR command_line:(*-skype*) OR command_line:(*-SQLDeveloper*) OR command_line:(*-squirrel*) OR command_line:(*-tortoise*) OR command_line:(*-turba*) OR command_line:(*-UCBrowser*) OR command_line:(*-unattended*) OR command_line:(*-vault*) OR command_line:(*-vaultfiles*) OR command_line:(*-vnc*) OR command_line:(*-winscp*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c2b86e67-b880-4eec-b045-50bc98ef4844
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the LaZagne. A utility used to retrieve multiple types of passwords stored on a local computer. LaZagne has been leveraged multiple times by threat actors in order to dump credentials.
+references:
+- https://github.com/AlessandroZ/LaZagne/tree/master
+- https://thedfirreport.com/2022/05/09/seo-poisoning-a-gootloader-story/
+- https://cloud.google.com/blog/topics/threat-intelligence/alphv-ransomware-backup/
+- https://securelist.com/defttorero-tactics-techniques-and-procedures/107610/
+- https://github.com/CyberMonitor/APT_CyberCriminal_Campagin_Collections/raw/800c0e06571993a54e39571cf27fd474dcc5c0bc/2017/2017.11.14.Muddying_the_Water/muddying-the-water-targeted-attacks.pdf

@@ -1,0 +1,28 @@
+id: sigma_5e95028c_5229_4214_afae_d653d573d0ec
+familie: extern
+title: Security Service Disabled Via Reg.EXE
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((command_line:(*reg*) AND command_line:(*add*))) AND ((command_line:(*d 4*) AND command_line:(*v Start*)) AND (command_line:(*\AppIDSvc*) OR command_line:(*\MsMpSvc*) OR command_line:(*\NisSrv*) OR command_line:(*\SecurityHealthService*) OR command_line:(*\Sense*) OR command_line:(*\UsoSvc*) OR command_line:(*\WdBoot*) OR command_line:(*\WdFilter*) OR command_line:(*\WdNisDrv*) OR command_line:(*\WdNisSvc*) OR command_line:(*\WinDefend*) OR command_line:(*\wscsvc*) OR command_line:(*\wuauserv*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5e95028c-5229-4214-afae-d653d573d0ec
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), John Lambert (idea), elhoim
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "reg.exe" to disable security services such as Windows Defender.
+references:
+- https://twitter.com/JohnLaTwC/status/1415295021041979392
+- https://github.com/gordonbay/Windows-On-Reins/blob/e587ac7a0407847865926d575e3c46f68cf7c68d/wor.ps1
+- https://vms.drweb.fr/virus/?i=24144899
+- https://web.archive.org/web/20221222070510/https://bidouillesecurity.com/disable-windows-defender-in-powershell/

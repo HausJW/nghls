@@ -1,0 +1,26 @@
+id: sigma_a197e378_d31b_41c0_9635_cfdf1c1bb423
+familie: extern
+title: HackTool - WinRM Access Via Evil-WinRM
+level: medium
+weight: 12
+mitre:
+- T1021.006
+type: match
+source: host
+query: (process:(*\ruby.exe) AND (command_line:(*-i *) AND command_line:(*-u *) AND command_line:(*-p *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a197e378-d31b-41c0-9635-cfdf1c1bb423
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may use Valid Accounts to log into a computer using the Remote Desktop Protocol (RDP). The adversary may then perform actions as the logged-on user.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1021.006/T1021.006.md#atomic-test-3---winrm-access-with-evil-winrm
+- https://github.com/Hackplayers/evil-winrm

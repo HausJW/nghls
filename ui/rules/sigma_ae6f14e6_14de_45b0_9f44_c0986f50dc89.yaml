@@ -1,0 +1,25 @@
+id: sigma_ae6f14e6_14de_45b0_9f44_c0986f50dc89
+familie: extern
+title: Change Default File Association To Executable Via Assoc
+level: high
+weight: 20
+mitre:
+- T1546.001
+type: match
+source: host
+query: (((process:(*\cmd.exe) OR file_name_original:(Cmd.Exe))) AND ((command_line:(*assoc *) AND command_line:(*exefile*)))) AND NOT (command_line:(*.exe=exefile*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ae6f14e6-14de-45b0-9f44-c0986f50dc89
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a program changes the default file association of any extension to an executable. When a file is opened, the default program used to open the file (also called the file association or handler) is checked. File association selections are stored in the Windows Registry and can be edited by users, administrators, or programs that have Registry access or by administrators using the built-
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/assoc

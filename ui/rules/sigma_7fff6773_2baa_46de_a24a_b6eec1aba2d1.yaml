@@ -1,0 +1,25 @@
+id: sigma_7fff6773_2baa_46de_a24a_b6eec1aba2d1
+familie: extern
+title: UAC Bypass Using NTFS Reparse Point - File
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (target_filename:(C:\Users\*) AND target_filename:(*\AppData\Local\Temp\api-ms-win-core-kernel32-legacy-l1.DLL))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7fff6773-2baa-46de-a24a-b6eec1aba2d1
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using NTFS reparse point and wusa.exe DLL hijacking (UACMe 36)
+references:
+- https://github.com/hfiref0x/UACME

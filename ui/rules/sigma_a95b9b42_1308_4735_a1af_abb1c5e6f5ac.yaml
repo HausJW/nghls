@@ -1,0 +1,26 @@
+id: sigma_a95b9b42_1308_4735_a1af_abb1c5e6f5ac
+familie: extern
+title: Suspicious Service DACL Modification Via Set-Service Cmdlet
+level: high
+weight: 20
+mitre:
+- T1543.003
+type: match
+source: host
+query: (((process:(*\pwsh.exe) OR file_name_original:(pwsh.dll))) AND ((command_line:(*-SecurityDescriptorSddl *) OR command_line:(*-sd *))) AND ((command_line:(*Set-Service *) AND command_line:(*D;;*)) AND (command_line:(*;;;IU*) OR command_line:(*;;;SU*) OR command_line:(*;;;BA*) OR command_line:(*;;;SY*) OR command_line:(*;;;WD*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a95b9b42-1308-4735-a1af-abb1c5e6f5ac
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious DACL modifications via the "Set-Service" cmdlet using the "SecurityDescriptorSddl" flag (Only available with PowerShell 7) that can be used to hide services or make them unstopable
+references:
+- https://www.sans.org/blog/red-team-tactics-hiding-windows-services/
+- https://learn.microsoft.com/pt-br/windows/win32/secauthz/sid-strings

@@ -1,0 +1,25 @@
+id: sigma_62ed5b55_f991_406a_85d9_e8e8fdf18789
+familie: extern
+title: UAC Bypass Using Consent and Comctl32 - File
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (target_filename:(C:\Windows\System32\consent.exe.@*) AND target_filename:(*\comctl32.dll))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 62ed5b55-f991-406a-85d9-e8e8fdf18789
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass using consent.exe and comctl32.dll (UACMe 22)
+references:
+- https://github.com/hfiref0x/UACME

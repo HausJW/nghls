@@ -1,0 +1,25 @@
+id: sigma_e7bd1cfa_b446_4c88_8afb_403bcd79e3fa
+familie: extern
+title: System Network Discovery - Linux
+level: info
+weight: 3
+mitre:
+- T1016
+type: match
+source: host
+query: (((process:(*/firewall-cmd) OR process:(*/ufw) OR process:(*/iptables) OR process:(*/netstat) OR process:(*/ss) OR process:(*/ip) OR process:(*/ifconfig) OR process:(*/systemd-resolve) OR process:(*/route))) OR (command_line:(*/etc/resolv.conf*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e7bd1cfa-b446-4c88-8afb-403bcd79e3fa
+sigma_commit: 97a340d
+author: Ömer Günal and remotephone, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects enumeration of local network configuration
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1016/T1016.md

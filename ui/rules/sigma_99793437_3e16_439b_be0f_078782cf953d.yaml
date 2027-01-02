@@ -1,0 +1,25 @@
+id: sigma_99793437_3e16_439b_be0f_078782cf953d
+familie: extern
+title: Tap Installer Execution
+level: medium
+weight: 12
+mitre:
+- T1048
+type: match
+source: host
+query: (process:(*\tapinstall.exe)) AND NOT (((process:(*:\Program Files\Avast Software\SecureLine VPN\*) OR process:(*:\Program Files (x86)\Avast Software\SecureLine VPN\*))) OR (process:(*:\Program Files\OpenVPN Connect\drivers\tap\*)) OR (process:(*:\Program Files (x86)\Proton Technologies\ProtonVPNTap\installer\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 99793437-3e16-439b-be0f-078782cf953d
+sigma_commit: 97a340d
+author: Daniil Yugoslavskiy, Ian Davis, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Well-known TAP software installation. Possible preparation for data exfiltration using tunneling techniques
+references:
+- https://community.openvpn.net/openvpn/wiki/ManagingWindowsTAPDrivers

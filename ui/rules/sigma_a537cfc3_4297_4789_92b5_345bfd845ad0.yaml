@@ -1,0 +1,28 @@
+id: sigma_a537cfc3_4297_4789_92b5_345bfd845ad0
+familie: extern
+title: Service DACL Abuse To Hide Services Via Sc.EXE
+level: high
+weight: 20
+mitre:
+- T1574.011
+type: match
+source: host
+query: (((process:(*\sc.exe) OR file_name_original:(sc.exe))) AND ((command_line:(*sdset*) AND command_line:(*DCLCWPDTSD*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a537cfc3-4297-4789-92b5-345bfd845ad0
+sigma_commit: 97a340d
+author: Andreas Hunkeler (@Karneades)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "sc.exe" utility adding a new service with special permission seen used by threat actors which makes the service hidden and unremovable.
+references:
+- https://blog.talosintelligence.com/2021/10/threat-hunting-in-large-datasets-by.html
+- https://www.sans.org/blog/red-team-tactics-hiding-windows-services/
+- https://twitter.com/Alh4zr3d/status/1580925761996828672
+- https://itconnect.uw.edu/tools-services-support/it-systems-infrastructure/msinf/other-help/understanding-sddl-syntax/

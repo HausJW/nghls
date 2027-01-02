@@ -1,0 +1,25 @@
+id: sigma_e2072cab_8c9a_459b_b63c_40ae79e27031
+familie: extern
+title: Decode Base64 Encoded Text
+level: low
+weight: 5
+mitre:
+- T1027
+type: match
+source: host
+query: (process:(*/base64) AND command_line:(*-d*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e2072cab-8c9a-459b-b63c-40ae79e27031
+sigma_commit: 97a340d
+author: Daniil Yugoslavskiy, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of base64 utility to decode arbitrary base64-encoded text
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1027/T1027.md

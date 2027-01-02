@@ -1,0 +1,26 @@
+id: sigma_818f7b24_0fba_4c49_a073_8b755573b9c7
+familie: extern
+title: Linux Webshell Indicators
+level: high
+weight: 20
+mitre:
+- T1505.003
+type: match
+source: host
+query: (((parent_process:(*/httpd) OR parent_process:(*/lighttpd) OR parent_process:(*/nginx) OR parent_process:(*/apache2) OR parent_process:(*/node) OR parent_process:(*/caddy))) OR ((parent_command_line:(*/bin/java*) AND parent_command_line:(*tomcat*))) OR ((parent_command_line:(*/bin/java*) AND parent_command_line:(*websphere*)))) AND ((process:(*/whoami) OR process:(*/ifconfig) OR process:(*/ip) OR process:(*/bin/uname) OR process:(*/bin/cat) OR process:(*/bin/crontab) OR process:(*/hostname) OR process:(*/iptables) OR process:(*/netstat) OR process:(*/pwd) OR process:(*/route))) AND NOT ((parent_process:(*/node) AND command_line:(*ip neigh show*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 818f7b24-0fba-4c49-a073-8b755573b9c7
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious sub processes of web server processes
+references:
+- https://www.acunetix.com/blog/articles/web-shells-101-using-php-introduction-web-shells-part-2/
+- https://media.defense.gov/2020/Jun/09/2002313081/-1/-1/0/CSI-DETECT-AND-PREVENT-WEB-SHELL-MALWARE-20200422.PDF

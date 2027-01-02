@@ -1,0 +1,25 @@
+id: sigma_cd5cfd80_aa5f_44c0_9c20_108c4ae12e3c
+familie: extern
+title: New Firewall Rule Added Via Netsh.EXE
+level: medium
+weight: 12
+mitre:
+- T1686.003
+type: match
+source: host
+query: (((process:(*\netsh.exe) OR file_name_original:(netsh.exe))) AND ((command_line:(* firewall *) AND command_line:(* add *)))) AND NOT (((command_line:(*advfirewall firewall add rule name=Dropbox dir=in action=allow "program=?:\Program Files (x86)\Dropbox\Client\Dropbox.exe" enable=yes profile=Any*) OR command_line:(*advfirewall firewall add rule name=Dropbox dir=in action=allow "program=?:\Program Files\Dropbox\Client\Dropbox.exe" enable=yes profile=Any*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c
+sigma_commit: 97a340d
+author: Markus Neis, Sander Wiebing
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the addition of a new rule to the Windows firewall via netsh
+references:
+- https://web.archive.org/web/20190508165435/https://www.operationblockbuster.com/wp-content/uploads/2016/02/Operation-Blockbuster-RAT-and-Staging-Report.pdf

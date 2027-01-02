@@ -1,0 +1,167 @@
+{# Glocke - Mitteilungen, keine Alarme. Oben rechts, kein Ton,
+
+   kein Popup, kein Modal. Ungelesen zählt, gelesen bleibt blass. #}
+<div class="glocke" id="glocke">
+  <button type="button" class="glocke-knopf" id="glocke-knopf"
+          aria-haspopup="true" aria-expanded="false" aria-controls="glocke-panel"
+          aria-label="{{ t('glocke.open') }}" title="{{ t('glocke.open') }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+      <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+    </svg>
+    <span class="glocke-zahl" id="glocke-zahl" hidden></span>
+  </button>
+  <div class="glocke-panel" id="glocke-panel" hidden aria-label="{{ t('glocke.title') }}">
+    <div class="glocke-kopf">
+      <strong>{{ t('glocke.title') }}</strong>
+      <button type="button" class="glocke-alle" id="glocke-alle">{{ t('glocke.all_read') }}</button>
+    </div>
+    <ul class="glocke-liste" id="glocke-liste"></ul>
+    <p class="glocke-leer" id="glocke-leer" hidden>{{ t('glocke.empty') }}</p>
+  </div>
+</div>
+<script>
+(function () {
+  var glocke = document.getElementById('glocke');
+  var knopf = document.getElementById('glocke-knopf');
+  if (!glocke || !knopf) return;
+  var panel = document.getElementById('glocke-panel');
+  var zahl = document.getElementById('glocke-zahl');
+  var liste = document.getElementById('glocke-liste');
+  var leer = document.getElementById('glocke-leer');
+  var alle = document.getElementById('glocke-alle');
+  var sprache = document.documentElement.lang || 'de';
+  var texte = {
+    unread: {{ t('glocke.unread_n', n='{n}')|tojson }},
+    open: {{ t('glocke.open')|tojson }},
+    times: {{ t('glocke.times_n', n='{n}')|tojson }},
+    error: {{ t('glocke.error')|tojson }}
+  };
+
+  function zeit(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+    try {
+      return d.toLocaleString(sprache, {day: '2-digit', month: '2-digit',
+                                        hour: '2-digit', minute: '2-digit'});
+    } catch (e) {
+      return d.toISOString().slice(5, 16).replace('T', ' ');
+    }
+  }
+
+  function zahlSetzen(n) {
+    n = parseInt(n, 10) || 0;
+    zahl.textContent = n > 99 ? '99+' : String(n);
+    zahl.hidden = n === 0;
+    knopf.setAttribute('aria-label',
+      n ? texte.unread.replace('{n}', n) : texte.open);
+    if (alle) alle.disabled = n === 0;
+  }
+
+  function zeile(m) {
+    var li = document.createElement('li');
+    li.className = 'glocke-zeile glocke-' + (m.schwere || 'info') +
+                   (m.gelesen ? ' gelesen' : ' ungelesen');
+    var a = document.createElement('a');
+    a.className = 'glocke-link';
+    a.href = m.ref || '/';
+    var z = document.createElement('span');
+    z.className = 'glocke-zeit';
+    z.textContent = zeit(m.ts);
+    var t = document.createElement('strong');
+    t.className = 'glocke-titel';
+    t.textContent = m.titel || '';
+    var x = document.createElement('span');
+    x.className = 'glocke-text';
+    x.textContent = m.text || '';
+    a.appendChild(z);
+    a.appendChild(t);
+    if (m.text) a.appendChild(x);
+    if (m.anzahl > 1) {
+      var n = document.createElement('span');
+      n.className = 'glocke-anzahl';
+      n.textContent = texte.times.replace('{n}', m.anzahl);
+      a.appendChild(n);
+    }
+    a.addEventListener('click', function () {
+      // Punkt 4: die angeklickte Zeile gilt beim Öffnen als gelesen.
+
+      if (!m.gelesen && m._id) {
+        try {
+          fetch('/api/mitteilungen/gelesen', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ids: [m._id]}),
+            keepalive: true
+          });
+        } catch (e) { /* Lesen ist Beiwerk, der Link gilt trotzdem */ }
+      }
+    });
+    li.appendChild(a);
+    return li;
+  }
+
+  function zeichne(daten) {
+    zahlSetzen(daten && daten.ungelesen);
+    while (liste.firstChild) liste.removeChild(liste.firstChild);
+    var m = (daten && daten.mitteilungen) || [];
+    m.forEach(function (e) { liste.appendChild(zeile(e)); });
+    liste.hidden = m.length === 0;
+    leer.hidden = m.length !== 0;
+  }
+
+  function laden() {
+    fetch('/api/mitteilungen?limit=20', {headers: {'Accept': 'application/json'}})
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(zeichne)
+      .catch(function () {
+        zahlSetzen(0);
+        while (liste.firstChild) liste.removeChild(liste.firstChild);
+        liste.hidden = true;
+        leer.hidden = false;
+        leer.textContent = texte.error;
+      });
+  }
+
+  function aufmachen(offen) {
+    panel.hidden = !offen;
+    knopf.setAttribute('aria-expanded', offen ? 'true' : 'false');
+    if (offen) laden();
+  }
+
+  knopf.addEventListener('click', function () { aufmachen(panel.hidden); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) {
+      e.preventDefault();
+      aufmachen(false);
+      knopf.focus();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!panel.hidden && !glocke.contains(e.target)) aufmachen(false);
+  });
+
+  if (alle) {
+    alle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      fetch('/api/mitteilungen/gelesen', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        // : macht aus fehlenden ids 400 - der Knopf schickte
+
+        // seitdem ein leeres Objekt und tat nie etwas.
+        body: JSON.stringify({ids: 'alle'})
+      }).then(laden).catch(laden);
+    });
+  }
+
+  laden();
+})();
+</script>

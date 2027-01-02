@@ -1,0 +1,26 @@
+id: sigma_584bca0f_3608_4402_80fd_4075ff6072e3
+familie: extern
+title: Potential CommandLine Obfuscation Using Unicode Characters From Suspicious Image
+level: high
+weight: 20
+mitre:
+- T1027
+type: match
+source: host
+query: (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\powershell.exe) OR process:(*\powershell_ise.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe)) AND (file_name_original:(Cmd.EXE) OR file_name_original:(cscript.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(PowerShell_ISE.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(wscript.exe))) AND ((command_line:(*ˣ*) OR command_line:(*˪*) OR command_line:(*ˢ*) OR command_line:(*∕*) OR command_line:(*⁄*) OR command_line:(*―*) OR command_line:(*-*) OR command_line:(* *) OR command_line:(*¯*) OR command_line:(*®*) OR command_line:(*¶*) OR command_line:(*⠀*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 584bca0f-3608-4402-80fd-4075ff6072e3
+sigma_commit: 97a340d
+author: frack113, Florian Roth (Nextron Systems), Josh Nickels
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potential commandline obfuscation using unicode characters. Adversaries may attempt to make an executable or file difficult to discover or analyze by encrypting, encoding, or otherwise obfuscating its contents on the system or in transit.
+references:
+- https://www.wietzebeukema.nl/blog/windows-command-line-obfuscation
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1027/T1027.md#atomic-test-6---dlp-evasion-via-sensitive-data-in-vba-macro-over-http

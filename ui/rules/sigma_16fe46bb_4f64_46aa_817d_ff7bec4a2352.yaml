@@ -1,0 +1,23 @@
+id: sigma_16fe46bb_4f64_46aa_817d_ff7bec4a2352
+familie: extern
+title: LiveKD Driver Creation
+level: medium
+weight: 12
+type: match
+source: host
+query: (target_filename:(C:\Windows\System32\drivers\LiveKdD.SYS) AND (process:(*\livekd.exe) OR process:(*\livek64.exe)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 16fe46bb-4f64-46aa-817d-ff7bec4a2352
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of the LiveKD driver, which is used for live kernel debugging
+references:
+- Internal Research

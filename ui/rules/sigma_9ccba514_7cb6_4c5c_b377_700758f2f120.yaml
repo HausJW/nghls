@@ -1,0 +1,26 @@
+id: sigma_9ccba514_7cb6_4c5c_b377_700758f2f120
+familie: extern
+title: Suspicious Child Process of AspNetCompiler
+level: high
+weight: 20
+mitre:
+- T1127
+type: match
+source: host
+query: ((parent_process:(*\aspnet_compiler.exe)) AND (((process:(*\calc.exe) OR process:(*\notepad.exe)) OR (process:(*\Users\Public\*) OR process:(*\AppData\Local\Temp\*) OR process:(*\AppData\Local\Roaming\*) OR process:(*:\Temp\*) OR process:(*:\Windows\Temp\*) OR process:(*:\Windows\System32\Tasks\*) OR process:(*:\Windows\Tasks\*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9ccba514-7cb6-4c5c-b377-700758f2f120
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes of "aspnet_compiler.exe".
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Aspnet_Compiler/
+- https://ijustwannared.team/2020/08/01/the-curious-case-of-aspnet_compiler-exe/

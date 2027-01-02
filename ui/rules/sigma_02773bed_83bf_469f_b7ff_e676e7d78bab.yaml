@@ -1,0 +1,30 @@
+id: sigma_02773bed_83bf_469f_b7ff_e676e7d78bab
+familie: extern
+title: BloodHound Collection Files
+level: high
+weight: 20
+mitre:
+- T1059.001
+- T1069.001
+- T1069.002
+- T1087.001
+- T1087.002
+- T1482
+type: match
+source: host
+query: ((target_filename:(*BloodHound.zip) OR target_filename:(*_computers.json) OR target_filename:(*_containers.json) OR target_filename:(*_gpos.json) OR target_filename:(*_groups.json) OR target_filename:(*_ous.json) OR target_filename:(*_users.json))) AND NOT ((process:(*\svchost.exe) AND target_filename:(C:\Program Files\WindowsApps\Microsoft.*) AND target_filename:(*\pocket_containers.json)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 02773bed-83bf-469f-b7ff-e676e7d78bab
+sigma_commit: 97a340d
+author: C.J. May
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects default file names outputted by the BloodHound collection tool SharpHound
+references:
+- https://academy.hackthebox.com/course/preview/active-directory-bloodhound/bloodhound--data-collection

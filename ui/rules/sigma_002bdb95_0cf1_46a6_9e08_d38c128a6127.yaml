@@ -1,0 +1,26 @@
+id: sigma_002bdb95_0cf1_46a6_9e08_d38c128a6127
+familie: extern
+title: WScript or CScript Dropper - File
+level: high
+weight: 20
+mitre:
+- T1059.005
+- T1059.007
+type: match
+source: host
+query: ((process:(*\wscript.exe) OR process:(*\cscript.exe)) AND (target_filename:(*:\Perflogs\*) OR target_filename:(*:\ProgramData\*) OR target_filename:(*:\Temp\*) OR target_filename:(*:\Tmp\*) OR target_filename:(*:\Users\*) OR target_filename:(*:\Windows\Temp\*) OR target_filename:(*\AppData\Local\Temp*) OR target_filename:(*\AppData\Roaming\Temp*) OR target_filename:(*\Start Menu\Programs\Startup\*) OR target_filename:(*\Temporary Internet*)) AND (target_filename:(*.js) OR target_filename:(*.jse) OR target_filename:(*.vba) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.wsf) OR target_filename:(*.wsh)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 002bdb95-0cf1-46a6-9e08-d38c128a6127
+sigma_commit: 97a340d
+author: Tim Shelton
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a file ending in jse, vbe, js, vba, vbs, wsf, wsh written by cscript.exe or wscript.exe
+references:
+- WScript or CScript Dropper (cea72823-df4d-4567-950c-0b579eaf0846)

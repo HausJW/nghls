@@ -1,0 +1,25 @@
+id: sigma_5f87308a_0a5b_4623_ae15_d8fa1809bc60
+familie: extern
+title: Suspicious Files in Default GPO Folder
+level: medium
+weight: 12
+mitre:
+- T1036.005
+type: match
+source: host
+query: (target_filename:(*\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\*) AND (target_filename:(*.dll) OR target_filename:(*.exe)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5f87308a-0a5b-4623-ae15-d8fa1809bc60
+sigma_commit: 97a340d
+author: elhoim
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of copy of suspicious files (EXE/DLL) to the default GPO storage folder
+references:
+- https://redcanary.com/blog/intelligence-insights-november-2021/

@@ -1,0 +1,26 @@
+id: sigma_c1d867fe_8d95_4487_aab4_e53f2d339f90
+familie: extern
+title: Renamed Sysinternals Sdelete Execution
+level: high
+weight: 20
+mitre:
+- T1485
+type: match
+source: host
+query: (file_name_original:(sdelete.exe)) AND NOT ((process:(*\sdelete.exe) OR process:(*\sdelete64.exe) OR process:(*\sdelete64a.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c1d867fe-8d95-4487-aab4-e53f2d339f90
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of a renamed SysInternals Sdelete, which is something an administrator shouldn't do (the renaming)
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/sdelete
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1485/T1485.md

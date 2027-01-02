@@ -1,0 +1,23 @@
+id: sigma_34746e8c_5fb8_415a_b135_0abc167e912a
+familie: extern
+title: WinSxS Executable File Creation By Non-System Process
+level: medium
+weight: 12
+type: match
+source: host
+query: (target_filename:(C:\Windows\WinSxS\*) AND target_filename:(*.exe)) AND NOT (((process:(C:\Windows\System32\*) OR process:(C:\Windows\SysWOW64\*) OR process:(C:\Windows\WinSxS\*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 34746e8c-5fb8-415a-b135-0abc167e912a
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of binaries in the WinSxS folder by non-system processes
+references:
+- https://media.defense.gov/2023/May/09/2003218554/-1/-1/0/JOINT_CSA_HUNTING_RU_INTEL_SNAKE_MALWARE_20230509.PDF

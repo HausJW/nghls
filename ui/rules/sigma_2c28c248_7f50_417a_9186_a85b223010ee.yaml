@@ -1,0 +1,26 @@
+id: sigma_2c28c248_7f50_417a_9186_a85b223010ee
+familie: extern
+title: Wscript Shell Run In CommandLine
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: ((command_line:(*Wscript.*) AND command_line:(*.Shell*) AND command_line:(*.Run*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2c28c248-7f50-417a-9186-a85b223010ee
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of the keywords "Wscript", "Shell" and "Run" in the command, which could indicate a suspicious activity
+references:
+- https://web.archive.org/web/20220830122045/http://blog.talosintelligence.com/2022/08/modernloader-delivers-multiple-stealers.html
+- https://blog.talosintelligence.com/modernloader-delivers-multiple-stealers-cryptominers-and-rats/

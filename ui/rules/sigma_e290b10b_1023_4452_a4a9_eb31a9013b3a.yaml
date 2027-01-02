@@ -1,0 +1,29 @@
+id: sigma_e290b10b_1023_4452_a4a9_eb31a9013b3a
+familie: extern
+title: LOLBAS Data Exfiltration by DataSvcUtil.exe
+level: medium
+weight: 12
+mitre:
+- T1567
+type: match
+source: host
+query: (((command_line:(*/in:*) OR command_line:(*/out:*) OR command_line:(*/uri:*))) AND ((process:(*\DataSvcUtil.exe) OR file_name_original:(DataSvcUtil.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e290b10b-1023-4452-a4a9-eb31a9013b3a
+sigma_commit: 97a340d
+author: Ialle Teixeira @teixeira0xfffff, Austin Songer @austinsonger
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects when a user performs data exfiltration by using DataSvcUtil.exe
+references:
+- https://gist.github.com/teixeira0xfffff/837e5bfed0d1b0a29a7cb1e5dbdd9ca6
+- https://learn.microsoft.com/en-us/previous-versions/dotnet/framework/data/wcf/wcf-data-service-client-utility-datasvcutil-exe
+- https://learn.microsoft.com/en-us/previous-versions/dotnet/framework/data/wcf/generating-the-data-service-client-library-wcf-data-services
+- https://learn.microsoft.com/en-us/previous-versions/dotnet/framework/data/wcf/how-to-add-a-data-service-reference-wcf-data-services
+- https://lolbas-project.github.io/lolbas/Binaries/DataSvcUtil/

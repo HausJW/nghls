@@ -1,0 +1,28 @@
+id: sigma_7b582f1a_b318_4c6a_bf4e_66fe49bf55a5
+familie: extern
+title: Remote Access Tool - ScreenConnect Potential Suspicious Remote Command Execution
+level: medium
+weight: 12
+mitre:
+- T1219.002
+type: match
+source: host
+query: ((parent_command_line:(*:\Windows\TEMP\ScreenConnect\*) AND parent_command_line:(*run.cmd*)) AND (process:(*\bitsadmin.exe) OR process:(*\cmd.exe) OR process:(*\curl.exe) OR process:(*\dllhost.exe) OR process:(*\net.exe) OR process:(*\nltest.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\rundll32.exe) OR process:(*\wevtutil.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7b582f1a-b318-4c6a-bf4e-66fe49bf55a5
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems), @Kostastsale
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects potentially suspicious child processes launched via the ScreenConnect client service.
+references:
+- https://www.mandiant.com/resources/telegram-malware-iranian-espionage
+- https://docs.connectwise.com/ConnectWise_Control_Documentation/Get_started/Host_client/View_menu/Backstage_mode
+- https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708
+- https://www.trendmicro.com/en_us/research/24/b/threat-actor-groups-including-black-basta-are-exploiting-recent-.html

@@ -1,0 +1,29 @@
+id: sigma_835e75bf_4bfd_47a4_b8a6_b766cac8bcb7
+familie: extern
+title: Uncommon Child Process Of Setres.EXE
+level: high
+weight: 20
+mitre:
+- T1202
+- T1218
+type: match
+source: host
+query: (parent_process:(*\setres.exe) AND process:(*\choice*)) AND NOT (((process:(*C:\Windows\System32\choice.exe) OR process:(*C:\Windows\SysWOW64\choice.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 835e75bf-4bfd-47a4-b8a6-b766cac8bcb7
+sigma_commit: 97a340d
+author: '@gott_cyber, Nasreddine Bencherchali (Nextron Systems)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects uncommon child process of Setres.EXE. Setres.EXE is a Windows server only process and tool that can be used to set the screen resolution. It can potentially be abused in order to launch any arbitrary file with a name containing the word "choice" from the current execution path.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Setres/
+- https://twitter.com/0gtweet/status/1583356502340870144
+- https://strontic.github.io/xcyclopedia/library/setres.exe-0E30E4C09637D7A128A37B59A3BC4D09.html
+- https://docs.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731033(v=ws.11)

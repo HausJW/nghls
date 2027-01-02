@@ -1,0 +1,25 @@
+id: sigma_e15b518d_b4ce_4410_a9cd_501f23ce4a18
+familie: extern
+title: Suspicious Creation with Colorcpl
+level: high
+weight: 20
+mitre:
+- T1564
+type: match
+source: host
+query: (process:(*\colorcpl.exe)) AND NOT (((target_filename:(*.icm) OR target_filename:(*.gmmp) OR target_filename:(*.cdmp) OR target_filename:(*.camp))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e15b518d-b4ce-4410-a9cd-501f23ce4a18
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Once executed, colorcpl.exe will copy the arbitrary file to c:\windows\system32\spool\drivers\color\
+references:
+- https://twitter.com/eral4m/status/1480468728324231172?s=20

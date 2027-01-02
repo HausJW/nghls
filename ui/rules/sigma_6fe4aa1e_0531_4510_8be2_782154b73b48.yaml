@@ -1,0 +1,26 @@
+id: sigma_6fe4aa1e_0531_4510_8be2_782154b73b48
+familie: extern
+title: File Recovery From Backup Via Wbadmin.EXE
+level: medium
+weight: 12
+mitre:
+- T1490
+type: match
+source: host
+query: (((process:(*\wbadmin.exe) OR file_name_original:(WBADMIN.EXE))) AND ((command_line:(* recovery*) AND command_line:(*recoveryTarget*) AND command_line:(*itemtype:File*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6fe4aa1e-0531-4510-8be2-782154b73b48
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the recovery of files from backups via "wbadmin.exe". Attackers can restore sensitive files such as NTDS.DIT or Registry Hives from backups in order to potentially extract credentials.
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-recovery
+- https://lolbas-project.github.io/lolbas/Binaries/Wbadmin/

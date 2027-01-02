@@ -1,0 +1,25 @@
+id: sigma_a018fdc3_46a3_44e5_9afb_2cd4af1d4b39
+familie: extern
+title: Suspicious Execution From Outlook Temporary Folder
+level: high
+weight: 20
+mitre:
+- T1566.001
+type: match
+source: host
+query: (process:(*\Temporary Internet Files\Content.Outlook\*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a018fdc3-46a3-44e5-9afb-2cd4af1d4b39
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious program execution in Outlook temp folder
+references:
+- Internal Research

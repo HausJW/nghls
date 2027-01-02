@@ -1,0 +1,26 @@
+id: sigma_38879043_7e1e_47a9_8d46_6bec88e201df
+familie: extern
+title: Potential Persistence Attempt Via Existing Service Tampering
+level: medium
+weight: 12
+mitre:
+- T1543.003
+- T1574.011
+type: match
+source: host
+query: (((command_line:(*sc *) AND command_line:(*config *) AND command_line:(*binpath=*)) OR (command_line:(*sc *) AND command_line:(*failure*) AND command_line:(*command=*)))) OR ((((command_line:(*reg *) AND command_line:(*add *) AND command_line:(*FailureCommand*)) OR (command_line:(*reg *) AND command_line:(*add *) AND command_line:(*ImagePath*)))) AND ((command_line:(*.sh*) OR command_line:(*.exe*) OR command_line:(*.dll*) OR command_line:(*.bin$*) OR command_line:(*.bat*) OR command_line:(*.cmd*) OR command_line:(*.js*) OR command_line:(*.msh$*) OR command_line:(*.reg$*) OR command_line:(*.scr*) OR command_line:(*.ps*) OR command_line:(*.vb*) OR command_line:(*.jar*) OR command_line:(*.pl*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 38879043-7e1e-47a9-8d46-6bec88e201df
+sigma_commit: 97a340d
+author: Sreeman
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the modification of an existing service in order to execute an arbitrary payload when the service is started or killed as a potential method for persistence.
+references:
+- https://pentestlab.blog/2020/01/22/persistence-modify-existing-service/

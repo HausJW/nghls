@@ -1,0 +1,30 @@
+id: sigma_bb0e87ce_c89f_4857_84fa_095e4483e9cb
+familie: extern
+title: Suspicious Child Process of Notepad++ Updater - GUP.Exe
+level: high
+weight: 20
+mitre:
+- T1195.002
+- T1557
+type: match
+source: host
+query: (parent_process:(*\gup.exe)) AND (((process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\cscript.exe) OR process:(*\wscript.exe) OR process:(*\mshta.exe))) OR ((command_line:(*bitsadmin*) OR command_line:(*certutil*) OR command_line:(*curl*) OR command_line:(*finger*) OR command_line:(*forfiles*) OR command_line:(*regsvr32*) OR command_line:(*rundll32*) OR command_line:(*wget*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bb0e87ce-c89f-4857-84fa-095e4483e9cb
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child process creation by the Notepad++ updater process (gup.exe). This could indicate potential exploitation of the updater component to deliver unwanted malware.
+references:
+- https://notepad-plus-plus.org/news/v889-released/
+- https://www.heise.de/en/news/Notepad-updater-installed-malware-11109726.html
+- https://www.rapid7.com/blog/post/tr-chrysalis-backdoor-dive-into-lotus-blossoms-toolkit/
+- https://www.validin.com/blog/exploring_notepad_plus_plus_network_indicators/
+- https://securelist.com/notepad-supply-chain-attack/118708/

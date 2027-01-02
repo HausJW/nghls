@@ -1,0 +1,25 @@
+id: sigma_970823b7_273b_460a_8afc_3a6811998529
+familie: extern
+title: Uncommon One Time Only Scheduled Task At 00:00
+level: high
+weight: 20
+mitre:
+- T1053.005
+type: match
+source: host
+query: (((process:(*\schtasks.exe*) OR file_name_original:(schtasks.exe))) AND ((command_line:(*wscript*) OR command_line:(*vbscript*) OR command_line:(*cscript*) OR command_line:(*wmic *) OR command_line:(*wmic.exe*) OR command_line:(*regsvr32.exe*) OR command_line:(*powershell*) OR command_line:(*\AppData\*))) AND ((command_line:(*once*) AND command_line:(*00:00*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 970823b7-273b-460a-8afc-3a6811998529
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects scheduled task creation events that include suspicious actions, and is run once at 00:00
+references:
+- https://www.trendmicro.com/vinfo/us/security/news/ransomware-spotlight/ransomware-spotlight-blackbyte

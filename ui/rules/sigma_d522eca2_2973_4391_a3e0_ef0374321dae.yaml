@@ -1,0 +1,25 @@
+id: sigma_d522eca2_2973_4391_a3e0_ef0374321dae
+familie: extern
+title: Abused Debug Privilege by Arbitrary Parent Processes
+level: high
+weight: 20
+mitre:
+- T1548
+type: match
+source: host
+query: (((parent_process:(*\winlogon.exe) OR parent_process:(*\services.exe) OR parent_process:(*\lsass.exe) OR parent_process:(*\csrss.exe) OR parent_process:(*\smss.exe) OR parent_process:(*\wininit.exe) OR parent_process:(*\spoolsv.exe) OR parent_process:(*\searchindexer.exe)) AND (user:(*AUTHORI*) OR user:(*AUTORI*))) AND (((process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\cmd.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll) OR file_name_original:(Cmd.Exe))))) AND NOT ((command_line:(* route *) AND command_line:(* ADD *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d522eca2-2973-4391-a3e0-ef0374321dae
+sigma_commit: 97a340d
+author: Semanur Guneysu @semanurtg, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detection of unusual child processes by different system processes
+references:
+- https://image.slidesharecdn.com/kheirkhabarovoffzonefinal-181117201458/95/hunting-for-privilege-escalation-in-windows-environment-74-638.jpg

@@ -1,0 +1,26 @@
+id: sigma_f6d1dd2f_b8ce_40ca_bc23_062efb686b34
+familie: extern
+title: Script Event Consumer Spawning Process
+level: high
+weight: 20
+mitre:
+- T1047
+type: match
+source: host
+query: (parent_process:(*\scrcons.exe) AND (process:(*\svchost.exe) OR process:(*\dllhost.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe) OR process:(*\cscript.exe) OR process:(*\schtasks.exe) OR process:(*\regsvr32.exe) OR process:(*\mshta.exe) OR process:(*\rundll32.exe) OR process:(*\msiexec.exe) OR process:(*\msbuild.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f6d1dd2f-b8ce-40ca-bc23-062efb686b34
+sigma_commit: 97a340d
+author: Sittikorn S
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious child process of Script Event Consumer (scrcons.exe).
+references:
+- https://redcanary.com/blog/child-processes/
+- https://cortex-docs.paloaltonetworks.com/analytics-alerts/alerts-by-name/scrcons-exe-rare-child-process

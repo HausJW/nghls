@@ -1,0 +1,25 @@
+id: sigma_1b3b01c7_84e9_4072_86e5_fc285a41ff23
+familie: extern
+title: Nslookup PowerShell Download Cradle - ProcessCreation
+level: medium
+weight: 12
+mitre:
+- T1071.004
+type: match
+source: host
+query: (((process:(*\nslookup.exe) OR file_name_original:(nslookup.exe))) AND ((parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe)) AND (command_line:(* -q=txt *) OR command_line:(* -querytype=txt *) OR command_line:(* -type=txt*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1b3b01c7-84e9-4072-86e5-fc285a41ff23
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious powershell download cradle using nslookup. This cradle uses nslookup to extract payloads from DNS records
+references:
+- https://twitter.com/Alh4zr3d/status/1566489367232651264

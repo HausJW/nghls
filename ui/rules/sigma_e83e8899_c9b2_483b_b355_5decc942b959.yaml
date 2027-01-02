@@ -1,0 +1,26 @@
+id: sigma_e83e8899_c9b2_483b_b355_5decc942b959
+familie: extern
+title: Interesting Service Enumeration Via Sc.EXE
+level: low
+weight: 5
+mitre:
+- T1003
+type: match
+source: host
+query: (((process:(*\sc.exe) OR file_name_original:(sc.exe))) AND (command_line:(*query*)) AND (command_line:(*termservice*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e83e8899-c9b2-483b-b355-5decc942b959
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the enumeration and query of interesting and in some cases sensitive services on the system via "sc.exe". Attackers often try to enumerate the services currently running on a system in order to find different attack vectors.
+references:
+- https://www.n00py.io/2021/05/dumping-plaintext-rdp-credentials-from-svchost-exe/
+- https://pentestlab.blog/tag/svchost/

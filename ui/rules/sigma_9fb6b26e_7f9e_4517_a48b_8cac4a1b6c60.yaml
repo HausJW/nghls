@@ -1,0 +1,24 @@
+id: sigma_9fb6b26e_7f9e_4517_a48b_8cac4a1b6c60
+familie: extern
+title: Uncommon FileSystem Load Attempt By Format.com
+level: high
+weight: 20
+type: match
+source: host
+query: (process:(*\format.com) AND command_line:(*/fs:*)) AND NOT (((command_line:(*/fs:exFAT*) OR command_line:(*/fs:FAT*) OR command_line:(*/fs:NTFS*) OR command_line:(*/fs:ReFS*) OR command_line:(*/fs:UDF*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9fb6b26e-7f9e-4517-a48b-8cac4a1b6c60
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of format.com with an uncommon filesystem selection that could indicate a defense evasion activity in which "format.com" is used to load malicious DLL files or other programs.
+references:
+- https://twitter.com/0gtweet/status/1477925112561209344
+- https://web.archive.org/web/20220103143620/https://twitter.com/wdormann/status/1478011052130459653

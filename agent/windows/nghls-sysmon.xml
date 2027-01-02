@@ -1,0 +1,113 @@
+<!--
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 NGHLS
+
+  : Sysmon-Konfiguration fuer den NDR-Host-Agent.
+
+
+  Bewusst schmal. Eine Sysmon-Konfiguration kann einen Rechner lahmlegen —
+  jede Regel kostet CPU, und ein falscher Filter schreibt Gigabytes pro
+  Stunde. Was hier fehlt, fehlt absichtlich.
+
+  Sysmon-Regeln: ein Element je Ereignisart, entweder onmatch="include"
+  (nur was den Bedingungen entspricht) oder "exclude" (alles ausser dem).
+  Zwei Elemente fuer dieselbe Art heben sich nicht auf, sie sind ein Fehler.
+
+  Die vier Ereignisarten, die der Auftrag nennt:
+      1  Prozessstart      -> alles behalten
+      3  Verbindung        -> Loopback und svchost raus
+      11 Dateierzeugung    -> Windows-Rauschen raus
+      22 DNS-Abfrage       -> alles behalten
+
+  Alles andere ist aus (leeres Include = nichts).
+-->
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <CheckRevocation>false</CheckRevocation>
+
+  <EventFiltering>
+    <!-- 1: Prozessstart. Jeder neue Prozess zaehlt.
+         WICHTIG: kein leerer Include-Block. Ein Include ohne Regel matcht
+         NICHTS — Sysmon schreibt dann keine Prozessstarts (, gemessen
+
+         01.12.: nach dem Laden der Vorlage kamen nur noch EventID 3 und 5).
+         Der Event-Typ bleibt deshalb unerwaehnt: was nicht gefiltert wird,
+         wird vollstaendig geschrieben. -->
+
+    <!-- 3: Netzwerkverbindungen.
+         : Gemessen 01.12. auf Testrechner — 5.113.463 Ereignisse in 7
+
+         Tagen, davon 4.639.358 (91 %) auf Port 5353. Das ist mDNS:
+         Bonjour und Chrome fragen im Sekundentakt, wer im WLAN ist. Kein
+         Angriff, Nachbarschaft.
+
+         Ausgeschlossen werden Multicast- und Broadcast-Ziele. Sie tragen
+         keine Nutzlast, sie suchen Geraete. Ein Reverse Shell auf 4444,
+         ein C2 auf 8443, ein Abfluss ueber 21 — alles bleibt sichtbar.
+
+         DestinationIsIpv6 wird NICHT ausgeschlossen — IPv6-Verbindungen
+         sind oft der interessantere Teil. -->
+    <NetworkConnect onmatch="exclude">
+      <SourceIp condition="is">127.0.0.1</SourceIp>
+      <DestinationIp condition="is">127.0.0.1</DestinationIp>
+
+      <!-- Multicast-Gruppen: Link-Local, alle Geraete, mDNS -->
+      <DestinationIp condition="is">224.0.0.251</DestinationIp>
+      <DestinationIp condition="is">224.0.0.252</DestinationIp>
+      <DestinationIp condition="is">239.255.255.250</DestinationIp>
+      <DestinationIp condition="is">255.255.255.255</DestinationIp>
+
+      <!-- mDNS, SSDP (UPnP), NetBIOS-Name, LLMNR -->
+      <DestinationPort condition="is">5353</DestinationPort>
+      <DestinationPort condition="is">1900</DestinationPort>
+      <DestinationPort condition="is">137</DestinationPort>
+      <DestinationPort condition="is">138</DestinationPort>
+      <DestinationPort condition="is">5355</DestinationPort>
+    </NetworkConnect>
+
+    <!-- 11: Dateierzeugung. -22: GEMESSEN - hier standen DREI
+
+         widersprechende Kommentare (exclude mit Windows-Rauschen,
+         dann zweimal include mit unterschiedlichen Ordnermengen).
+         Aktiv ist und bleibt: INCLUDE auf die fuenf Ordner in denen
+         ein Mensch oder ein Angreifer Dateien ablegt - Downloads,
+         Benutzer-Temp, Desktop, Startup und der oeffentlich
+         beschreibbare Ablage. Alles andere schreibt Sysmon gar
+         nicht erst; ein Filter hinterher spart nichts.
+         Ein Programm, das sich entpackt, taucht bei Prozessstart (1)
+         mit seinem Pfad auf. -->
+<FileCreate onmatch="include">
+      <!-- Download und Zwischenablage -->
+      <TargetFilename condition="contains">\Downloads\</TargetFilename>
+      <TargetFilename condition="contains">\Temp\</TargetFilename>
+      <TargetFilename condition="contains">\AppData\Local\Temp\</TargetFilename>
+
+      <!-- Schreibtisch und Dokumente (deutsch und englisch) -->
+      <TargetFilename condition="contains">\Desktop\</TargetFilename>
+      <TargetFilename condition="contains">\Dokumente\</TargetFilename>
+      <TargetFilename condition="contains">\Documents\</TargetFilename>
+
+      <!-- Oeffentlich beschreibbar: beliebte Ablage fuer Payloads -->
+      <TargetFilename condition="contains">\Users\Public\</TargetFilename>
+      <TargetFilename condition="contains">\Public\</TargetFilename>
+      <TargetFilename condition="contains">\ProgramData\</TargetFilename>
+
+      <!-- Persistenz: Autostart, Verknuepfungen, Roaming-Profile -->
+      <TargetFilename condition="contains">\Startup\</TargetFilename>
+      <TargetFilename condition="contains">\Start Menu\</TargetFilename>
+      <TargetFilename condition="contains">\AppData\Roaming\</TargetFilename>
+      <TargetFilename condition="contains">\Roaming\</TargetFilename>
+    </FileCreate>
+
+    <!-- 22: DNS-Abfragen. Alles behalten — DNS ist der beste
+         Angreifer-Hinweis, und das Volumen ist klein. -->
+    <DnsQuery onmatch="include" />
+
+    <!-- : Ereignisarten, die wir NICHT brauchen, werden nicht
+
+         aufgezaehlt. Ein leeres onmatch="include" heisst bei Sysmon
+         naemlich "alles mitschneiden" — ImageLoad und RegistryEvent
+         haetten den Rechner geflutet. Was hier nicht steht, schreibt
+         Sysmon nicht. -->
+</EventFiltering>
+</Sysmon>

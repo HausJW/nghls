@@ -1,0 +1,27 @@
+id: sigma_bb09dd3e_2b78_4819_8e35_a7c1b874e449
+familie: extern
+title: HackTool - Inveigh Execution Artefacts
+level: high
+weight: 25
+mitre:
+- T1219.002
+type: match
+source: host
+query: ((target_filename:(*\Inveigh-Log.txt) OR target_filename:(*\Inveigh-Cleartext.txt) OR target_filename:(*\Inveigh-NTLMv1Users.txt) OR target_filename:(*\Inveigh-NTLMv2Users.txt) OR target_filename:(*\Inveigh-NTLMv1.txt) OR target_filename:(*\Inveigh-NTLMv2.txt) OR target_filename:(*\Inveigh-FormInput.txt) OR target_filename:(*\Inveigh.dll) OR target_filename:(*\Inveigh.exe) OR target_filename:(*\Inveigh.ps1) OR target_filename:(*\Inveigh-Relay.ps1)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bb09dd3e-2b78-4819-8e35-a7c1b874e449
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence and execution of Inveigh via dropped artefacts
+references:
+- https://github.com/Kevin-Robertson/Inveigh/blob/29d9e3c3a625b3033cdaf4683efaafadcecb9007/Inveigh/Support/Output.cs
+- https://github.com/Kevin-Robertson/Inveigh/blob/29d9e3c3a625b3033cdaf4683efaafadcecb9007/Inveigh/Support/Control.cs
+- https://thedfirreport.com/2020/11/23/pysa-mespinoza-ransomware/

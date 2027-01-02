@@ -1,0 +1,25 @@
+id: sigma_b6457d63_d2a2_4e29_859d_4e7affc153d1
+familie: extern
+title: Potential Discovery Activity Via Dnscmd.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\dnscmd.exe)) AND ((command_line:(*/enumrecords*) OR command_line:(*/enumzones*) OR command_line:(*/ZonePrint*) OR command_line:(*/info*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b6457d63-d2a2-4e29-859d-4e7affc153d1
+sigma_commit: 97a340d
+author: '@gott_cyber'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects an attempt to leverage dnscmd.exe to enumerate the DNS zones of a domain. DNS zones used to host the DNS records for a particular domain.
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dnscmd
+- https://learn.microsoft.com/en-us/azure/dns/dns-zones-records
+- https://lolbas-project.github.io/lolbas/Binaries/Dnscmd/

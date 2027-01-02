@@ -1,0 +1,26 @@
+id: sigma_9f50fe98_fe5c_4a2d_86c7_fad7f63ed622
+familie: extern
+title: Potentially Suspicious ASP.NET Compilation Via AspNetCompiler
+level: high
+weight: 20
+mitre:
+- T1127
+type: match
+source: host
+query: ((process:(*:\Windows\Microsoft.NET\Framework\*) OR process:(*:\Windows\Microsoft.NET\Framework64\*) OR process:(*:\Windows\Microsoft.NET\FrameworkArm\*) OR process:(*:\Windows\Microsoft.NET\FrameworkArm64\*)) AND process:(*\aspnet_compiler.exe) AND (command_line:(*\Users\Public\*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*\AppData\Local\Roaming\*) OR command_line:(*:\Temp\*) OR command_line:(*:\Windows\Temp\*) OR command_line:(*:\Windows\System32\Tasks\*) OR command_line:(*:\Windows\Tasks\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9f50fe98-fe5c-4a2d-86c7-fad7f63ed622
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "aspnet_compiler.exe" with potentially suspicious paths for compilation.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Aspnet_Compiler/
+- https://ijustwannared.team/2020/08/01/the-curious-case-of-aspnet_compiler-exe/

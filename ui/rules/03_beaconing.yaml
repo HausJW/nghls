@@ -1,0 +1,17 @@
+id: beaconing
+familie: netz
+title: Regelmäßige Verbindungen zu einem Ziel (Beaconing)
+level: high
+weight: 20
+type: interval
+mitre: [T1071]
+source: flow
+# Nur Ziele ausserhalb des eigenen Netzes: im LAN takten sich
+# Dienste gegenseitig, das ist kein Beaconing.
+# (Filter sitzt in findings._regel_interval.)
+window: 60m
+count_min: 10
+group_by: [asset_id, dst_ip]
+when:
+  max_deviation: 0.2
+text: "{n} Verbindungen zu {dst_ip} in {window} in gleichmaessigen Abstaenden - ein Muster wie bei einer Fernsteuerung, nicht wie Nutzung durch einen Menschen"

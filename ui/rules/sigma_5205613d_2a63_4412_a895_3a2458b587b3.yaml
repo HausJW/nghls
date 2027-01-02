@@ -1,0 +1,25 @@
+id: sigma_5205613d_2a63_4412_a895_3a2458b587b3
+familie: extern
+title: Network Connection Initiated By AddinUtil.EXE
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (initiated:(true) AND process:(*\addinutil.exe))
+when:
+  action: network_connect
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5205613d-2a63-4412-a895-3a2458b587b3
+sigma_commit: 97a340d
+author: Michael McKinley (@McKinleyMike), Tony Latteri (@TheLatteri)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a network connection initiated by the Add-In deployment cache updating utility "AddInutil.exe". This could indicate a potential command and control communication as this tool doesn't usually initiate network activity.
+references:
+- https://www.blue-prints.blog/content/blog/posts/lolbin/addinutil-lolbas.html

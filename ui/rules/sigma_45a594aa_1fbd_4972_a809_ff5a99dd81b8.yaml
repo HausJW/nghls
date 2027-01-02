@@ -1,0 +1,25 @@
+id: sigma_45a594aa_1fbd_4972_a809_ff5a99dd81b8
+familie: extern
+title: Run PowerShell Script from ADS
+level: high
+weight: 20
+mitre:
+- T1564.004
+type: match
+source: host
+query: ((parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe)) AND (process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(*Get-Content*) AND command_line:(*-Stream*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 45a594aa-1fbd-4972-a809-ff5a99dd81b8
+sigma_commit: 97a340d
+author: Sergey Soldatov, Kaspersky Lab, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell script execution from Alternate Data Stream (ADS)
+references:
+- https://github.com/p0shkatz/Get-ADS/blob/1c3a3562e713c254edce1995a7d9879c687c7473/Get-ADS.ps1

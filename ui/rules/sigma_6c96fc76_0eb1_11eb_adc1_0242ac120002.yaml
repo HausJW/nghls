@@ -1,0 +1,26 @@
+id: sigma_6c96fc76_0eb1_11eb_adc1_0242ac120002
+familie: extern
+title: Invoke-Obfuscation STDIN+ Launcher
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: (command_line:/cmd.{0,5}(?:\/c|\/r).+powershell.+(?:\$\{?input\}?|noexit).+\"/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6c96fc76-0eb1-11eb-adc1-0242ac120002
+sigma_commit: 97a340d
+author: Jonathan Cheong, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated use of stdin to execute PowerShell
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

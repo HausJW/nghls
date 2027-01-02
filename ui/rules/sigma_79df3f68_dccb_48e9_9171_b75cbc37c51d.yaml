@@ -1,0 +1,26 @@
+id: sigma_79df3f68_dccb_48e9_9171_b75cbc37c51d
+familie: extern
+title: Potential Lateral Movement via Windows Remote Shell
+level: medium
+weight: 12
+mitre:
+- T1021.006
+type: match
+source: host
+query: (parent_process:(*\winrshost.exe)) AND NOT ((process:(C:\Windows\System32\conhost.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 79df3f68-dccb-48e9-9171-b75cbc37c51d
+sigma_commit: 97a340d
+author: Liran Ravich
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a child process spawned by 'winrshost.exe', which suggests remote command execution through Windows Remote Shell (WinRs) and may indicate potential lateral movement activity.
+references:
+- https://web.archive.org/web/20260615052554/https://cardinalops.com/blog/living-off-winrm-abusing-complexity-in-remote-management/
+- https://www.ired.team/offensive-security/lateral-movement/winrs-for-lateral-movement

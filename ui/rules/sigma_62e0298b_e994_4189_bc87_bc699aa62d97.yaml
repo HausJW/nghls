@@ -1,0 +1,25 @@
+id: sigma_62e0298b_e994_4189_bc87_bc699aa62d97
+familie: extern
+title: Potential Suspicious Registry File Imported Via Reg.EXE
+level: medium
+weight: 12
+mitre:
+- T1112
+type: match
+source: host
+query: (((process:(*\reg.exe) OR file_name_original:(reg.exe))) AND (command_line:(* import *)) AND ((command_line:(*C:\Users\*) OR command_line:(*%temp%*) OR command_line:(*%tmp%*) OR command_line:(*%appdata%*) OR command_line:(*\AppData\Local\Temp\*) OR command_line:(*C:\Windows\Temp\*) OR command_line:(*C:\ProgramData\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 62e0298b-e994-4189-bc87-bc699aa62d97
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the import of '.reg' files from suspicious paths using the 'reg.exe' utility
+references:
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-import

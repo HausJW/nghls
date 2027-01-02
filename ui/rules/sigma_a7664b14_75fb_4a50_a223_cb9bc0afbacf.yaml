@@ -1,0 +1,25 @@
+id: sigma_a7664b14_75fb_4a50_a223_cb9bc0afbacf
+familie: extern
+title: HackTool - RemoteKrbRelay Execution
+level: high
+weight: 20
+mitre:
+- T1558.003
+type: match
+source: host
+query: ((process:(*\RemoteKrbRelay.exe) OR file_name_original:(RemoteKrbRelay.exe))) OR ((command_line:(* -clsid *) AND command_line:(* -target *) AND command_line:(* -victim *))) OR ((command_line:(*-rbcd *)) AND ((command_line:(*-cn *) OR command_line:(*--computername *)))) OR (command_line:(*-chp *) AND (command_line:(*-chpPass *) AND command_line:(*-chpUser *))) OR ((command_line:(*-addgroupmember *) AND command_line:(*-group *) AND command_line:(*-groupuser *))) OR ((command_line:(*-smb *) AND command_line:(*--smbkeyword *)) AND (command_line:(*interactive*) OR command_line:(*secrets*) OR command_line:(*service-add*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a7664b14-75fb-4a50-a223-cb9bc0afbacf
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of RemoteKrbRelay, a Kerberos relaying tool via CommandLine flags and PE metadata.
+references:
+- https://github.com/CICADA8-Research/RemoteKrbRelay

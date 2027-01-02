@@ -1,0 +1,25 @@
+id: sigma_e52cb31c_10ed_4aea_bcb7_593c9f4a315b
+familie: extern
+title: UAC Bypass via Windows Firewall Snap-In Hijack
+level: medium
+weight: 12
+mitre:
+- T1548
+type: match
+source: host
+query: (parent_process:(*\mmc.exe) AND parent_command_line:(*WF.msc*)) AND NOT (process:(*\WerFault.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e52cb31c-10ed-4aea-bcb7-593c9f4a315b
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to bypass User Account Control (UAC) by hijacking the Microsoft Management Console (MMC) Windows Firewall snap-in
+references:
+- https://www.elastic.co/guide/en/security/current/uac-bypass-via-windows-firewall-snap-in-hijack.html#uac-bypass-via-windows-firewall-snap-in-hijack

@@ -1,0 +1,27 @@
+id: sigma_6c0ce3b6_85e2_49d4_9c3f_6e008ce9796e
+familie: extern
+title: Suspicious Deno File Written from Remote Source
+level: low
+weight: 5
+mitre:
+- T1059.007
+- T1105
+- T1204
+type: match
+source: host
+query: ((target_filename:(*\deno\gen\*) OR target_filename:(*\deno\remote\https\*)) AND (target_filename:(*:\Users\*) AND target_filename:(*\AppData\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6c0ce3b6-85e2-49d4-9c3f-6e008ce9796e
+sigma_commit: 97a340d
+author: Josh Nickels, Michael Taggart
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Deno writing a file from a direct HTTP(s) call and writing to the appdata folder or bringing it's own malicious DLL. This behavior may indicate an attempt to execute remotely hosted, potentially malicious files through deno.
+references:
+- https://taggart-tech.com/evildeno/

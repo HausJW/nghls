@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Unit gehoert ins Repo, sonst hat eine frische Installation den
+
+# Abholer ohne Timer. Installieren mit:
+#     sudo cp werkzeuge/systemd/de.nghls.auftrag.* /etc/systemd/system/
+#     sudo systemctl daemon-reload
+#     sudo systemctl enable --now de.nghls.auftrag.timer
+[Unit]
+Description=NGHLS Auftragsabholer
+
+After=network-online.target
+
+[Service]
+Type=oneshot
+# NICHT root: nur dieser Benutzer hat den Gitea-Key und das Repo.
+# Gemessen: als root scheitert `git fetch` an "Host key verification failed".
+# Platzhalter, von `werkzeuge/einrichten.sh --system-vorlagen` ersetzt.
+
+User=@BENUTZER@
+Group=@BENUTZER@
+EnvironmentFile=@PFAD@/.env
+Environment=NGHLS_REPO=@PFAD@
+ExecStart=/usr/bin/python3 @PFAD@/host_auftrag_abholer.py
+# Ein Update baut Container; das dauert. Der Timer startet derweil nicht neu.
+TimeoutStartSec=3000

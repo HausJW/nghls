@@ -1,0 +1,27 @@
+id: sigma_3b6ab547_8ec2_4991_b9d2_2b06702a48d7
+familie: extern
+title: PowerShell Download Pattern
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell_ISE.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*new-object*) AND command_line:(*net.webclient).*) AND command_line:(*download*)) AND (command_line:(*string(*) OR command_line:(*file(*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3b6ab547-8ec2-4991-b9d2-2b06702a48d7
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), oscd.community, Jonhnathan Ribeiro
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a Powershell process that contains download commands in its command line string
+references:
+- https://blog.redteam.pl/2020/06/black-kingdom-ransomware.html
+- https://lab52.io/blog/winter-vivern-all-summer/
+- https://hatching.io/blog/powershell-analysis/

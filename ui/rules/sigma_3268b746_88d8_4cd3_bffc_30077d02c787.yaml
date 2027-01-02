@@ -1,0 +1,26 @@
+id: sigma_3268b746_88d8_4cd3_bffc_30077d02c787
+familie: extern
+title: HackTool - Empire PowerShell UAC Bypass
+level: high
+weight: 25
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((command_line:(* -NoP -NonI -w Hidden -c $x=$((gp HKCU:Software\Microsoft\Windows Update).Update)*) OR command_line:(* -NoP -NonI -c $x=$((gp HKCU:Software\Microsoft\Windows Update).Update);*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3268b746-88d8-4cd3-bffc-30077d02c787
+sigma_commit: 97a340d
+author: Ecco
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects some Empire PowerShell UAC bypass methods
+references:
+- https://github.com/EmpireProject/Empire/blob/e37fb2eef8ff8f5a0a689f1589f424906fe13055/data/module_source/privesc/Invoke-EventVwrBypass.ps1#L64
+- https://github.com/EmpireProject/Empire/blob/e37fb2eef8ff8f5a0a689f1589f424906fe13055/data/module_source/privesc/Invoke-FodHelperBypass.ps1#L64

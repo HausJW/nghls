@@ -1,0 +1,26 @@
+id: sigma_99b7460d_c9f1_40d7_a316_1f36f61d52ee
+familie: extern
+title: Cscript/Wscript Uncommon Script Extension Execution
+level: high
+weight: 20
+mitre:
+- T1059.005
+- T1059.007
+type: match
+source: host
+query: ((((file_name_original:(wscript.exe) OR file_name_original:(cscript.exe)) OR (process:(*\wscript.exe) OR process:(*\cscript.exe)))) AND ((command_line:(*.csv*) OR command_line:(*.dat*) OR command_line:(*.doc*) OR command_line:(*.gif*) OR command_line:(*.jpeg*) OR command_line:(*.jpg*) OR command_line:(*.png*) OR command_line:(*.ppt*) OR command_line:(*.txt*) OR command_line:(*.xls*) OR command_line:(*.xml*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 99b7460d-c9f1-40d7-a316-1f36f61d52ee
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Wscript/Cscript executing a file with an uncommon (i.e. non-script) extension
+references:
+- Internal Research

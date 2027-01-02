@@ -1,0 +1,25 @@
+id: sigma_ebea773c_a8f1_42ad_a856_00cb221966e8
+familie: extern
+title: DLL Sideloading by VMware Xfer Utility
+level: high
+weight: 20
+mitre:
+- T1574.001
+type: match
+source: host
+query: (process:(*\VMwareXferlogs.exe)) AND NOT (process:(C:\Program Files\VMware\*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ebea773c-a8f1-42ad-a856-00cb221966e8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of VMware Xfer utility (VMwareXferlogs.exe) from the non-default directory which may be an attempt to sideload arbitrary DLL
+references:
+- https://www.sentinelone.com/labs/lockbit-ransomware-side-loads-cobalt-strike-beacon-with-legitimate-vmware-utility/

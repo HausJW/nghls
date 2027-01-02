@@ -1,0 +1,25 @@
+id: sigma_0bbc6369_43e3_453d_9944_cae58821c173
+familie: extern
+title: Execution via WorkFolders.exe
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\control.exe) AND parent_process:(*\WorkFolders.exe)) AND NOT (process:(C:\Windows\System32\control.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0bbc6369-43e3-453d-9944-cae58821c173
+sigma_commit: 97a340d
+author: Maxime Thiebaut (@0xThiebaut)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects using WorkFolders.exe to execute an arbitrary control.exe
+references:
+- https://twitter.com/elliotkillick/status/1449812843772227588

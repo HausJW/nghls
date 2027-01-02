@@ -1,0 +1,25 @@
+id: sigma_7eff1a7f_dd45_4c20_877a_f21e342a7611
+familie: extern
+title: RemCom Service File Creation
+level: medium
+weight: 12
+mitre:
+- T1569.002
+type: match
+source: host
+query: (target_filename:(*\RemComSvc.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7eff1a7f-dd45-4c20-877a-f21e342a7611
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects default RemCom service filename which indicates RemCom service installation and execution
+references:
+- https://github.com/kavika13/RemCom/

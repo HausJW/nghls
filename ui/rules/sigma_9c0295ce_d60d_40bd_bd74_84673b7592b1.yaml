@@ -1,0 +1,28 @@
+id: sigma_9c0295ce_d60d_40bd_bd74_84673b7592b1
+familie: extern
+title: Suspicious Encoded And Obfuscated Reflection Assembly Load Function Call
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*OgA6ACgAIgBMACIAKwAiAG8AYQBkACIAKQ*) OR command_line:(*oAOgAoACIATAAiACsAIgBvAGEAZAAiACkA*) OR command_line:(*6ADoAKAAiAEwAIgArACIAbwBhAGQAIgApA*) OR command_line:(*OgA6ACgAIgBMAG8AIgArACIAYQBkACIAKQ*) OR command_line:(*oAOgAoACIATABvACIAKwAiAGEAZAAiACkA*) OR command_line:(*6ADoAKAAiAEwAbwAiACsAIgBhAGQAIgApA*) OR command_line:(*OgA6ACgAIgBMAG8AYQAiACsAIgBkACIAKQ*) OR command_line:(*oAOgAoACIATABvAGEAIgArACIAZAAiACkA*) OR command_line:(*6ADoAKAAiAEwAbwBhACIAKwAiAGQAIgApA*) OR command_line:(*OgA6ACgAJwBMACcAKwAnAG8AYQBkACcAKQ*) OR command_line:(*oAOgAoACcATAAnACsAJwBvAGEAZAAnACkA*) OR command_line:(*6ADoAKAAnAEwAJwArACcAbwBhAGQAJwApA*) OR command_line:(*OgA6ACgAJwBMAG8AJwArACcAYQBkACcAKQ*) OR command_line:(*oAOgAoACcATABvACcAKwAnAGEAZAAnACkA*) OR command_line:(*6ADoAKAAnAEwAbwAnACsAJwBhAGQAJwApA*) OR command_line:(*OgA6ACgAJwBMAG8AYQAnACsAJwBkACcAKQ*) OR command_line:(*oAOgAoACcATABvAGEAJwArACcAZAAnACkA*) OR command_line:(*6ADoAKAAnAEwAbwBhACcAKwAnAGQAJwApA*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9c0295ce-d60d-40bd-bd74-84673b7592b1
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious base64 encoded and obfuscated "LOAD" keyword used in .NET "reflection.assembly"
+references:
+- https://github.com/Neo23x0/Raccine/blob/20a569fa21625086433dcce8bb2765d0ea08dcb6/yara/mal_revil.yar
+- https://thedfirreport.com/2022/05/09/seo-poisoning-a-gootloader-story/
+- https://learn.microsoft.com/en-us/dotnet/api/system.appdomain.load?view=net-7.0

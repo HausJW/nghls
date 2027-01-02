@@ -1,0 +1,27 @@
+id: sigma_4d7cda18_1b12_4e52_b45c_d28653210df8
+familie: extern
+title: Sysmon Driver Unloaded Via Fltmc.EXE
+level: high
+weight: 20
+mitre:
+- T1070
+- T1685
+- T1685.001
+type: match
+source: host
+query: (((process:(*\fltMC.exe) OR file_name_original:(fltMC.exe))) AND ((command_line:(*unload*) AND command_line:(*sysmon*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4d7cda18-1b12-4e52-b45c-d28653210df8
+sigma_commit: 97a340d
+author: Kirill Kiryanov, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects possible Sysmon filter driver unloaded via fltmc.exe
+references:
+- https://www.darkoperator.com/blog/2018/10/5/operating-offensively-against-sysmon

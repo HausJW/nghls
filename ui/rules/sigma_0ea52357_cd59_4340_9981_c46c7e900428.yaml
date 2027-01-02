@@ -1,0 +1,26 @@
+id: sigma_0ea52357_cd59_4340_9981_c46c7e900428
+familie: extern
+title: Potentially Suspicious Rundll32.EXE Execution of UDL File
+level: medium
+weight: 12
+mitre:
+- T1071
+- T1218.011
+type: match
+source: host
+query: ((parent_process:(*\explorer.exe)) AND ((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND ((command_line:(*oledb32.dll*) AND command_line:(*,OpenDSLFile *) AND command_line:(\\Users\\*\\Downloads\\)) AND command_line:(*.udl)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0ea52357-cd59-4340-9981-c46c7e900428
+sigma_commit: 97a340d
+author: '@kostastsale'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of rundll32.exe with the oledb32.dll library to open a UDL file. Threat actors can abuse this technique as a phishing vector to capture authentication credentials or other sensitive data.
+references:
+- https://trustedsec.com/blog/oops-i-udld-it-again

@@ -1,0 +1,29 @@
+id: sigma_b5c7395f_e501_4a08_94d4_57fe7a9da9d2
+familie: extern
+title: Potential Binary Proxy Execution Via Cdb.EXE
+level: medium
+weight: 12
+mitre:
+- T1106
+- T1127
+- T1218
+type: match
+source: host
+query: (((process:(*\cdb.exe) OR file_name_original:(CDB.Exe))) AND ((command_line:(* -c *) OR command_line:(* -cf *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: b5c7395f-e501-4a08-94d4-57fe7a9da9d2
+sigma_commit: 97a340d
+author: Beyu Denis, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "cdb.exe" to launch arbitrary processes or commands from a debugger script file
+references:
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Cdb/
+- https://web.archive.org/web/20170715043507/http://www.exploit-monday.com/2016/08/windbg-cdb-shellcode-runner.html
+- https://twitter.com/nas_bench/status/1534957360032120833

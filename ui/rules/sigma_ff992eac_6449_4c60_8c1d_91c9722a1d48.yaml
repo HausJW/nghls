@@ -1,0 +1,26 @@
+id: sigma_ff992eac_6449_4c60_8c1d_91c9722a1d48
+familie: extern
+title: New Root Certificate Installed Via CertMgr.EXE
+level: medium
+weight: 12
+mitre:
+- T1553.004
+type: match
+source: host
+query: (((process:(*\CertMgr.exe) OR file_name_original:(CERTMGT.EXE))) AND ((command_line:(*/add*) AND command_line:(*root*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ff992eac-6449-4c60-8c1d-91c9722a1d48
+sigma_commit: 97a340d
+author: oscd.community, @redcanary, Zach Stanford @svch0st
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "certmgr" with the "add" flag in order to install a new certificate on the system. Adversaries may install a root certificate on a compromised system to avoid warnings when connecting to adversary controlled web servers.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1553.004/T1553.004.md
+- https://securelist.com/to-crypt-or-to-mine-that-is-the-question/86307/

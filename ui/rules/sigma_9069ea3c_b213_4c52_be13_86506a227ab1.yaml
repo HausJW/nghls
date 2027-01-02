@@ -1,0 +1,25 @@
+id: sigma_9069ea3c_b213_4c52_be13_86506a227ab1
+familie: extern
+title: Linux Crypto Mining Indicators
+level: high
+weight: 20
+mitre:
+- T1496
+type: match
+source: host
+query: ((command_line:(* --cpu-priority=*) OR command_line:(*--donate-level=0*) OR command_line:(* -o pool.*) OR command_line:(* --nicehash*) OR command_line:(* --algo=rx/0 *) OR command_line:(*stratum+tcp://*) OR command_line:(*stratum+udp://*) OR command_line:(*sh -c /sbin/modprobe msr allow_writes=on*) OR command_line:(*LS1kb25hdGUtbGV2ZWw9*) OR command_line:(*0tZG9uYXRlLWxldmVsP*) OR command_line:(*tLWRvbmF0ZS1sZXZlbD*) OR command_line:(*c3RyYXR1bSt0Y3A6Ly*) OR command_line:(*N0cmF0dW0rdGNwOi8v*) OR command_line:(*zdHJhdHVtK3RjcDovL*) OR command_line:(*c3RyYXR1bSt1ZHA6Ly*) OR command_line:(*N0cmF0dW0rdWRwOi8v*) OR command_line:(*zdHJhdHVtK3VkcDovL*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9069ea3c-b213-4c52-be13-86506a227ab1
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects command line parameters or strings often used by crypto miners
+references:
+- https://web.archive.org/web/20220816044708/https://www.poolwatch.io/coin/monero

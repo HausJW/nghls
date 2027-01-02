@@ -1,0 +1,25 @@
+id: sigma_8e0bb260_d4b2_4fff_bb8d_3f82118e6892
+familie: extern
+title: Potentially Suspicious CMD Shell Output Redirect
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: ((process:(*\cmd.exe) OR file_name_original:(Cmd.Exe))) AND (((command_line:(*>?%APPDATA%\*) OR command_line:(*>?%TEMP%\*) OR command_line:(*>?%TMP%\*) OR command_line:(*>?%USERPROFILE%\*) OR command_line:(*>?C:\ProgramData\*) OR command_line:(*>?C:\Temp\*) OR command_line:(*>?C:\Users\Public\*) OR command_line:(*>?C:\Windows\Temp\*))) OR ((command_line:(* >*) OR command_line:(*">*) OR command_line:(*'>*)) AND (command_line:(*C:\Users\*) AND command_line:(*\AppData\Local\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8e0bb260-d4b2-4fff-bb8d-3f82118e6892
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects inline Windows shell commands redirecting output via the ">" symbol to a suspicious location. This technique is sometimes used by malicious actors in order to redirect the output of reconnaissance commands such as "hostname" and "dir" to files for future exfiltration.
+references:
+- https://thedfirreport.com/2022/07/11/select-xmrig-from-sqlserver/

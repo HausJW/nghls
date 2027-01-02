@@ -1,0 +1,25 @@
+id: sigma_36210e0d_5b19_485d_a087_c096088885f0
+familie: extern
+title: Suspicious PowerShell Parameter Substring
+level: high
+weight: 20
+mitre:
+- T1059.001
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(* -windowstyle h *) OR command_line:(* -windowstyl h*) OR command_line:(* -windowsty h*) OR command_line:(* -windowst h*) OR command_line:(* -windows h*) OR command_line:(* -windo h*) OR command_line:(* -wind h*) OR command_line:(* -win h*) OR command_line:(* -wi h*) OR command_line:(* -win h *) OR command_line:(* -win hi *) OR command_line:(* -win hid *) OR command_line:(* -win hidd *) OR command_line:(* -win hidde *) OR command_line:(* -NoPr *) OR command_line:(* -NoPro *) OR command_line:(* -NoProf *) OR command_line:(* -NoProfi *) OR command_line:(* -NoProfil *) OR command_line:(* -nonin *) OR command_line:(* -nonint *) OR command_line:(* -noninte *) OR command_line:(* -noninter *) OR command_line:(* -nonintera *) OR command_line:(* -noninterac *) OR command_line:(* -noninteract *) OR command_line:(* -noninteracti *) OR command_line:(* -noninteractiv *) OR command_line:(* -ec *) OR command_line:(* -encodedComman *) OR command_line:(* -encodedComma *) OR command_line:(* -encodedComm *) OR command_line:(* -encodedCom *) OR command_line:(* -encodedCo *) OR command_line:(* -encodedC *) OR command_line:(* -encoded *) OR command_line:(* -encode *) OR command_line:(* -encod *) OR command_line:(* -enco *) OR command_line:(* -en *) OR command_line:(* -executionpolic *) OR command_line:(* -executionpoli *) OR command_line:(* -executionpol *) OR command_line:(* -executionpo *) OR command_line:(* -executionp *) OR command_line:(* -execution bypass*) OR command_line:(* -executio bypass*) OR command_line:(* -executi bypass*) OR command_line:(* -execut bypass*) OR command_line:(* -execu bypass*) OR command_line:(* -exec bypass*) OR command_line:(* -exe bypass*) OR command_line:(* -ex bypass*) OR command_line:(* -ep bypass*) OR command_line:(* /windowstyle h *) OR command_line:(* /windowstyl h*) OR command_line:(* /windowsty h*) OR command_line:(* /windowst h*) OR command_line:(* /windows h*) OR command_line:(* /windo h*) OR command_line:(* /wind h*) OR command_line:(* /win h*) OR command_line:(* /wi h*) OR command_line:(* /win h *) OR command_line:(* /win hi *) OR command_line:(* /win hid *) OR command_line:(* /win hidd *) OR command_line:(* /win hidde *) OR command_line:(* /NoPr *) OR command_line:(* /NoPro *) OR command_line:(* /NoProf *) OR command_line:(* /NoProfi *) OR command_line:(* /NoProfil *) OR command_line:(* /nonin *) OR command_line:(* /nonint *) OR command_line:(* /noninte *) OR command_line:(* /noninter *) OR command_line:(* /nonintera *) OR command_line:(* /noninterac *) OR command_line:(* /noninteract *) OR command_line:(* /noninteracti *) OR command_line:(* /noninteractiv *) OR command_line:(* /ec *) OR command_line:(* /encodedComman *) OR command_line:(* /encodedComma *) OR command_line:(* /encodedComm *) OR command_line:(* /encodedCom *) OR command_line:(* /encodedCo *) OR command_line:(* /encodedC *) OR command_line:(* /encoded *) OR command_line:(* /encode *) OR command_line:(* /encod *) OR command_line:(* /enco *) OR command_line:(* /en *) OR command_line:(* /executionpolic *) OR command_line:(* /executionpoli *) OR command_line:(* /executionpol *) OR command_line:(* /executionpo *) OR command_line:(* /executionp *) OR command_line:(* /execution bypass*) OR command_line:(* /executio bypass*) OR command_line:(* /executi bypass*) OR command_line:(* /execut bypass*) OR command_line:(* /execu bypass*) OR command_line:(* /exec bypass*) OR command_line:(* /exe bypass*) OR command_line:(* /ex bypass*) OR command_line:(* /ep bypass*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 36210e0d-5b19-485d-a087-c096088885f0
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Daniel Bohannon (idea), Roberto Rodriguez (Fix)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious PowerShell invocation with a parameter substring
+references:
+- http://www.danielbohannon.com/blog-1/2017/3/12/powershell-execution-argument-obfuscation-how-it-can-make-detection-easier

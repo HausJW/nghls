@@ -1,0 +1,27 @@
+id: sigma_3f0f5957_04f8_4792_ad89_192b0303bde6
+familie: extern
+title: Python WebServer Execution - Linux
+level: medium
+weight: 12
+mitre:
+- T1048.003
+type: match
+source: host
+query: ((((process:(*/python) OR process:(*/python2) OR process:(*/python3)) OR (process:(*/python2.*) OR process:(*/python3.*)))) AND ((command_line:(*http.server*) OR command_line:(*SimpleHTTPServer*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3f0f5957-04f8-4792-ad89-192b0303bde6
+sigma_commit: 97a340d
+author: Mohamed LAKRI
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of Python web servers via command line interface (CLI). After gaining access to target systems, adversaries may use Python's built-in HTTP server modules to quickly establish a web server without requiring additional software. This technique is commonly used in post-exploitation scenarios as it provides a simple method for transferring files between the compromised host and a
+references:
+- https://www.atomicredteam.io/atomic-red-team/atomics/T1048.003#atomic-test-8---python3-httpserver
+- https://docs.python.org/3/library/http.server.html
+- https://docs.python.org/2/library/simplehttpserver.html

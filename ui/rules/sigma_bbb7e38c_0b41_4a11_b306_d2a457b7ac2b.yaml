@@ -1,0 +1,26 @@
+id: sigma_bbb7e38c_0b41_4a11_b306_d2a457b7ac2b
+familie: extern
+title: Suspicious File Created In PerfLogs
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (target_filename:(C:\PerfLogs\*) AND (target_filename:(*.7z) OR target_filename:(*.bat) OR target_filename:(*.bin) OR target_filename:(*.chm) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.lnk) OR target_filename:(*.ps1) OR target_filename:(*.psm1) OR target_filename:(*.py) OR target_filename:(*.scr) OR target_filename:(*.sys) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.zip)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bbb7e38c-0b41-4a11-b306-d2a457b7ac2b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious file based on their extension being created in "C:\PerfLogs\". Note that this directory mostly contains ".etl" files
+references:
+- Internal Research
+- https://labs.withsecure.com/publications/fin7-target-veeam-servers

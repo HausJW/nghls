@@ -1,0 +1,26 @@
+id: sigma_9f38c1db_e2ae_40bf_81d0_5b68f73fb512
+familie: extern
+title: Suspicious BitLocker Access Agent Update Utility Execution
+level: high
+weight: 20
+mitre:
+- T1021.003
+- T1218
+type: match
+source: host
+query: (parent_process:(*\baaupdate.exe) AND (process:(*\bitsadmin.exe) OR process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\schtasks.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9f38c1db-e2ae-40bf-81d0-5b68f73fb512
+sigma_commit: 97a340d
+author: andrewdanis, Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the BitLocker Access Agent Update Utility (baaupdate.exe) which is not a common parent process for other processes. Suspicious child processes spawned by baaupdate.exe could indicate an attempt at lateral movement via BitLocker DCOM & COM Hijacking.
+references:
+- https://github.com/rtecCyberSec/BitlockMove

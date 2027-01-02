@@ -1,0 +1,25 @@
+id: sigma_883faa95_175a_4e22_8181_e5761aeb373c
+familie: extern
+title: Suspicious Service Binary Directory
+level: high
+weight: 20
+mitre:
+- T1202
+type: match
+source: host
+query: ((process:(*\Users\Public\*) OR process:(*\$Recycle.bin*) OR process:(*\Users\All Users\*) OR process:(*\Users\Default\*) OR process:(*\Users\Contacts\*) OR process:(*\Users\Searches\*) OR process:(*C:\Perflogs\*) OR process:(*\config\systemprofile\*) OR process:(*\Windows\Fonts\*) OR process:(*\Windows\IME\*) OR process:(*\Windows\addins\*)) AND (parent_process:(*\services.exe) OR parent_process:(*\svchost.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 883faa95-175a-4e22-8181-e5761aeb373c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a service binary running in a suspicious directory
+references:
+- https://blog.truesec.com/2021/03/07/exchange-zero-day-proxylogon-and-hafnium/

@@ -1,0 +1,23 @@
+id: sigma_5a6e1e16_07de_48d8_8aae_faa766c05e88
+familie: extern
+title: Potential Cookies Session Hijacking
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\curl.exe) OR file_name_original:(curl.exe))) AND ((command_line:/\s-c\s/ OR command_line:(*--cookie-jar*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5a6e1e16-07de-48d8-8aae-faa766c05e88
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "curl.exe" with the "-c" flag in order to save cookie data.
+references:
+- https://curl.se/docs/manpage.html

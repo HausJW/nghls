@@ -1,0 +1,27 @@
+id: sigma_647c7b9e_d784_4fda_b9a0_45c565a7b729
+familie: extern
+title: Operator Bloopers Cobalt Strike Commands
+level: high
+weight: 20
+mitre:
+- T1059.003
+type: match
+source: host
+query: (((file_name_original:(Cmd.Exe) OR process:(*\cmd.exe))) AND ((command_line:(cmd *) OR command_line:(cmd.exe*) OR command_line:(c:\windows\system32\cmd.exe*)) AND (command_line:(*psinject*) OR command_line:(*spawnas*) OR command_line:(*make_token*) OR command_line:(*remote-exec*) OR command_line:(*rev2self*) OR command_line:(*dcsync*) OR command_line:(*logonpasswords*) OR command_line:(*execute-assembly*) OR command_line:(*getsystem*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 647c7b9e-d784-4fda-b9a0-45c565a7b729
+sigma_commit: 97a340d
+author: _pete_0, TheDFIRReport
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects use of Cobalt Strike commands accidentally entered in the CMD shell
+references:
+- https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/cobalt-4-5-user-guide.pdf
+- https://thedfirreport.com/2021/10/04/bazarloader-and-the-conti-leaks/
+- https://thedfirreport.com/2022/06/16/sans-ransomware-summit-2022-can-you-detect-this/

@@ -1,0 +1,26 @@
+id: sigma_114e7f1c_f137_48c8_8f54_3088c24ce4b9
+familie: extern
+title: Remote Access Tool - AnyDesk Silent Installation
+level: high
+weight: 20
+mitre:
+- T1219.002
+type: match
+source: host
+query: ((command_line:(*--install*) AND command_line:(*--start-with-win*) AND command_line:(*--silent*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 114e7f1c-f137-48c8-8f54-3088c24ce4b9
+sigma_commit: 97a340d
+author: Ján Trenčanský
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects AnyDesk Remote Desktop silent installation. Which can be used by attackers to gain remote access.
+references:
+- https://twitter.com/TheDFIRReport/status/1423361119926816776?s=20
+- https://support.anydesk.com/Automatic_Deployment

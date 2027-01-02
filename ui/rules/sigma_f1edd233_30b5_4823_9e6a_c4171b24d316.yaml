@@ -1,0 +1,26 @@
+id: sigma_f1edd233_30b5_4823_9e6a_c4171b24d316
+familie: extern
+title: Rundll32 Registered COM Objects
+level: high
+weight: 20
+mitre:
+- T1546.015
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE))) AND ((command_line:(*-sta *) OR command_line:(*-localserver *)) AND (command_line:(*{*) AND command_line:(*}*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f1edd233-30b5-4823-9e6a-c4171b24d316
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: load malicious registered COM objects
+references:
+- https://nasbench.medium.com/a-deep-dive-into-rundll32-exe-642344b41e90
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1546.015/T1546.015.md

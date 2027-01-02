@@ -1,0 +1,25 @@
+id: sigma_9fc3072c_dc8f_4bf7_b231_18950000fadd
+familie: extern
+title: Potential Recon Activity Using DriverQuery.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (((process:(*driverquery.exe) OR file_name_original:(drvqry.exe))) AND (((parent_process:(*\cscript.exe) OR parent_process:(*\mshta.exe) OR parent_process:(*\regsvr32.exe) OR parent_process:(*\rundll32.exe) OR parent_process:(*\wscript.exe)) OR (parent_process:(*\AppData\Local\*) OR parent_process:(*\Users\Public\*) OR parent_process:(*\Windows\Temp\*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9fc3072c-dc8f-4bf7-b231-18950000fadd
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect usage of the "driverquery" utility to perform reconnaissance on installed drivers
+references:
+- https://thedfirreport.com/2023/01/09/unwrapping-ursnifs-gifts/
+- https://www.vmray.com/cyber-security-blog/analyzing-ursnif-behavior-malware-sandbox/
+- https://www.fireeye.com/blog/threat-research/2020/01/saigon-mysterious-ursnif-fork.html

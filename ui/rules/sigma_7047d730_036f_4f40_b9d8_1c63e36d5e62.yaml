@@ -1,0 +1,23 @@
+id: sigma_7047d730_036f_4f40_b9d8_1c63e36d5e62
+familie: extern
+title: Potential Binary Or Script Dropper Via PowerShell
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\powershell_ise.exe) OR process:(*\pwsh.exe)) AND (target_filename:(*.bat) OR target_filename:(*.chm) OR target_filename:(*.cmd) OR target_filename:(*.com) OR target_filename:(*.dll) OR target_filename:(*.exe) OR target_filename:(*.hta) OR target_filename:(*.jar) OR target_filename:(*.js) OR target_filename:(*.jse) OR target_filename:(*.ocx) OR target_filename:(*.scr) OR target_filename:(*.sys) OR target_filename:(*.vbe) OR target_filename:(*.vbs) OR target_filename:(*.wsf))) AND NOT ((target_filename:(C:\Users\*) AND target_filename:(*\AppData\Local\Temp\*) AND (target_filename:(*.dll) OR target_filename:(*.exe))) OR ((target_filename:(C:\Windows\Temp\*) OR target_filename:(C:\Windows\SystemTemp\*)) AND (target_filename:(*.dll) OR target_filename:(*.exe))) OR (target_filename:(C:\Users\*) AND target_filename:(*\WindowsPowerShell\Modules\*) AND target_filename:(*.dll)) OR (target_filename:(C:\Program Files\PackageManagement\ProviderAssemblies\nuget\*) AND target_filename:(*\Microsoft.PackageManagement.NuGetProvider.dll)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7047d730-036f-4f40-b9d8-1c63e36d5e62
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects PowerShell creating a binary executable or a script file.
+references:
+- https://www.zscaler.com/blogs/security-research/onenote-growing-threat-malware-distribution

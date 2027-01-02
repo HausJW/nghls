@@ -1,0 +1,26 @@
+id: sigma_31545105_3444_4584_bebf_c466353230d2
+familie: extern
+title: Touch Suspicious Service File
+level: medium
+weight: 12
+mitre:
+- T1070.006
+type: match
+source: host
+query: (process:(*/touch) AND command_line:(* -t *) AND command_line:(*.service))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 31545105-3444-4584-bebf-c466353230d2
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the "touch" process in service file.
+references:
+- https://blogs.blackberry.com/
+- https://twitter.com/Joseliyo_Jstnk/status/1620131033474822144

@@ -1,0 +1,25 @@
+id: sigma_bd1c6866_65fc_44b2_be51_5588fcff82b9
+familie: extern
+title: Renamed Msdt.EXE Execution
+level: high
+weight: 20
+mitre:
+- T1036.003
+type: match
+source: host
+query: (file_name_original:(msdt.exe)) AND NOT (process:(*\msdt.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bd1c6866-65fc-44b2-be51-5588fcff82b9
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed "Msdt.exe" binary
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Msdt/

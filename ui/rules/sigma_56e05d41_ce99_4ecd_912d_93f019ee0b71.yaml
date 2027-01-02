@@ -1,0 +1,23 @@
+id: sigma_56e05d41_ce99_4ecd_912d_93f019ee0b71
+familie: extern
+title: Visual Studio Code Tunnel Remote File Creation
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*\servers\Stable-*) AND process:(*\server\node.exe) AND target_filename:(*\.vscode-server\data\User\History\*))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 56e05d41-ce99-4ecd-912d-93f019ee0b71
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of file by the "node.exe" process in the ".vscode-server" directory. Could be a sign of remote file creation via VsCode tunnel feature
+references:
+- Internal Research

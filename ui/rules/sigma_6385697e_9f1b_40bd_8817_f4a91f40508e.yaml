@@ -1,0 +1,26 @@
+id: sigma_6385697e_9f1b_40bd_8817_f4a91f40508e
+familie: extern
+title: PowerShell Base64 Encoded Invoke Keyword
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND (command_line:(* -e*)) AND ((command_line:(*SQBuAHYAbwBrAGUALQ*) OR command_line:(*kAbgB2AG8AawBlAC0A*) OR command_line:(*JAG4AdgBvAGsAZQAtA*) OR command_line:(*SW52b2tlL*) OR command_line:(*ludm9rZS*) OR command_line:(*JbnZva2Ut*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6385697e-9f1b-40bd-8817-f4a91f40508e
+sigma_commit: 97a340d
+author: pH-T (Nextron Systems), Harjot Singh, @cyb3rjy0t
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects UTF-8 and UTF-16 Base64 encoded powershell 'Invoke-' calls
+references:
+- https://thedfirreport.com/2022/05/09/seo-poisoning-a-gootloader-story/

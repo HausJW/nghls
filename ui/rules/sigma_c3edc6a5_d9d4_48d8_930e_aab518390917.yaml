@@ -1,0 +1,28 @@
+id: sigma_c3edc6a5_d9d4_48d8_930e_aab518390917
+familie: extern
+title: Potential Persistence Via Outlook Form
+level: high
+weight: 20
+mitre:
+- T1137.003
+type: match
+source: host
+query: (process:(*\outlook.exe) AND (target_filename:(*\AppData\Local\Microsoft\FORMS\IPM*) OR target_filename:(*\Local Settings\Application Data\Microsoft\Forms*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c3edc6a5-d9d4-48d8-930e-aab518390917
+sigma_commit: 97a340d
+author: Tobias Michalski (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a new Outlook form which can contain malicious code
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-persistence-via-microsoft-exchange-server-or-outlook?slide=76
+- https://speakerdeck.com/heirhabarov/hunting-for-persistence-via-microsoft-exchange-server-or-outlook?slide=79
+- https://learn.microsoft.com/en-us/office/vba/outlook/concepts/outlook-forms/create-an-outlook-form
+- https://www.slipstick.com/developer/custom-form/clean-outlooks-forms-cache/

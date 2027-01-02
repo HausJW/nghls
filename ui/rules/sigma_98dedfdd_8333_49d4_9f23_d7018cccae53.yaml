@@ -1,0 +1,27 @@
+id: sigma_98dedfdd_8333_49d4_9f23_d7018cccae53
+familie: extern
+title: Enable LM Hash Storage - ProcCreation
+level: high
+weight: 20
+mitre:
+- T1112
+type: match
+source: host
+query: ((command_line:(*\System\CurrentControlSet\Control\Lsa*) AND command_line:(*NoLMHash*) AND command_line:(* 0*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 98dedfdd-8333-49d4-9f23-d7018cccae53
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changes to the "NoLMHash" registry value in order to allow Windows to store LM Hashes. By setting this registry value to "0" (DWORD), Windows will be allowed to store a LAN manager hash of your password in Active Directory and local SAM databases.
+references:
+- https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-347a
+- https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/prevent-windows-store-lm-hash-password
+- https://www.sans.org/blog/protecting-privileged-domain-accounts-lm-hashes-the-good-the-bad-and-the-ugly/

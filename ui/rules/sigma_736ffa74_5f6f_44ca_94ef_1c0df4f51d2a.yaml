@@ -1,0 +1,25 @@
+id: sigma_736ffa74_5f6f_44ca_94ef_1c0df4f51d2a
+familie: extern
+title: HackTool - CrackMapExec File Indicators
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (target_filename:(C:\Windows\Temp\*)) AND (((target_filename:(*\temp.ps1) OR target_filename:(*\msol.ps1))) OR ((target_filename:/\\[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.txt$/ OR target_filename:/\\[a-zA-Z]{8}\.tmp$/)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 736ffa74-5f6f-44ca-94ef-1c0df4f51d2a
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file creation events with filename patterns used by CrackMapExec.
+references:
+- https://github.com/byt3bl33d3r/CrackMapExec/

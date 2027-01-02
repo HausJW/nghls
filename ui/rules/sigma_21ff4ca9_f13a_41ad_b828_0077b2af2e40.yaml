@@ -1,0 +1,26 @@
+id: sigma_21ff4ca9_f13a_41ad_b828_0077b2af2e40
+familie: extern
+title: Deletion of Volume Shadow Copies via WMI with PowerShell
+level: high
+weight: 20
+mitre:
+- T1490
+type: match
+source: host
+query: (((command_line:(*Get-WmiObject*) OR command_line:(*gwmi*) OR command_line:(*Get-CimInstance*) OR command_line:(*gcim*))) AND (command_line:(*Win32_ShadowCopy*)) AND ((command_line:(*.Delete()*) OR command_line:(*Remove-WmiObject*) OR command_line:(*rwmi*) OR command_line:(*Remove-CimInstance*) OR command_line:(*rcim*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 21ff4ca9-f13a-41ad-b828-0077b2af2e40
+sigma_commit: 97a340d
+author: Tim Rauch, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects deletion of Windows Volume Shadow Copies with PowerShell code and Get-WMIObject. This technique is used by numerous ransomware families such as Sodinokibi/REvil
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1490/T1490.md#atomic-test-5---windows---delete-volume-shadow-copies-via-wmi-with-powershell
+- https://www.elastic.co/guide/en/security/current/volume-shadow-copy-deletion-via-powershell.html

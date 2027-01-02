@@ -1,0 +1,28 @@
+id: sigma_8c1a5675_cb85_452f_a298_b01b22a51856
+familie: extern
+title: Suspicious Invocation of Shell via AWK - Linux
+level: high
+weight: 20
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*/awk) OR process:(*/gawk) OR process:(*/mawk) OR process:(*/nawk)) AND command_line:(*BEGIN {system*)) AND ((command_line:(*/bin/bash*) OR command_line:(*/bin/dash*) OR command_line:(*/bin/fish*) OR command_line:(*/bin/sh*) OR command_line:(*/bin/zsh*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8c1a5675-cb85-452f-a298-b01b22a51856
+sigma_commit: 97a340d
+author: Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of "awk" or it's sibling commands, to invoke a shell using the system() function. This behavior is commonly associated with attempts to execute arbitrary commands or escalate privileges, potentially leading to unauthorized access or further exploitation.
+references:
+- https://gtfobins.github.io/gtfobins/awk/#shell
+- https://gtfobins.github.io/gtfobins/gawk/#shell
+- https://gtfobins.github.io/gtfobins/nawk/#shell
+- https://gtfobins.github.io/gtfobins/mawk/#shell

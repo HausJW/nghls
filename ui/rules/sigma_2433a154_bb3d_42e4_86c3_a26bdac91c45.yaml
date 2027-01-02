@@ -1,0 +1,27 @@
+id: sigma_2433a154_bb3d_42e4_86c3_a26bdac91c45
+familie: extern
+title: Renamed PingCastle Binary Execution
+level: high
+weight: 20
+mitre:
+- T1059
+- T1202
+type: match
+source: host
+query: (((file_name_original:(PingCastleReporting.exe) OR file_name_original:(PingCastleCloud.exe) OR file_name_original:(PingCastle.exe)) OR (command_line:(*--scanner aclcheck*) OR command_line:(*--scanner antivirus*) OR command_line:(*--scanner computerversion*) OR command_line:(*--scanner foreignusers*) OR command_line:(*--scanner laps_bitlocker*) OR command_line:(*--scanner localadmin*) OR command_line:(*--scanner nullsession*) OR command_line:(*--scanner nullsession-trust*) OR command_line:(*--scanner oxidbindings*) OR command_line:(*--scanner remote*) OR command_line:(*--scanner share*) OR command_line:(*--scanner smb*) OR command_line:(*--scanner smb3querynetwork*) OR command_line:(*--scanner spooler*) OR command_line:(*--scanner startup*) OR command_line:(*--scanner zerologon*)) OR command_line:(*--no-enum-limit*) OR (command_line:(*--healthcheck*) AND command_line:(*--level Full*)) OR (command_line:(*--healthcheck*) AND command_line:(*--server *)))) AND NOT (((process:(*\PingCastleReporting.exe) OR process:(*\PingCastleCloud.exe) OR process:(*\PingCastle.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 2433a154-bb3d-42e4-86c3-a26bdac91c45
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), X__Junior (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed "PingCastle" binary based on the PE metadata fields.
+references:
+- https://thedfirreport.com/2023/10/30/netsupport-intrusion-results-in-domain-compromise/
+- https://www.pingcastle.com/documentation/scanner/

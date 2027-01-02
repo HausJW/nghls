@@ -1,0 +1,25 @@
+id: sigma_e4ed6030_ffe5_4e6a_8a8a_ab3c1ab9d94e
+familie: extern
+title: Disable Windows IIS HTTP Logging
+level: high
+weight: 20
+mitre:
+- T1685.001
+type: match
+source: host
+query: (((process:(*\appcmd.exe) OR file_name_original:(appcmd.exe))) AND ((command_line:(*set*) AND command_line:(*config*) AND command_line:(*section:httplogging*) AND command_line:(*dontLog:true*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e4ed6030-ffe5-4e6a-8a8a-ab3c1ab9d94e
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Disables HTTP logging on a Windows IIS web server as seen by Threat Group 3390 (Bronze Union)
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.002/T1562.002.md#atomic-test-1---disable-windows-iis-http-logging

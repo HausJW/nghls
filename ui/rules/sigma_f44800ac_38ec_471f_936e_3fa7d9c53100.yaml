@@ -1,0 +1,25 @@
+id: sigma_f44800ac_38ec_471f_936e_3fa7d9c53100
+familie: extern
+title: PUA - CleanWipe Execution
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: ((process:(*\SepRemovalToolNative_x64.exe)) OR (process:(*\CATClean.exe) AND command_line:(*--uninstall*)) OR (process:(*\NetInstaller.exe) AND command_line:(*-r*)) OR (process:(*\WFPUnins.exe) AND (command_line:(*/uninstall*) AND command_line:(*/enterprise*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f44800ac-38ec-471f-936e-3fa7d9c53100
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of CleanWipe a tool usually used to delete Symantec antivirus.
+references:
+- https://github.com/3CORESec/MAL-CL/tree/master/Descriptors/Other/CleanWipe

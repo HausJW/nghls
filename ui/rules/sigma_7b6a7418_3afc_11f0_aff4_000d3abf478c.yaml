@@ -1,0 +1,29 @@
+id: sigma_7b6a7418_3afc_11f0_aff4_000d3abf478c
+familie: extern
+title: Obfuscated PowerShell MSI Install via WindowsInstaller COM
+level: high
+weight: 20
+mitre:
+- T1027.010
+- T1059.001
+- T1218.007
+type: match
+source: host
+query: ((((process:(*\powershell_ise.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell_ISE.EXE) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*-ComObject*) AND command_line:(*InstallProduct(*) AND command_line:(*.Insert(*) AND command_line:(*UILevel*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7b6a7418-3afc-11f0-aff4-000d3abf478c
+sigma_commit: 97a340d
+author: Meroujan Antonyan (vx3r)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of obfuscated PowerShell commands that attempt to install MSI packages via the Windows Installer COM object (`WindowsInstaller.Installer`). The technique involves manipulating strings to hide functionality, such as constructing class names using string insertion (e.g., 'indowsInstaller.Installer'.Insert(0,'W')) and correcting malformed URLs (e.g., converting 'htps://' to 'htt
+references:
+- https://informationsecuritybuzz.com/the-real-danger-behind-a-simple-windows-shortcut/
+- https://redcanary.com/blog/threat-intelligence/intelligence-insights-may-2025/
+- https://www.virustotal.com/gui/file/f9710b0ba4de5fa0e7ec27da462d4d2fc6838eba83a19f23f6617a466bbad457

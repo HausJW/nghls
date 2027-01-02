@@ -1,0 +1,28 @@
+id: sigma_089fc3d2_71e8_4763_a8a5_c97fbb0a403e
+familie: extern
+title: Regsvr32 DLL Execution With Suspicious File Extension
+level: high
+weight: 20
+mitre:
+- T1218.010
+type: match
+source: host
+query: (((process:(*\regsvr32.exe) OR file_name_original:(REGSVR32.EXE))) AND ((command_line:(*.bin) OR command_line:(*.bin ) OR command_line:(*.bin") OR command_line:(*.bin" ) OR command_line:(*.bmp) OR command_line:(*.bmp ) OR command_line:(*.bmp") OR command_line:(*.bmp" ) OR command_line:(*.cr2) OR command_line:(*.cr2 ) OR command_line:(*.cr2") OR command_line:(*.cr2" ) OR command_line:(*.dat) OR command_line:(*.dat ) OR command_line:(*.dat") OR command_line:(*.dat" ) OR command_line:(*.eps) OR command_line:(*.eps ) OR command_line:(*.eps") OR command_line:(*.eps" ) OR command_line:(*.gif) OR command_line:(*.gif ) OR command_line:(*.gif") OR command_line:(*.gif" ) OR command_line:(*.ico) OR command_line:(*.ico ) OR command_line:(*.ico") OR command_line:(*.ico" ) OR command_line:(*.jpeg) OR command_line:(*.jpeg ) OR command_line:(*.jpeg") OR command_line:(*.jpeg" ) OR command_line:(*.jpg) OR command_line:(*.jpg ) OR command_line:(*.jpg") OR command_line:(*.jpg" ) OR command_line:(*.log) OR command_line:(*.log ) OR command_line:(*.log") OR command_line:(*.log" ) OR command_line:(*.nef) OR command_line:(*.nef ) OR command_line:(*.nef") OR command_line:(*.nef" ) OR command_line:(*.orf) OR command_line:(*.orf ) OR command_line:(*.orf") OR command_line:(*.orf" ) OR command_line:(*.png) OR command_line:(*.png ) OR command_line:(*.png") OR command_line:(*.png" ) OR command_line:(*.raw) OR command_line:(*.raw ) OR command_line:(*.raw") OR command_line:(*.raw" ) OR command_line:(*.rtf) OR command_line:(*.rtf ) OR command_line:(*.rtf") OR command_line:(*.rtf" ) OR command_line:(*.sr2) OR command_line:(*.sr2 ) OR command_line:(*.sr2") OR command_line:(*.sr2" ) OR command_line:(*.temp) OR command_line:(*.temp ) OR command_line:(*.temp") OR command_line:(*.temp" ) OR command_line:(*.tif) OR command_line:(*.tif ) OR command_line:(*.tif") OR command_line:(*.tif" ) OR command_line:(*.tiff) OR command_line:(*.tiff ) OR command_line:(*.tiff") OR command_line:(*.tiff" ) OR command_line:(*.tmp) OR command_line:(*.tmp ) OR command_line:(*.tmp") OR command_line:(*.tmp" ) OR command_line:(*.txt) OR command_line:(*.txt ) OR command_line:(*.txt") OR command_line:(*.txt" ))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 089fc3d2-71e8-4763-a8a5-c97fbb0a403e
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of REGSVR32.exe with DLL files masquerading as other files
+references:
+- https://thedfirreport.com/2021/11/29/continuing-the-bazar-ransomware-story/
+- https://blog.talosintelligence.com/2021/10/threat-hunting-in-large-datasets-by.html
+- https://web.archive.org/web/20260714051731/https://guides.lib.umich.edu/c.php?g=282942&p=1885348
+- https://harfanglab.io/insidethelab/uac-0057-pressure-ukraine-poland/

@@ -1,0 +1,26 @@
+id: sigma_d4498716_1d52_438f_8084_4a603157d131
+familie: extern
+title: Password Provided In Command Line Of Net.EXE
+level: medium
+weight: 12
+mitre:
+- T1021.002
+- T1078
+type: match
+source: host
+query: ((((process:(*\net.exe) OR process:(*\net1.exe)) OR (file_name_original:(net.exe) OR file_name_original:(net1.exe)))) AND ((command_line:(* use *) AND command_line:(:*\\) AND command_line:(/USER:* *)))) AND NOT ((command_line:(* )))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d4498716-1d52-438f-8084-4a603157d131
+sigma_commit: 97a340d
+author: Tim Shelton (HAWK.IO)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a when net.exe is called with a password in the command line
+references:
+- Internal Research

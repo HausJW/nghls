@@ -1,0 +1,23 @@
+id: sigma_4c7f49ee_2638_43bb_b85b_ce676c30b260
+familie: extern
+title: Assembly DLL Creation Via AspNetCompiler
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*\aspnet_compiler.exe) AND (target_filename:(*\Temporary ASP.NET Files\*) AND target_filename:(*\assembly\tmp\*) AND target_filename:(*.dll*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4c7f49ee-2638-43bb-b85b-ce676c30b260
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of new DLL assembly files by "aspnet_compiler.exe", which could be a sign of "aspnet_compiler" abuse to proxy execution through a build provider.
+references:
+- Internal Research

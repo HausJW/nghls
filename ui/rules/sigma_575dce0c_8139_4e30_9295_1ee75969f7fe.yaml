@@ -1,0 +1,27 @@
+id: sigma_575dce0c_8139_4e30_9295_1ee75969f7fe
+familie: extern
+title: Potential Reconnaissance Activity Via GatherNetworkInfo.VBS
+level: medium
+weight: 12
+mitre:
+- T1059.005
+- T1615
+type: match
+source: host
+query: ((((process:(*\cscript.exe) OR process:(*\wscript.exe)) OR (file_name_original:(cscript.exe) OR file_name_original:(wscript.exe)))) AND (command_line:(*gatherNetworkInfo.vbs*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 575dce0c-8139-4e30-9295-1ee75969f7fe
+sigma_commit: 97a340d
+author: blueteamer8699
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the built-in script located in "C:\Windows\System32\gatherNetworkInfo.vbs". Which can be used to gather information about the target machine
+references:
+- https://posts.slayerlabs.com/living-off-the-land/#gathernetworkinfovbs
+- https://www.mandiant.com/resources/blog/trojanized-windows-installers-ukrainian-government

@@ -1,0 +1,25 @@
+id: sigma_1e53dd56_8d83_4eb4_a43e_b790a05510aa
+familie: extern
+title: Always Install Elevated MSI Spawned Cmd And Powershell
+level: medium
+weight: 12
+mitre:
+- T1548.002
+type: match
+source: host
+query: ((((process:(*\cmd.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(Cmd.Exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((parent_process:(*\Windows\Installer\*) AND parent_process:(*msi*)) AND parent_process:(*tmp)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1e53dd56-8d83-4eb4-a43e-b790a05510aa
+sigma_commit: 97a340d
+author: Teymur Kheirkhabarov (idea), Mangatas Tondang (rule), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Windows Installer service (msiexec.exe) spawning "cmd" or "powershell"
+references:
+- https://image.slidesharecdn.com/kheirkhabarovoffzonefinal-181117201458/95/hunting-for-privilege-escalation-in-windows-environment-50-638.jpg

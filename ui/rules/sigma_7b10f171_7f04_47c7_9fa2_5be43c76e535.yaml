@@ -1,0 +1,25 @@
+id: sigma_7b10f171_7f04_47c7_9fa2_5be43c76e535
+familie: extern
+title: Visual Basic Command Line Compiler Usage
+level: high
+weight: 20
+mitre:
+- T1027.004
+type: match
+source: host
+query: (parent_process:(*\vbc.exe) AND process:(*\cvtres.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7b10f171-7f04-47c7-9fa2-5be43c76e535
+sigma_commit: 97a340d
+author: Ensar Şamil, @sblmsrsn, @oscd_initiative
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects successful code compilation via Visual Basic Command Line Compiler that utilizes Windows Resource to Object Converter.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Vbc/

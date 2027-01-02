@@ -1,0 +1,26 @@
+id: sigma_4beb6ae0_f85b_41e2_8f18_8668abc8af78
+familie: extern
+title: Sysinternals PsSuspend Suspicious Execution
+level: high
+weight: 20
+mitre:
+- T1685
+type: match
+source: host
+query: (((file_name_original:(pssuspend.exe) OR (process:(*\pssuspend.exe) OR process:(*\pssuspend64.exe) OR process:(*\pssuspend64a.exe)))) AND (command_line:(*msmpeng.exe*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4beb6ae0-f85b-41e2-8f18-8668abc8af78
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious execution of Sysinternals PsSuspend, where the utility is used to suspend critical processes such as AV or EDR to bypass defenses
+references:
+- https://learn.microsoft.com/en-us/sysinternals/downloads/pssuspend
+- https://twitter.com/0gtweet/status/1638069413717975046

@@ -1,0 +1,25 @@
+id: sigma_16c37b52_b141_42a5_a3ea_bbe098444397
+familie: extern
+title: Svchost Execution Without CLI Flags
+level: high
+weight: 20
+mitre:
+- T1055
+type: match
+source: host
+query: ((command_line:(*svchost.exe) OR command_line:(*svchost.exe ) OR command_line:(*svchost.exe") OR command_line:(*svchost.exe" )) AND process:(*\svchost.exe)) AND NOT (((parent_process:(C:\ProgramData\Microsoft\Windows Defender\Platform\*) OR parent_process:(C:\Program Files\Windows Defender\*) OR parent_process:(C:\Program Files (x86)\Windows Defender\*)) AND parent_process:(*\MsMpEng.exe)) OR ((parent_process:(C:\Windows\System32\*) OR parent_process:(C:\Windows\SysWOW64\*)) AND (parent_process:(*\rpcnet.exe) OR parent_process:(*\rpcnetp.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 16c37b52-b141-42a5-a3ea-bbe098444397
+sigma_commit: 97a340d
+author: David Burkett, @signalblur
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects svchost.exe execution where the CommandLine contains no flags after the executable name. Legitimate svchost instances always include service group flags (e.g. "-k NetworkService"), so a CommandLine ending at the executable path is abnormal and may indicate a malicious process spawning svchost for code injection or other malicious activity.
+references:
+- https://web.archive.org/web/20180718061628/https://securitybytes.io/blue-team-fundamentals-part-two-windows-processes-759fe15965e2

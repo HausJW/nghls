@@ -1,0 +1,27 @@
+id: sigma_ec52985a_d024_41e3_8ff6_14169039a0b3
+familie: extern
+title: Mount Execution With Hidepid Parameter
+level: medium
+weight: 12
+mitre:
+- T1564
+type: match
+source: host
+query: (process:(*/mount) AND (command_line:(*hidepid=2*) AND command_line:(* -o *)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ec52985a-d024-41e3-8ff6-14169039a0b3
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "mount" command with "hidepid" parameter to make invisible processes to other users from the system
+references:
+- https://blogs.blackberry.com/
+- https://www.cyberciti.biz/faq/linux-hide-processes-from-other-users/
+- https://twitter.com/Joseliyo_Jstnk/status/1620131033474822144

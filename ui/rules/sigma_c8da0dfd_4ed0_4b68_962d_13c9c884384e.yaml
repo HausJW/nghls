@@ -1,0 +1,28 @@
+id: sigma_c8da0dfd_4ed0_4b68_962d_13c9c884384e
+familie: extern
+title: Potential Credential Dumping Via LSASS Process Clone
+level: high
+weight: 25
+mitre:
+- T1003
+- T1003.001
+type: match
+source: host
+query: (parent_process:(*\Windows\System32\lsass.exe) AND process:(*\Windows\System32\lsass.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c8da0dfd-4ed0-4b68-962d-13c9c884384e
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Samir Bousseaden
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious LSASS process process clone that could be a sign of credential dumping activity
+references:
+- https://www.matteomalvica.com/blog/2019/12/02/win-defender-atp-cred-bypass/
+- https://web.archive.org/web/20211128075033/https://twitter.com/Hexacorn/status/1420053502554951689
+- https://twitter.com/SBousseaden/status/1464566846594691073?s=20

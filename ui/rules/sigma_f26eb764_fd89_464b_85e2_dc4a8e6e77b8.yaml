@@ -1,0 +1,27 @@
+id: sigma_f26eb764_fd89_464b_85e2_dc4a8e6e77b8
+familie: extern
+title: Suspicious Electron Application Child Processes
+level: medium
+weight: 12
+type: match
+source: host
+query: ((parent_process:(*\chrome.exe) OR parent_process:(*\discord.exe) OR parent_process:(*\GitHubDesktop.exe) OR parent_process:(*\keybase.exe) OR parent_process:(*\msedge.exe) OR parent_process:(*\msedgewebview2.exe) OR parent_process:(*\msteams.exe) OR parent_process:(*\slack.exe) OR parent_process:(*\teams.exe))) AND (((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\regsvr32.exe) OR process:(*\whoami.exe) OR process:(*\wscript.exe))) OR ((process:(*:\ProgramData\*) OR process:(*:\Temp\*) OR process:(*\AppData\Local\Temp\*) OR process:(*\Users\Public\*) OR process:(*\Windows\Temp\*)))) AND NOT ((parent_process:(*\Discord.exe) AND process:(*\cmd.exe) AND command_line:(*\NVSMI\nvidia-smi.exe*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f26eb764-fd89-464b-85e2-dc4a8e6e77b8
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious child processes of electron apps (teams, discord, slack, etc.). This could be a potential sign of ".asar" file tampering (See reference section for more information) or binary execution proxy through specific CLI arguments (see related rule)
+references:
+- https://taggart-tech.com/quasar-electron/
+- https://github.com/mttaggart/quasar
+- https://positive.security/blog/ms-officecmd-rce
+- https://lolbas-project.github.io/lolbas/Binaries/Msedge/
+- https://lolbas-project.github.io/lolbas/OtherMSBinaries/Teams/

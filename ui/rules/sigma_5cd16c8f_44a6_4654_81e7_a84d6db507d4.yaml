@@ -1,0 +1,29 @@
+id: sigma_5cd16c8f_44a6_4654_81e7_a84d6db507d4
+familie: extern
+title: Process Execution From Shared Memory Directory
+level: high
+weight: 20
+mitre:
+- T1027.011
+type: match
+source: host
+query: (process:(/dev/shm/*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5cd16c8f-44a6-4654-81e7-a84d6db507d4
+sigma_commit: 97a340d
+author: Stan Beukers
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a binary from the Linux shared memory directory /dev/shm. This directory is a tmpfs mount backed entirely by RAM and is abused by attackers for fileless malware staging because files written there never touch physical disk and may evade disk-based detection.
+references:
+- https://www.sysdig.com/blog/containers-read-only-fileless-malware
+- https://unfinished.bike/fun-with-the-new-bpfdoor-2023
+- https://asiapacificdefencereporter.com/wp-content/uploads/2023/08/Final-CRWD-2023-Threat-Hunting-Report.pdf
+- https://www.crowdstrike.com/en-us/blog/how-to-hunt-for-decisivearchitect-and-justforfun-implant/
+- https://www.linkedin.com/posts/avradeep_malware-apt-infostealer-activity-7373203959697719296-JR-7

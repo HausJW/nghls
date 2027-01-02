@@ -1,0 +1,66 @@
+{# Normalverhalten - gehört zum Gerät, nicht zu einem Tab. #}
+
+{# „belastbar" erst, wenn das EIGENE Fenster 7 Tage erreicht. #}
+
+<section class="card baseline-karte" id="normalverhalten">
+  {% set _wm = b.get('window_minutes') if b else none %}
+  {% set vorlaeufig = (_wm is not none) and (0 < _wm < 7 * 24 * 60) %}
+  {% set ohne_messung = b and (_wm is not none) and (_wm | int) == 0 %}
+  <h2>{{ t('asset.baseline') }}
+    {% if b and b.get('confidence') %}
+      {% if vorlaeufig %}
+      <span class="conf conf-vorlaeufig">{{ t('baseline.conf.vorlaeufig') }}</span>
+      <span class="small muted">{{ t('baseline.conf.' ~ b.get('confidence'), default='-') }}</span>
+      {% else %}
+      <span class="conf conf-{{ b.get('confidence') }}">{{ t('baseline.conf.' ~ b.get('confidence'), default='-') }}</span>
+      {% endif %}
+    {% endif %}
+  </h2>
+  {% if b %}
+  {% set dns = b.get('dns') or {} %}
+  {% set cov = b.get('data_coverage') %}
+  {% set tage = ([ (cov * 7), 7 ]|min) if cov is not none else none %}
+  {% if ohne_messung %}
+  <p class="hint">{{ t('baseline.no_own_measurement') }}</p>
+  <p class="small muted">{{ t('baseline.last_computed') }}: {{ b_rel or '-' }}</p>
+  {% else %}
+  <div class="baseline-stats">
+    <div class="baseline-fortschritt">
+      {% if cov is not none %}
+      <div class="baseline-bar">
+        <span style="width:{{ [ (cov * 100)|round(0)|int, 100 ]|min }}%"></span>
+      </div>
+      <span class="small muted">{{ t('baseline.days', days=zahl(tage, 1)) }}</span>
+      {% else %}
+      <span class="muted">{{ t('baseline.coverage_none') }}</span>
+      {% endif %}
+    </div>
+    <div>
+      <span class="label">{{ t('baseline.observations') }}</span>
+      <strong>{{ b.get('sample_count') if b.get('sample_count') is not none else '-' }}</strong>
+    </div>
+    <div>
+      <span class="label">{{ t('baseline.known_domains') }}</span>
+      <strong>{{ dns.get('unique_domains') if dns.get('unique_domains') is not none else '-' }}</strong>
+      {% if dns.get('blocked') is not none %}
+      <span class="small muted">· {{ t('baseline.blocked_n', n=dns.get('blocked')) }}</span>
+      {% endif %}
+    </div>
+    <div>
+      <span class="label">{{ t('baseline.window') }}</span>
+      <strong>{{ t('baseline.days_n', n=zahl(b.get('window_days'), 1)) }}</strong>
+    </div>
+    <div>
+      <span class="label">{{ t('baseline.last_computed') }}</span>
+      <strong>{{ b_rel or '-' }}</strong>
+      {% if b_alt %}<span class="small muted">· {{ t('baseline.recomputing') }}</span>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% if vorlaeufig or b.get('confidence') in ['none', 'low'] %}
+  <p class="hint">{{ t('baseline.less_seven') }}</p>
+  {% endif %}
+  {% else %}
+  <p class="hint">{{ t('baseline.none') }}</p>
+  {% endif %}
+</section>

@@ -1,0 +1,27 @@
+id: sigma_5cdb711b_5740_4fb2_ba88_f7945027afac
+familie: extern
+title: Rundll32 UNC Path Execution
+level: high
+weight: 20
+mitre:
+- T1021.002
+- T1218.011
+type: match
+source: host
+query: (((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE) OR command_line:(*rundll32*))) AND ((command_line:(* \\\\*) OR command_line:(* '\\\\*) OR command_line:(* "\\\\*)))) AND NOT ((command_line:(*\\\\.\\pipe*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5cdb711b-5740-4fb2-ba88-f7945027afac
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects rundll32 execution where the DLL is located on a remote location (share). Threat actors can abuse the rundll32.exe binary to execute remote DLLs from a UNC pathh.
+references:
+- https://www.cybereason.com/blog/rundll32-the-infamous-proxy-for-executing-malicious-code
+- https://www.microsoft.com/en-us/security/blog/2026/07/16/acr-stealer-two-observed-intrusion-chains-amid-increased-threat-activity/

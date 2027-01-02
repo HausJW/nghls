@@ -1,0 +1,27 @@
+id: sigma_dd2a821e_3b07_4d3b_a9ac_929fe4c6ca0c
+familie: extern
+title: Suspicious Scheduled Task Creation via Masqueraded XML File
+level: medium
+weight: 12
+mitre:
+- T1036.005
+- T1053.005
+type: match
+source: host
+query: (((process:(*\schtasks.exe) OR file_name_original:(schtasks.exe))) AND ((command_line:(*/create*) OR command_line:(*-create*))) AND ((command_line:(*/xml*) OR command_line:(*-xml*)))) AND NOT ((command_line:(*.xml*)) OR ((integrity:(System) OR integrity:(S-1-16-16384))) OR (parent_process:(*\rundll32.exe) AND (parent_command_line:(*:\WINDOWS\Installer\MSI*) AND parent_command_line:(*.tmp,zzzzInvokeManagedCustomActionOutOfProc*)))) AND NOT (((parent_process:(*:\ProgramData\OEM\UpgradeTool\CareCenter_*\BUnzip\Setup_msi.exe) OR parent_process:(*:\Program Files\Axis Communications\AXIS Camera Station\SetupActions.exe) OR parent_process:(*:\Program Files\Axis Communications\AXIS Device Manager\AdmSetupActions.exe) OR parent_process:(*:\Program Files (x86)\Zemana\AntiMalware\AntiMalware.exe) OR parent_process:(*:\Program Files\Dell\SupportAssist\pcdrcui.exe))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dd2a821e-3b07-4d3b-a9ac-929fe4c6ca0c
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel, Elastic (idea)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a scheduled task using the "-XML" flag with a file without the '.xml' extension. This behavior could be indicative of potential defense evasion attempt during persistence
+references:
+- https://learn.microsoft.com/en-us/windows/win32/taskschd/daily-trigger-example--xml-
+- https://github.com/elastic/protections-artifacts/blob/084067123d3328a823b1c3fdde305b694275c794/behavior/rules/persistence_suspicious_scheduled_task_creation_via_masqueraded_xml_file.toml

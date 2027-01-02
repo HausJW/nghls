@@ -1,0 +1,25 @@
+id: sigma_6004abd0_afa4_4557_ba90_49d172e0a299
+familie: extern
+title: Execute Pcwrun.EXE To Leverage Follina
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (process:(*\pcwrun.exe) AND command_line:(*../*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6004abd0-afa4-4557-ba90-49d172e0a299
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects indirect command execution via Program Compatibility Assistant "pcwrun.exe" leveraging the follina (CVE-2022-30190) vulnerability
+references:
+- https://twitter.com/nas_bench/status/1535663791362519040

@@ -1,0 +1,25 @@
+id: sigma_ee218c12_627a_4d27_9e30_d6fb2fe22ed2
+familie: extern
+title: Powershell Inline Execution From A File
+level: medium
+weight: 12
+mitre:
+- T1059.001
+type: match
+source: host
+query: (((command_line:(*iex *) OR command_line:(*Invoke-Expression *) OR command_line:(*Invoke-Command *) OR command_line:(*icm *))) AND ((command_line:(*cat *) OR command_line:(*get-content *) OR command_line:(*type *))) AND (command_line:(* -raw*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ee218c12-627a-4d27-9e30-d6fb2fe22ed2
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects inline execution of PowerShell code from a file
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-powershell-abuse?slide=50

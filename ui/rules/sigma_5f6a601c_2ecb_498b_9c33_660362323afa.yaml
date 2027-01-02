@@ -1,0 +1,26 @@
+id: sigma_5f6a601c_2ecb_498b_9c33_660362323afa
+familie: extern
+title: Root Certificate Installed From Susp Locations
+level: high
+weight: 20
+mitre:
+- T1553.004
+type: match
+source: host
+query: ((command_line:(*Import-Certificate*) AND command_line:(* -FilePath *) AND command_line:(*Cert:\LocalMachine\Root*)) AND (command_line:(*\AppData\Local\Temp\*) OR command_line:(*:\Windows\TEMP\*) OR command_line:(*\Desktop\*) OR command_line:(*\Downloads\*) OR command_line:(*\Perflogs\*) OR command_line:(*:\Users\Public\*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 5f6a601c-2ecb-498b-9c33-660362323afa
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Adversaries may install a root certificate on a compromised system to avoid warnings when connecting to adversary controlled web servers.
+references:
+- https://www.microsoft.com/security/blog/2022/09/07/profiling-dev-0270-phosphorus-ransomware-operations/
+- https://learn.microsoft.com/en-us/powershell/module/pki/import-certificate?view=windowsserver2022-ps

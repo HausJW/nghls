@@ -1,0 +1,26 @@
+id: sigma_c172b7b5_f3a1_4af2_90b7_822c63df86cb
+familie: extern
+title: Mask System Power Settings Via Systemctl
+level: high
+weight: 20
+mitre:
+- T1653
+type: match
+source: host
+query: ((process:(*/systemctl) AND command_line:(* mask*)) AND ((command_line:(*suspend.target*) OR command_line:(*hibernate.target*) OR command_line:(*hybrid-sleep.target*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c172b7b5-f3a1-4af2-90b7-822c63df86cb
+sigma_commit: 97a340d
+author: Milad Cheraghi, Nasreddine Bencherchali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of systemctl mask to disable system power management targets such as suspend, hibernate, or hybrid sleep. Adversaries may mask these targets to prevent a system from entering sleep or shutdown states, ensuring their malicious processes remain active and uninterrupted. This behavior can be associated with persistence or defense evasion, as it impairs normal system power operations t
+references:
+- https://www.man7.org/linux/man-pages/man1/systemctl.1.html
+- https://linux-audit.com/systemd/faq/what-is-the-difference-between-systemctl-disable-and-systemctl-mask/

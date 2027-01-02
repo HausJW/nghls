@@ -1,0 +1,28 @@
+id: auth_fehlschlaege
+familie: netz
+title: Gehäufte Fehlanmeldungen
+level: medium
+weight: 12
+type: threshold
+mitre: [T1110]
+source: syslog
+window: 10m
+count_min: 6
+group_by: [from_ip]
+# Home Assistant hat mit `ha_login_fail` seine eigene Regel. Diese Zeilen hier
+# nicht ein zweites Mal melden - den Ausschluss nicht „aufräumen".
+exclude_source_kind: [homeassistant]
+# Derselbe Sperrschlüssel wie ssh_bruteforce: meldet die eine, schweigt
+
+# die andere 60 Minuten.
+suppress:
+  key: "auth:{from_ip}"
+  minutes: 60
+patterns:
+  - "failed password"
+  - "invalid user"
+  - "authentication failure"
+  - "login failed"
+  - "invalid authentication"
+  - "failed login"
+text: "{n} fehlgeschlagene Anmeldungen von {from_ip} in {window}"

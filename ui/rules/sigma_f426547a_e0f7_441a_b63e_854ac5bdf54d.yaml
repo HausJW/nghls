@@ -1,0 +1,26 @@
+id: sigma_f426547a_e0f7_441a_b63e_854ac5bdf54d
+familie: extern
+title: Perl Inline Command Execution
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (((process:(*\perl.exe) OR file_name_original:(perl.exe))) AND (command_line:(* -e*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f426547a-e0f7-441a-b63e-854ac5bdf54d
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of perl using the "-e"/"-E" flags. This is could be used as a way to launch a reverse shell or execute live perl code.
+references:
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+- https://www.revshells.com/

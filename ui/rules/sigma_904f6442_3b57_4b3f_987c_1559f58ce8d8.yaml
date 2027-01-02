@@ -1,0 +1,29 @@
+id: sigma_904f6442_3b57_4b3f_987c_1559f58ce8d8
+familie: extern
+title: Shell Spawned by Celery Worker Process
+level: medium
+weight: 12
+mitre:
+- T1059.004
+type: match
+source: host
+query: (((process:(*/ash) OR process:(*/bash) OR process:(*/busybox) OR process:(*/csh) OR process:(*/dash) OR process:(*/fish) OR process:(*/ksh) OR process:(*/sh) OR process:(*/tcsh) OR process:(*/zsh)) AND parent_command_line:(*celery*)) AND (((parent_process:(*/python) OR parent_process:(*/python3)) OR parent_process:(*/python3.*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 904f6442-3b57-4b3f-987c-1559f58ce8d8
+sigma_commit: 97a340d
+author: Jennifer Batina
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a system shell interpreter being spawned directly by a Celery worker process. This behavior indicates a Python background task execution framework is evaluating raw string input through a shell execution context, which is highly indicative of successful command or prompt injection exploitation against an LLM agent task.
+references:
+- https://docs.celeryq.dev/en/stable/userguide/tasks.html
+- https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+- https://labs.cloudsecurityalliance.org/research/csa-research-note-promptware-c2-agent-exploitation-20260406/
+- https://nvd.nist.gov/vuln/detail/CVE-2021-23727
+- https://owasp.org/www-project-top-10-for-large-language-model-applications/

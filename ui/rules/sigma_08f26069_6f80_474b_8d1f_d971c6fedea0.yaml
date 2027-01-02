@@ -1,0 +1,28 @@
+id: sigma_08f26069_6f80_474b_8d1f_d971c6fedea0
+familie: extern
+title: User Has Been Deleted Via Userdel
+level: medium
+weight: 12
+mitre:
+- T1531
+type: match
+source: host
+query: (process:(*/userdel))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 08f26069-6f80-474b-8d1f-d971c6fedea0
+sigma_commit: 97a340d
+author: Tuan Le (NCSGroup)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "userdel" binary. Which is used to delete a user account and related files. This is sometimes abused by threat actors in order to cover their tracks
+references:
+- https://linuxize.com/post/how-to-delete-group-in-linux/
+- https://www.cyberciti.biz/faq/linux-remove-user-command/
+- https://www.cybrary.it/blog/0p3n/linux-commands-used-attackers/
+- https://linux.die.net/man/8/userdel

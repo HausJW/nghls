@@ -1,0 +1,25 @@
+id: sigma_33f41cdd_35ac_4ba8_814b_c6a4244a1ad4
+familie: extern
+title: WMI Persistence - Script Event Consumer File Write
+level: high
+weight: 20
+mitre:
+- T1546.003
+type: match
+source: host
+query: (process:(C:\WINDOWS\system32\wbem\scrcons.exe))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 33f41cdd-35ac-4ba8-814b-c6a4244a1ad4
+sigma_commit: 97a340d
+author: Thomas Patzke
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects file writes of WMI script event consumer
+references:
+- https://web.archive.org/web/20250427230247/https://www.eideon.com/2018-03-02-THL03-WMIBackdoors/

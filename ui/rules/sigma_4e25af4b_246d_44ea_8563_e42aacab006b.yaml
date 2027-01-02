@@ -1,0 +1,26 @@
+id: sigma_4e25af4b_246d_44ea_8563_e42aacab006b
+familie: extern
+title: Potential Xterm Reverse Shell
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: (process:(*xterm*) AND command_line:(*-display*) AND command_line:(*:1))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 4e25af4b-246d-44ea-8563-e42aacab006b
+sigma_commit: 97a340d
+author: '@d4ns4n_'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "xterm" as a potential reverse shell tunnel
+references:
+- https://pentestmonkey.net/cheat-sheet/shells/reverse-shell-cheat-sheet
+- https://www.revshells.com/

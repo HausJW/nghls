@@ -1,0 +1,27 @@
+id: sigma_bac9fb54_2da7_44e9_988f_11e9a5edbc0c
+familie: extern
+title: Potential Password Spraying Attempt Using Dsacls.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\dsacls.exe) OR file_name_original:(DSACLS.EXE))) AND ((command_line:(*/user:*) AND command_line:(*/passwd:*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: bac9fb54-2da7-44e9-988f-11e9a5edbc0c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects possible password spraying attempts using Dsacls
+references:
+- https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/using-dsacls-to-check-ad-object-permissions#password-spraying-anyone
+- https://ss64.com/nt/dsacls.html
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771151(v=ws.11)

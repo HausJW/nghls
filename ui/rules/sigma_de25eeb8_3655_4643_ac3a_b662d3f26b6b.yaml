@@ -1,0 +1,26 @@
+id: sigma_de25eeb8_3655_4643_ac3a_b662d3f26b6b
+familie: extern
+title: Disable Or Stop Services
+level: medium
+weight: 12
+mitre:
+- T1489
+- T1685
+type: match
+source: host
+query: ((process:(*/service) OR process:(*/systemctl) OR process:(*/chkconfig)) AND (command_line:(* stop *) OR command_line:(* disable *))) AND NOT ((process:(*/systemctl) AND (command_line:(*--no-reload disable snap-snapd-*) OR command_line:(* stop snap-snapd-*))) OR (process:(*/systemctl) AND parent_command_line:(*tmp.ci/preinst upgrade*) AND (command_line:(* stop *) AND command_line:(*ssh.*))) OR (parent_command_line:(*/dpkg/info/ubuntu-pro-client.prerm upgrade*) AND process:(*/systemctl))) AND NOT ((process:(*/systemctl) AND command_line:(*snap.amazon-ssm-agent.amazon-ssm-agent.service)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: de25eeb8-3655-4643-ac3a-b662d3f26b6b
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of utilities such as 'systemctl', 'service'...etc to stop or disable tools and services on Linux systems. Attackers may stop or disable security tools and services to evade detection, maintain persistence, or disrupt system operations.
+references:
+- https://www.trendmicro.com/pl_pl/research/20/i/the-evolution-of-malicious-shell-scripts.html

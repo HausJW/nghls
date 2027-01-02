@@ -1,0 +1,25 @@
+id: sigma_c048f047_7e2a_4888_b302_55f509d4a91d
+familie: extern
+title: SCR File Write Event
+level: medium
+weight: 12
+mitre:
+- T1218.011
+type: match
+source: host
+query: (target_filename:(*.scr)) AND NOT ((target_filename:(*:\$WINDOWS.~BT\NewOS\*) OR target_filename:(*:\Windows\System32\*) OR target_filename:(*:\Windows\SysWOW64\*) OR target_filename:(*:\Windows\WinSxS\*) OR target_filename:(*:\WUDownloadCache\*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c048f047-7e2a-4888-b302-55f509d4a91d
+sigma_commit: 97a340d
+author: Christopher Peacock @securepeacock, SCYTHE @scythe_io
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of screensaver files (.scr) outside of system folders. Attackers may execute an application as an ".SCR" file using "rundll32.exe desk.cpl,InstallScreenSaver" for example.
+references:
+- https://lolbas-project.github.io/lolbas/Libraries/Desk/

@@ -1,0 +1,25 @@
+id: sigma_e3a8a052_111f_4606_9aee_f28ebeb76776
+familie: extern
+title: Disabling Security Tools
+level: medium
+weight: 12
+mitre:
+- T1686
+type: match
+source: host
+query: ((process:(*/service) AND (command_line:(*iptables*) AND command_line:(*stop*))) OR (process:(*/service) AND (command_line:(*ip6tables*) AND command_line:(*stop*))) OR (process:(*/chkconfig) AND (command_line:(*iptables*) AND command_line:(*stop*))) OR (process:(*/chkconfig) AND (command_line:(*ip6tables*) AND command_line:(*stop*))) OR (process:(*/systemctl) AND (command_line:(*firewalld*) AND command_line:(*stop*))) OR (process:(*/systemctl) AND (command_line:(*firewalld*) AND command_line:(*disable*))) OR (process:(*/service) AND (command_line:(*cbdaemon*) AND command_line:(*stop*))) OR (process:(*/chkconfig) AND (command_line:(*cbdaemon*) AND command_line:(*off*))) OR (process:(*/systemctl) AND (command_line:(*cbdaemon*) AND command_line:(*stop*))) OR (process:(*/systemctl) AND (command_line:(*cbdaemon*) AND command_line:(*disable*))) OR (process:(*/setenforce) AND command_line:(*0*)) OR (process:(*/systemctl) AND (command_line:(*stop*) AND command_line:(*falcon-sensor*))) OR (process:(*/systemctl) AND (command_line:(*disable*) AND command_line:(*falcon-sensor*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e3a8a052-111f-4606-9aee-f28ebeb76776
+sigma_commit: 97a340d
+author: Ömer Günal, Alejandro Ortuno, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects disabling security tools
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.004/T1562.004.md

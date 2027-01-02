@@ -1,0 +1,26 @@
+id: sigma_a58353df_af43_4753_bad0_cd83ef35eef5
+familie: extern
+title: Suspicious Usage Of Active Directory Diagnostic Tool (ntdsutil.exe)
+level: medium
+weight: 12
+mitre:
+- T1003.003
+type: match
+source: host
+query: (((process:(*\ntdsutil.exe) OR file_name_original:(ntdsutil.exe))) AND (((command_line:(*snapshot*) AND command_line:(*mount *)) OR (command_line:(*ac*) AND command_line:(* i*) AND command_line:(* ntds*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a58353df-af43-4753-bad0-cd83ef35eef5
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of ntdsutil.exe to perform different actions such as restoring snapshots...etc.
+references:
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731620(v=ws.11)
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/espionage-asia-governments

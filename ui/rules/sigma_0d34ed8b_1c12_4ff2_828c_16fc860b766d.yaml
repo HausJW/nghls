@@ -1,0 +1,23 @@
+id: sigma_0d34ed8b_1c12_4ff2_828c_16fc860b766d
+familie: extern
+title: Suspicious Processes Spawned by Java.EXE
+level: high
+weight: 20
+type: match
+source: host
+query: (parent_process:(*\java.exe) AND (process:(*\AppVLP.exe) OR process:(*\bitsadmin.exe) OR process:(*\certutil.exe) OR process:(*\cscript.exe) OR process:(*\curl.exe) OR process:(*\forfiles.exe) OR process:(*\hh.exe) OR process:(*\mftrace.exe) OR process:(*\mshta.exe) OR process:(*\net.exe) OR process:(*\net1.exe) OR process:(*\query.exe) OR process:(*\reg.exe) OR process:(*\regsvr32.exe) OR process:(*\rundll32.exe) OR process:(*\schtasks.exe) OR process:(*\scrcons.exe) OR process:(*\scriptrunner.exe) OR process:(*\sh.exe) OR process:(*\systeminfo.exe) OR process:(*\whoami.exe) OR process:(*\wmic.exe) OR process:(*\wscript.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 0d34ed8b-1c12-4ff2-828c-16fc860b766d
+sigma_commit: 97a340d
+author: Andreas Hunkeler (@Karneades), Florian Roth
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious processes spawned from a Java host process which could indicate a sign of exploitation (e.g. log4j)
+references:
+- https://web.archive.org/web/20231230220738/https://www.lunasec.io/docs/blog/log4j-zero-day/

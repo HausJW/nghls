@@ -1,0 +1,26 @@
+id: sigma_6f1a11aa_4b8a_4b7f_9e13_4d3e4ff0e0d4
+familie: extern
+title: WSL Kali-Linux Usage
+level: high
+weight: 20
+mitre:
+- T1202
+type: match
+source: host
+query: ((((process:(*:\Users\*) AND process:(*\AppData\Local\packages\KaliLinux*)) OR (process:(*:\Users\*) AND process:(*\AppData\Local\Microsoft\WindowsApps\kali.exe*)))) OR (process:(*:\Program Files\WindowsApps\KaliLinux.*) AND process:(*\kali.exe))) OR (((parent_process:(*\wsl.exe) OR parent_process:(*\wslhost.exe))) AND (((process:(*\kali.exe*) OR process:(*\KaliLinux*)) OR (command_line:(*Kali.exe*) OR command_line:(*Kali-linux*) OR command_line:(*kalilinux*))))) AND NOT (((command_line:(* -i *) OR command_line:(* --install *) OR command_line:(* --unregister *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6f1a11aa-4b8a-4b7f-9e13-4d3e4ff0e0d4
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of Kali Linux through Windows Subsystem for Linux
+references:
+- https://medium.com/@redfanatic7/running-kali-linux-on-windows-51ad95166e6e
+- https://learn.microsoft.com/en-us/windows/wsl/install

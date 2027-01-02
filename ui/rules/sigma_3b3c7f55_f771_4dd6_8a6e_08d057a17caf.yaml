@@ -1,0 +1,25 @@
+id: sigma_3b3c7f55_f771_4dd6_8a6e_08d057a17caf
+familie: extern
+title: Arbitrary File Download Via MSPUB.EXE
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\MSPUB.exe) OR file_name_original:(MSPUB.exe))) AND ((command_line:(*ftp://*) OR command_line:(*http://*) OR command_line:(*https://*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3b3c7f55-f771-4dd6-8a6e-08d057a17caf
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "MSPUB" (Microsoft Publisher) to download arbitrary files
+references:
+- https://github.com/LOLBAS-Project/LOLBAS/pull/238/files

@@ -1,0 +1,25 @@
+id: sigma_75bfe6e6_cd8e_429e_91d3_03921e1d7962
+familie: extern
+title: Remote Access Tool - ScreenConnect Installation Execution
+level: medium
+weight: 12
+mitre:
+- T1133
+type: match
+source: host
+query: ((command_line:(*e=Access&*) AND command_line:(*y=Guest&*) AND command_line:(*&p=*) AND command_line:(*&c=*) AND command_line:(*&k=*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 75bfe6e6-cd8e-429e-91d3-03921e1d7962
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects ScreenConnect program starts that establish a remote access to a system.
+references:
+- https://web.archive.org/web/20260610210028/https://www.anomali.com/blog/probable-iranian-cyber-actors-static-kitten-conducting-cyberespionage-campaign-targeting-uae-and-kuwait-government-agencies

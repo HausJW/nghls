@@ -1,0 +1,31 @@
+id: sigma_8518ed3d_f7c9_4601_a26c_f361a4256a0c
+familie: extern
+title: Suspicious Download From File-Sharing Website Via Bitsadmin
+level: high
+weight: 20
+mitre:
+- T1036.003
+- T1105
+- T1197
+type: match
+source: host
+query: (((process:(*\bitsadmin.exe) OR file_name_original:(bitsadmin.exe))) AND ((command_line:(* /transfer *) OR command_line:(* /create *) OR command_line:(* /addfile *))) AND ((command_line:(*.githubusercontent.com*) OR command_line:(*0x0.st*) OR command_line:(*anonfiles.com*) OR command_line:(*bashupload.com*) OR command_line:(*cdn.discordapp.com*) OR command_line:(*chunk.io*) OR command_line:(*ddns.net*) OR command_line:(*dl.dropboxusercontent.com*) OR command_line:(*ghostbin.co*) OR command_line:(*github.com*) OR command_line:(*glitch.me*) OR command_line:(*gofile.io*) OR command_line:(*hastebin.com*) OR command_line:(*mediafire.com*) OR command_line:(*mega.nz*) OR command_line:(*onrender.com*) OR command_line:(*pages.dev*) OR command_line:(*paste.ee*) OR command_line:(*pastebin.com*) OR command_line:(*pastebin.pl*) OR command_line:(*pastetext.net*) OR command_line:(*privatlab.com*) OR command_line:(*privatlab.net*) OR command_line:(*send.exploit.in*) OR command_line:(*sendspace.com*) OR command_line:(*storage.googleapis.com*) OR command_line:(*storjshare.io*) OR command_line:(*supabase.co*) OR command_line:(*temp.sh*) OR command_line:(*transfer.sh*) OR command_line:(*trycloudflare.com*) OR command_line:(*ufile.io*) OR command_line:(*w3spaces.com*) OR command_line:(*workers.dev*) OR command_line:(*x0.at*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8518ed3d-f7c9-4601-a26c-f361a4256a0c
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of bitsadmin downloading a file from a suspicious domain
+references:
+- https://blog.netspi.com/15-ways-to-download-a-file/#bitsadmin
+- https://isc.sans.edu/diary/22264
+- https://lolbas-project.github.io/lolbas/Binaries/Bitsadmin/
+- https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/ransomware-hive-conti-avoslocker
+- https://www.cisa.gov/uscert/ncas/alerts/aa22-321a

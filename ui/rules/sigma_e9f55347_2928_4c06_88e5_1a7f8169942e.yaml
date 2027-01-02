@@ -1,0 +1,26 @@
+id: sigma_e9f55347_2928_4c06_88e5_1a7f8169942e
+familie: extern
+title: Invoke-Obfuscation VAR++ LAUNCHER OBFUSCATION
+level: high
+weight: 20
+mitre:
+- T1027
+- T1059.001
+type: match
+source: host
+query: ((command_line:(*&&set*) AND command_line:(*cmd*) AND command_line:(*/c*) AND command_line:(*-f*)) AND (command_line:(*{0}*) OR command_line:(*{1}*) OR command_line:(*{2}*) OR command_line:(*{3}*) OR command_line:(*{4}*) OR command_line:(*{5}*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e9f55347-2928-4c06-88e5-1a7f8169942e
+sigma_commit: 97a340d
+author: Timur Zinniatullin, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects Obfuscated Powershell via VAR++ LAUNCHER
+references:
+- https://github.com/SigmaHQ/sigma/issues/1009

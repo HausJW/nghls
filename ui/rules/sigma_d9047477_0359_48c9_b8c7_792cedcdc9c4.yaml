@@ -1,0 +1,27 @@
+id: sigma_d9047477_0359_48c9_b8c7_792cedcdc9c4
+familie: extern
+title: PUA - NirCmd Execution As LOCAL SYSTEM
+level: high
+weight: 20
+mitre:
+- T1569.002
+type: match
+source: host
+query: (command_line:(* runassystem *))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d9047477-0359-48c9-b8c7-792cedcdc9c4
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of NirCmd tool for command execution as SYSTEM user
+references:
+- https://www.nirsoft.net/utils/nircmd.html
+- https://www.winhelponline.com/blog/run-program-as-system-localsystem-account-windows/
+- https://www.nirsoft.net/utils/nircmd2.html#using

@@ -1,0 +1,19 @@
+id: lolbin_netz
+familie: agent
+title: Windows-Bordmittel mit Netzverbindung
+level: high
+weight: 20
+type: threshold
+mitre: [T1218]
+source: host
+window: 1h
+count_min: 1
+group_by: [asset_id, process]
+indicator: "{process}|{hour}"
+when:
+  action: network_connect
+  process_suffix: [rundll32.exe, regsvr32.exe, mshta.exe, wscript.exe, cscript.exe, regasm.exe]
+  skip_unknown_process: true
+# powershell.exe ist bewusst nicht dabei (5.755 Verbindungen sind bei diesem
+# Host normal); <unknown process> ebenso - daraus einen Alarm zu bauen wäre Raten.
+text: "{asset}: {process} baut eine Verbindung auf - ein Windows-Bordmittel, das normalerweise nicht ins Netz geht"

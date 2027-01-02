@@ -1,0 +1,27 @@
+id: sigma_8b0e12da_d3c3_49db_bb4f_256703f380e5
+familie: extern
+title: PUA - Chisel Tunneling Tool Execution
+level: high
+weight: 20
+mitre:
+- T1090.001
+type: match
+source: host
+query: (process:(*\chisel.exe)) OR (((command_line:(*exe client *) OR command_line:(*exe server *))) AND ((command_line:(*-socks5*) OR command_line:(*-reverse*) OR command_line:(* r:*) OR command_line:(*:127.0.0.1:*) OR command_line:(*-tls-skip-verify *) OR command_line:(*:socks*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 8b0e12da-d3c3-49db-bb4f-256703f380e5
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the Chisel tunneling tool via the commandline arguments
+references:
+- https://github.com/jpillora/chisel/
+- https://arcticwolf.com/resources/blog/lorenz-ransomware-chiseling-in/
+- https://blog.sekoia.io/lucky-mouse-incident-response-to-detection-engineering/

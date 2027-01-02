@@ -1,0 +1,31 @@
+id: sigma_023394c4_29d5_46ab_92b8_6a534c6f447b
+familie: extern
+title: Suspicious HWP Sub Processes
+level: high
+weight: 20
+mitre:
+- T1059.003
+- T1203
+- T1566.001
+type: match
+source: host
+query: (parent_process:(*\Hwp.exe) AND process:(*\gbb.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 023394c4-29d5-46ab-92b8-6a534c6f447b
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects suspicious Hangul Word Processor (Hanword) sub processes that could indicate an exploitation
+references:
+- https://www.securitynewspaper.com/2016/11/23/technical-teardown-exploit-malware-hwp-files/
+- https://www.hybrid-analysis.com/search?query=context:74940dcc5b38f9f9b1a0fea760d344735d7d91b610e6d5bd34533dd0153402c5&from_sample=5db135000388385a7644131f&block_redirect=1
+- https://twitter.com/cyberwar_15/status/1187287262054076416
+- https://blog.alyac.co.kr/1901
+- https://en.wikipedia.org/wiki/Hangul_(word_processor)

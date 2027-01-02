@@ -1,0 +1,25 @@
+id: sigma_162ab1e4_6874_4564_853c_53ec3ab8be01
+familie: extern
+title: TeamViewer Remote Session
+level: medium
+weight: 12
+mitre:
+- T1219.002
+type: match
+source: host
+query: (((target_filename:(*\TeamViewer\RemotePrinting\tvprint.db) OR target_filename:(*\TeamViewer\TVNetwork.log))) OR ((target_filename:(*\TeamViewer*) AND target_filename:(*_Logfile.log*))))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 162ab1e4-6874-4564-853c-53ec3ab8be01
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of log files during a TeamViewer remote session
+references:
+- https://www.teamviewer.com/en-us/

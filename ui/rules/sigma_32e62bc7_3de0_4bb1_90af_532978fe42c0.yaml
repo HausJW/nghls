@@ -1,0 +1,23 @@
+id: sigma_32e62bc7_3de0_4bb1_90af_532978fe42c0
+familie: extern
+title: Python Reverse Shell Execution Via PTY And Socket Modules
+level: high
+weight: 20
+type: match
+source: host
+query: (process:(*python*) AND (command_line:(* -c *) AND command_line:(*import*) AND command_line:(*pty*) AND command_line:(*socket*) AND command_line:(*spawn*) AND command_line:(*.connect*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 32e62bc7-3de0-4bb1-90af-532978fe42c0
+sigma_commit: 97a340d
+author: '@d4ns4n_, Nasreddine Bencherchali (Nextron Systems)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of python with calls to the socket and pty module in order to connect and spawn a potential reverse shell.
+references:
+- https://www.revshells.com/

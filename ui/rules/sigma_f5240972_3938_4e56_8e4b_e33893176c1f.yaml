@@ -1,0 +1,25 @@
+id: sigma_f5240972_3938_4e56_8e4b_e33893176c1f
+familie: extern
+title: Suspicious Query of MachineGUID
+level: low
+weight: 5
+mitre:
+- T1082
+type: match
+source: host
+query: (process:(*\reg.exe) AND (command_line:(*SOFTWARE\Microsoft\Cryptography*) AND command_line:(*/v *) AND command_line:(*MachineGuid*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: f5240972-3938-4e56-8e4b-e33893176c1f
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Use of reg to get MachineGuid information
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1082/T1082.md#atomic-test-8---windows-machineguid-discovery

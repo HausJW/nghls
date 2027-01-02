@@ -1,0 +1,26 @@
+id: sigma_eca49c87_8a75_4f13_9c73_a5a29e845f03
+familie: extern
+title: Suspicious Runscripthelper.exe
+level: medium
+weight: 12
+mitre:
+- T1059
+- T1202
+type: match
+source: host
+query: (process:(*\Runscripthelper.exe) AND command_line:(*surfacecheck*))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: eca49c87-8a75-4f13-9c73-a5a29e845f03
+sigma_commit: 97a340d
+author: Victor Sergeev, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of powershell scripts via Runscripthelper.exe
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Runscripthelper/

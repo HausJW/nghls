@@ -1,0 +1,16 @@
+id: domain_burst
+familie: netz
+title: Viele neue Domains an einem Tag
+level: medium
+weight: 12
+type: threshold
+mitre: [T1008]
+source: system
+window: Tag
+count_min: 1
+group_by: [asset_id]
+# Der Befund wird vom Befundmotor erzeugt, wenn ein Gerät an einem Tag mehr als
+# 50 verschiedene neue Domains gesehen hat. Diese Regel steht hier nur,
+
+# damit sie auf /rules sichtbar ist; sie feuert nie aus eigenen Ereignissen.
+text: "{asset}: {n} neue Domains an diesem Tag - das ist kein Surfen"

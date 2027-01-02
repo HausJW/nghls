@@ -1,0 +1,25 @@
+id: sigma_e2e80da2_8c66_4e00_ae3c_2eebd29f6b6d
+familie: extern
+title: Compress Data and Lock With Password for Exfiltration With WINZIP
+level: medium
+weight: 12
+mitre:
+- T1560.001
+type: match
+source: host
+query: (((command_line:(*winzip.exe*) OR command_line:(*winzip64.exe*))) AND (command_line:(*-s"*)) AND ((command_line:(* -min *) OR command_line:(* -a *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: e2e80da2-8c66-4e00-ae3c-2eebd29f6b6d
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: An adversary may compress or encrypt data that is collected prior to exfiltration using 3rd party utilities
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1560.001/T1560.001.md

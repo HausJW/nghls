@@ -1,0 +1,29 @@
+id: sigma_c453ab7a_1f5c_4716_a3b4_dea8135fb43a
+familie: extern
+title: Registry Manipulation via WMI Stdregprov
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1112
+type: match
+source: host
+query: (((process:(*\wmic.exe) OR file_name_original:(wmic.exe))) AND ((command_line:(*stdregprov*) AND command_line:(*call*)) AND (command_line:(*CreateKey*) OR command_line:(*DeleteKey*) OR command_line:(*DeleteValue*) OR command_line:(*SetBinaryValue*) OR command_line:(*SetDWORDValue*) OR command_line:(*SetExpandedStringValue*) OR command_line:(*SetMultiStringValue*) OR command_line:(*SetQWORDValue*) OR command_line:(*SetSecurityDescriptor*) OR command_line:(*SetStringValue*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c453ab7a-1f5c-4716-a3b4-dea8135fb43a
+sigma_commit: 97a340d
+author: Daniel Koifman (KoifSec)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the usage of wmic.exe to modify Windows registry via the WMI StdRegProv class write methods (CreateKey, DeleteKey, SetStringValue, etc.). This behaviour could be potentially suspicious because it uses an alternative method to modify registry keys instead of legitimate registry tools like reg.exe or regedit.exe. Attackers specifically choose this technique to evade detection and bypass secu
+references:
+- https://www.bitdefender.com/en-us/blog/businessinsights/shrinklocker-decryptor-from-friend-to-foe-and-back-again
+- https://trustedsec.com/blog/command-line-underdog-wmic-in-action
+- https://trustedsec.com/blog/wmi-for-script-kiddies
+- https://learn.microsoft.com/en-us/previous-versions/windows/desktop/regprov/stdregprov

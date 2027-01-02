@@ -1,0 +1,24 @@
+id: sigma_1723e720_616d_4ddc_ab02_f7e3685a4713
+familie: extern
+title: Rundll32 Spawned Via Explorer.EXE
+level: medium
+weight: 12
+type: match
+source: host
+query: ((parent_process:(*\explorer.exe)) AND ((process:(*\rundll32.exe) OR file_name_original:(RUNDLL32.EXE)))) AND NOT (((command_line:(* C:\Windows\System32\*) OR command_line:(* -localserver 22d8c27b-47a1-48d1-ad08-7da7abd79617))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1723e720-616d-4ddc-ab02-f7e3685a4713
+sigma_commit: 97a340d
+author: CD_ROM_
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of "rundll32.exe" with a parent process of Explorer.exe. This has been observed by variants of Raspberry Robin, as first reported by Red Canary.
+references:
+- https://redcanary.com/blog/raspberry-robin/
+- https://thedfirreport.com/2022/09/26/bumblebee-round-two/

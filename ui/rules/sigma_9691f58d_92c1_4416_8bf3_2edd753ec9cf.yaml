@@ -1,0 +1,26 @@
+id: sigma_9691f58d_92c1_4416_8bf3_2edd753ec9cf
+familie: extern
+title: ESXi Admin Permission Assigned To Account Via ESXCLI
+level: high
+weight: 20
+mitre:
+- T1059.012
+- T1098
+type: match
+source: host
+query: (process:(*/esxcli) AND command_line:(*system*) AND (command_line:(* permission *) AND command_line:(* set*) AND command_line:(*Admin*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9691f58d-92c1-4416-8bf3-2edd753ec9cf
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of the "esxcli" command with the "system" and "permission" flags in order to assign admin permissions to an account.
+references:
+- https://developer.broadcom.com/xapis/esxcli-command-reference/7.0.0/namespace/esxcli_system.html

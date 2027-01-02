@@ -1,0 +1,25 @@
+id: sigma_86157017_c2b1_4d4a_8c33_93b8e67e4af4
+familie: extern
+title: Potential Suspicious Change To Sensitive/Critical Files
+level: medium
+weight: 12
+mitre:
+- T1565.001
+type: match
+source: host
+query: (((process:(*/cat) OR process:(*/echo) OR process:(*/grep) OR process:(*/head) OR process:(*/more) OR process:(*/tail)) AND command_line:(*>*)) OR ((process:(*/emacs) OR process:(*/nano) OR process:(*/sed) OR process:(*/vi) OR process:(*/vim) OR process:(*/vim.basic) OR process:(*/vim.tiny)))) AND ((command_line:(*/bin/login*) OR command_line:(*/bin/passwd*) OR command_line:(*/boot/*) OR command_line:(/etc/*.conf) OR command_line:(*/etc/cron.*) OR command_line:(*/etc/crontab*) OR command_line:(*/etc/hosts*) OR command_line:(*/etc/init.d*) OR command_line:(*/etc/sudoers*) OR command_line:(*/opt/bin/*) OR command_line:(*/sbin*) OR command_line:(*/usr/bin/*) OR command_line:(*/usr/local/bin/*))) AND NOT ((process:(*/bin/sed) AND (command_line:(sed -i /^**) OR command_line:(sed -ne s/^*)) AND command_line:(*/etc/mdadm/mdadm.conf)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 86157017-c2b1-4d4a-8c33-93b8e67e4af4
+sigma_commit: 97a340d
+author: '@d4ns4n_ (Wuerth-Phoenix)'
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects changes of sensitive and critical files. Monitors files that you don't expect to change without planning on Linux system. These files include, but are not limited to, system configuration files, authentication files, and critical application files. Attackers often target these files to maintain persistence, escalate privileges, or disrupt system operations.
+references:
+- https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview#which-files-should-i-monitor

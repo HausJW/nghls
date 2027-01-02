@@ -1,0 +1,27 @@
+id: sigma_56321594_9087_49d9_bf10_524fe8479452
+familie: extern
+title: Potential Persistence Via Netsh Helper DLL
+level: medium
+weight: 12
+mitre:
+- T1546.007
+type: match
+source: host
+query: (((file_name_original:(netsh.exe) OR process:(*\netsh.exe))) AND ((command_line:(*add*) AND command_line:(*helper*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 56321594-9087-49d9-bf10-524fe8479452
+sigma_commit: 97a340d
+author: Victor Sergeev, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of netsh with "add helper" flag in order to add a custom helper DLL. This technique can be abused to add a malicious helper DLL that can be used as a persistence proxy that gets called when netsh.exe is executed.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1546.007/T1546.007.md
+- https://github.com/outflanknl/NetshHelperBeacon
+- https://web.archive.org/web/20160928212230/https://www.adaptforward.com/2016/09/using-netshell-to-execute-evil-dlls-and-persist-on-a-host/

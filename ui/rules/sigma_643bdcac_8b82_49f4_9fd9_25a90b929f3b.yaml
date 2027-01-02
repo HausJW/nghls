@@ -1,0 +1,25 @@
+id: sigma_643bdcac_8b82_49f4_9fd9_25a90b929f3b
+familie: extern
+title: Renamed MegaSync Execution
+level: high
+weight: 20
+mitre:
+- T1218
+type: match
+source: host
+query: (file_name_original:(megasync.exe)) AND NOT (process:(*\megasync.exe))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 643bdcac-8b82-49f4-9fd9-25a90b929f3b
+sigma_commit: 97a340d
+author: Sittikorn S
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of a renamed MegaSync.exe as seen used by ransomware families like Nefilim, Sodinokibi, Pysa, and Conti.
+references:
+- https://redcanary.com/blog/rclone-mega-extortion/

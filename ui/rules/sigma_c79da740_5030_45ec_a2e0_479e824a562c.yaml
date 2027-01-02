@@ -1,0 +1,27 @@
+id: sigma_c79da740_5030_45ec_a2e0_479e824a562c
+familie: extern
+title: System Disk And Volume Reconnaissance Via Wmic.EXE
+level: medium
+weight: 12
+mitre:
+- T1047
+- T1082
+type: match
+source: host
+query: (((process:(*\WMIC.exe) OR file_name_original:(wmic.exe))) AND (((command_line:(* volumename*) OR command_line:(* logicaldisk*)) OR (command_line:(*path*) AND command_line:(*win32_logicaldisk*)) OR (command_line:(* volume*) AND command_line:(* list *)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c79da740-5030-45ec-a2e0-479e824a562c
+sigma_commit: 97a340d
+author: Stephen Lincoln '@slincoln-aiq' (AttackIQ)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: An adversary might use WMI to discover information about the system, such as the volume name, size, free space, and other disk information. This can be done using the 'wmic' command-line utility and has been observed being used by threat actors such as Volt Typhoon.
+references:
+- https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-144a
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic

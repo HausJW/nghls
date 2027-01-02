@@ -1,0 +1,26 @@
+id: sigma_734f8d9b_42b8_41b2_bcf5_abaf49d5a3c8
+familie: extern
+title: Remote PowerShell Session Host Process (WinRM)
+level: medium
+weight: 12
+mitre:
+- T1021.006
+- T1059.001
+type: match
+source: host
+query: ((process:(*\wsmprovhost.exe) OR parent_process:(*\wsmprovhost.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8
+sigma_commit: 97a340d
+author: Roberto Rodriguez @Cyb3rWard0g
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects remote PowerShell sections by monitoring for wsmprovhost (WinRM host process) as a parent or child process (sign of an active PowerShell remote session).
+references:
+- https://threathunterplaybook.com/hunts/windows/190511-RemotePwshExecution/notebook.html

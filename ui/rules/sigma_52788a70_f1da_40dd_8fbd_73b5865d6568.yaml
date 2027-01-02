@@ -1,0 +1,27 @@
+id: sigma_52788a70_f1da_40dd_8fbd_73b5865d6568
+familie: extern
+title: JScript Compiler Execution
+level: low
+weight: 5
+mitre:
+- T1127
+type: match
+source: host
+query: ((process:(*\jsc.exe) OR file_name_original:(jsc.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 52788a70-f1da-40dd-8fbd-73b5865d6568
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the "jsc.exe" (JScript Compiler). Attacker might abuse this in order to compile JScript files on the fly and bypassing application whitelisting.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Jsc/
+- https://www.phpied.com/make-your-javascript-a-windows-exe/
+- https://twitter.com/DissectMalware/status/998797808907046913

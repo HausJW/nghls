@@ -1,0 +1,27 @@
+id: sigma_89a9a0e0_f61a_42e5_8957_b1479565a658
+familie: extern
+title: UAC Bypass WSReset
+level: high
+weight: 20
+mitre:
+- T1548.002
+type: match
+source: host
+query: (process:(*\wsreset.exe) AND (integrity:(High) OR integrity:(System) OR integrity:(S-1-16-16384) OR integrity:(S-1-16-12288)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 89a9a0e0-f61a-42e5-8957-b1479565a658
+sigma_commit: 97a340d
+author: Christian Burkard (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the pattern of UAC Bypass via WSReset usable by default sysmon-config
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Wsreset/
+- https://github.com/hfiref0x/UACME
+- https://medium.com/falconforce/falconfriday-detecting-uac-bypasses-0xff16-86c2a9107abf

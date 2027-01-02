@@ -1,0 +1,25 @@
+id: sigma_6b369ced_4b1d_48f1_b427_fdc0de0790bd
+familie: extern
+title: Suspicious Diantz Alternate Data Stream Execution
+level: medium
+weight: 12
+mitre:
+- T1564.004
+type: match
+source: host
+query: ((command_line:(*diantz.exe*) AND command_line:(*.cab*)) AND command_line:/:[^\\]/)
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 6b369ced-4b1d-48f1-b427-fdc0de0790bd
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Compress target file into a cab file stored in the Alternate Data Stream (ADS) of the target file.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Diantz/

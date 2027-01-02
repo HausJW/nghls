@@ -1,0 +1,24 @@
+id: sigma_c86500e9_a645_4680_98d7_f882c70c1ea3
+familie: extern
+title: AADInternals PowerShell Cmdlets Execution - ProccessCreation
+level: high
+weight: 20
+type: match
+source: host
+query: ((((process:(*\powershell.exe) OR process:(*\powershell_ise.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(PowerShell.Exe) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*Add-AADInt*) OR command_line:(*ConvertTo-AADInt*) OR command_line:(*Disable-AADInt*) OR command_line:(*Enable-AADInt*) OR command_line:(*Export-AADInt*) OR command_line:(*Find-AADInt*) OR command_line:(*Get-AADInt*) OR command_line:(*Grant-AADInt*) OR command_line:(*Initialize-AADInt*) OR command_line:(*Install-AADInt*) OR command_line:(*Invoke-AADInt*) OR command_line:(*Join-AADInt*) OR command_line:(*New-AADInt*) OR command_line:(*Open-AADInt*) OR command_line:(*Read-AADInt*) OR command_line:(*Register-AADInt*) OR command_line:(*Remove-AADInt*) OR command_line:(*Reset-AADInt*) OR command_line:(*Resolve-AADInt*) OR command_line:(*Restore-AADInt*) OR command_line:(*Save-AADInt*) OR command_line:(*Search-AADInt*) OR command_line:(*Send-AADInt*) OR command_line:(*Set-AADInt*) OR command_line:(*Start-AADInt*) OR command_line:(*Unprotect-AADInt*) OR command_line:(*Update-AADInt*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c86500e9-a645-4680-98d7-f882c70c1ea3
+sigma_commit: 97a340d
+author: Austin Songer (@austinsonger), Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects ADDInternals Cmdlet execution. A tool for administering Azure AD and Office 365. Which can be abused by threat actors to attack Azure AD or Office 365.
+references:
+- https://aadinternals.com/aadinternals/
+- https://github.com/Gerenios/AADInternals

@@ -1,0 +1,26 @@
+id: sigma_771d1eb5_9587_4568_95fb_9ec44153a012
+familie: extern
+title: PUA - NSudo Execution
+level: high
+weight: 20
+mitre:
+- T1569.002
+type: match
+source: host
+query: ((((process:(*\NSudo.exe) OR process:(*\NSudoLC.exe) OR process:(*\NSudoLG.exe)) OR (file_name_original:(NSudo.exe) OR file_name_original:(NSudoLC.exe) OR file_name_original:(NSudoLG.exe)))) AND ((command_line:(*-U:S *) OR command_line:(*-U:T *) OR command_line:(*-U:E *) OR command_line:(*-P:E *) OR command_line:(*-M:S *) OR command_line:(*-M:H *) OR command_line:(*-U=S *) OR command_line:(*-U=T *) OR command_line:(*-U=E *) OR command_line:(*-P=E *) OR command_line:(*-M=S *) OR command_line:(*-M=H *) OR command_line:(*-ShowWindowMode:Hide*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 771d1eb5-9587-4568-95fb-9ec44153a012
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems), Nasreddine Bencherchali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of NSudo tool for command execution
+references:
+- https://web.archive.org/web/20221019044836/https://nsudo.m2team.org/en-us/
+- https://www.winhelponline.com/blog/run-program-as-system-localsystem-account-windows/

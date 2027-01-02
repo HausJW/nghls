@@ -1,0 +1,26 @@
+id: sigma_797011dc_44f4_4e6f_9f10_a8ceefbe566b
+familie: extern
+title: WMI Backdoor Exchange Transport Agent
+level: high
+weight: 25
+mitre:
+- T1546.003
+type: match
+source: host
+query: (parent_process:(*\EdgeTransport.exe)) AND NOT ((process:(C:\Windows\System32\conhost.exe)) OR (process:(C:\Program Files\Microsoft\Exchange Server\*) AND process:(*\Bin\OleConverter.exe)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 797011dc-44f4-4e6f-9f10-a8ceefbe566b
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a WMI backdoor in Exchange Transport Agents via WMI event filters
+references:
+- https://twitter.com/cglyer/status/1182389676876980224
+- https://twitter.com/cglyer/status/1182391019633029120

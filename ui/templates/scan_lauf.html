@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="{{ sprache() if sprache is defined else 'de' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ j.name or j.anzeige_name or j.job_id }} - nghls</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+.scan-ergebnis{font-size:16px;line-height:1.45;margin:6px 0 12px;font-weight:600}
+.scan-umfang,.scan-vergleich{font-size:13px;color:var(--muted);margin:8px 0}
+.scan-umfang ul,.scan-vergleich ul{margin:4px 0 0 18px;padding:0}
+.scan-vergleich b{color:var(--fg)}
+.scan-block{margin:14px 0 0}
+.scan-block h3{font-size:14px;margin:0 0 6px}
+.scan-dienste{width:100%;table-layout:fixed;border-collapse:collapse}
+.scan-dienste th,.scan-dienste td{overflow-wrap:anywhere;word-break:break-word;vertical-align:top}
+.scan-dienste th:nth-child(1){width:8%}
+.scan-dienste th:nth-child(2){width:14%}
+.scan-dienste th:nth-child(3){width:12%}
+.scan-dienste th:nth-child(4){width:9%}
+.scan-dienste th:nth-child(5){width:8%}
+.scan-dienste th:nth-child(6){width:12%}
+.scan-dienste th:nth-child(7){width:11%}
+.scan-dienste th:nth-child(8){width:13%}
+.scan-dienste th:nth-child(9){width:13%}
+.scan-dienste .fund{display:block;margin-bottom:2px}
+.scan-dienste .hinweis{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.scan-nmap pre,.scan-log pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:12px}
+@media(max-width:760px){
+  .scan-dienste,.scan-dienste thead,.scan-dienste tbody,.scan-dienste tr,.scan-dienste th,.scan-dienste td{display:block;width:100%;box-sizing:border-box}
+  .scan-dienste thead{display:none}
+  .scan-dienste tr{border:1px solid var(--border,var(--line,#ddd));border-radius:8px;margin:0 0 10px;padding:8px 10px;background:var(--surface)}
+  .scan-dienste td{border:0;padding:3px 0;display:flex;gap:8px;font-size:13px}
+  .scan-dienste td:before{content:attr(data-label);flex:0 0 92px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
+  .scan-dienste td>*{min-width:0;flex:1 1 auto}
+  table.assets{max-width:100%}
+  .scan-kopf h2{font-size:20px}
+}
+</style>
+{% include "_icons.html" %}
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main>
+
+<p class="small muted"><a href="/scan">← Zurück zur Lauf-Liste</a></p>
+
+<section class="card scan-kopf" id="scan-kopf">
+  <h2>{{ j.name or j.anzeige_name or j.job_id }}</h2>
+  <p class="scan-ergebnis">{{ j.satz }}</p>
+  {% if j.status_auffaellig %}
+  <div class="warn-box"><strong>Status: auffällig.</strong>
+    Scanner evtl. blockiert. Alte Funde bleiben offen und werden nicht geschlossen.
+    {% if j.hinweis %}<div class="small">{{ j.hinweis }}</div>{% endif %}
+  </div>
+  {% endif %}
+  {% if j.fehler %}
+  <div class="warn-box"><strong>Fehler:</strong>
+    {% if j.fehler is string %}{{ j.fehler }}{% else %}{{ j.fehler|join('; ') }}{% endif %}
+  </div>
+  {% endif %}
+  <p class="scan-umfang">
+    <b>Umfang:</b> TCP: {{ j.umfang.tcp_text }}<br>
+    UDP: {{ j.umfang.udp_text }}<br>
+    Tiefe: {{ j.umfang.tiefe_text }} · Dauer: {{ j.umfang.dauer_text }}
+  </p>
+  {% if j.umfang.nicht_geprueft %}
+  <div class="scan-umfang"><b>Nicht geprüft:</b>
+    <ul>{% for n in j.umfang.nicht_geprueft %}<li>{{ n }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if j.vergleich.vorhanden %}
+  <div class="scan-vergleich">
+    <b>Vergleich mit letztem vollständigen Scan ({{ j.vergleich.zeitpunkt }}):</b>
+    <ul>
+      <li>neu offen: {{ j.vergleich.neu|join(', ') if j.vergleich.neu else 'keine' }}</li>
+      <li>geschlossen: {{ j.vergleich.geschlossen|join(', ') if j.vergleich.geschlossen else 'keine' }}</li>
+      <li>unverändert: {{ j.vergleich.unveraendert|join(', ') if j.vergleich.unveraendert else 'keine' }}</li>
+    </ul>
+  </div>
+  {% else %}
+  <div class="scan-vergleich">Kein früherer vollständiger Scan zum Vergleich vorhanden.</div>
+  {% endif %}
+  {% if j.frueher_offen %}
+  <div class="scan-vergleich"><b>Früher offen, diesmal nicht geprüft:</b>
+    <ul>{% for f in j.frueher_offen %}<li>{{ f.text }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</section>
+
+{% if j.zeilen %}
+{% for z in j.zeilen %}
+<section class="card scan-ziel" id="ziel-{{ z.ip|urlencode }}">
+  <h2>{{ z.name }}{% if z.name != z.ip %} · {{ z.ip }}{% endif %}</h2>
+  <p class="scan-ergebnis">{{ z.satz }}</p>
+  {% if z.auffaellig %}
+  <div class="warn-box"><strong>Status: auffällig.</strong> Scanner evtl. blockiert.
+    {% if z.hinweis %}<div class="small">{{ z.hinweis }}</div>{% endif %}
+    Alte Funde bleiben offen.
+  </div>
+  {% endif %}
+  <div class="scan-umfang">
+    <b>{{ z.anzahl }} Dienste</b> · {{ z.befunde }} Funde · {{ z.cves }} CVEs · {{ z.kev }} KEV
+    {% if z.geraet.get('os') %} · OS: {{ z.geraet.get('os') }}{% endif %}
+  </div>
+
+  <div class="scan-block">
+    <h3>Dienste und Funde zu diesem Port</h3>
+    {% if z.dienste_tabelle %}
+    <table class="assets scan-dienste">
+      <thead><tr>
+        <th>Port</th><th>Dienst</th><th>Produkt</th><th>Version</th>
+        <th>Zusatz</th><th>CPE</th><th>Funde zu diesem Port</th>
+        <th>Bewertung</th><th>Was tun</th>
+      </tr></thead>
+      <tbody>
+      {% for r in z.dienste_tabelle %}
+        <tr>
+          <td data-label="Port"><code>{{ r.port }}/{{ r.protocol }}</code></td>
+          <td data-label="Dienst">{{ r.dienst }}</td>
+          <td data-label="Produkt">{{ r.produkt or '-' }}</td>
+          <td data-label="Version">{{ r.version }}</td>
+          <td data-label="Zusatz">{{ r.zusatz }}</td>
+          <td data-label="CPE"><code>{{ r.cpe }}</code></td>
+          <td data-label="Funde">
+            {% if r.funde %}
+              {% for f in r.funde %}
+                <span class="fund">{% if f.cve %}<a href="/schwachstellen/{{ f.cve|urlencode }}"><code>{{ f.cve }}</code></a>{% if f.kev %} <span class="sev sev-high">KEV</span>{% endif %}{% else %}Dienst ohne CVE{% endif %}</span>
+              {% endfor %}
+            {% else %}-{% endif %}
+          </td>
+          <td data-label="Bewertung">{{ r.bewertung }}{% if r.hinweis %}<span class="hinweis">{{ r.hinweis }}</span>{% endif %}</td>
+          <td data-label="Was tun">{{ r.was_tun }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Keine offenen Dienste gefunden.</p>
+    {% endif %}
+    {% if z.funde_ohne_port %}
+    <p class="small">Funde ohne Port:
+      {% for f in z.funde_ohne_port %}{% if f.cve %}<code>{{ f.cve }}</code>{% else %}Dienst{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+  </div>
+
+  {% if z.vergleich.vorhanden %}
+  <div class="scan-vergleich">
+    <b>Vergleich (letzter vollständiger Scan {{ z.vergleich.zeitpunkt }}):</b>
+    neu offen: {{ z.vergleich.neu|join(', ') if z.vergleich.neu else 'keine' }} ·
+    geschlossen: {{ z.vergleich.geschlossen|join(', ') if z.vergleich.geschlossen else 'keine' }} ·
+    unverändert: {{ z.vergleich.unveraendert|join(', ') if z.vergleich.unveraendert else 'keine' }}
+  </div>
+  {% endif %}
+  {% if z.frueher_offen %}
+  <div class="scan-vergleich"><b>Früher offen, diesmal nicht geprüft:</b>
+    <ul>{% for f in z.frueher_offen %}<li>{{ f.text }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% else %}
+<section class="card"><p class="empty">Kein Ergebnis gespeichert.</p></section>
+{% endif %}
+
+<section class="card" id="technisch">
+  <details class="technisch">
+    <summary>Technisch: nmap-Befehl und Log</summary>
+    <div class="scan-nmap">
+      <h4>nmap-Befehl</h4>
+      {% if j.nmap_befehle %}
+        {% for b in j.nmap_befehle %}<pre>{{ b }}</pre>{% endfor %}
+      {% else %}
+        <pre>nmap -sV -T3 --max-rate {{ j.rate or '?' }} --host-timeout {{ j.timeout or '?' }}s -p {{ (j.ports or [])|join(',') }}</pre>
+      {% endif %}
+      <h4>Log</h4>
+      {% if j.log %}<pre class="scan-log">{{ j.log|join('\n') }}</pre>{% else %}<p class="empty">-</p>{% endif %}
+    </div>
+  </details>
+</section>
+
+</main>
+
+{% include "_footer.html" %}
+</body>
+</html>

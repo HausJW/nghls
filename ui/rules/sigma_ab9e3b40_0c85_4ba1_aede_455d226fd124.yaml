@@ -1,0 +1,26 @@
+id: sigma_ab9e3b40_0c85_4ba1_aede_455d226fd124
+familie: extern
+title: Suspicious Redirection to Local Admin Share
+level: high
+weight: 20
+mitre:
+- T1048
+type: match
+source: host
+query: ((command_line:(*>*)) AND ((command_line:(*\\\\127.0.0.1\\admin$\\*) OR command_line:(*\\\\localhost\\admin$\\*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ab9e3b40-0c85-4ba1-aede-455d226fd124
+sigma_commit: 97a340d
+author: Florian Roth (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious output redirection to the local admins share, this technique is often found in malicious scripts or hacktool stagers
+references:
+- https://www.microsoft.com/security/blog/2022/01/15/destructive-malware-targeting-ukrainian-organizations/
+- http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html

@@ -1,0 +1,25 @@
+id: sigma_700fb7e8_2981_401c_8430_be58e189e741
+familie: extern
+title: Suspicious Package Installed - Linux
+level: medium
+weight: 12
+mitre:
+- T1553.004
+type: match
+source: host
+query: (((process:(*/apt) OR process:(*/apt-get)) AND command_line:(*install*)) OR (process:(*/yum) AND (command_line:(*localinstall*) OR command_line:(*install*))) OR (process:(*/rpm) AND command_line:(*-i*)) OR (process:(*/dpkg) AND (command_line:(*--install*) OR command_line:(*-i*)))) AND ((command_line:(*nmap*) OR command_line:(* nc*) OR command_line:(*netcat*) OR command_line:(*wireshark*) OR command_line:(*tshark*) OR command_line:(*openconnect*) OR command_line:(*proxychains*) OR command_line:(*socat*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 700fb7e8-2981-401c-8430-be58e189e741
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects installation of suspicious packages using system installation utilities
+references:
+- https://gist.githubusercontent.com/MichaelKoczwara/12faba9c061c12b5814b711166de8c2f/raw/e2068486692897b620c25fde1ea258c8218fe3d3/history.txt

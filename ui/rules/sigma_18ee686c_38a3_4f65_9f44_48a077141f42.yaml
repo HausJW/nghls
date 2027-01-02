@@ -1,0 +1,26 @@
+id: sigma_18ee686c_38a3_4f65_9f44_48a077141f42
+familie: extern
+title: Uncommon Extension Shim Database Installation Via Sdbinst.EXE
+level: medium
+weight: 12
+mitre:
+- T1546.011
+type: match
+source: host
+query: ((process:(*\sdbinst.exe) OR file_name_original:(sdbinst.exe))) AND NOT ((command_line:(*.sdb*)) OR (((command_line:(* -c) OR command_line:(* -f) OR command_line:(* -mm) OR command_line:(* -t)) OR command_line:(* -m -bg*))) OR (command_line:(None)) OR (command_line:()))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 18ee686c-38a3-4f65-9f44-48a077141f42
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects installation of a potentially suspicious new shim with an uncommon extension using sdbinst.exe. Adversaries may establish persistence and/or elevate privileges by executing malicious content triggered by application shims
+references:
+- https://www.fireeye.com/blog/threat-research/2017/05/fin7-shim-databases-persistence.html
+- https://web.archive.org/web/20240115015113/https://github.com/nasbench/Misc-Research/blob/8ee690e43a379cbce8c9d61107442c36bd9be3d3/Other/Undocumented-Flags-Sdbinst.md

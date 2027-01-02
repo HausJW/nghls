@@ -1,0 +1,25 @@
+id: sigma_3da70954_0f2c_4103_adff_b7440368f50e
+familie: extern
+title: Suspicious PROCEXP152.sys File Created In TMP
+level: medium
+weight: 12
+mitre:
+- T1685
+type: match
+source: host
+query: (target_filename:(*\AppData\Local\Temp\*) AND target_filename:(*PROCEXP152.sys)) AND NOT ((process:(*\procexp64.exe*) OR process:(*\procexp64a.exe*) OR process:(*\procexp.exe*) OR process:(*\procmon64.exe*) OR process:(*\procmon64a.exe*) OR process:(*\procmon.exe*)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 3da70954-0f2c-4103-adff-b7440368f50e
+sigma_commit: 97a340d
+author: xknow (@xknow_infosec), xorxes (@xor_xes)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of the PROCEXP152.sys file in the application-data local temporary folder. This driver is used by Sysinternals Process Explorer but also by KDU (https://github.com/hfiref0x/KDU) or Ghost-In-The-Logs (https://github.com/bats3c/Ghost-In-The-Logs), which uses KDU.
+references:
+- https://web.archive.org/web/20230331181619/https://blog.dylan.codes/evading-sysmon-and-windows-event-logging/

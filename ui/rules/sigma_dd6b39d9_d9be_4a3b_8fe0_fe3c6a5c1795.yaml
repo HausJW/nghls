@@ -1,0 +1,27 @@
+id: sigma_dd6b39d9_d9be_4a3b_8fe0_fe3c6a5c1795
+familie: extern
+title: Use NTFS Short Name in Command Line
+level: medium
+weight: 12
+mitre:
+- T1564.004
+type: match
+source: host
+query: ((command_line:(*~1.exe*) OR command_line:(*~1.bat*) OR command_line:(*~1.msi*) OR command_line:(*~1.vbe*) OR command_line:(*~1.vbs*) OR command_line:(*~1.dll*) OR command_line:(*~1.ps1*) OR command_line:(*~1.js*) OR command_line:(*~1.hta*) OR command_line:(*~2.exe*) OR command_line:(*~2.bat*) OR command_line:(*~2.msi*) OR command_line:(*~2.vbe*) OR command_line:(*~2.vbs*) OR command_line:(*~2.dll*) OR command_line:(*~2.ps1*) OR command_line:(*~2.js*) OR command_line:(*~2.hta*))) AND NOT (((parent_process:(*\WebEx\WebexHost.exe) OR parent_process:(*\thor\thor64.exe)) OR command_line:(*C:\xampp\vcredist\VCREDI~1.EXE*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: dd6b39d9-d9be-4a3b-8fe0-fe3c6a5c1795
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect use of the Windows 8.3 short name. Which could be used as a method to avoid command-line detection
+references:
+- https://www.acunetix.com/blog/articles/windows-short-8-3-filenames-web-security-problem/
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959352(v=technet.10)
+- https://twitter.com/jonasLyk/status/1555914501802921984

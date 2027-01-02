@@ -1,0 +1,23 @@
+id: sigma_aba15bdd_657f_422a_bab3_ac2d2a0d6f1c
+familie: extern
+title: Potentially Suspicious DMP/HDMP File Creation
+level: medium
+weight: 12
+type: match
+source: host
+query: ((process:(*\cmd.exe) OR process:(*\cscript.exe) OR process:(*\mshta.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe) OR process:(*\wscript.exe)) AND (target_filename:(*.dmp) OR target_filename:(*.dump) OR target_filename:(*.hdmp)))
+when:
+  action: file_create
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: aba15bdd-657f-422a-bab3-ac2d2a0d6f1c
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the creation of a file with the ".dmp"/".hdmp" extension by a shell or scripting application such as "cmd", "powershell", etc. Often created by software during a crash. Memory dumps can sometimes contain sensitive information such as credentials. It's best to determine the source of the crash.
+references:
+- https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps

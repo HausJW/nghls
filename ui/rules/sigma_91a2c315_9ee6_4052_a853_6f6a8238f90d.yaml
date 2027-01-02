@@ -1,0 +1,25 @@
+id: sigma_91a2c315_9ee6_4052_a853_6f6a8238f90d
+familie: extern
+title: Findstr GPP Passwords
+level: high
+weight: 20
+mitre:
+- T1552.006
+type: match
+source: host
+query: ((((process:(*\find.exe) OR process:(*\findstr.exe)) OR (file_name_original:(FIND.EXE) OR file_name_original:(FINDSTR.EXE)))) AND ((command_line:(*cpassword*) AND command_line:(*\sysvol\*) AND command_line:(*.xml*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 91a2c315-9ee6-4052-a853-6f6a8238f90d
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Look for the encrypted cpassword value within Group Policy Preference files on the Domain Controller. This value can be decrypted with gpp-decrypt.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1552.006/T1552.006.md#atomic-test-1---gpp-passwords-findstr

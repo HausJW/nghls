@@ -1,0 +1,25 @@
+id: sigma_ec127035_a636_4b9a_8555_0efd4e59f316
+familie: extern
+title: Clipboard Collection with Xclip Tool
+level: low
+weight: 5
+mitre:
+- T1115
+type: match
+source: host
+query: (process:(*xclip*) AND (command_line:(*-sel*) AND command_line:(*clip*) AND command_line:(*-o*)))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ec127035-a636-4b9a-8555-0efd4e59f316
+sigma_commit: 97a340d
+author: Pawel Mazur, Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to collect data stored in the clipboard from users with the usage of xclip tool. Xclip has to be installed. Highly recommended using rule on servers, due to high usage of clipboard utilities on user workstations.
+references:
+- https://www.packetlabs.net/posts/clipboard-data-security/

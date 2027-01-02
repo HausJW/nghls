@@ -1,0 +1,27 @@
+id: sigma_cd3d1298_eb3b_476c_ac67_12847de55813
+familie: extern
+title: DLL Execution via Rasautou.exe
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\rasautou.exe) OR file_name_original:(rasdlui.exe))) AND ((command_line:(* -d *) AND command_line:(* -p *))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cd3d1298-eb3b-476c-ac67-12847de55813
+sigma_commit: 97a340d
+author: Julia Fomina, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects using Rasautou.exe for loading arbitrary .DLL specified in -d option and executes the export specified in -p.
+references:
+- https://lolbas-project.github.io/lolbas/Binaries/Rasautou/
+- https://github.com/fireeye/DueDLLigence
+- https://www.fireeye.com/blog/threat-research/2019/10/staying-hidden-on-the-endpoint-evading-detection-with-shellcode.html

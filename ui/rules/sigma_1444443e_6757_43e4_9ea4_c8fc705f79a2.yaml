@@ -1,0 +1,26 @@
+id: sigma_1444443e_6757_43e4_9ea4_c8fc705f79a2
+familie: extern
+title: Boot Configuration Tampering Via Bcdedit.EXE
+level: high
+weight: 20
+mitre:
+- T1490
+type: match
+source: host
+query: (((process:(*\bcdedit.exe) OR file_name_original:(bcdedit.exe))) AND (command_line:(*set*)) AND (((command_line:(*bootstatuspolicy*) AND command_line:(*ignoreallfailures*)) OR (command_line:(*recoveryenabled*) AND command_line:(*no*)))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1444443e-6757-43e4-9ea4-c8fc705f79a2
+sigma_commit: 97a340d
+author: E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of the bcdedit command to tamper with the boot configuration data. This technique is often times used by malware or attackers as a destructive way before launching ransomware.
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1490/T1490.md
+- https://eqllib.readthedocs.io/en/latest/analytics/c4732632-9c1d-4980-9fa8-1d98c93f918e.html

@@ -1,0 +1,24 @@
+id: sigma_7c8af9b2_dcae_41a2_a9db_b28c288b5f08
+familie: extern
+title: Suspicious IIS URL GlobalRules Rewrite Via AppCmd
+level: medium
+weight: 12
+type: match
+source: host
+query: (((process:(*\appcmd.exe) OR file_name_original:(appcmd.exe))) AND ((command_line:(*set*) AND command_line:(*config*) AND command_line:(*section:system.webServer/rewrite/globalRules*) AND command_line:(*commit:*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7c8af9b2-dcae-41a2-a9db-b28c288b5f08
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "appcmd" to create new global URL rewrite rules. This behaviour has been observed being used by threat actors to add new rules so they can access their webshells.
+references:
+- https://twitter.com/malmoeb/status/1616702107242971144
+- https://learn.microsoft.com/en-us/answers/questions/739120/how-to-add-re-write-global-rule-with-action-type-r

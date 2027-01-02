@@ -1,0 +1,29 @@
+id: sigma_ffa6861c_4461_4f59_8a41_578c39f3f23e
+familie: extern
+title: LSASS Dump Keyword In CommandLine
+level: high
+weight: 20
+mitre:
+- T1003.001
+type: match
+source: host
+query: (((command_line:(*lsass.dmp*) OR command_line:(*lsass.zip*) OR command_line:(*lsass.rar*) OR command_line:(*Andrew.dmp*) OR command_line:(*Coredump.dmp*) OR command_line:(*NotLSASS.zip*) OR command_line:(*lsass_2*) OR command_line:(*lsassdump*) OR command_line:(*lsassdmp*)) OR (command_line:(*lsass*) AND command_line:(*.dmp*)) OR (command_line:(*SQLDmpr*) AND command_line:(*.mdmp*)) OR (command_line:(*nanodump*) AND command_line:(*.dmp*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: ffa6861c-4461-4f59-8a41-578c39f3f23e
+sigma_commit: 97a340d
+author: E.M. Anhaus, Tony Lambert, oscd.community, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the presence of the keywords "lsass" and ".dmp" in the commandline, which could indicate a potential attempt to dump or create a dump of the lsass process.
+references:
+- https://github.com/Hackndo/lsassy
+- https://medium.com/@markmotig/some-ways-to-dump-lsass-exe-c4a75fdc49bf
+- https://github.com/elastic/detection-rules/blob/c76a39796972ecde44cb1da6df47f1b6562c9770/rules/windows/credential_access_lsass_memdump_file_created.toml
+- https://web.archive.org/web/20240825073514/https://www.whiteoaksecurity.com/blog/attacks-defenses-dumping-lsass-no-mimikatz/
+- https://github.com/helpsystems/nanodump

@@ -1,0 +1,26 @@
+id: sigma_457df417_8b9d_4912_85f3_9dbda39c3645
+familie: extern
+title: Suspicious Nohup Execution
+level: high
+weight: 20
+type: match
+source: host
+query: (process:(*/nohup) AND command_line:(*/tmp/*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 457df417-8b9d-4912-85f3-9dbda39c3645
+sigma_commit: 97a340d
+author: Joseliyo Sanchez, @Joseliyo_Jstnk
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of binaries located in potentially suspicious locations via "nohup"
+references:
+- https://blogs.jpcert.or.jp/en/2023/05/gobrat.html
+- https://jstnk9.github.io/jstnk9/research/GobRAT-Malware/
+- https://www.virustotal.com/gui/file/60bcd645450e4c846238cf0e7226dc40c84c96eba99f6b2cffcd0ab4a391c8b3/detection
+- https://www.virustotal.com/gui/file/3e44c807a25a56f4068b5b8186eee5002eed6f26d665a8b791c472ad154585d1/detection

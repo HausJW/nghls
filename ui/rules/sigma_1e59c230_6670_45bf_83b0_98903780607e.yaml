@@ -1,0 +1,26 @@
+id: sigma_1e59c230_6670_45bf_83b0_98903780607e
+familie: extern
+title: Gpscript Execution
+level: medium
+weight: 12
+mitre:
+- T1218
+type: match
+source: host
+query: (((process:(*\gpscript.exe) OR file_name_original:(GPSCRIPT.EXE))) AND ((command_line:(* /logon*) OR command_line:(* /startup*)))) AND NOT ((parent_command_line:(C:\windows\system32\svchost.exe -k netsvcs -p -s gpsvc)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 1e59c230-6670-45bf-83b0-98903780607e
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the execution of the LOLBIN gpscript, which executes logon or startup scripts configured in Group Policy
+references:
+- https://oddvar.moe/2018/04/27/gpscript-exe-another-lolbin-to-the-list/
+- https://lolbas-project.github.io/lolbas/Binaries/Gpscript/

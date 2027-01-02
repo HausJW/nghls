@@ -1,0 +1,26 @@
+id: sigma_a77c1610_fc73_4019_8e29_0f51efc04a51
+familie: extern
+title: Potential Dosfuscation Activity
+level: medium
+weight: 12
+mitre:
+- T1059
+type: match
+source: host
+query: ((command_line:(*^^*) OR command_line:(*^|^*) OR command_line:(*,;,*) OR command_line:(*;;;;*) OR command_line:(*;; ;;*) OR command_line:(*(,(,*) OR command_line:(*%COMSPEC:~*) OR command_line:(* c^m^d*) OR command_line:(*^c^m^d*) OR command_line:(* c^md*) OR command_line:(* cm^d*) OR command_line:(*^cm^d*) OR command_line:(* s^et *) OR command_line:(* s^e^t *) OR command_line:(* se^t *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: a77c1610-fc73-4019-8e29-0f51efc04a51
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects possible payload obfuscation via the commandline
+references:
+- https://www.fireeye.com/content/dam/fireeye-www/blog/pdfs/dosfuscation-report.pdf
+- https://github.com/danielbohannon/Invoke-DOSfuscation

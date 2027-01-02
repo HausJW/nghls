@@ -1,0 +1,26 @@
+id: sigma_c57872c7_614f_4d7f_a40d_b78c8df2d30d
+familie: extern
+title: Assembly Loading Via CL_LoadAssembly.ps1
+level: medium
+weight: 12
+mitre:
+- T1216
+type: match
+source: host
+query: ((command_line:(*LoadAssemblyFromPath *) OR command_line:(*LoadAssemblyFromNS *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c57872c7-614f-4d7f-a40d-b78c8df2d30d
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects calls to "LoadAssemblyFromPath" or "LoadAssemblyFromNS" that are part of the "CL_LoadAssembly.ps1" script. This can be abused to load different assemblies and bypass App locker controls.
+references:
+- https://bohops.com/2018/01/07/executing-commands-and-bypassing-applocker-with-powershell-diagnostic-scripts/
+- https://lolbas-project.github.io/lolbas/Scripts/CL_LoadAssembly/

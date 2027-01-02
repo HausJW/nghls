@@ -1,0 +1,23 @@
+id: sigma_c2e234de_03a3_41e1_b39a_1e56dc17ba67
+familie: extern
+title: Remove Scheduled Cron Task/Job
+level: medium
+weight: 12
+type: match
+source: host
+query: (process:(*crontab) AND command_line:(* -r*))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: c2e234de-03a3-41e1-b39a-1e56dc17ba67
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of the 'crontab' utility to remove the current crontab. This is a common occurrence where cryptocurrency miners compete against each other by removing traces of other miners to hijack the maximum amount of resources possible
+references:
+- https://www.trendmicro.com/en_us/research/22/i/how-malicious-actors-abuse-native-linux-tools-in-their-attacks.html

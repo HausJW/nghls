@@ -1,0 +1,25 @@
+id: sigma_37db85d1_b089_490a_a59a_c7b6f984f480
+familie: extern
+title: Sysmon Discovery Via Default Driver Altitude Using Findstr.EXE
+level: high
+weight: 20
+mitre:
+- T1518.001
+type: match
+source: host
+query: ((((process:(*\find.exe) OR process:(*\findstr.exe)) OR (file_name_original:(FIND.EXE) OR file_name_original:(FINDSTR.EXE)))) AND (command_line:(* 385201*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 37db85d1-b089-490a-a59a-c7b6f984f480
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects usage of "findstr" with the argument "385201". Which could indicate potential discovery of an installed Sysinternals Sysmon service using the default driver altitude (even if the name is changed).
+references:
+- https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1518.001/T1518.001.md#atomic-test-5---security-software-discovery---sysmon-service

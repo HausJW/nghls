@@ -1,0 +1,28 @@
+id: sigma_9e716b33_63b2_46da_86a4_bd3c3b9b5dfb
+familie: extern
+title: Certificate Exported Via PowerShell
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1552.004
+type: match
+source: host
+query: ((command_line:(*Export-PfxCertificate *) OR command_line:(*Export-Certificate *)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 9e716b33-63b2-46da-86a4-bd3c3b9b5dfb
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects calls to cmdlets that are used to export certificates from the local certificate store. Threat actors were seen abusing this to steal private keys from compromised machines.
+references:
+- https://us-cert.cisa.gov/ncas/analysis-reports/ar21-112a
+- https://learn.microsoft.com/en-us/powershell/module/pki/export-pfxcertificate?view=windowsserver2022-ps
+- https://www.splunk.com/en_us/blog/security/breaking-the-chain-defending-against-certificate-services-abuse.html

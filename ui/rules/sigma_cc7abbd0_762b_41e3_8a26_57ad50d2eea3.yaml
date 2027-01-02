@@ -1,0 +1,31 @@
+id: sigma_cc7abbd0_762b_41e3_8a26_57ad50d2eea3
+familie: extern
+title: MSHTA Execution with Suspicious File Extensions
+level: high
+weight: 20
+mitre:
+- T1059.007
+- T1140
+- T1218.005
+type: match
+source: host
+query: (((process:(*\mshta.exe) OR file_name_original:(mshta.exe))) AND ((command_line:(*.7z*) OR command_line:(*.avi*) OR command_line:(*.bat*) OR command_line:(*.bmp*) OR command_line:(*.conf*) OR command_line:(*.csv*) OR command_line:(*.dll*) OR command_line:(*.doc*) OR command_line:(*.gif*) OR command_line:(*.gz*) OR command_line:(*.ini*) OR command_line:(*.jpe*) OR command_line:(*.jpg*) OR command_line:(*.json*) OR command_line:(*.lnk*) OR command_line:(*.log*) OR command_line:(*.mkv*) OR command_line:(*.mp3*) OR command_line:(*.mp4*) OR command_line:(*.pdf*) OR command_line:(*.png*) OR command_line:(*.ppt*) OR command_line:(*.rar*) OR command_line:(*.rtf*) OR command_line:(*.svg*) OR command_line:(*.tar*) OR command_line:(*.tmp*) OR command_line:(*.txt*) OR command_line:(*.xls*) OR command_line:(*.xml*) OR command_line:(*.yaml*) OR command_line:(*.yml*) OR command_line:(*.zip*) OR command_line:(*vbscript*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: cc7abbd0-762b-41e3-8a26-57ad50d2eea3
+sigma_commit: 97a340d
+author: Diego Perez (@darkquassar), Markus Neis, Swisscom (Improve Rule), Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects execution of mshta.exe with file types that looks like they do not typically represent HTA (HTML Application) content, such as .png, .jpg, .zip, .pdf, and others, which are often polyglots. MSHTA is a legitimate Windows utility for executing HTML Applications containing VBScript or JScript. Threat actors often abuse this lolbin utility to download and execute malicious scripts disguised as
+references:
+- http://blog.sevagas.com/?Hacking-around-HTA-files
+- https://0x00sec.org/t/clientside-exploitation-in-2018-how-pentesting-has-changed/7356
+- https://learn.microsoft.com/en-us/previous-versions/dotnet/framework/data/xml/xslt/xslt-stylesheet-scripting-using-msxsl-script
+- https://medium.com/tsscyber/pentesting-and-hta-bypassing-powershell-constrained-language-mode-53a42856c997
+- https://web.archive.org/web/20220815000641/https://twitter.com/mattifestation/status/1326228491302563846

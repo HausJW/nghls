@@ -1,0 +1,27 @@
+id: sigma_18988e1b_9087_4f8a_82fe_0414dce49878
+familie: extern
+title: Execute Code with Pester.bat as Parent
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1216
+type: match
+source: host
+query: (((parent_process:(*\powershell.exe) OR parent_process:(*\pwsh.exe)) AND parent_command_line:(*\WindowsPowerShell\Modules\Pester\*)) AND ((parent_command_line:(*{ Invoke-Pester -EnableExit ;*) OR parent_command_line:(*{ Get-Help "*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 18988e1b-9087-4f8a-82fe-0414dce49878
+sigma_commit: 97a340d
+author: frack113, Nasreddine Bencherchali
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects code execution via Pester.bat (Pester - Powershell Modulte for testing)
+references:
+- https://twitter.com/Oddvarmoe/status/993383596244258816
+- https://twitter.com/_st0pp3r_/status/1560072680887525378

@@ -1,0 +1,27 @@
+id: sigma_114de787_4eb2_48cc_abdb_c0b449f93ea4
+familie: extern
+title: Suspicious X509Enrollment - Process Creation
+level: medium
+weight: 12
+mitre:
+- T1553.004
+type: match
+source: host
+query: ((command_line:(*X509Enrollment.CBinaryConverter*) OR command_line:(*884e2002-217d-11da-b2a4-000e7bbb2b09*)))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 114de787-4eb2-48cc-abdb-c0b449f93ea4
+sigma_commit: 97a340d
+author: frack113
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detect use of X509Enrollment
+references:
+- https://speakerdeck.com/heirhabarov/hunting-for-powershell-abuse?slide=42
+- https://speakerdeck.com/heirhabarov/hunting-for-powershell-abuse?slide=41
+- https://learn.microsoft.com/en-us/dotnet/api/microsoft.hpc.scheduler.store.cx509enrollmentwebclassfactoryclass?view=hpc-sdk-5.1.6115

@@ -1,0 +1,27 @@
+id: sigma_59e938ff_0d6d_4dc3_b13f_36cc28734d4e
+familie: extern
+title: Execute Code with Pester.bat
+level: medium
+weight: 12
+mitre:
+- T1059.001
+- T1216
+type: match
+source: host
+query: ((process:(*\powershell.exe) OR process:(*\pwsh.exe)) AND (command_line:(*Pester*) AND command_line:(*Get-Help*))) OR ((process:(*\cmd.exe) AND (command_line:(*pester*) AND command_line:(*;*))) AND ((command_line:(*help*) OR command_line:(*\?*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 59e938ff-0d6d-4dc3-b13f-36cc28734d4e
+sigma_commit: 97a340d
+author: Julia Fomina, oscd.community
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects code execution via Pester.bat (Pester - Powershell Modulte for testing)
+references:
+- https://twitter.com/Oddvarmoe/status/993383596244258816
+- https://github.com/api0cradle/LOLBAS/blob/d148d278f5f205ce67cfaf49afdfb68071c7252a/OSScripts/pester.md

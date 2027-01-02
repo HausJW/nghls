@@ -1,0 +1,22 @@
+id: sigma_2617e7ed_adb7_40ba_b0f3_8f9945fe6c09
+familie: extern
+title: Suspicious SYSTEM User Process Creation
+level: high
+weight: 20
+type: match
+source: host
+query: (((integrity:(System) OR integrity:(S-1-16-16384)) AND (user:(*AUTHORI*) OR user:(*AUTORI*))) AND (((process:(*\calc.exe) OR process:(*\cscript.exe) OR process:(*\forfiles.exe) OR process:(*\hh.exe) OR process:(*\mshta.exe) OR process:(*\ping.exe) OR process:(*\wscript.exe)) OR command_line:/net\s+user\s+/ OR (command_line:(* -NoP *) OR command_line:(* -W Hidden *) OR command_line:(* -decode *) OR command_line:(* /decode *) OR command_line:(* /urlcache *) OR command_line:(* -urlcache *) OR command_line:( -e* JAB) OR command_line:( -e* SUVYI) OR command_line:( -e* SQBFAFgA) OR command_line:( -e* aWV4I) OR command_line:( -e* IAB) OR command_line:( -e* PAA) OR command_line:( -e* aQBlAHgA) OR command_line:(*vssadmin delete shadows*) OR command_line:(*reg SAVE HKLM*) OR command_line:(* -ma *) OR command_line:(*Microsoft\Windows\CurrentVersion\Run*) OR command_line:(*.downloadstring(*) OR command_line:(*.downloadfile(*) OR command_line:(* /ticket:*) OR command_line:(*dpapi::*) OR command_line:(*event::clear*) OR command_line:(*event::drop*) OR command_line:(*id::modify*) OR command_line:(*kerberos::*) OR command_line:(*lsadump::*) OR command_line:(*misc::*) OR command_line:(*privilege::*) OR command_line:(*rpc::*) OR command_line:(*sekurlsa::*) OR command_line:(*sid::*) OR command_line:(*token::*) OR command_line:(*vault::cred*) OR command_line:(*vault::list*) OR command_line:(* p::d *) OR command_line:(*;iex(*) OR command_line:(*MiniDump*))))) AND NOT (((command_line:(*ping*) OR command_line:(*127.0.0.1*) OR command_line:(* -n *))) OR (process:(*\PING.EXE) AND parent_command_line:(*\DismFoDInstall.cmd*)) OR (parent_process:(*:\Packages\Plugins\Microsoft.GuestConfiguration.ConfigurationforWindows\*)) OR ((parent_process:(*:\Program Files (x86)\Java\*) OR parent_process:(*:\Program Files\Java\*)) AND parent_process:(*\bin\javaws.exe) AND (process:(*:\Program Files (x86)\Java\*) OR process:(*:\Program Files\Java\*)) AND process:(*\bin\jp2launcher.exe) AND command_line:(* -ma *)))
+when:
+  action: process_start
+group_by: [asset_id]
+max_per_day: 1
+sigma_id: 2617e7ed-adb7-40ba-b0f3-8f9945fe6c09
+sigma_commit: abc
+author: Florian Roth (Nextron Systems), David ANDRE (additional keywords)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects a suspicious process creation as SYSTEM user (suspicious program or command line parameter)
+references:
+  - Internal Research
+  - https://tools.thehacker.recipes/mimikatz/modules

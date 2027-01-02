@@ -1,0 +1,27 @@
+id: sigma_d7b81144_b866_48a4_9bcc_275dc69d870e
+familie: extern
+title: Windows EventLog Autologger Session Registry Modification Via CommandLine
+level: high
+weight: 20
+mitre:
+- T1685.001
+type: match
+source: host
+query: ((((process:(*\reg.exe) OR process:(*\powershell.exe) OR process:(*\pwsh.exe)) OR (file_name_original:(reg.exe) OR file_name_original:(PowerShell.EXE) OR file_name_original:(pwsh.dll)))) AND ((command_line:(*add *) OR command_line:(*Set-ItemProperty*) OR command_line:(*New-ItemProperty*) OR command_line:(*si *))) AND (command_line:(*\Control\WMI\Autologger\*)) AND ((command_line:(*Start*) OR command_line:(*Enabled*))))
+when:
+  action: process_start
+os: windows
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: d7b81144-b866-48a4-9bcc-275dc69d870e
+sigma_commit: 97a340d
+author: Swachchhanda Shrawan Poudel (Nextron Systems)
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects attempts to disable Windows EventLog autologger sessions via registry modification. The AutoLogger event tracing session records events that occur early in the operating system boot process. Applications and device drivers can use the AutoLogger session to capture traces before the user logs in. Adversaries may disable these sessions to evade detection and prevent security monitoring of ea
+references:
+- https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-an-autologger-session
+- https://ptylu.github.io/content/report/report.html?report=25
+- https://blog.palantir.com/tampering-with-windows-event-tracing-background-offense-and-defense-4be7ac62ac63

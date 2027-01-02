@@ -1,0 +1,29 @@
+id: sigma_7ab8f73a_fcff_428b_84aa_6a5ff7877dea
+familie: extern
+title: Vim GTFOBin Abuse - Linux
+level: high
+weight: 20
+mitre:
+- T1059
+- T1083
+type: match
+source: host
+query: (((process:(*/rvim) OR process:(*/vi) OR process:(*/vim) OR process:(*/vimdiff)) AND (command_line:(* --cmd *) OR command_line:(* -c*))) AND ((command_line:(*:!/*) OR command_line:(*:!$*) OR command_line:(*:!..*) OR command_line:(*:lua *) OR command_line:(*:py *) OR command_line:(*:shell*) OR command_line:(*/bin/bash*) OR command_line:(*/bin/dash*) OR command_line:(*/bin/fish*) OR command_line:(*/bin/sh*) OR command_line:(*/bin/csh*) OR command_line:(*/bin/ksh*) OR command_line:(*/bin/zsh*) OR command_line:(*/bin/tmux*))))
+when:
+  action: process_start
+os: linux
+group_by:
+- asset_id
+max_per_day: 1
+sigma_id: 7ab8f73a-fcff-428b-84aa-6a5ff7877dea
+sigma_commit: 97a340d
+author: Nasreddine Bencherchali (Nextron Systems), Luc Génaux
+license: DRL-1.1
+enabled: true
+gemessen: 0
+text: Detects the use of "vim" and it's siblings commands to execute a shell or proxy commands. Such behavior may be associated with privilege escalation, unauthorized command execution, or to break out from restricted environments.
+references:
+- https://gtfobins.github.io/gtfobins/vi/
+- https://gtfobins.github.io/gtfobins/vim/
+- https://gtfobins.github.io/gtfobins/rvim/
+- https://gtfobins.github.io/gtfobins/vimdiff/
